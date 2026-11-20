@@ -1,0 +1,10 @@
+# ENTWURF (AP0.1) – noch nicht installiert, Versionen noch nicht fixiert.
+# Entwicklungswerkzeuge, zusätzlich zu requirements.txt
+
+-r requirements.txt
+
+# Tests
+pytest
+
+# Paketierung als EXE (Machbarkeitstest AP1)
+pyinstaller

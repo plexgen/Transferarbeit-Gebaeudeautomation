@@ -13,6 +13,8 @@ wird vor der Umsetzung vorgeschlagen und erst nach Freigabe ausgeführt.
 | AP  | Inhalt                                             | Status        |
 |-----|----------------------------------------------------|---------------|
 | AP0 | Analyse der Originaldateien, Projektstruktur, Regeln | abgeschlossen |
+| AP0.1 | Git, virtuelle Umgebung, Entwurf Abhängigkeiten | ausgeführt, Prüfung ausstehend |
+| AP1 | Machbarkeitstest pywebview, JS-Python, SQLite, EXE | geplant |
 
 Die Architekturentscheidungen und Projektanforderungen folgen schrittweise.
 
@@ -36,7 +38,11 @@ Claude_Code/
 ├── tests/                  Tests
 ├── scripts/                Hilfsskripte
 ├── README.md               Diese Datei
-└── CLAUDE.md               Arbeitsregeln für Claude Code
+├── CLAUDE.md               Arbeitsregeln für Claude Code
+├── requirements.txt        Laufzeit-Abhängigkeiten (Entwurf)
+├── requirements-dev.txt    Entwicklungs-Abhängigkeiten (Entwurf)
+├── .gitignore
+└── .gitattributes
 ```
 
 Leere Ordner enthalten eine `.gitkeep`-Datei, damit sie erhalten bleiben.
@@ -60,4 +66,15 @@ verändert, verschoben oder überschrieben.
 - `xknx` (KNX/IP, KNX Virtual)
 - `tkinter` (GUI der Bridge)
 
-Es sind noch keine Pakete installiert und keine virtuelle Umgebung eingerichtet.
+## Entwicklungsumgebung
+
+| | |
+|---|---|
+| Python | 3.14.4 |
+| Virtuelle Umgebung | `%USERPROFILE%\.venvs\transferarbeit-ga` (ausserhalb von OneDrive) |
+| Versionsverwaltung | Git, Branch `main`; GitHub-Remote folgt |
+| Abhängigkeiten | `requirements.txt`, `requirements-dev.txt` (Entwürfe, noch nicht installiert) |
+
+Interpreter in VS Code: `%USERPROFILE%\.venvs\transferarbeit-ga\Scripts\python.exe`
+
+Details: [docs/arbeitspakete/AP0.1_Entwicklungsumgebung.md](docs/arbeitspakete/AP0.1_Entwicklungsumgebung.md)

@@ -1,0 +1,15 @@
+# ENTWURF (AP0.1) – noch nicht installiert.
+# xknx ist bereits auf 3.20.0 festgelegt. Die übrigen Paketversionen sind noch offen;
+# sie werden bei der Installation geprüft und hier festgehalten.
+# Python 3.14.4
+# Standardbibliothek, keine Installation nötig: sqlite3, asyncio, tkinter
+
+# MQTT-Client (Callback-API Version 2, wie in den Originaldateien)
+paho-mqtt>=2.0
+
+# KNX/IP-Kommunikation (KNX Virtual), aus der KNX-MQTT-Bridge
+xknx==3.20.0
+
+# Desktop-Fenster mit HTML/JS-Oberfläche (Machbarkeitstest AP1)
+# Unter Windows wird pythonnet automatisch mitinstalliert.
+pywebview
