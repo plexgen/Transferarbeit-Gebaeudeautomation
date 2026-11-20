@@ -17,7 +17,7 @@ wird vor der Umsetzung vorgeschlagen und erst nach Freigabe ausgeführt.
 | AP1 | Machbarkeitstest pywebview, JS-Python, SQLite, EXE | laufend |
 | AP1.1 | Machbarkeitstest pywebview (HTML/JS ↔ Python) | technisch erfolgreich |
 | AP1.2 | Machbarkeitstest SQLite | abgeschlossen |
-| AP1.3 | Machbarkeitstest JavaScript → Python → SQLite über pywebview | geplant |
+| AP1.3 | Machbarkeitstest JavaScript → Python → SQLite über pywebview | abgeschlossen |
 
 Die Architekturentscheidungen und Projektanforderungen folgen schrittweise.
 
@@ -35,7 +35,24 @@ in einem temporären Ordner ausserhalb von OneDrive. Es wurden keine Pakete inst
 
 Protokoll: [docs/arbeitspakete/AP1.2_sqlite.md](docs/arbeitspakete/AP1.2_sqlite.md)
 
-Nächster geplanter Machbarkeitsschritt: **AP1.3** – JavaScript → Python → SQLite über pywebview.
+### AP1.3 – JavaScript → Python → SQLite über pywebview
+
+**Status: abgeschlossen**
+
+Die vollständige Kette HTML/JavaScript → pywebview → Python → SQLite → Anzeige im Fenster
+wurde erfolgreich geprüft (vereinfachte Simulation mit «Bezeichnung» und «Wert»):
+
+- Automatischer Test: 23/23 Prüfungen bestanden, Exit-Code 0.
+- Manueller Test im sichtbaren Fenster: M1–M10 bestanden.
+- Persistenz: erfolgreich nachgewiesen über zwei echte Prozessstarts mit derselben Datenbank.
+
+| Geprüfte Umgebung | |
+|---|---|
+| Python | 3.14.4 |
+| pywebview | 6.2.1 |
+| SQLite | 3.50.4 |
+
+Protokoll: [docs/arbeitspakete/AP1.3_pywebview_sqlite.md](docs/arbeitspakete/AP1.3_pywebview_sqlite.md)
 
 ## Projektstruktur
 
