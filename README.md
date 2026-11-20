@@ -16,8 +16,26 @@ wird vor der Umsetzung vorgeschlagen und erst nach Freigabe ausgeführt.
 | AP0.1 | Git, virtuelle Umgebung, Entwurf Abhängigkeiten | abgeschlossen |
 | AP1 | Machbarkeitstest pywebview, JS-Python, SQLite, EXE | laufend |
 | AP1.1 | Machbarkeitstest pywebview (HTML/JS ↔ Python) | technisch erfolgreich |
+| AP1.2 | Machbarkeitstest SQLite | abgeschlossen |
+| AP1.3 | Machbarkeitstest JavaScript → Python → SQLite über pywebview | geplant |
 
 Die Architekturentscheidungen und Projektanforderungen folgen schrittweise.
+
+### AP1.2 – SQLite-Machbarkeitstest
+
+Das Standardmodul `sqlite3` wurde in der Projekt-venv erfolgreich geprüft:
+12/12 Tests bestanden (Grundfunktionen, Transaktionen, Constraints, Persistenz,
+Umlaute, Zeitstempel, Threads, WAL, Aufräumen). Die Testdatenbank lag ausschliesslich
+in einem temporären Ordner ausserhalb von OneDrive. Es wurden keine Pakete installiert.
+
+| Geprüfte Umgebung | |
+|---|---|
+| Python | 3.14.4 |
+| SQLite | 3.50.4 |
+
+Protokoll: [docs/arbeitspakete/AP1.2_sqlite.md](docs/arbeitspakete/AP1.2_sqlite.md)
+
+Nächster geplanter Machbarkeitsschritt: **AP1.3** – JavaScript → Python → SQLite über pywebview.
 
 ## Projektstruktur
 
