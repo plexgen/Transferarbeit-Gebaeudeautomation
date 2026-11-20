@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Virtuelle Umgebungen (liegen ausserhalb des Projekts, hier zur Sicherheit)
+.venv/
+venv/
+env/
+
+# Build/Paketierung (PyInstaller)
+build/
+dist/
+*.spec
+
+# Tests
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Lokale Daten und Datenbanken
+*.sqlite
+*.sqlite3
+*.db
+
+# Zugangsdaten und lokale Konfiguration
+.env
+*.env
+*.local.*
+secrets/
+
+# Editor/OS
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
