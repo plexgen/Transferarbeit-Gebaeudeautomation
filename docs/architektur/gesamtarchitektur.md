@@ -5,7 +5,7 @@ Projekt: KI-gestützte Erweiterung der Gebäudeautomation-Lernumgebung
 | | |
 |---|---|
 | **Stand** | 20.11.2026 |
-| **Status** | verbindlich auf Basis der Entscheidungen E1–E15 (inkl. Präzisierung E7.1) |
+| **Status** | verbindlich auf Basis der Entscheidungen E1–E16 (inkl. Präzisierung E7.1) |
 | **Entscheidungen** | [entscheidungsprotokoll.md](entscheidungsprotokoll.md) |
 
 Verweise wie (E7) beziehen sich auf das Entscheidungsprotokoll, (P4) auf dessen offene
@@ -33,11 +33,14 @@ beschreiben die vorgesehene Umsetzung und können sich in den Arbeitspaketen im 
   Jalousie (GA 0/0/1–0/0/15) bleiben erhalten. Neue Funktionen werden in eigene Module ausgelagert;
   die Hauptdatei wird nur an wenigen, klar gekennzeichneten Stellen ergänzt.
 
-### 1.2 Umsetzungsentwurf: Modulstruktur
+### 1.2 Modulstruktur
+
+`src/common/` ist in AP3 **umgesetzt** (Kapitel 1.3). Die übrigen Ordner sind weiterhin
+**Umsetzungsentwurf** für AP4–AP8.
 
 ```
 src/
-├── common/      topics · mqtt_hilfe · mapping · dpt · import_export · datenbank · konfiguration
+├── common/      ergebnis · topics · mqtt_hilfe · dpt · mapping · konfiguration · import_export · datenbank  (AP3, umgesetzt)
 ├── simulator/   hallenbad.py (Kopie des Originals + Startparameter, Stopp, Status)
 ├── bridge/      knx_mqtt_bridge.py (Kopie des Originals + Aufrufe der Erweiterungen)
 │                konfiguration · mapping_engine · tab_zuordnungen
@@ -45,6 +48,22 @@ src/
 └── web/         index.html · app.js · style.css (Oberfläche der Dozenten-Anwendung)
 config/          Beispielkonfigurationen ohne Zugangsdaten
 ```
+
+### 1.3 Gemeinsame Module (umgesetzt in AP3)
+
+Import mit `src` im Suchpfad (`from common import topics`). Details und Schnittstellen:
+[AP3_grundlagenmodule.md](../arbeitspakete/AP3_grundlagenmodule.md).
+
+| Modul | Verantwortung | Nutzer |
+|---|---|---|
+| `ergebnis` | Rückgabeformat `{ok, daten}` / `{ok: false, fehler}` (E11) | alle |
+| `topics` | Topic-Aufbau, Teams 1–10, Prüfung relativer Topics, Zerlegen beider Topic-Strukturen (E7.1), Client-IDs | alle |
+| `mqtt_hilfe` | Verbinden, Abonnieren, Publizieren (QoS 1, Status retained), Last Will, Wiederanlauf, sauberes Trennen | alle |
+| `dpt` | die sechs DPT (E13): Standardwerte, Wertebereiche, Rundung, Wertübersetzung | Dozenten-Anwendung, Bridge |
+| `mapping` | Datenmodell Zuordnung/MappingKonfiguration, Validierung, Widersprüche, Überschneidung mit eingebauten Bridge-Funktionen, Kopie für Team (E8) | Dozenten-Anwendung, Bridge |
+| `konfiguration` | JSON laden, atomar speichern, neustartfeste Konfiguration (E15), Bridge-Konfiguration, lokale Pfade (E5) | alle |
+| `import_export` | JSON-Austauschformat Version 1, Prüfung vor Übernahme (E4), aktive Bridge-Konfiguration (E15) | Dozenten-Anwendung, Bridge |
+| `datenbank` | SQLite der Dozenten-Anwendung: Schema, Verbindung pro Aufruf, Transaktionen, Versionsprüfung | nur Dozenten-Anwendung |
 
 ## 2. Kommunikation zwischen Dozenten-PC und Team-PCs
 
@@ -120,17 +139,40 @@ unverändert erhalten (Leitplanke 1):
 Die Regel `…/set` / `…/status` (E7) gilt für die Bridge und neu eingeführte Topics, nicht für
 die bestehenden Simulator-Topics.
 
-**Umsetzungsentwurf (neu eingeführte Topics, Detailnamen in AP3/AP4/AP7 festzulegen):**
-Online-Status von Simulator und Bridge über einen Last Will, gemäss E7 als `status`-Topic, z. B.
-`B-TGA-23-T-a/team3/simulator/status` bzw. `B-TGA-23-T-a/team3/bridge/status`
-mit `online`/`offline` (retained). Diese Topics liegen ausserhalb von `…/hallenbad/…`, damit die
-bestehende Simulator-Struktur unverändert bleibt.
+**Online-Status (in AP3 festgelegt und in `common.topics` / `common.mqtt_hilfe` umgesetzt):**
+
+| Komponente | Topic | Werte |
+|---|---|---|
+| Simulator | `<basis>/team<n>/simulator/status` | `online` / `offline` |
+| Bridge | `<basis>/team<n>/bridge/status` | `online` / `offline` |
+
+- QoS 1, retained. `offline` ist als Last Will hinterlegt und wird vom Broker bei einem
+  Verbindungsabbruch gesendet (AP1.4, M5); beim sauberen Trennen sendet der Client `offline`
+  selbst, beim Verbinden `online`.
+- Die Topics liegen ausserhalb von `…/hallenbad/…`, damit die bestehende Simulator-Struktur
+  unverändert bleibt (E7.1).
+
+### 3.2a Umgesetzte Topic-Regeln (AP3)
+
+| Regel | Umsetzung |
+|---|---|
+| Teamnummer | `team1` … `team10`; andere Werte (0, 11, `team01`, Text, `bool`) werden abgelehnt |
+| Bridge-Zuordnungen | `<basis>/team<n>/<relatives Topic>/set` bzw. `/status` |
+| Relative Mapping-Topics | nicht leer; kein `/` am Anfang/Ende; keine leeren Segmente; keine Leerzeichen am Segmentrand; keine `+`, `#`, Nullzeichen, kein `$` am Anfang; kein Teamsegment; nicht auf `/set` oder `/status` endend |
+| Reservierte erste Segmente | `hallenbad` (Simulator), `simulator` und `bridge` (Online-Status) – in Mappings nicht erlaubt |
+| Simulator-Topics | unverändert wie im Original; die Listen in `common.topics` werden in den Tests mit `original/` abgeglichen |
+| Zerlegen empfangener Topics | `topics.zerlege()` liefert Team und Art: `simulator`, `online`, `bridge_set`, `bridge_status`, `sonstiges` |
 
 ### 3.3 Client-IDs
 
-Jede Verbindung erhält eine eindeutige Client-ID, z. B. `<basis>-team<n>-bridge`,
-`<basis>-team<n>-sim`, `<basis>-dozent`. Damit wird der Konflikt der festen Client-ID der
-Original-Bridge behoben (E1).
+Jede Verbindung erhält eine eindeutige Client-ID (umgesetzt in `topics.client_id`):
+`<basis>-team<n>-bridge`, `<basis>-team<n>-sim`, `<basis>-dozent`, optional mit Zusatz.
+Damit wird der Konflikt der festen Client-ID der Original-Bridge behoben (E1).
+
+**Länge:** Mit der Standardbasis sind es bis zu **26 Zeichen** (`B-TGA-23-T-a-team10-bridge`).
+MQTT 3.1.1 garantiert Brokern nur Client-IDs bis **23 Zeichen**; längere IDs sind erlaubt, aber
+nicht von jedem Broker zu erwarten. `test.mosquitto.org` hat in AP1.4 längere IDs akzeptiert.
+Eine standardkonforme, eindeutige Client-ID wird bei der Bridge-Integration in AP7 geprüft (P10).
 
 ### 3.4 Abonnements
 
@@ -162,19 +204,39 @@ Original-Bridge behoben (E1).
   ohne Fehler, alle Verbindungen geschlossen), Fremdschlüssel pro Verbindung eingeschaltet.
 - Zeitstempel als ISO-Text (AP1.2, T8).
 
-### 4.2 Umsetzungsentwurf: Datenbankschema (nicht final, Festlegung in AP3)
+### 4.2 Datenbankschema (in AP3 festgelegt, Schema-Version 1)
+
+Umgesetzt in `common.datenbank`; `PRAGMA user_version = 1`.
 
 ```
-teams(id, nummer 1–10 UNIQUE CHECK, name, aktiv, sim_startwert, sim_startwerte)
-broker(id, name, host, port)
+teams(id, nummer UNIQUE CHECK 1–10, name, aktiv CHECK 0/1, sim_startwert, sim_startwerte)
+broker(id, name UNIQUE, host, port CHECK 1–65535)
 mapping_vorlagen(id, name UNIQUE, beschreibung, version, geaendert)
-vorlage_eintraege(id, vorlage_id →, bezeichnung, richtung, topic_relativ, ga, dpt, uebersetzung, aktiv)
-team_mappings(id, team_id → UNIQUE, vorlage_id →, vorlage_version, version, geaendert)
-team_eintraege(id, team_mapping_id →, … wie vorlage_eintraege …)
-Schema-Version: PRAGMA user_version
+vorlage_eintraege(id, vorlage_id → mapping_vorlagen ON DELETE CASCADE, position, bezeichnung,
+                  richtung CHECK, topic_relativ, ga, dpt CHECK, uebersetzung (JSON), aktiv CHECK 0/1,
+                  UNIQUE(vorlage_id, bezeichnung))
+team_mappings(id, team_id → teams UNIQUE ON DELETE CASCADE, name,
+              vorlage_id → mapping_vorlagen ON DELETE SET NULL, vorlage_version, version, geaendert)
+team_eintraege(id, team_mapping_id → team_mappings ON DELETE CASCADE, … wie vorlage_eintraege …,
+               UNIQUE(team_mapping_id, bezeichnung))
 ```
 
-Keine Zugangsdaten in der Datenbank (E12).
+Gegenüber dem Entwurf ergänzt: `team_mappings.name` und `position` in den Einträgen (Name und
+Reihenfolge bleiben erhalten). Keine Zugangsdaten in der Datenbank (E12). Zeitstempel als ISO-Text (UTC).
+
+**Zuständigkeiten:**
+
+| Tabelle | Inhalt | Zuständig |
+|---|---|---|
+| `teams` | Teams 1–10, Simulator-Startwerte | Dozenten-Anwendung (Teamverwaltung, AP5) |
+| `broker` | Broker-Einstellungen ohne Zugangsdaten | Dozenten-Anwendung (AP5) |
+| `mapping_vorlagen`, `vorlage_eintraege` | gemeinsame Vorlagen mit Version | Dozenten-Anwendung (Mapping-Verwaltung, AP6) |
+| `team_mappings`, `team_eintraege` | genau ein Mapping pro Team (Leitplanke 5), Herkunft aus Vorlage (E8), Version | Dozenten-Anwendung (AP6) |
+
+**Zugriff:** ausschliesslich die Dozenten-Anwendung, über `common.datenbank.Datenbank`:
+eine Verbindung pro Aufruf, Fremdschlüssel eingeschaltet, zusammengehörige Änderungen in einer
+Transaktion (`BEGIN IMMEDIATE` … `COMMIT`/`ROLLBACK`), Versionsprüfung bei Vorlagen und
+Team-Mappings. Pfade in OneDrive oder auf Netzwerkfreigaben werden abgelehnt.
 
 ## 5. Prozess- und Thread-Modell
 
@@ -252,6 +314,20 @@ Die Umwandlung dieser DPT bei allgemeinen Zuordnungen über xknx ist noch zu pr�
 Wertübersetzungen sind optional (z. B. `EIN`/`AUS` ↔ `1`/`0`; der Simulator verwendet `EIN`/`AUS`,
 die Original-Bridge `ON`/`OFF`).
 
+**Richtungsabhängige Prüfung der Wertübersetzung (E16):**
+
+| Richtung | Regel |
+|---|---|
+| MQTT → KNX | Mehrere MQTT-Werte dürfen auf denselben KNX-Wert zeigen (z. B. `STEP_DOWN` und `STOP` → `INCREASE`, wie in der Original-Bridge) |
+| KNX → MQTT | Die Übersetzung muss eindeutig umkehrbar sein |
+| bidirektional | Die Übersetzung muss eindeutig umkehrbar sein |
+
+Die Eindeutigkeit wird nach der KNX-Rundung beurteilt; alle übrigen Regeln (gültige Zielwerte,
+kein umgedeuteter Standardwert, keine leere Tabelle) gelten in jeder Richtung. `STEP_UP` und
+`STEP_DOWN` der Original-Bridge sind in allen Richtungen abbildbar. Umgesetzt in
+`common.mapping` und `common.dpt`. Details:
+[entscheidungsprotokoll.md – E16](entscheidungsprotokoll.md#e16--richtungsabhängige-wertübersetzung-neu-20112026).
+
 ### 6.3 Vorlagen und Teamkopien (E8)
 
 - Zuweisen einer Vorlage an ein Team erzeugt eine unabhängige Kopie und vermerkt Vorlage und Vorlagenversion.
@@ -312,7 +388,8 @@ neue Mapping-Datei laden
 - Fehler werden im Tab «Zuordnungen» der Bridge bzw. in der Dozenten-GUI und im Log angezeigt.
 - Überschneidungen mit den eingebauten Bridge-Funktionen (gleiche Gruppenadresse oder gleiches
   Topic) werden bei der Prüfung gemeldet (P7).
-- Der Nachweis des atomaren Speicherns unter Windows erfolgt in AP3/AP7 (P9).
+- Das atomare Speichern unter Windows ist in AP3 nachgewiesen, auch bei echtem Prozessabbruch
+  (P9; umgesetzt in `common.konfiguration`). Die Integration in die Bridge folgt in AP7.
 
 ## 7. Fehlerbehandlung und Sicherheitsgrenzen
 
@@ -354,4 +431,4 @@ neue Mapping-Datei laden
 ## 9. Offene technische Prüfungen
 
 Siehe [entscheidungsprotokoll.md – Offene technische Prüfungen](entscheidungsprotokoll.md#offene-technische-prüfungen)
-(P1–P4, P6–P9; P5 ist durch E15 entschieden).
+(P1–P4, P6–P8, P10; P5 ist durch E15 entschieden, P9 in AP3 nachgewiesen).
