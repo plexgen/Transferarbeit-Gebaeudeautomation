@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+  <meta charset="utf-8">
+  <title>AP1.1 – pywebview Machbarkeitstest</title>
+  <style>
+    body { font-family: "Segoe UI", sans-serif; margin: 2rem; background: #f6f7f9; color: #1d2330; }
+    button { font-size: 1rem; padding: .6rem 1.2rem; cursor: pointer; }
+    button:disabled { cursor: wait; opacity: .6; }
+    #status { color: #666; font-size: .9rem; margin-top: .5rem; }
+    #antwort { margin-top: 1.5rem; padding: 1rem; min-height: 1.5rem;
+               background: #fff; border: 1px solid #d0d5dd; border-radius: 6px; }
+    .ok { border-color: #2e7d32 !important; color: #2e7d32; }
+    .fehler { border-color: #c62828 !important; color: #c62828; }
+  </style>
+</head>
+<body>
+  <h1>pywebview Machbarkeitstest</h1>
+
+  <button id="btn" disabled>Python aufrufen</button>
+  <div id="status">Warte auf pywebview …</div>
+
+  <div id="antwort"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

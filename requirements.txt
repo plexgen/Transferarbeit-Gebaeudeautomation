@@ -1,6 +1,7 @@
-# ENTWURF (AP0.1) – noch nicht installiert.
-# xknx ist bereits auf 3.20.0 festgelegt. Die übrigen Paketversionen sind noch offen;
-# sie werden bei der Installation geprüft und hier festgehalten.
+# ENTWURF (AP0.1, ergänzt in AP1.1)
+# Festgelegt: xknx 3.20.0, pywebview 6.2.1 (in AP1.1 installiert und getestet).
+# Die übrigen Paketversionen sind noch offen; sie werden bei der Installation
+# geprüft und hier festgehalten.
 # Python 3.14.4
 # Standardbibliothek, keine Installation nötig: sqlite3, asyncio, tkinter
 
@@ -12,4 +13,4 @@ xknx==3.20.0
 
 # Desktop-Fenster mit HTML/JS-Oberfläche (Machbarkeitstest AP1)
 # Unter Windows wird pythonnet automatisch mitinstalliert.
-pywebview
+pywebview==6.2.1

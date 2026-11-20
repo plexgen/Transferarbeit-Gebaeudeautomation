@@ -13,8 +13,9 @@ wird vor der Umsetzung vorgeschlagen und erst nach Freigabe ausgeführt.
 | AP  | Inhalt                                             | Status        |
 |-----|----------------------------------------------------|---------------|
 | AP0 | Analyse der Originaldateien, Projektstruktur, Regeln | abgeschlossen |
-| AP0.1 | Git, virtuelle Umgebung, Entwurf Abhängigkeiten | ausgeführt, Prüfung ausstehend |
-| AP1 | Machbarkeitstest pywebview, JS-Python, SQLite, EXE | geplant |
+| AP0.1 | Git, virtuelle Umgebung, Entwurf Abhängigkeiten | abgeschlossen |
+| AP1 | Machbarkeitstest pywebview, JS-Python, SQLite, EXE | laufend |
+| AP1.1 | Machbarkeitstest pywebview (HTML/JS ↔ Python) | technisch erfolgreich |
 
 Die Architekturentscheidungen und Projektanforderungen folgen schrittweise.
 
@@ -72,8 +73,8 @@ verändert, verschoben oder überschrieben.
 |---|---|
 | Python | 3.14.4 |
 | Virtuelle Umgebung | `%USERPROFILE%\.venvs\transferarbeit-ga` (ausserhalb von OneDrive) |
-| Versionsverwaltung | Git, Branch `main`; GitHub-Remote folgt |
-| Abhängigkeiten | `requirements.txt`, `requirements-dev.txt` (Entwürfe, noch nicht installiert) |
+| Versionsverwaltung | Git, Branch `main`; GitHub: Privates Repository verbunden |
+| Abhängigkeiten | `requirements.txt`, `requirements-dev.txt` (Entwürfe); installiert: pywebview 6.2.1 (AP1.1) |
 
 Interpreter in VS Code: `%USERPROFILE%\.venvs\transferarbeit-ga\Scripts\python.exe`
 
