@@ -65,3 +65,20 @@ Diese Regeln gelten für jede Arbeit in diesem Projektverzeichnis.
 - Dokumentation, README und Kommentare auf Deutsch mit Schweizer
   Schreibweise («ss» statt «ß»).
 - Benennung von Code-Bezeichnern gemäss den Architekturvorgaben.
+
+## 7. Zeitbudget
+
+- Gesamtzeitbudget des Projekts: **15 Arbeitstage** (Entscheidung E14,
+  angepasst am 20.11.2026; vorher 10 Arbeitstage).
+- Bisher verbraucht: **0,25 Arbeitstage**; verfügbar: **14,75 Arbeitstage**.
+- Die zusätzlichen **5 Arbeitstage** sind für Qualitätssicherung und
+  Stabilisierung reserviert (gründlichere Machbarkeitstests, Prozesssteuerung,
+  Fehlerbehandlung und Wiederanlauf, Tests mit mehreren Teams,
+  Mapping-Validierung und DPT-Umwandlung, Integrationstests, Fehlerbehebung,
+  Installations- und Bedienungsdokumentation).
+- Die Reserve ist keine Erweiterung des Funktionsumfangs. Optionale
+  Funktionen erst, wenn die Muss-Ziele zuverlässig erfüllt sind, und nur
+  nach Freigabe.
+- Die Freigaberegeln für Arbeitspakete (Abschnitt 2) gelten unverändert.
+- Zeitplan: `docs/arbeitspakete/AP2.1_architektur.md`;
+  Entscheidungen: `docs/architektur/entscheidungsprotokoll.md`.

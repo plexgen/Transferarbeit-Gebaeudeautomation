@@ -18,8 +18,22 @@ wird vor der Umsetzung vorgeschlagen und erst nach Freigabe ausgeführt.
 | AP1.1 | Machbarkeitstest pywebview (HTML/JS ↔ Python) | technisch erfolgreich |
 | AP1.2 | Machbarkeitstest SQLite | abgeschlossen |
 | AP1.3 | Machbarkeitstest JavaScript → Python → SQLite über pywebview | abgeschlossen |
+| AP2 | Architekturvorschlag | geprüft, Entscheidungen E1–E15 getroffen |
+| AP2.1 | Architekturentscheidungen dokumentieren, Zeitplan | ausgeführt, Freigabe ausstehend |
 
-Die Architekturentscheidungen und Projektanforderungen folgen schrittweise.
+Die Projektanforderungen folgen schrittweise.
+
+### Projektzeitbudget
+
+| | Arbeitstage |
+|---|---|
+| Gesamtbudget | 15 |
+| bereits verbraucht | 0,25 |
+| verfügbar | 14,75 |
+
+Die gegenüber der ursprünglichen Planung zusätzlichen 5 Arbeitstage sind für
+Qualitätssicherung und Stabilisierung reserviert. Zeitplan:
+[docs/arbeitspakete/AP2.1_architektur.md](docs/arbeitspakete/AP2.1_architektur.md#aktualisierter-projektzeitplan-15-arbeitstage)
 
 ### AP1.2 – SQLite-Machbarkeitstest
 
@@ -53,6 +67,13 @@ wurde erfolgreich geprüft (vereinfachte Simulation mit «Bezeichnung» und «We
 | SQLite | 3.50.4 |
 
 Protokoll: [docs/arbeitspakete/AP1.3_pywebview_sqlite.md](docs/arbeitspakete/AP1.3_pywebview_sqlite.md)
+
+## Architektur
+
+Die verbindliche Architektur ist dokumentiert in:
+
+- [docs/architektur/gesamtarchitektur.md](docs/architektur/gesamtarchitektur.md) – Komponenten, Kommunikation, MQTT-Topics, Prozesse, Datenhaltung, Mapping-Verwaltung, Sicherheitsgrenzen
+- [docs/architektur/entscheidungsprotokoll.md](docs/architektur/entscheidungsprotokoll.md) – Architekturentscheidungen E1–E15 und offene technische Prüfungen
 
 ## Projektstruktur
 
