@@ -1,12 +1,11 @@
-# ENTWURF (AP0.1, ergänzt in AP1.1)
-# Festgelegt: xknx 3.20.0, pywebview 6.2.1 (in AP1.1 installiert und getestet).
-# Die übrigen Paketversionen sind noch offen; sie werden bei der Installation
-# geprüft und hier festgehalten.
+# Laufzeit-Abhängigkeiten (AP0.1, ergänzt in AP1.1 und AP1.4)
+# Alle Versionen festgelegt, installiert und getestet:
+#   pywebview 6.2.1 (AP1.1), paho-mqtt 2.2.0 und xknx 3.20.0 (AP1.4)
 # Python 3.14.4
 # Standardbibliothek, keine Installation nötig: sqlite3, asyncio, tkinter
 
 # MQTT-Client (Callback-API Version 2, wie in den Originaldateien)
-paho-mqtt>=2.0
+paho-mqtt==2.2.0
 
 # KNX/IP-Kommunikation (KNX Virtual), aus der KNX-MQTT-Bridge
 xknx==3.20.0

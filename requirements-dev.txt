@@ -1,10 +1,11 @@
-# ENTWURF (AP0.1) – noch nicht installiert, Versionen noch nicht fixiert.
-# Entwicklungswerkzeuge, zusätzlich zu requirements.txt
+# Entwicklungswerkzeuge, zusätzlich zu requirements.txt (AP0.1, ergänzt in AP1.4)
+# Festgelegt und installiert: pyinstaller 6.22.3 (AP1.4).
+# pytest: noch nicht installiert, Version noch offen.
 
 -r requirements.txt
 
 # Tests
 pytest
 
-# Paketierung als EXE (Machbarkeitstest AP1)
-pyinstaller
+# Paketierung als EXE (Machbarkeitstest AP1.4)
+pyinstaller==6.22.3
