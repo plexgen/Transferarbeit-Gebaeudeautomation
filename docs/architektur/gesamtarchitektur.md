@@ -5,7 +5,7 @@ Projekt: KI-gestützte Erweiterung der Gebäudeautomation-Lernumgebung
 | | |
 |---|---|
 | **Stand** | 20.11.2026 |
-| **Status** | verbindlich auf Basis der Entscheidungen E1–E16 (inkl. Präzisierung E7.1) |
+| **Status** | verbindlich auf Basis der Entscheidungen E1–E19 (inkl. Präzisierung E7.1) |
 | **Entscheidungen** | [entscheidungsprotokoll.md](entscheidungsprotokoll.md) |
 
 Verweise wie (E7) beziehen sich auf das Entscheidungsprotokoll, (P4) auf dessen offene
@@ -160,7 +160,7 @@ die bestehenden Simulator-Topics.
 | Bridge-Zuordnungen | `<basis>/team<n>/<relatives Topic>/set` bzw. `/status` |
 | Relative Mapping-Topics | nicht leer; kein `/` am Anfang/Ende; keine leeren Segmente; keine Leerzeichen am Segmentrand; keine `+`, `#`, Nullzeichen, kein `$` am Anfang; kein Teamsegment; nicht auf `/set` oder `/status` endend |
 | Reservierte erste Segmente | `hallenbad` (Simulator), `simulator` und `bridge` (Online-Status) – in Mappings nicht erlaubt |
-| Simulator-Topics | unverändert wie im Original; die Listen in `common.topics` werden in den Tests mit `original/` abgeglichen |
+| Simulator-Topics | unverändert wie im Original; die Listen in `common.topics` werden in den Tests mit `original/` abgeglichen; Messwerte und `status/*` **nicht retained**, nur der Online-Status retained (E17) |
 | Zerlegen empfangener Topics | `topics.zerlege()` liefert Team und Art: `simulator`, `online`, `bridge_set`, `bridge_status`, `sonstiges` |
 
 ### 3.3 Client-IDs
@@ -285,6 +285,20 @@ dabei nicht sauber geschlossen.
 
 Die Simulationslogik selbst wird dafür nicht verändert. Das Verhalten unter Windows wird in AP4
 geprüft (P4).
+
+**Stand nach AP4:** umgesetzt in `src/simulator/hallenbad.py` und **nachgewiesen (P4)**, inklusive
+Absturz der übergeordneten Anwendung (Ende von stdin) und Last Will beim harten Abbruch.
+Ressourcenbedarf für 10 Simulatoren: rund 314 MB und ≈ 2 % eines CPU-Kerns (P8).
+
+**Erstverbindung (E18):** Schlägt die erste Verbindung fehl, endet der Simulator mit Exit-Code 2.
+Die Dozenten-Anwendung meldet das und darf begrenzt automatisch neu starten (keine endlose
+Schleife; Anzahl und Abstände in AP5).
+
+**Hinweise für die Prozessverwaltung (AP5, aus AP4):**
+- Das `Popen`-Objekt muss bis zum Stopp gehalten werden; sonst schliesst Python die stdin-Pipe
+  und der Simulator beendet sich.
+- Beim Start über `Scripts\python.exe` der virtuellen Umgebung ist `Popen.pid` die PID des
+  Startprogramms, nicht des Interpreters (in der EXE entfällt das Startprogramm).
 
 ### 5.4 Konfigurationsänderungen
 
@@ -431,4 +445,5 @@ neue Mapping-Datei laden
 ## 9. Offene technische Prüfungen
 
 Siehe [entscheidungsprotokoll.md – Offene technische Prüfungen](entscheidungsprotokoll.md#offene-technische-prüfungen)
-(P1–P4, P6–P8, P10; P5 ist durch E15 entschieden, P9 in AP3 nachgewiesen).
+(offen bzw. teilweise offen: P1–P3, P6, P7, P10; P5 durch E15 und P11 durch E16 entschieden;
+P9 in AP3, P4 und P8 in AP4 nachgewiesen).

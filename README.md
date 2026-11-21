@@ -18,8 +18,9 @@ wird vor der Umsetzung vorgeschlagen und erst nach Freigabe ausgeführt.
 | AP1.1 | Machbarkeitstest pywebview (HTML/JS ↔ Python) | technisch erfolgreich |
 | AP1.2 | Machbarkeitstest SQLite | abgeschlossen |
 | AP1.3 | Machbarkeitstest JavaScript → Python → SQLite über pywebview | abgeschlossen |
-| AP2 | Architekturvorschlag | geprüft, Entscheidungen E1–E16 getroffen |
+| AP2 | Architekturvorschlag | geprüft, Entscheidungen E1–E19 getroffen |
 | AP2.1 | Architekturentscheidungen dokumentieren, Zeitplan | ausgeführt, Freigabe ausstehend |
+| AP4 | Hallenbad-Simulator für bis zu zehn Teams erweitern | abgeschlossen |
 
 Die Projektanforderungen folgen schrittweise.
 
@@ -73,7 +74,7 @@ Protokoll: [docs/arbeitspakete/AP1.3_pywebview_sqlite.md](docs/arbeitspakete/AP1
 Die verbindliche Architektur ist dokumentiert in:
 
 - [docs/architektur/gesamtarchitektur.md](docs/architektur/gesamtarchitektur.md) – Komponenten, Kommunikation, MQTT-Topics, Prozesse, Datenhaltung, Mapping-Verwaltung, Sicherheitsgrenzen
-- [docs/architektur/entscheidungsprotokoll.md](docs/architektur/entscheidungsprotokoll.md) – Architekturentscheidungen E1–E16 und offene technische Prüfungen
+- [docs/architektur/entscheidungsprotokoll.md](docs/architektur/entscheidungsprotokoll.md) – Architekturentscheidungen E1–E19 und offene technische Prüfungen
 
 ## Projektstruktur
 

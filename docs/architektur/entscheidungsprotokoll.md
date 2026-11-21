@@ -5,7 +5,7 @@ Projekt: KI-gestützte Erweiterung der Gebäudeautomation-Lernumgebung
 | | |
 |---|---|
 | **Stand** | 20.11.2026 |
-| **Status** | Entscheidungen E1–E16 vom Auftraggeber bestätigt und verbindlich (E7 präzisiert, E14 angepasst, E15 und E16 neu – siehe «Änderungsverlauf»); technische Festlegungen T1–T8 aus AP3 umgesetzt |
+| **Status** | Entscheidungen E1–E19 vom Auftraggeber bestätigt und verbindlich (E7 präzisiert, E14 angepasst, E15–E19 neu – siehe «Änderungsverlauf»); technische Festlegungen T1–T8 aus AP3 umgesetzt |
 | **Erarbeitet in** | AP2 (Architekturvorschlag), dokumentiert in AP2.1 |
 | **Zugehörig** | [gesamtarchitektur.md](gesamtarchitektur.md) |
 
@@ -28,6 +28,9 @@ Projekt: KI-gestützte Erweiterung der Gebäudeautomation-Lernumgebung
 | E13 | Unterstützt werden die bestehenden sechs DPT: `1.001`, `1.007`, `1.008`, `3.007`, `5.001`, `5.003`. | verbindlich |
 | E14 | Das Gesamtzeitbudget beträgt 15 Arbeitstage. Bisher sind 0,25 Arbeitstage verbraucht, 14,75 Arbeitstage sind verfügbar. | verbindlich, **angepasst** (vorher: 10 Arbeitstage) |
 | E15 | Die letzte gültige Mapping-Konfiguration ist neustartfest: Sie wird nach vollständiger Validierung atomar dauerhaft gespeichert und beim Neustart wieder geladen. | verbindlich, **neu** (klärt P5) |
+| E17 | Simulator-Retained: Bestehende Simulator-Topics bleiben unverändert; Messwerte und bestehende `status/`-Topics werden nicht zusätzlich retained. Nur der neue Online-Status `…/team<n>/simulator/status` wird retained mit QoS 1 publiziert; der Last Will meldet retained `offline`. | verbindlich, **neu** (AP4) |
+| E18 | Fehlgeschlagene Erstverbindung des Simulators: Exit-Code 2 bleibt. Die Dozenten-Anwendung erkennt und meldet den Fehler und erhält begrenzte automatische Neustartversuche (keine endlose Schleife); Anzahl und Zeitabstände werden in AP5 festgelegt. | verbindlich, **neu** (AP4) |
+| E19 | Simulator-Startwerte: Standardwerte identisch mit dem Original; keine unbegründeten fachlichen Grenzwerte für `temp_aussen`, `wind`, `betriebsstunden`; technische Validierung gegen falsche Datentypen, NaN und Inf zulässig. | verbindlich, **neu** (AP4) |
 | E16 | Wertübersetzungen sind richtungsabhängig: Bei MQTT → KNX dürfen mehrere MQTT-Werte auf denselben KNX-Wert abgebildet werden; bei KNX → MQTT und bidirektional muss die Übersetzung eindeutig umkehrbar sein. Die Übersetzungen der Original-Bridge (`STEP_UP`, `STEP_DOWN`) müssen weiterhin funktionieren. | verbindlich, **neu** (klärt P11) |
 
 ## Änderungsverlauf
@@ -41,6 +44,8 @@ Projekt: KI-gestützte Erweiterung der Gebäudeautomation-Lernumgebung
 | 20.11.2026 | T1–T8 | **technische Festlegungen aus AP3** (siehe unten); E1–E15 bleiben unverändert |
 | 20.11.2026 | P1–P11 | Stand der Prüfungen nach AP1.4 und AP3 nachgeführt; P10 und P11 neu |
 | 20.11.2026 | E16 | **neu**: richtungsabhängige Wertübersetzung; P11 damit entschieden und in AP3 umgesetzt (`mapping`, `dpt`) |
+| 21.11.2026 | E17–E19 | **neu** (Abschluss AP4): Retained beim Simulator, Erstverbindung/Neustartversuche, Startwerte |
+| 21.11.2026 | P4, P8 | **nachgewiesen** durch AP4 |
 
 ## Technische Festlegungen aus AP3
 
@@ -300,6 +305,45 @@ für Statusmeldungen (KNX → MQTT) wäre nicht bestimmbar, welcher MQTT-Wert ge
 - Wird die Richtung einer Zuordnung später geändert, wird sie erneut geprüft; eine mehrdeutige
   Übersetzung ist dann nur noch bei `mqtt_zu_knx` zulässig.
 
+### E17 – Retained-Meldungen des Simulators (neu, 21.11.2026)
+
+**Entscheidung:**
+- Bestehende Simulator-Topics bleiben unverändert.
+- Messwerte und bestehende `status/`-Topics werden **nicht** zusätzlich retained (wie im Original).
+- Nur der neue Online-Status `…/team<n>/simulator/status` wird **retained mit QoS 1** publiziert.
+- Der Last Will meldet retained `offline`.
+
+**Auswirkungen:** Ein neu verbundener Beobachter (z. B. die Dozenten-Anwendung) erhält sofort den
+Online-Status jedes Simulators, Messwerte aber erst mit dem nächsten Simulationsschritt
+(Standardintervall 5 s). Umgesetzt in AP4 (`src/simulator/hallenbad.py`, T1).
+
+### E18 – Fehlgeschlagene Erstverbindung des Simulators (neu, 21.11.2026)
+
+**Entscheidung:**
+- Schlägt die erste Verbindung zum Broker fehl, endet der Simulator mit **Exit-Code 2** (wie in AP4 umgesetzt).
+- Die Dozenten-Anwendung erkennt und meldet diesen Fehler (AP5).
+- AP5 erhält die Möglichkeit zu **begrenzten** automatischen Neustartversuchen; **keine endlose Neustartschleife**.
+- Anzahl und Zeitabstände der Neustartversuche werden in AP5 festgelegt.
+
+**Auswirkungen:** Im laufenden Betrieb verbindet sich der Simulator nach einem Verbindungsabbruch
+selbst neu (Paho); E18 betrifft nur die erste Verbindung nach dem Start.
+
+### E19 – Startwerte des Simulators (neu, 21.11.2026)
+
+**Entscheidung:**
+- Die Standardwerte bleiben identisch mit dem Original.
+- Keine unbegründeten fachlichen Grenzwerte für `temp_aussen`, `wind` und `betriebsstunden`.
+- Technische Validierung gegen falsche Datentypen, NaN und Inf ist zulässig.
+
+**Umsetzung (AP4):**
+
+| Startwert | Prüfung | Begründung |
+|---|---|---|
+| `temp_wasser` 22–32, `temp_luft` 15–35, `co2` 400–2500, `feuchte` 20–90, `ph` 6,5–8,0, `chlor` 0,1–2,0 | Bereich | identisch mit der Begrenzung, die das Original in jedem Schritt anwendet |
+| `temp_aussen`, `wind`, `betriebsstunden` | kein Bereich | E19 (im Original nicht begrenzt; `wind` wird vom Original nach jedem Schritt auf ≥ 0 gesetzt) |
+| alle | Zahl (kein `bool`), endlich als Gleitkommazahl | technisch: NaN, Inf und zu grosse Ganzzahlen würden die Berechnung stören (Überlauf) |
+| `co2`, `betriebsstunden` | ganze Zahl | Datentyp wie im Original |
+
 ## Offene technische Prüfungen
 
 Technische Prüfungen mit ihrem aktuellen Stand. Sie sind **keine Entscheidungen**; offene Teile
@@ -310,11 +354,11 @@ werden in den genannten Arbeitspaketen geprüft. Die Nummern gelten auch in der 
 | P1 | Installation und Grundfunktion von `paho-mqtt` und `xknx==3.20.0` unter Python 3.14.4 | **nachgewiesen** in AP1.4 (paho-mqtt 2.2.0, xknx 3.20.0); **offen:** Verbindung zu KNX Virtual (K4) | Team-PC / AP7 |
 | P2 | EXE-Paketierung (PyInstaller, onedir): Dozenten-Anwendung mit pywebview/pythonnet/WebView2; Bridge mit Tkinter und xknx | **grundsätzlich nachgewiesen** in AP1.4 (Testprogramme); **offen:** eigentliche Anwendungen, andere PCs | AP10 |
 | P3 | Start der Simulator-Prozesse aus der EXE heraus (in einer EXE ist `sys.executable` die EXE selbst) | **nachgewiesen** in AP1.4 mit Testprogramm | AP10 |
-| P4 | Kontrolliertes Beenden des Simulators über stdin unter Windows inkl. sauberem MQTT-Disconnect; erzwungenes Beenden als Rückfall | **teilweise:** Mechanismus mit Testprogramm nachgewiesen (AP1.4); **offen:** mit dem Simulator | AP4 |
+| P4 | Kontrolliertes Beenden des Simulators über stdin unter Windows inkl. sauberem MQTT-Disconnect; erzwungenes Beenden als Rückfall | **nachgewiesen** durch AP4: `stop` und Ende von stdin → `offline`, Trennen, Exit-Code 0; Absturz der Eltern-Anwendung → Simulator beendet sich selbst; harter Abbruch → Last Will `offline` (echter Broker) | – |
 | P5 | ~~Ob die «letzte gültige Konfiguration» der Bridge nur während der Laufzeit gilt oder auch einen Neustart überdauern soll~~ | **entschieden durch E15** (neustartfest) | – |
 | P6 | Umwandlung der sechs DPT bei allgemeinen Zuordnungen über xknx (insbesondere `3.007` und `5.003`) | **teilweise:** lokale Umwandlung und Rundung in AP3 nachgewiesen (T4); **offen:** Telegramme an KNX | AP7 |
 | P7 | Erkennung von Überschneidungen zwischen allgemeinen Zuordnungen und den eingebauten Bridge-Funktionen | **umgesetzt** als Validierung in AP3 (T5); **offen:** Verhalten in der laufenden Bridge | AP7 |
-| P8 | Speicher- und CPU-Bedarf von 10 gleichzeitigen Simulator-Prozessen | offen | AP4 / AP9 |
+| P8 | Speicher- und CPU-Bedarf von 10 gleichzeitigen Simulator-Prozessen | **nachgewiesen** durch AP4 (Einzelmessung, 10 Prozesse, Intervall 5 s, MQTT nachgebildet): je Interpreter 31,1–31,6 MB, zusammen 314 MB, zusätzlich je 4,1 MB für das venv-Startprogramm; CPU 0,39 s in 20 s (≈ 2 % eines Kerns); Stopp aller 10 mit Exit-Code 0. Bestätigung mit echtem Broker im Gesamttest | AP9 (Bestätigung) |
 | P9 | Atomares Speichern der aktiven Mapping-Konfiguration unter Windows (E15): bisherige gültige Datei bleibt bei Abbruch während des Speicherns intakt; Laden nach Neustart | **nachgewiesen** in AP3 (inkl. echtem Prozessabbruch) | – |
 | P10 | **Neu:** Client-IDs bis 26 Zeichen (T3); MQTT 3.1.1 garantiert nur 23 Zeichen. Standardkonforme, eindeutige Client-ID bei der Bridge-Integration prüfen | offen | AP7 |
 | P11 | Auf der Schritt-GA sendet `STOP` der Original-Bridge dasselbe Bit wie `STEP_DOWN` (xknx Cover). Eine eindeutige Übersetzung für DPT 1.007 kann deshalb nur `STEP_UP`/`STEP_DOWN` abbilden, nicht zusätzlich `STOP` | **entschieden durch E16** und in AP3 umgesetzt: `STOP` zusätzlich zulässig bei MQTT → KNX; bei KNX → MQTT und bidirektional abgelehnt | – |
