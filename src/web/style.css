@@ -1,0 +1,241 @@
+/* Dozenten-Anwendung – Grundlayout (AP6, Etappe 5a) */
+
+:root {
+  --text: #1a1a1a;
+  --hintergrund: #ffffff;
+  --flaeche: #f2f4f7;
+  --rand: #c5cbd3;
+  --akzent: #0b5394;
+  --ok: #1e6b2e;
+  --fehler: #a4161a;
+  --hinweis: #4a4a4a;
+  --warnung: #8a5a00;
+}
+
+* { box-sizing: border-box; }
+
+html, body { height: 100%; margin: 0; }
+
+body {
+  display: grid;
+  grid-template-columns: minmax(440px, 36%) 1fr;
+  grid-template-rows: auto 1fr auto;
+  grid-template-areas: "kopf kopf" "seite haupt" "meldungen meldungen";
+  font-family: "Segoe UI", Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.4;
+  color: var(--text);
+  background: var(--hintergrund);
+}
+
+.kopf {
+  grid-area: kopf;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 0.6rem 1rem;
+  border-bottom: 2px solid var(--akzent);
+}
+
+.kopf h1 { font-size: 1.3rem; margin: 0; }
+.kopf nav { flex: 1; }
+.reiter { padding: 0.3rem 0.8rem; border-bottom: 3px solid transparent; font-weight: 600; }
+.reiter.aktiv { border-bottom-color: var(--akzent); color: var(--akzent); }
+
+.seite {
+  grid-area: seite;
+  overflow-y: auto;
+  padding: 0.5rem 1rem;
+  background: var(--flaeche);
+  border-right: 1px solid var(--rand);
+}
+
+.seite h2 { font-size: 1.05rem; margin: 0.8rem 0 0.4rem; }
+
+.liste { list-style: none; margin: 0; padding: 0; }
+.liste li { border-bottom: 1px solid var(--rand); }
+.liste li.leer { padding: 0.35rem 0.4rem; }
+
+/* Vorlagen als Schaltflächen (5b-1); überschreibt die allgemeine Schaltflächen-Optik */
+.vorlage-knopf {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 0.5rem;
+  width: 100%;
+  padding: 0.35rem 0.4rem;
+  border: 0;
+  border-left: 4px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+}
+.vorlage-knopf:hover:not(:disabled) { background: #e3e8ef; }
+.vorlage-knopf[aria-pressed="true"] { background: #dbe7f3; border-left-color: var(--akzent); }
+.vorlage-knopf:disabled { background: transparent; color: var(--text); border-color: transparent; cursor: wait; }
+.vorlage-knopf[aria-pressed="true"]:disabled { background: #dbe7f3; border-left-color: var(--akzent); }
+.vorlage-knopf .name { font-weight: 600; overflow-wrap: anywhere; }
+.vorlage-knopf .version { text-align: right; }
+.vorlage-knopf .anzahl, .vorlage-knopf .teams-anzahl { font-size: 0.9rem; color: var(--hinweis); }
+.leer { color: var(--hinweis); font-style: italic; }
+
+/* Teams als Schaltfläche in der Teamzelle (5c-1); gleiche Optik wie die Vorlagen-Schaltflächen */
+.team-knopf {
+  display: block;
+  width: 100%;
+  padding: 0.1rem 0.2rem;
+  border: 0;
+  border-left: 4px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+}
+.team-knopf:hover:not(:disabled) { background: #e3e8ef; }
+.team-knopf:disabled { background: transparent; color: var(--text); border-color: transparent; cursor: wait; }
+.team-knopf[aria-pressed="true"], .team-knopf[aria-pressed="true"]:disabled { border-left-color: var(--akzent); }
+.teams tr.gewaehlt td { background: #dbe7f3; }
+
+.teams { width: 100%; border-collapse: collapse; font-size: 0.95rem; table-layout: fixed; }
+.teams th, .teams td { text-align: left; padding: 0.3rem 0.3rem; border-bottom: 1px solid var(--rand); vertical-align: top; }
+.teams th { font-weight: 600; }
+.teams th:nth-child(1) { width: 5.5rem; }
+.teams th:nth-child(2) { width: 38%; }
+.teamnummer { display: block; font-weight: 600; white-space: nowrap; }
+.teamname, .mapping .version { display: block; font-size: 0.85rem; color: var(--hinweis); overflow-wrap: anywhere; }
+.mapping .name { display: block; overflow-wrap: anywhere; }
+
+/* Statusspalte: Zelle bleibt eine Tabellenzelle (kein display:flex auf td, 5b-1);
+   hängender Einzug, damit umbrechender Text unter dem Text und nicht unter dem Symbol steht. */
+.teams td.status { padding-left: calc(0.3rem + 1.3em); text-indent: -1.3em; }
+.status .symbol { display: inline-block; width: 1.3em; text-indent: 0; font-weight: 700; }
+.status .text { overflow-wrap: anywhere; }
+.status-entspricht_vorlage .symbol { color: var(--ok); }
+.status-eigene_aenderungen .symbol { color: var(--akzent); }
+.status-neue_version .symbol, .status-neue_version_inhalt_gleich .symbol { color: var(--warnung); }
+.status-ohne_vorlage .symbol, .status-kein_mapping .symbol { color: var(--hinweis); }
+
+.haupt { grid-area: haupt; overflow-y: auto; padding: 1rem 1.5rem; }
+.platzhalter { color: var(--hinweis); }
+
+/* Vorlagendetails (5b-1, nur lesend) */
+.vorlage-titel { font-size: 1.25rem; margin: 0 0 0.6rem; overflow-wrap: anywhere; }
+.angaben { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 1rem; margin: 0 0 1rem; }
+.angaben dt { font-weight: 600; }
+.angaben dd { margin: 0; overflow-wrap: anywhere; }
+.angaben .beschreibung { white-space: pre-wrap; }
+.haupt h3 { font-size: 1.05rem; margin: 1rem 0 0.4rem; }
+.tabelle-huelle { overflow-x: auto; }
+.zuordnungen { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+.zuordnungen th, .zuordnungen td { text-align: left; padding: 0.3rem 0.4rem; border-bottom: 1px solid var(--rand); vertical-align: top; }
+.zuordnungen th { font-weight: 600; background: var(--flaeche); }
+.zuordnungen td { overflow-wrap: anywhere; }
+.zuordnungen .nr { color: var(--hinweis); }
+.zuordnungen .paar { display: block; }
+.zuordnungen .inaktiv { color: var(--hinweis); }
+
+.meldungen {
+  grid-area: meldungen;
+  padding: 0.5rem 1rem;
+  border-top: 2px solid var(--rand);
+  min-height: 3rem;
+}
+.meldungen p { margin: 0; }
+.meldungen ul { margin: 0.3rem 0 0; padding-left: 1.4rem; }
+.meldungen.ok { border-top-color: var(--ok); }
+.meldungen.ok p { color: var(--ok); }
+.meldungen.fehler { border-top-color: var(--fehler); }
+.meldungen.fehler p, .meldungen.fehler li { color: var(--fehler); }
+
+button {
+  font: inherit;
+  padding: 0.35rem 0.9rem;
+  border: 1px solid var(--akzent);
+  border-radius: 3px;
+  background: var(--akzent);
+  color: #ffffff;
+  cursor: pointer;
+}
+button:disabled { background: var(--flaeche); color: var(--hinweis); border-color: var(--rand); cursor: not-allowed; }
+button:focus-visible { outline: 3px solid #f1c232; outline-offset: 2px; }
+
+.noscript { padding: 1rem; color: var(--fehler); }
+
+/* Vorlagen-Editor (5b-2) */
+.abschnitt-kopf { display: flex; align-items: center; justify-content: space-between; margin-top: 0.8rem; }
+.abschnitt-kopf h2 { margin: 0; }
+.editor-kopf { display: flex; align-items: baseline; gap: 1rem; }
+.geaendert-marker { color: var(--warnung); font-weight: 600; }
+.hinweis-text { color: var(--hinweis); font-size: 0.9rem; margin: 0.3rem 0; }
+.e8 { color: var(--warnung); }
+#editor-felder { border: 0; margin: 0; padding: 0; min-width: 0; }
+.formular { display: grid; grid-template-columns: max-content 1fr; gap: 0.4rem 1rem; align-items: start; max-width: 60rem; }
+.formular label { font-weight: 600; padding-top: 0.3rem; }
+input[type="text"], select, textarea {
+  font: inherit;
+  padding: 0.25rem 0.4rem;
+  border: 1px solid var(--rand);
+  border-radius: 3px;
+  background: #ffffff;
+  color: var(--text);
+  min-width: 0;
+  width: 100%;
+}
+input[readonly] { background: var(--flaeche); color: var(--hinweis); }
+textarea { resize: vertical; }
+input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid #f1c232; outline-offset: 1px; }
+.zaehler { font-size: 0.85rem; color: var(--hinweis); }
+.zaehler.zu-lang { color: var(--fehler); font-weight: 600; }
+.zuordnungen.editor td { vertical-align: middle; }
+/* Mindestbreiten, damit Auswahltexte («MQTT → KNX», «1.001») nicht abgeschnitten werden und alle Spalten
+   im maximierten Fenster Platz haben; bei schmalem Fenster rollt die Tabelle waagrecht (.tabelle-huelle). */
+.zuordnungen.editor [data-feld="bezeichnung"] { min-width: 7rem; }
+.zuordnungen.editor [data-feld="richtung"] { min-width: 8.5rem; }
+.zuordnungen.editor [data-feld="topic"] { min-width: 8rem; }
+.zuordnungen.editor [data-feld="gruppenadresse"] { min-width: 6rem; }
+.zuordnungen.editor [data-feld="dpt"] { min-width: 5.5rem; }
+.zuordnungen.editor .mitte { text-align: center; }
+.zuordnungen.editor tbody.eintrag.fehlerhaft > tr > td { background: #fbe9e9; }
+.zuordnungen.editor .uebersetzung-zeile td { background: var(--flaeche); }
+.uebersetzung-schalter { background: transparent; color: var(--akzent); border: 1px solid var(--rand); white-space: nowrap; }
+.paare { display: grid; gap: 0.3rem; margin: 0.3rem 0; }
+.paar { display: grid; grid-template-columns: minmax(8rem, 16rem) auto minmax(8rem, 16rem) auto; gap: 0.4rem; align-items: center; }
+.paar .pfeil { color: var(--hinweis); }
+.dpt-hinweis { font-size: 0.85rem; color: var(--hinweis); margin: 0.3rem 0 0; }
+input.doppelt { border: 2px solid var(--fehler); }
+button.klein { padding: 0.1rem 0.5rem; }
+.aktionen { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0.8rem 0 0.3rem; }
+button.neben-knopf { background: #ffffff; color: var(--akzent); }
+button.gefahr { background: var(--fehler); border-color: var(--fehler); }
+button.gefahr:disabled, button.neben-knopf:disabled, .uebersetzung-schalter:disabled {
+  background: var(--flaeche); color: var(--hinweis); border-color: var(--rand);
+}
+.konflikt { border: 2px solid var(--warnung); background: #fff6e0; padding: 0.5rem 0.8rem; margin: 0.5rem 0; }
+.konflikt p { margin: 0 0 0.4rem; }
+
+/* Kennzeichen Vorlage / Teamkopie (5c-1) */
+.kennzeichen { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.05em; padding: 0.1rem 0.5rem; border-radius: 3px;
+               white-space: nowrap; align-self: center; }
+.kennzeichen-vorlage { background: #dbe7f3; color: var(--akzent); border: 1px solid var(--akzent); }
+.kennzeichen-team { background: #fff6e0; color: var(--warnung); border: 1px solid var(--warnung); }
+.team-titel { font-size: 1.25rem; margin: 0 0 0.6rem; overflow-wrap: anywhere; }
+.angaben dd.status { padding-left: 1.3em; text-indent: -1.3em; }
+/* Gruppenadresse und DPT nicht umbrechen («1.00 / 1» wäre missverständlich) */
+#team-tabelle td:nth-child(5), #team-tabelle td:nth-child(6) { white-space: nowrap; overflow-wrap: normal; }
+
+/* Vergleich Teamkopie ↔ Vorlage (5c-1, nur lesend) */
+.vergleich { margin: 1rem 0; border: 1px solid var(--rand); border-radius: 3px; padding: 0.4rem 0.8rem; }
+.vergleich summary { font-weight: 600; cursor: pointer; overflow-wrap: anywhere; }
+.vergleich summary:focus-visible { outline: 3px solid #f1c232; outline-offset: 2px; }
+.vergleich-zusammenfassung { margin: 0.5rem 0; }
+.vergleich-tabelle .diff-symbol { font-weight: 700; width: 1.5rem; text-align: center; }
+.vergleich-tabelle .diff-geaendert .diff-symbol { color: var(--akzent); }
+.vergleich-tabelle .diff-nur_bisher .diff-symbol { color: var(--fehler); }
+.vergleich-tabelle .diff-nur_neu .diff-symbol { color: var(--ok); }
+
+/* Rückfrage-Dialog (HTML-<dialog>) */
+dialog { border: 2px solid var(--akzent); border-radius: 4px; padding: 1rem 1.2rem; max-width: 36rem; }
+dialog::backdrop { background: rgba(0, 0, 0, 0.35); }
+#dialog-text { font-weight: 600; margin: 0 0 0.4rem; overflow-wrap: anywhere; }
+.dialog-knoepfe { display: flex; justify-content: flex-end; gap: 0.6rem; margin-top: 0.8rem; }
+#dialog-abbrechen { background: #ffffff; color: var(--akzent); }

@@ -1,0 +1,980 @@
+"""
+GUI-Selbsttest der Dozenten-Anwendung (AP6; Grundlage für T22, wird in 5c bis 5e ergänzt).
+
+Start:  python tests/dozent/gui_selbsttest.py
+Öffnet ein echtes pywebview-Fenster (wie app.py: vorbereiten + fenster_erstellen) mit einer eigenen,
+temporären Datenbank und bedient die Oberfläche über evaluate_js. Bewusst kein test_*.py, damit
+«unittest discover» kein Fenster öffnet. Eine zweite, unabhängige MappingVerwaltung auf derselben
+Test-Datenbank prüft die Ergebnisse in Python und erzeugt «Fremdänderungen» für Versionskonflikte.
+
+Fälle:  G1  Vorlagen laden, auswählen, Details; leere Liste; Fehlerzustand          (5b-1, angepasst an 5b-2)
+        G2  Neue Vorlage                     G9  Löschen abbrechen / bestätigen
+        G3  Ungültiger Name                  G10 Verwendete Vorlage geschützt (GUI und API)
+        G4  Beschreibung 1000 / 1001         G11 Versionskonflikt beim Löschen
+        G5  Bearbeiten: ändern, hinzufügen, entfernen   G12 Fehlerhafte API-Antworten
+        G6  E16 und doppelte MQTT-Werte      G13 Doppelklickschutz
+        G7  Ungültig ersetzt nichts          G14 HTML-artige Werte nur als Text      (5b-1, angepasst)
+        G8  Versionskonflikt beim Speichern  G15 Rückfrage bei ungespeicherten Änderungen
+        G16 Trennlinien der Teamtabelle      G17 Schliessschutz (native Rückfrage: Abbrechen, dann OK)
+        5c-1 (Teamkopie nur lesen; alle sechs Status; keine schreibenden Aufrufe, Datenbank unverändert):
+        G18 Team ohne Kopie                  G21 Vergleich mit Unterschieden (≠ / − / +, Reihenfolge)
+        G19 Team mit Kopie (alle Angaben)    G22 HTML-artige Werte in Teamkopie und Teamname; Rückfrage
+        G20 Vergleich ohne Unterschiede          bei ungespeicherten Änderungen vor dem Wechsel zu einem Team
+
+Exit-Code: 0 = alle Fälle bestanden, 1 = mindestens ein Fall fehlgeschlagen, 2 = Abbruch.
+"""
+
+import sys
+
+sys.dont_write_bytecode = True          # keine __pycache__-Ordner im Projekt
+
+import ctypes  # noqa: E402
+import ctypes.wintypes as wt  # noqa: E402
+import json  # noqa: E402
+import os  # noqa: E402
+import re  # noqa: E402
+import tempfile  # noqa: E402
+import threading  # noqa: E402
+import time  # noqa: E402
+import traceback  # noqa: E402
+from pathlib import Path  # noqa: E402
+
+HIER = Path(__file__).resolve().parent
+SRC = HIER.parents[1] / "src"
+if str(SRC) not in sys.path:
+    sys.path.insert(0, str(SRC))
+
+import webview  # noqa: E402
+from dataclasses import replace  # noqa: E402
+from common import konfiguration as konf  # noqa: E402
+from common import mapping  # noqa: E402
+from dozent import app  # noqa: E402
+from dozent.mappings import MappingVerwaltung  # noqa: E402
+
+ZEITLIMIT = 300
+XSS_NAME = '<img src=x onerror="window.__xss=1">'
+XSS_BESCHREIBUNG = '<b>fett</b><script>window.__xss=2</script>\nzweite Zeile'
+XSS_TEAMNAME = '<img src=x onerror="window.__xss=3">'
+XSS_TEAMNAME_10 = '<b onmouseover="window.__xss=5">Team zehn</b>'
+XSS_TOPIC = '<script>window.__xss=4</script>'
+EDITOR_ZEILEN = "document.querySelectorAll('#ed-tabelle tbody.eintrag')"
+STATUS_SYMBOL = {"kein_mapping": "–", "ohne_vorlage": "○", "entspricht_vorlage": "●", "eigene_aenderungen": "✎",
+                 "neue_version_inhalt_gleich": "▲", "neue_version": "▲"}
+FELD_TEXT = {"bezeichnung": "Bezeichnung", "topic": "MQTT-Topic", "gruppenadresse": "Gruppenadresse", "dpt": "DPT",
+             "richtung": "Richtung", "uebersetzung": "Übersetzung", "aktiv": "Aktiv"}
+# Schreibende API-Methoden; in G18–G22 überwacht (5c-1 darf keine davon aufrufen)
+SCHREIBEND = ("vorlage_speichern", "vorlage_loeschen", "team_mapping_speichern", "team_mapping_loeschen",
+              "vorlage_zuweisen", "vorlage_uebernehmen", "auf_vorlage_zuruecksetzen", "import_uebernehmen")
+
+
+def feld_text(feld, wert):
+    """Erwartete Anzeige eines Feldwerts (wie feldText() in app.js)."""
+    if feld == "aktiv":
+        return "nein" if wert is False else "ja"
+    if feld == "richtung":
+        return mapping.RICHTUNG_TEXT.get(wert, str(wert))
+    if feld == "uebersetzung":
+        return ", ".join(f"{k} → {v}" for k, v in wert.items()) if wert else "keine"
+    return "–" if wert is None else str(wert)
+
+# ------------------------------------------------------------------ Win32 (Schliessen und native Rückfrage)
+
+user32 = ctypes.WinDLL("user32")
+_EnumProc = ctypes.WINFUNCTYPE(wt.BOOL, wt.HWND, wt.LPARAM)
+user32.EnumWindows.argtypes = [_EnumProc, wt.LPARAM]
+user32.EnumChildWindows.argtypes = [wt.HWND, _EnumProc, wt.LPARAM]
+user32.GetWindowThreadProcessId.argtypes = [wt.HWND, ctypes.POINTER(wt.DWORD)]
+user32.PostMessageW.argtypes = [wt.HWND, wt.UINT, wt.WPARAM, wt.LPARAM]
+WM_CLOSE, WM_COMMAND, IDOK, IDCANCEL = 0x0010, 0x0111, 1, 2
+
+
+def _klasse(h):
+    puffer = ctypes.create_unicode_buffer(256)
+    user32.GetClassNameW(h, puffer, 256)
+    return puffer.value
+
+
+def _text(h):
+    puffer = ctypes.create_unicode_buffer(1024)
+    user32.GetWindowTextW(h, puffer, 1024)
+    return puffer.value
+
+
+def _eigene_fenster():
+    liste = []
+
+    def cb(h, _):
+        pid = wt.DWORD()
+        user32.GetWindowThreadProcessId(h, ctypes.byref(pid))
+        if pid.value == os.getpid() and user32.IsWindowVisible(h):
+            liste.append(h)
+        return True
+    user32.EnumWindows(_EnumProc(cb), 0)
+    return liste
+
+
+def hauptfenster():
+    return next((h for h in _eigene_fenster() if _text(h) == app.TITEL and _klasse(h) != "#32770"), None)
+
+
+def rueckfrage_fenster():
+    """Native Rückfrage (MessageBox, Klasse #32770) mit allen Texten ihrer Steuerelemente."""
+    for h in _eigene_fenster():
+        if _klasse(h) == "#32770":
+            texte = []
+
+            def cb(k, _):
+                texte.append(_text(k))
+                return True
+            user32.EnumChildWindows(h, _EnumProc(cb), 0)
+            return h, texte
+    return None, []
+
+
+def schliessen_mit_antwort(ok, sekunden=15):
+    """WM_CLOSE an das Hauptfenster, auf die Rückfrage warten und mit OK oder Abbrechen beantworten."""
+    h = hauptfenster()
+    if not h:
+        raise AssertionError("Hauptfenster nicht gefunden")
+    user32.PostMessageW(h, WM_CLOSE, 0, 0)
+    ende = time.time() + sekunden
+    while time.time() < ende:
+        box, texte = rueckfrage_fenster()
+        if box:
+            user32.PostMessageW(box, WM_COMMAND, IDOK if ok else IDCANCEL, 0)
+            return texte
+        time.sleep(0.1)
+    raise AssertionError("keine Rückfrage beim Schliessen erschienen")
+
+
+# ------------------------------------------------------------------ Hilfen
+
+def zuordnung(nr, praefix="Licht", **extra):
+    z = {"bezeichnung": f"{praefix} {nr}", "topic": f"{praefix}/Raum{nr}", "gruppenadresse": f"1/0/{nr}",
+         "dpt": "1.001", "richtung": "mqtt_zu_knx", "uebersetzung": None, "aktiv": True}
+    z.update(extra)
+    return z
+
+
+class Selbsttest:
+    def __init__(self, fenster, verwaltung, api):
+        self.f = fenster
+        self.v = verwaltung                     # zweite, unabhängige Verwaltung auf derselben Test-Datenbank
+        self.api = api                          # API-Instanz des Fensters (für G12/G13 vorübergehend ersetzt)
+        self.ergebnisse = []
+        self.geschlossen = False
+
+    # --- Werkzeuge ---
+
+    def js(self, ausdruck):
+        return self.f.evaluate_js(ausdruck)
+
+    def warte(self, ausdruck, sekunden=30, text=""):
+        ende = time.time() + sekunden
+        while time.time() < ende:
+            try:
+                if self.js(ausdruck):
+                    return True
+            except Exception:
+                pass
+            time.sleep(0.1)
+        raise AssertionError(f"Zeitüberschreitung ({sekunden} s): {text or ausdruck}")
+
+    @staticmethod
+    def pruefe(bedingung, text):
+        if not bedingung:
+            raise AssertionError(text)
+
+    def antworten(self):
+        return int(self.js("document.body.dataset.antworten") or 0)
+
+    def ruhig(self):
+        self.warte("document.body.dataset.beschaeftigt === 'nein' && !document.getElementById('dialog').open",
+                   text="Oberfläche frei")
+
+    def aktion(self, element_js):
+        """Klickt ein Element und wartet, bis die Aktion beendet ist oder eine Rückfrage offen ist."""
+        self.js(f"({element_js}).click()")
+        self.warte("document.body.dataset.beschaeftigt === 'nein' || document.getElementById('dialog').open",
+                   text=f"Aktion {element_js}")
+
+    def dialog_offen(self):
+        return bool(self.js("document.getElementById('dialog').open"))
+
+    def dialog_antwort(self, ok):
+        self.pruefe(self.dialog_offen(), "keine Rückfrage offen")
+        text = self.js("document.getElementById('dialog-text').textContent")
+        self.js(f"document.getElementById('{'dialog-ok' if ok else 'dialog-abbrechen'}').click()")
+        self.ruhig()
+        return text
+
+    def knopf(self, id_):
+        return f"document.getElementById('{id_}')"
+
+    def vorlage_knopf(self, name):
+        return f"[...document.querySelectorAll('.vorlage-knopf')].find(b => b.dataset.name === {json.dumps(name)})"
+
+    def waehlen(self, name):
+        self.aktion(self.vorlage_knopf(name))
+        self.pruefe(not self.dialog_offen(), f"unerwartete Rückfrage beim Wählen von {name}")
+        self.pruefe(self.js("document.getElementById('hauptbereich').dataset.vorlage") == name, f"{name} nicht geladen")
+
+    def feld(self, zeile, feld):
+        return f"{EDITOR_ZEILEN}[{zeile}].querySelector('.haupt-zeile [data-feld=\"{feld}\"]')"
+
+    def setze(self, element_js, wert):
+        self.js(f"(() => {{ const e = {element_js}; e.value = {json.dumps(wert)}; "
+                f"e.dispatchEvent(new Event('input', {{bubbles: true}})); "
+                f"e.dispatchEvent(new Event('change', {{bubbles: true}})); }})()")
+
+    def zeile_fuellen(self, zeile, **werte):
+        for feld, wert in werte.items():
+            self.setze(self.feld(zeile, feld), wert)
+
+    def zeile_plus(self):
+        self.js("document.querySelector('[data-aktion=\"zeile-plus\"]').click()")
+
+    def paar_hinzufuegen(self, zeile, mqtt, knx):
+        self.js(f"(() => {{ const e = {EDITOR_ZEILEN}[{zeile}]; const u = e.querySelector('tr.uebersetzung-zeile'); "
+                f"if (u.hidden) e.querySelector('.uebersetzung-schalter').click(); "
+                f"[...u.querySelectorAll('button')].find(b => b.textContent === 'Paar +').click(); }})()")
+        paar = f"[...{EDITOR_ZEILEN}[{zeile}].querySelectorAll('.paar')].at(-1)"
+        self.setze(f"{paar}.querySelector('[data-feld=\"mqtt\"]')", mqtt)
+        self.setze(f"{paar}.querySelector('[data-feld=\"knx\"]')", knx)
+
+    def meldung(self):
+        return self.js("[document.getElementById('meldungen').className, document.getElementById('meldung-text').textContent, "
+                       "[...document.querySelectorAll('#meldung-liste li')].map(li => li.textContent)]")
+
+    def editor_zeilen(self):
+        return json.loads(self.js(f"JSON.stringify([...{EDITOR_ZEILEN}].map(e => Object.fromEntries("
+                                  "[...e.querySelectorAll('.haupt-zeile [data-feld]')].map(f => "
+                                  "[f.dataset.feld, f.type === 'checkbox' ? f.checked : f.value]))))"))
+
+    def angaben(self):
+        return json.loads(self.js("JSON.stringify(Object.fromEntries([...document.querySelectorAll('.angaben dt')]"
+                                  ".map(dt => [dt.textContent, dt.nextElementSibling.textContent])))"))
+
+    def db_tabellen(self):
+        with self.v.db.verbindung() as con:
+            return {t: [tuple(r) for r in con.execute(f"SELECT * FROM {t} ORDER BY id")]
+                    for t in ("mapping_vorlagen", "vorlage_eintraege", "team_mappings", "team_eintraege")}
+
+    def verwerfen(self):
+        """Editor verwerfen (mit Rückfrage, falls geändert)."""
+        self.aktion(self.knopf("btn-verwerfen"))
+        if self.dialog_offen():
+            self.dialog_antwort(True)
+
+    def fall(self, nr, name, funktion):
+        try:
+            self.ruhig()
+            info = funktion()
+            self.ergebnisse.append({"nr": nr, "name": name, "ok": True, "info": info})
+            print(f"[OK]     {nr} {name}: {info}", flush=True)
+        except Exception as e:
+            self.ergebnisse.append({"nr": nr, "name": name, "ok": False, "info": f"{type(e).__name__}: {e}"})
+            print(f"[FEHLER] {nr} {name}: {type(e).__name__}: {e}", flush=True)
+            traceback.print_exc()
+            try:                                     # Zustand für die folgenden Fälle bereinigen
+                if self.dialog_offen():
+                    self.dialog_antwort(True)
+                self.ruhig()
+            except Exception:
+                pass
+
+    # --- Testdaten (über die Mapping-Verwaltung) ---
+
+    def testdaten_anlegen(self):
+        v = self.v
+        v.vorlage_speichern({"name": "Licht EG", "zuordnungen": [
+            zuordnung(1, uebersetzung={"EIN": "ON", "AUS": "OFF"}, richtung="bidirektional"),
+            zuordnung(2, aktiv=False), zuordnung(3)]}, "Beleuchtung Erdgeschoss\nzweite Zeile", 0)
+        for team in (1, 3):
+            vorschau = v.zuweisen_vorschau("Licht EG", [team])
+            v.vorlage_zuweisen_team("Licht EG", {"team": team, "erwartete_version": 0, "ersetzen": False,
+                                                 "erwartete_vorlagenversion": vorschau["vorlagenversion"],
+                                                 "unterschiede_verwerfen": False})
+        v.vorlage_speichern({"name": "Licht EG", "zuordnungen": [
+            zuordnung(1, uebersetzung={"EIN": "ON", "AUS": "OFF"}, richtung="bidirektional"),
+            zuordnung(2, aktiv=False), zuordnung(3), zuordnung(4)]}, "Beleuchtung Erdgeschoss\nzweite Zeile", 1)
+        v.vorlage_speichern({"name": XSS_NAME, "zuordnungen": [
+            zuordnung(1, "X", bezeichnung="<i>kursiv</i>", topic="Raum/<u>x</u>",
+                      uebersetzung={"<b>EIN</b>": "ON"})]}, XSS_BESCHREIBUNG, 0)
+        v.vorlage_speichern({"name": "Wird gelöscht", "zuordnungen": []}, None, 0)
+        with v.db.transaktion() as con:            # Testdaten: Teamname mit HTML-artigem Inhalt
+            con.execute("UPDATE teams SET name = ? WHERE nummer = 6", (XSS_TEAMNAME,))
+
+    # ------------------------------------------------------------------ G1
+
+    def g1_leer(self):
+        self.warte("document.body.dataset.bereit === 'ja'", text="pywebviewready")
+        self.warte("Number(document.body.dataset.antworten) >= 3", text="erste Daten")
+        self.ruhig()
+        liste = self.js("[...document.querySelectorAll('#vorlagen li')].map(li => li.textContent)")
+        self.pruefe(liste == ["Noch keine Vorlagen vorhanden."], f"Vorlagenliste {liste}")
+        self.pruefe(self.js("document.getElementById('hauptbereich').dataset.zustand") == "leer", "Hauptbereich nicht «leer»")
+        self.pruefe(self.js("document.querySelectorAll('#teams tbody tr').length") == 10, "nicht 10 Teams")
+        return "leere Liste und Hauptbereich «Noch keine Vorlagen vorhanden.»; 10 Teams"
+
+    def g1_auswahl(self):
+        self.testdaten_anlegen()
+        self.aktion(self.knopf("btn-aktualisieren"))
+        namen = self.js("[...document.querySelectorAll('.vorlage-knopf')].map(b => b.dataset.name)")
+        self.pruefe(namen == [XSS_NAME, "Licht EG", "Wird gelöscht"], f"Liste {namen}")
+        self.pruefe(self.js("document.getElementById('hauptbereich').dataset.zustand") == "keine_auswahl",
+                    "ohne Auswahl kein Hinweis")
+        self.waehlen("Licht EG")
+        self.pruefe(self.js("document.querySelector('.vorlage-titel').textContent") == "Licht EG", "Titel")
+        a = self.angaben()
+        self.pruefe(a["Version"] == "v2", f"Version {a}")
+        self.pruefe(re.fullmatch(r"\d{2}\.\d{2}\.\d{4}, \d{2}:\d{2}", a["Geändert"]), f"Datum {a['Geändert']!r}")
+        self.pruefe(a["Zuordnungen"] == "4 Zuordnungen" and a["Verwendet von"] == "Teams 1, 3", f"Angaben {a}")
+        self.pruefe(self.js("document.getElementById('ed-beschreibung').value") == "Beleuchtung Erdgeschoss\nzweite Zeile",
+                    "Beschreibung")
+        self.pruefe(self.js("document.getElementById('ed-name').readOnly") is True, "Name nicht schreibgeschützt")
+        zeilen = self.editor_zeilen()
+        erwartet = self.v.vorlage_laden("Licht EG")["zuordnungen"]
+        self.pruefe(len(zeilen) == len(erwartet) == 4, f"{len(zeilen)} Zeilen")
+        for z, e in zip(zeilen, erwartet):
+            self.pruefe({k: z[k] for k in ("bezeichnung", "topic", "gruppenadresse", "dpt", "richtung", "aktiv")}
+                        == {k: e[k] for k in ("bezeichnung", "topic", "gruppenadresse", "dpt", "richtung", "aktiv")},
+                        f"Zeile {z} ≠ {e}")
+        paare = self.js(f"[...{EDITOR_ZEILEN}[0].querySelectorAll('.paar')].map(p => "
+                        "[...p.querySelectorAll('input')].map(i => i.value).join('→'))")
+        self.pruefe(paare == ["EIN→ON", "AUS→OFF"], f"Übersetzung {paare}")
+        self.pruefe(self.js(f"{EDITOR_ZEILEN}[0].querySelector('.uebersetzung-schalter').textContent") == "▸ 2 Werte",
+                    "Übersetzungsschalter")
+        gewaehlt = self.js("[...document.querySelectorAll('.vorlage-knopf[aria-pressed=\"true\"]')].map(b => b.dataset.name)")
+        self.pruefe(gewaehlt == ["Licht EG"], f"Auswahl markiert {gewaehlt}")
+        self.waehlen("Wird gelöscht")
+        self.pruefe(self.js("document.getElementById('ed-leer').hidden") is False, "leere Vorlage ohne Hinweis")
+        self.v.vorlage_loeschen("Wird gelöscht", 1)                # Fehlerzustand: inzwischen gelöscht
+        self.waehlen("Licht EG")
+        self.aktion(self.vorlage_knopf("Wird gelöscht"))
+        zustand = self.js("[document.getElementById('hauptbereich').dataset.zustand, "
+                          "document.getElementById('meldungen').className, document.getElementById('meldung-text').textContent]")
+        self.pruefe(zustand[0] == "fehler" and "fehler" in zustand[1] and "existiert nicht" in zustand[2], f"Fehler {zustand}")
+        self.aktion(self.knopf("btn-aktualisieren"))
+        namen = self.js("[...document.querySelectorAll('.vorlage-knopf')].map(b => b.dataset.name)")
+        self.pruefe(namen == [XSS_NAME, "Licht EG"] and
+                    self.js("document.getElementById('hauptbereich').dataset.zustand") == "keine_auswahl",
+                    f"nach Aktualisieren {namen}")
+        return "Liste, Details im Editor (Angaben, Beschreibung, 4 Zeilen, Übersetzung), leere Vorlage, Fehlerzustand"
+
+    # ------------------------------------------------------------------ G14
+
+    def g14_html_als_text(self):
+        titel = self.js("document.title")
+        self.waehlen(XSS_NAME)
+        time.sleep(0.5)                                  # Zeit für ein (unerwünschtes) onerror
+        self.pruefe(self.js("window.__xss === undefined"), "Skript aus Daten wurde ausgeführt")
+        self.pruefe(self.js("document.title") == titel, "Fenstertitel verändert")
+        elemente = self.js("document.querySelectorAll('img, b, i, u, script:not([src])').length")
+        self.pruefe(elemente == 0, f"{elemente} Elemente aus Daten erzeugt")
+        self.pruefe(self.js("document.querySelector('.vorlage-titel').textContent") == XSS_NAME, "Titel nicht als Text")
+        self.pruefe(self.js("document.getElementById('ed-name').value") == XSS_NAME, "Name nicht als Wert")
+        self.pruefe(self.js("document.getElementById('ed-beschreibung').value") == XSS_BESCHREIBUNG, "Beschreibung")
+        zeile = self.editor_zeilen()[0]
+        self.pruefe(zeile["bezeichnung"] == "<i>kursiv</i>" and zeile["topic"] == "Raum/<u>x</u>", f"Zuordnung {zeile}")
+        paar = self.js(f"{EDITOR_ZEILEN}[0].querySelector('.paar [data-feld=\"mqtt\"]').value")
+        self.pruefe(paar == "<b>EIN</b>", f"Übersetzung {paar!r}")
+        knopf = self.js(f"({self.vorlage_knopf(XSS_NAME)}).querySelector('.name').textContent")
+        self.pruefe(knopf == XSS_NAME, "Listeneintrag nicht als Text")
+        team6 = self.js("document.querySelector('#teams tr[data-team=\"6\"] .teamname').textContent")
+        self.pruefe(team6 == XSS_TEAMNAME, f"Teamname {team6!r}")
+        return "Titel, Name, Beschreibung, Bezeichnung, Topic, Übersetzung, Liste, Teamname als Text/Wert; 0 Elemente"
+
+    # ------------------------------------------------------------------ G2–G7
+
+    def g2_neu(self):
+        self.aktion(self.knopf("btn-neu"))
+        self.pruefe(self.js("document.getElementById('hauptbereich').dataset.zustand") == "neu", "Editor nicht «neu»")
+        self.pruefe(self.js("document.getElementById('ed-name').readOnly") is False, "Name schreibgeschützt")
+        self.setze("document.getElementById('ed-name')", "Neu A")
+        self.setze("document.getElementById('ed-beschreibung')", "Testvorlage")
+        self.zeile_plus()
+        self.zeile_plus()
+        self.zeile_fuellen(0, bezeichnung="A1", topic="Test/A1", gruppenadresse="2/0/1")
+        self.zeile_fuellen(1, bezeichnung="A2", topic="Test/A2", gruppenadresse="2/0/2", dpt="5.001",
+                           richtung="knx_zu_mqtt")
+        self.pruefe(self.js("document.body.dataset.geaendert") == "ja", "Änderungsmerker nicht gesetzt")
+        self.aktion(self.knopf("btn-speichern"))
+        v = self.v.vorlage_laden("Neu A")
+        self.pruefe(v["version"] == 1 and v["beschreibung"] == "Testvorlage", f"DB {v}")
+        self.pruefe([(z["bezeichnung"], z["gruppenadresse"], z["dpt"], z["richtung"]) for z in v["zuordnungen"]]
+                    == [("A1", "2/0/1", "1.001", "mqtt_zu_knx"), ("A2", "2/0/2", "5.001", "knx_zu_mqtt")], f"DB {v}")
+        m = self.meldung()
+        self.pruefe("ok" in m[0] and "gespeichert (Version 1)" in m[1], f"Meldung {m}")
+        self.pruefe(self.js("document.getElementById('hauptbereich').dataset.vorlage") == "Neu A", "nicht ausgewählt")
+        self.pruefe(self.js("document.body.dataset.geaendert") == "nein", "Merker nach Speichern")
+        self.pruefe("Neu A" in self.js("[...document.querySelectorAll('.vorlage-knopf')].map(b => b.dataset.name)"),
+                    "nicht in der Liste")
+        return "«Neu A» mit 2 Zuordnungen als Version 1 gespeichert, ausgewählt, Liste aktualisiert"
+
+    def g3_name_ungueltig(self):
+        vorher = self.db_tabellen()
+        ergebnisse = []
+        for name, erwartet in (("", "Name der Konfiguration fehlt"), ("licht eg", "Es gibt bereits die Vorlage «Licht EG»"),
+                               ("Licht EG", "existiert bereits")):
+            self.aktion(self.knopf("btn-neu"))
+            if self.dialog_offen():
+                self.dialog_antwort(True)
+            self.setze("document.getElementById('ed-name')", name)
+            self.aktion(self.knopf("btn-speichern"))
+            m = self.meldung()
+            self.pruefe("fehler" in m[0] and erwartet in m[1], f"Name {name!r}: {m}")
+            ergebnisse.append(m[1][:40])
+        self.pruefe(self.db_tabellen() == vorher, "Datenbank verändert")
+        self.verwerfen()
+        return f"leer / «licht eg» / «Licht EG» abgelehnt; Datenbank unverändert"
+
+    def g4_beschreibung(self):
+        self.waehlen("Neu A")
+        self.setze("document.getElementById('ed-beschreibung')", "x" * 1000)
+        z = self.js("[document.getElementById('ed-zaehler').textContent, document.getElementById('ed-zaehler').className]")
+        self.pruefe(z[0] == "1000 / 1000" and "zu-lang" not in z[1], f"Zähler {z}")
+        self.aktion(self.knopf("btn-speichern"))
+        v = self.v.vorlage_laden("Neu A")
+        self.pruefe(v["version"] == 2 and len(v["beschreibung"]) == 1000, f"1000 Zeichen: {v['version']}")
+        self.setze("document.getElementById('ed-beschreibung')", "y" * 1001)
+        self.pruefe(self.js("document.getElementById('ed-beschreibung').value.length") == 1001, "1001 Zeichen gekürzt")
+        z = self.js("[document.getElementById('ed-zaehler').textContent, document.getElementById('ed-zaehler').className]")
+        self.pruefe(z[0] == "1001 / 1000" and "zu-lang" in z[1], f"Zähler {z}")
+        self.aktion(self.knopf("btn-speichern"))
+        m = self.meldung()
+        self.pruefe("fehler" in m[0] and "Beschreibung ist zu lang (1001 Zeichen, höchstens 1000)" in m[1], f"Meldung {m}")
+        v = self.v.vorlage_laden("Neu A")
+        self.pruefe(v["version"] == 2 and v["beschreibung"] == "x" * 1000, "bestehende Vorlage verändert")
+        self.pruefe(self.js("document.getElementById('ed-beschreibung').value") == "y" * 1001, "Editorinhalt verloren")
+        self.verwerfen()
+        return "1000 gespeichert (v2); 1001 abgelehnt, Zähler rot, Text nicht gekürzt, Vorlage unverändert"
+
+    def g5_bearbeiten(self):
+        self.waehlen("Neu A")
+        self.zeile_fuellen(0, gruppenadresse="2/0/9")
+        self.js(f"{EDITOR_ZEILEN}[1].querySelector('.haupt-zeile td:last-child button').click()")   # Zeile 2 entfernen
+        self.zeile_plus()
+        self.zeile_fuellen(1, bezeichnung="B3", topic="Test/B3", gruppenadresse="2/0/3")
+        self.js(f"{EDITOR_ZEILEN}[1].querySelector('[data-feld=\"aktiv\"]').click()")          # inaktiv
+        self.aktion(self.knopf("btn-speichern"))
+        v = self.v.vorlage_laden("Neu A")
+        self.pruefe(v["version"] == 3, f"Version {v['version']}")
+        self.pruefe([(z["bezeichnung"], z["gruppenadresse"], z["aktiv"]) for z in v["zuordnungen"]]
+                    == [("A1", "2/0/9", True), ("B3", "2/0/3", False)], f"Inhalt {v['zuordnungen']}")
+        nummern = self.js(f"[...{EDITOR_ZEILEN}].map(e => e.querySelector('td.nr').textContent)")
+        self.pruefe(nummern == ["1", "2"], f"Nummern {nummern}")
+        return "Zeile geändert, entfernt, hinzugefügt (inaktiv) → Version 3 mit genau diesem Inhalt"
+
+    def g6_e16(self):
+        self.waehlen("Neu A")
+        self.zeile_fuellen(0, dpt="1.007", richtung="mqtt_zu_knx")
+        self.paar_hinzufuegen(0, "STEP_DOWN", "INCREASE")
+        self.paar_hinzufuegen(0, "STOP", "INCREASE")
+        self.aktion(self.knopf("btn-pruefen"))
+        m = self.meldung()
+        self.pruefe("ok" in m[0] and "Prüfung bestanden" in m[1], f"Prüfen MQTT→KNX {m}")
+        self.aktion(self.knopf("btn-speichern"))
+        v = self.v.vorlage_laden("Neu A")
+        self.pruefe(v["version"] == 4 and v["zuordnungen"][0]["uebersetzung"] == {"STEP_DOWN": "INCREASE", "STOP": "INCREASE"},
+                    f"E16 MQTT→KNX nicht gespeichert: {v['zuordnungen'][0]}")
+        self.zeile_fuellen(0, richtung="knx_zu_mqtt")
+        self.aktion(self.knopf("btn-pruefen"))
+        m = self.meldung()
+        self.pruefe("fehler" in m[0] and any("Rückrichtung" in t for t in m[2]), f"Prüfen KNX→MQTT {m}")
+        self.pruefe(self.js(f"{EDITOR_ZEILEN}[0].classList.contains('fehlerhaft')"), "Zeile 1 nicht markiert")
+        self.aktion(self.knopf("btn-speichern"))
+        m = self.meldung()
+        self.pruefe("fehler" in m[0], f"Speichern KNX→MQTT nicht abgelehnt {m}")
+        v = self.v.vorlage_laden("Neu A")
+        self.pruefe(v["version"] == 4 and v["zuordnungen"][0]["richtung"] == "mqtt_zu_knx", "gültige Vorlage verändert")
+        self.verwerfen()
+        # doppelte MQTT-Werte: strukturell erkannt, nichts gesendet
+        self.waehlen("Neu A")
+        self.paar_hinzufuegen(1, "EIN", "ON")
+        self.paar_hinzufuegen(1, "EIN", "OFF")
+        vorher = self.antworten()
+        self.aktion(self.knopf("btn-speichern"))
+        m = self.meldung()
+        self.pruefe("fehler" in m[0] and "Doppelte MQTT-Werte" in m[1] and self.antworten() == vorher,
+                    f"Doppelte Werte {m}, Antworten {vorher}→{self.antworten()}")
+        self.pruefe(self.js("document.querySelectorAll('#ed-tabelle input.doppelt').length") == 2, "nicht markiert")
+        self.verwerfen()
+        return "MQTT→KNX mit STEP_DOWN/STOP→INCREASE gültig und gespeichert; KNX→MQTT abgelehnt (markiert, DB v4); " \
+               "doppelte MQTT-Werte ohne API-Aufruf markiert"
+
+    def g7_ungueltig(self):
+        self.waehlen("Neu A")
+        vorher = self.db_tabellen()
+        self.zeile_fuellen(1, gruppenadresse="1/9/1")
+        self.aktion(self.knopf("btn-speichern"))
+        m = self.meldung()
+        self.pruefe("fehler" in m[0] and "Mittelgruppe" in m[1], f"Meldung {m}")
+        self.pruefe(self.js(f"{EDITOR_ZEILEN}[1].classList.contains('fehlerhaft')"), "Zeile 2 nicht markiert")
+        self.pruefe(self.db_tabellen() == vorher, "Datenbank verändert")
+        self.pruefe(self.editor_zeilen()[1]["gruppenadresse"] == "1/9/1", "Editorinhalt verloren")
+        self.verwerfen()
+        return "GA 1/9/1 abgelehnt, Zeile 2 markiert, Datenbank zeilengleich, Editorinhalt erhalten"
+
+    # ------------------------------------------------------------------ G8–G13
+
+    def g8_konflikt_speichern(self):
+        self.waehlen("Neu A")
+        self.setze("document.getElementById('ed-beschreibung')", "GUI-Änderung")
+        fremd = self.v.vorlage_laden("Neu A")
+        self.v.vorlage_speichern({"name": "Neu A", "zuordnungen": fremd["zuordnungen"]}, "Fremdänderung", fremd["version"])
+        self.aktion(self.knopf("btn-speichern"))
+        m = self.meldung()
+        self.pruefe("fehler" in m[0] and "inzwischen geändert" in m[1], f"Meldung {m}")
+        self.pruefe(self.js("document.getElementById('ed-konflikt').hidden") is False, "Konflikthinweis fehlt")
+        self.pruefe(self.js("document.getElementById('ed-beschreibung').value") == "GUI-Änderung", "Editorinhalt verloren")
+        v = self.v.vorlage_laden("Neu A")
+        self.pruefe(v["beschreibung"] == "Fremdänderung" and v["version"] == 5, "Fremdänderung überschrieben")
+        self.aktion("document.querySelector('[data-aktion=\"neu-laden\"]')")
+        self.dialog_antwort(False)                                   # Abbrechen: Editor unverändert
+        self.pruefe(self.js("document.getElementById('ed-beschreibung').value") == "GUI-Änderung", "nach Abbrechen verändert")
+        self.pruefe(self.js("document.getElementById('ed-konflikt').hidden") is False, "Konflikthinweis verschwunden")
+        self.aktion("document.querySelector('[data-aktion=\"neu-laden\"]')")
+        self.dialog_antwort(True)
+        self.pruefe(self.js("document.getElementById('ed-beschreibung').value") == "Fremdänderung", "nicht neu geladen")
+        self.pruefe(self.angaben()["Version"] == "v5" and self.js("document.body.dataset.geaendert") == "nein", "Zustand")
+        return "Konflikt gemeldet, Editor und Fremdänderung erhalten; Neu laden: Abbrechen behält, OK lädt v5"
+
+    def g9_loeschen(self):
+        self.v.vorlage_speichern({"name": "Temp", "zuordnungen": []}, None, 0)
+        self.aktion(self.knopf("btn-aktualisieren"))
+        self.waehlen("Temp")
+        self.aktion(self.knopf("btn-loeschen"))
+        text = self.dialog_antwort(False)
+        self.pruefe(text == "Vorlage «Temp» wirklich löschen?", f"Dialogtext {text!r}")
+        self.pruefe(any(v["name"] == "Temp" for v in self.v.vorlagen_liste()), "trotz Abbrechen gelöscht")
+        self.aktion(self.knopf("btn-loeschen"))
+        self.dialog_antwort(True)
+        self.pruefe(not any(v["name"] == "Temp" for v in self.v.vorlagen_liste()), "nicht gelöscht")
+        self.pruefe("Temp" not in self.js("[...document.querySelectorAll('.vorlage-knopf')].map(b => b.dataset.name)"),
+                    "noch in der Liste")
+        self.pruefe(self.js("document.getElementById('hauptbereich').dataset.zustand") == "keine_auswahl", "Auswahl")
+        return "Abbrechen behält «Temp»; Bestätigen löscht, Liste und Auswahl zurückgesetzt"
+
+    def g10_verwendet(self):
+        self.waehlen("Licht EG")
+        zustand = self.js("[document.getElementById('btn-loeschen').disabled, document.getElementById('btn-loeschen').dataset.gesperrt,"
+                          " document.getElementById('ed-loesch-hinweis').textContent]")
+        self.pruefe(zustand[0] is True and zustand[1] == "ja" and "Teams 1, 3" in zustand[2], f"Sperre {zustand}")
+        vorher = self.db_tabellen()
+        self.js("window.pywebview.api.vorlage_loeschen('Licht EG', 2).then(r => window.__erzwungen = r)")
+        self.warte("window.__erzwungen !== undefined", text="erzwungener Aufruf")
+        r = json.loads(self.js("JSON.stringify(window.__erzwungen)"))
+        self.pruefe(r["ok"] is False and r["daten"]["art"] == "datenbank" and "verwendet" in r["fehler"], f"API {r}")
+        self.pruefe(self.db_tabellen() == vorher, "Datenbank verändert")
+        return "Löschen gesperrt mit Hinweis «Teams 1, 3»; erzwungener API-Aufruf abgelehnt"
+
+    def g11_konflikt_loeschen(self):
+        self.v.vorlage_speichern({"name": "Temp2", "zuordnungen": []}, None, 0)
+        self.aktion(self.knopf("btn-aktualisieren"))
+        self.waehlen("Temp2")
+        self.v.vorlage_speichern({"name": "Temp2", "zuordnungen": []}, "fremd", 1)
+        self.aktion(self.knopf("btn-loeschen"))
+        self.dialog_antwort(True)
+        m = self.meldung()
+        self.pruefe("fehler" in m[0] and "inzwischen geändert" in m[1], f"Meldung {m}")
+        v = self.v.vorlage_laden("Temp2")
+        self.pruefe(v["version"] == 2, "Vorlage gelöscht oder verändert")
+        return "Versionskonflikt gemeldet, Vorlage (v2) bleibt erhalten"
+
+    def g12_fehlerhafte_antworten(self):
+        try:
+            self.api.vorlagen_liste = lambda *a: {"ok": True}                       # kein vollständiges E11
+            self.aktion(self.knopf("btn-aktualisieren"))
+            m1 = self.meldung()
+
+            def kaputt(*a):
+                raise RuntimeError("interner Fehler")
+            self.api.vorlagen_liste = kaputt                                        # abgelehnter Aufruf
+            self.aktion(self.knopf("btn-aktualisieren"))
+            m2 = self.meldung()
+        finally:
+            del self.api.vorlagen_liste
+        self.pruefe("fehler" in m1[0] and m1[1] == "Ungültige Antwort von Python.", f"Format {m1}")
+        self.pruefe("fehler" in m2[0] and m2[1] == "Die Verbindung zu Python ist fehlgeschlagen.", f"Verbindung {m2}")
+        self.pruefe("interner Fehler" not in json.dumps(m2), "interner Text angezeigt")
+        self.aktion(self.knopf("btn-aktualisieren"))
+        m3 = self.meldung()
+        self.pruefe("ok" in m3[0], f"danach nicht bedienbar {m3}")
+        return "ungültiges Format und abgelehnter Aufruf mit festen Meldungen; danach wieder bedienbar"
+
+    def g13_doppelklick(self):
+        self.waehlen("Neu A")
+        version = self.v.vorlage_laden("Neu A")["version"]
+        self.setze("document.getElementById('ed-beschreibung')", "Doppelklick")
+        original = self.api.vorlage_speichern
+        aufrufe = []
+
+        def gezaehlt(*a):
+            aufrufe.append(1)
+            time.sleep(0.6)
+            return original(*a)
+        self.api.vorlage_speichern = gezaehlt
+        try:
+            self.js("for (let i = 0; i < 10; i++) document.getElementById('btn-speichern').click()")
+            self.ruhig()
+        finally:
+            del self.api.vorlage_speichern
+        self.pruefe(len(aufrufe) == 1, f"{len(aufrufe)} Aufrufe")
+        self.pruefe(self.v.vorlage_laden("Neu A")["version"] == version + 1, "nicht genau einmal gespeichert")
+        return "10 Klicks → genau 1 Aufruf von vorlage_speichern, Version +1"
+
+    # ------------------------------------------------------------------ G15–G17
+
+    def g15_ungespeichert(self):
+        self.waehlen("Neu A")
+        self.zeile_fuellen(0, gruppenadresse="3/3/3")
+        self.pruefe(self.js("document.body.dataset.geaendert") == "ja" and
+                    self.js("document.getElementById('ed-geaendert').hidden") is False, "Merker «● geändert» fehlt")
+        for ausloeser in (self.vorlage_knopf("Licht EG"), self.knopf("btn-neu"), self.knopf("btn-aktualisieren"),
+                          self.knopf("btn-verwerfen")):
+            self.aktion(ausloeser)
+            text = self.dialog_antwort(False)
+            self.pruefe(text == "Ungespeicherte Änderungen verwerfen?", f"Dialogtext {text!r}")
+            self.pruefe(self.js("document.getElementById('hauptbereich').dataset.vorlage") == "Neu A", "Editor gewechselt")
+            self.pruefe(self.editor_zeilen()[0]["gruppenadresse"] == "3/3/3", "Änderung verloren")
+        self.aktion(self.vorlage_knopf("Licht EG"))
+        self.dialog_antwort(True)
+        self.pruefe(self.js("document.getElementById('hauptbereich').dataset.vorlage") == "Licht EG", "nicht gewechselt")
+        self.pruefe(self.js("document.body.dataset.geaendert") == "nein", "Merker nicht zurückgesetzt")
+        self.pruefe(self.v.vorlage_laden("Neu A")["zuordnungen"][0]["gruppenadresse"] == "2/0/9", "verworfen gespeichert")
+        return "Rückfrage bei Wechsel, Neu, Aktualisieren, Verwerfen; Abbrechen behält alles; Bestätigen wechselt"
+
+    def g16_trennlinien(self):
+        messung = json.loads(self.js("""JSON.stringify([...document.querySelectorAll('#teams tbody tr')].map(tr => {
+            const r = tr.getBoundingClientRect();
+            return {team: tr.dataset.team, zeile: [r.top, r.bottom],
+                    zellen: [...tr.cells].map(td => { const z = td.getBoundingClientRect();
+                        return [z.top, z.bottom, getComputedStyle(td).display]; })};
+        }))"""))
+        for zeile in messung:
+            for oben, unten, anzeige in zeile["zellen"]:
+                self.pruefe(anzeige == "table-cell", f"Team {zeile['team']}: Zelle mit display {anzeige}")
+                self.pruefe(abs(oben - zeile["zeile"][0]) < 0.5 and abs(unten - zeile["zeile"][1]) < 0.5,
+                            f"Team {zeile['team']}: Zelle {oben}-{unten} statt {zeile['zeile']}")
+        return f"{len(messung)} Zeilen, alle Zellen table-cell und bündig"
+
+    # ------------------------------------------------------------------ G18–G22 (5c-1)
+
+    def zuweisen(self, name, team):
+        vorschau = self.v.zuweisen_vorschau(name, [team])
+        self.v.vorlage_zuweisen_team(name, {"team": team, "erwartete_version": 0, "ersetzen": False,
+                                            "erwartete_vorlagenversion": vorschau["vorlagenversion"],
+                                            "unterschiede_verwerfen": False})
+
+    def kopie_aendern(self, team, zuordnungen):
+        kopie = self.v.team_mapping_laden(team)
+        self.v.team_mapping_speichern(team, {"name": kopie["name"], "zuordnungen": zuordnungen}, kopie["version"])
+
+    def teamdaten_anlegen(self):
+        """Alle sechs Status (Teams 1 und 3 haben bereits Kopien von «Licht EG» v1, die Vorlage ist v2)."""
+        v = self.v
+        licht = v.vorlage_laden("Licht EG")["zuordnungen"]               # v2: Licht 1–4
+        l1, l2, l3, _ = [dict(z) for z in licht]
+        # Team 3: neue Vorlagenversion und eigene Änderungen (Feld, Übersetzung, eigene Zeile, Reihenfolge)
+        self.kopie_aendern(3, [dict(l1, topic="Licht/Raum1/neu", uebersetzung={"EIN": "ON"}), l3, l2,
+                               zuordnung(9, "Eigen")])
+        self.zuweisen("Licht EG", 2)                                     # Team 2: entspricht Vorlage
+        self.zuweisen("Licht EG", 4)                                     # Team 4: eigene Änderungen
+        self.kopie_aendern(4, [l1, l2, dict(l3, gruppenadresse="1/0/33", aktiv=False)])
+        v.vorlage_speichern({"name": "Gleich", "zuordnungen": [zuordnung(1, "G")]}, None, 0)
+        self.zuweisen("Gleich", 9)                                       # Team 9: neue Version, Inhalt gleich
+        v.vorlage_speichern({"name": "Gleich", "zuordnungen": [zuordnung(1, "G")]}, "nur Beschreibung", 1)
+        konfig = mapping.konfiguration_aus_dict({"name": "Frei", "zuordnungen": [
+            zuordnung(1, "Frei"), zuordnung(2, "Frei", dpt="5.001", richtung="knx_zu_mqtt")]})
+        v.db.team_mapping_ersetzen_ohne_vorlage(replace(konfig, team=8), 0)   # Team 8: ohne Vorlage
+        self.zuweisen(XSS_NAME, 10)                                      # Team 10: HTML-artige Werte
+        xss = dict(v.vorlage_laden(XSS_NAME)["zuordnungen"][0], topic=XSS_TOPIC)
+        self.kopie_aendern(10, [xss])
+        with v.db.transaktion() as con:
+            con.execute("UPDATE teams SET name = ? WHERE nummer = 10", (XSS_TEAMNAME_10,))
+        # Teams 5, 6 (HTML-artiger Name) und 7: kein Mapping
+
+    def schreibschutz_setzen(self):
+        self.schreibaufrufe = []
+        for name in SCHREIBEND:
+            def gesperrt(*a, _name=name):
+                self.schreibaufrufe.append(_name)
+                return {"ok": False, "daten": {"art": "unerwartet"}, "fehler": "im Test gesperrt"}
+            setattr(self.api, name, gesperrt)
+
+    def schreibschutz_beenden(self):
+        for name in SCHREIBEND:
+            self.api.__dict__.pop(name, None)
+        return getattr(self, "schreibaufrufe", [])
+
+    def team_knopf(self, nr):
+        return f"document.querySelector('.team-knopf[data-team=\"{nr}\"]')"
+
+    def team_waehlen(self, nr):
+        self.aktion(self.team_knopf(nr))
+        self.pruefe(not self.dialog_offen(), f"unerwartete Rückfrage beim Wählen von Team {nr}")
+        self.pruefe(self.js("document.getElementById('hauptbereich').dataset.team") == str(nr), f"Team {nr} nicht geladen")
+
+    def hauptbereich_ohne_eingaben(self):
+        anzahl = self.js("document.querySelectorAll('#hauptbereich input, #hauptbereich select, "
+                         "#hauptbereich textarea, #hauptbereich button, #hauptbereich [contenteditable]').length")
+        self.pruefe(anzahl == 0, f"{anzahl} Eingabeelemente in der Teamansicht")
+
+    def tabelle(self, selektor):
+        return json.loads(self.js(f"JSON.stringify([...document.querySelectorAll('{selektor}')].map(tr => "
+                                  "[tr.dataset.art || '', ...[...tr.cells].map(td => td.textContent)]))"))
+
+    def erwarteter_vergleich(self, team):
+        u = self.v.vergleich(team)["unterschiede"]
+        zeilen = [["geaendert", "≠", g["bezeichnung"], FELD_TEXT[f["feld"]], feld_text(f["feld"], f["bisher"]),
+                   feld_text(f["feld"], f["neu"])] for g in u["geaendert"] for f in g["felder"]]
+        zeilen += [["nur_bisher", "−", b, "", "vorhanden", "fehlt"] for b in u["nur_bisher"]]
+        zeilen += [["nur_neu", "+", b, "", "fehlt", "vorhanden"] for b in u["nur_neu"]]
+        text = (f"{u['gleich']} gleich · {len(u['geaendert'])} geändert · {len(u['nur_bisher'])} nur in der Teamkopie"
+                f" · {len(u['nur_neu'])} nur in der Vorlage" + (" · Reihenfolge geändert" if u["reihenfolge_geaendert"] else ""))
+        return u, zeilen, text
+
+    def g18_team_ohne_kopie(self):
+        self.teamdaten_anlegen()
+        self.aktion(self.knopf("btn-aktualisieren"))
+        self.db_vorher = self.db_tabellen()
+        self.schreibschutz_setzen()
+        # Teamliste: alle sechs Status mit Symbol und Text wie teams_uebersicht()
+        liste = json.loads(self.js("JSON.stringify([...document.querySelectorAll('#teams tbody tr')].map(tr => "
+                                   "[tr.dataset.team, tr.querySelector('td.status').className, "
+                                   "tr.querySelector('td.status').textContent]))"))
+        uebersicht = {e["team"]: e["status"] for e in self.v.teams_uebersicht()}
+        for team, klasse, text in liste:
+            s = uebersicht[int(team)]
+            self.pruefe(klasse == "status status-" + s["status"] and text == STATUS_SYMBOL[s["status"]] + s["text"],
+                        f"Team {team}: {klasse} {text!r} statt {s}")
+        alle = {s["status"] for s in uebersicht.values()}
+        self.pruefe(alle == set(STATUS_SYMBOL), f"nicht alle sechs Status: {sorted(alle)}")
+        vorher = self.antworten()
+        self.team_waehlen(7)
+        self.pruefe(self.antworten() == vorher, "Aufruf für ein Team ohne Kopie")
+        b = self.js("[document.getElementById('hauptbereich').dataset.zustand, "
+                    "document.querySelector('#hauptbereich .kennzeichen').textContent, "
+                    "document.querySelector('#hauptbereich .team-titel').textContent, "
+                    "document.getElementById('hauptbereich').textContent]")
+        self.pruefe(b[0] == "team_leer" and b[1] == "TEAMKOPIE" and b[2] == "Team 7", f"Ansicht {b[:3]}")
+        self.pruefe("Team 7 hat noch keine Teamkopie." in b[3], "Hinweis fehlt")
+        self.hauptbereich_ohne_eingaben()
+        markiert = self.js("[[...document.querySelectorAll('.team-knopf[aria-pressed=\"true\"]')].map(b => b.dataset.team), "
+                           "[...document.querySelectorAll('#teams tr.gewaehlt')].map(tr => tr.dataset.team), "
+                           "document.querySelectorAll('.vorlage-knopf[aria-pressed=\"true\"]').length]")
+        self.pruefe(markiert == [["7"], ["7"], 0], f"Markierung {markiert}")
+        # Tastatur: Team-Schaltflächen sind fokussierbar
+        self.pruefe(self.js(f"(() => {{ const b = {self.team_knopf(5)}; b.focus(); "
+                            "return document.activeElement === b; })()"), "Team-Schaltfläche nicht fokussierbar")
+        return "Teamliste mit allen sechs Status wie teams_uebersicht(); Team 7: Hinweis ohne Aktion, ohne Aufruf, markiert"
+
+    def g19_team_mit_kopie(self):
+        geprueft = []
+        for team in (1, 2, 3, 4, 8, 9, 10):
+            self.team_waehlen(team)
+            k = self.v.team_mapping_laden(team)
+            self.pruefe(self.js("document.getElementById('hauptbereich').dataset.zustand") == "team", "Zustand")
+            self.pruefe(self.js("[...document.querySelectorAll('#hauptbereich .kennzeichen')].map(e => e.textContent)")
+                        == ["TEAMKOPIE"], "Kennzeichen")
+            a = self.angaben()
+            h = k["herkunft"]
+            erwartet = {"Mapping": k["name"], "Eigene Version": f"v{k['version']}",
+                        "Zuordnungen": f"{len(k['zuordnungen'])} Zuordnung" + ("" if len(k["zuordnungen"]) == 1 else "en"),
+                        "Herkunft": f"Vorlage «{h['vorlage']}», Version {h['vorlage_version']}" if h else "ohne Vorlage",
+                        "Status": STATUS_SYMBOL[k["status"]["status"]] + k["status"]["text"]}
+            if h:
+                erwartet["Aktuelle Vorlage"] = f"Version {k['status']['vorlage_version_aktuell']}"
+            self.pruefe(re.fullmatch(r"\d{2}\.\d{2}\.\d{4}, \d{2}:\d{2}", a.pop("Geändert", "")), f"Team {team}: Datum")
+            self.pruefe(a == erwartet, f"Team {team}: Angaben {a} statt {erwartet}")
+            self.pruefe(self.js("document.querySelector('#hauptbereich dd.status').className")
+                        == "status status-" + k["status"]["status"], f"Team {team}: Statusklasse")
+            zeilen = [z[1:] for z in self.tabelle("#team-tabelle tbody tr")]
+            soll = [[str(i + 1), z["bezeichnung"], feld_text("richtung", z["richtung"]), z["topic"], z["gruppenadresse"],
+                     z["dpt"], feld_text("uebersetzung", z["uebersetzung"]), feld_text("aktiv", z["aktiv"])]
+                    for i, z in enumerate(k["zuordnungen"])]
+            self.pruefe(zeilen == soll, f"Team {team}: Zuordnungen {zeilen} statt {soll}")
+            self.hauptbereich_ohne_eingaben()
+            geprueft.append(f"{team}:{k['status']['status']}")
+        self.pruefe(self.js("document.querySelector('#hauptbereich .team-titel').textContent")
+                    == "Team 10 – " + XSS_TEAMNAME_10, "Teamname im Titel")
+        self.waehlen("Licht EG")                                       # Gegenprobe: Vorlage gekennzeichnet
+        self.pruefe(self.js("[...document.querySelectorAll('#hauptbereich .kennzeichen')].map(e => e.textContent)")
+                    == ["VORLAGE"], "Vorlage nicht gekennzeichnet")
+        self.pruefe(self.js("document.querySelectorAll('.team-knopf[aria-pressed=\"true\"]').length") == 0,
+                    "Teamauswahl nicht aufgehoben")
+        return "Angaben, Status, Zuordnungen wie team_mapping_laden(); keine Eingaben; " + ", ".join(geprueft)
+
+    def g20_vergleich_gleich(self):
+        for team in (2, 9):
+            self.team_waehlen(team)
+            v = self.js("[document.getElementById('team-vergleich').tagName, document.getElementById('team-vergleich').open, "
+                        "document.getElementById('team-vergleich').dataset.ergebnis, "
+                        "document.querySelector('#team-vergleich summary').textContent, "
+                        "document.querySelector('.vergleich-zusammenfassung').textContent, "
+                        "document.querySelectorAll('#team-vergleich table').length]")
+            u = self.v.vergleich(team)["unterschiede"]
+            s = self.v.vergleich(team)["status"]
+            self.pruefe(not (u["geaendert"] or u["nur_bisher"] or u["nur_neu"] or u["reihenfolge_geaendert"]),
+                        f"Testdaten Team {team}")
+            self.pruefe(v == ["DETAILS", False, "gleich",
+                              f"Vergleich mit Vorlage «{s['vorlage']}» (Version {s['vorlage_version_aktuell']})",
+                              "Kein Unterschied zwischen Teamkopie und Vorlage.", 0], f"Team {team}: {v}")
+        self.js("document.querySelector('#team-vergleich summary').click()")       # aufklappen und wieder zu
+        self.pruefe(self.js("document.getElementById('team-vergleich').open") is True, "nicht aufklappbar")
+        self.js("document.querySelector('#team-vergleich summary').click()")
+        self.pruefe(self.js("document.getElementById('team-vergleich').open") is False, "nicht zuklappbar")
+        self.team_waehlen(8)
+        v = self.js("[document.getElementById('team-vergleich').dataset.ergebnis, "
+                    "document.getElementById('team-vergleich').textContent]")
+        self.pruefe(v[0] == "ohne_vorlage" and "Keine Vorlage zugeordnet – kein Vergleich möglich." in v[1], f"Team 8: {v}")
+        return "Team 2 (entspricht) und 9 (neue Version, Inhalt gleich): «Kein Unterschied», aufklappbar; Team 8 ohne Vorlage"
+
+    def g21_vergleich_unterschiede(self):
+        info = []
+        for team in (1, 3, 4, 10):
+            self.team_waehlen(team)
+            u, soll, text = self.erwarteter_vergleich(team)
+            ist = self.tabelle("#team-vergleich tbody tr")
+            self.pruefe(ist == soll, f"Team {team}: {ist} statt {soll}")
+            zusammenfassung = self.js("document.querySelector('.vergleich-zusammenfassung').textContent")
+            self.pruefe(zusammenfassung == text, f"Team {team}: {zusammenfassung!r} statt {text!r}")
+            status = self.v.vergleich(team)["status"]["status"]
+            hinweis = self.js("document.getElementById('team-vergleich').textContent.includes("
+                              "'Unterschiede können eigene Änderungen enthalten')")
+            self.pruefe(hinweis == (status == "neue_version"), f"Team {team}: Hinweis neue Version {hinweis}")
+            info.append(f"{team}:{''.join(z[1] for z in ist)}")
+        u3 = self.v.vergleich(3)["unterschiede"]
+        self.pruefe(u3["reihenfolge_geaendert"] and u3["geaendert"] and u3["nur_bisher"] and u3["nur_neu"],
+                    "Testdaten Team 3 decken nicht alle Arten ab")
+        return "Zeilen und Zusammenfassung identisch mit vergleich(); " + " ".join(info)
+
+    def g22_html_und_rueckfrage(self):
+        titel = self.js("document.title")
+        self.team_waehlen(10)
+        self.js("document.getElementById('team-vergleich').open = true")
+        time.sleep(0.5)                                  # Zeit für ein (unerwünschtes) onerror
+        self.pruefe(self.js("window.__xss === undefined"), "Skript aus Daten wurde ausgeführt")
+        self.pruefe(self.js("document.title") == titel, "Fenstertitel verändert")
+        elemente = self.js("document.querySelectorAll('img, b, i, u, script:not([src])').length")
+        self.pruefe(elemente == 0, f"{elemente} Elemente aus Daten erzeugt")
+        zeile = self.tabelle("#team-tabelle tbody tr")[0]
+        self.pruefe(zeile[2] == "<i>kursiv</i>" and zeile[4] == XSS_TOPIC and zeile[7] == "<b>EIN</b> → ON", f"Zeile {zeile}")
+        diff = self.tabelle("#team-vergleich tbody tr")
+        self.pruefe(diff == [["geaendert", "≠", "<i>kursiv</i>", "MQTT-Topic", XSS_TOPIC, "Raum/<u>x</u>"]], f"Vergleich {diff}")
+        liste = self.js("document.querySelector('#teams tr[data-team=\"10\"] .teamname').textContent")
+        self.pruefe(liste == XSS_TEAMNAME_10, f"Teamname Liste {liste!r}")
+        self.team_waehlen(6)
+        self.pruefe(self.js("document.querySelector('#hauptbereich .team-titel').textContent") == "Team 6 – " + XSS_TEAMNAME,
+                    "Teamname Team 6")
+        # Rückfrage bei ungespeicherten Änderungen vor dem Wechsel zu einem Team
+        self.waehlen("Neu A")
+        self.zeile_fuellen(0, gruppenadresse="4/4/4")
+        self.aktion(self.team_knopf(4))
+        self.pruefe(self.dialog_antwort(False) == "Ungespeicherte Änderungen verwerfen?", "keine Rückfrage")
+        self.pruefe(self.js("document.getElementById('hauptbereich').dataset.vorlage") == "Neu A" and
+                    self.editor_zeilen()[0]["gruppenadresse"] == "4/4/4", "nach Abbrechen gewechselt")
+        self.aktion(self.team_knopf(4))
+        self.dialog_antwort(True)
+        self.pruefe(self.js("document.getElementById('hauptbereich').dataset.team") == "4", "nicht gewechselt")
+        self.pruefe(self.js("document.body.dataset.geaendert") == "nein", "Merker nach Teamwechsel")
+        # Aktualisieren lädt das gewählte Team erneut
+        self.aktion(self.knopf("btn-aktualisieren"))
+        self.pruefe(self.dialog_offen() is False and
+                    self.js("document.getElementById('hauptbereich').dataset.team") == "4", "Team nach Aktualisieren")
+        aufrufe = self.schreibschutz_beenden()
+        self.pruefe(aufrufe == [], f"schreibende Aufrufe: {aufrufe}")
+        self.pruefe(self.db_tabellen() == self.db_vorher, "Datenbank in G18–G22 verändert")
+        return "HTML-artige Werte und Teamnamen nur als Text, 0 Elemente; Rückfrage vor Teamwechsel; " \
+               "0 schreibende Aufrufe, Datenbank zeilengleich"
+
+    def g17_schliessschutz(self):
+        self.waehlen("Neu A")
+        self.zeile_fuellen(0, bezeichnung="vor dem Schliessen")
+        texte = schliessen_mit_antwort(ok=False)
+        self.pruefe(any(app.SCHLIESSEN_TEXT == t for t in texte), f"Rückfragetext {texte}")
+        time.sleep(1.0)
+        self.pruefe(hauptfenster() is not None, "Fenster trotz Abbrechen geschlossen")
+        self.pruefe(self.js("1 + 1") == 2 and self.editor_zeilen()[0]["bezeichnung"] == "vor dem Schliessen",
+                    "nach Abbrechen nicht bedienbar oder Inhalt verloren")
+        return "native Rückfrage mit deutschem Text; Abbrechen lässt Fenster und Editorinhalt bestehen"
+
+    # ------------------------------------------------------------------ Ablauf
+
+    def ausfuehren(self):
+        try:
+            faelle = [
+                ("G1a", "Leere Vorlagenliste", self.g1_leer),
+                ("G1b", "Vorlagen laden, auswählen, Details, Fehlerzustand", self.g1_auswahl),
+                ("G14", "HTML-artige Werte nur als Text", self.g14_html_als_text),
+                ("G2", "Neue Vorlage", self.g2_neu),
+                ("G3", "Ungültiger Name", self.g3_name_ungueltig),
+                ("G4", "Beschreibung 1000/1001", self.g4_beschreibung),
+                ("G5", "Bearbeiten", self.g5_bearbeiten),
+                ("G6", "E16 und doppelte MQTT-Werte", self.g6_e16),
+                ("G7", "Ungültig ersetzt nichts", self.g7_ungueltig),
+                ("G8", "Versionskonflikt beim Speichern", self.g8_konflikt_speichern),
+                ("G9", "Löschen", self.g9_loeschen),
+                ("G10", "Verwendete Vorlage geschützt", self.g10_verwendet),
+                ("G11", "Versionskonflikt beim Löschen", self.g11_konflikt_loeschen),
+                ("G12", "Fehlerhafte API-Antworten", self.g12_fehlerhafte_antworten),
+                ("G13", "Doppelklickschutz", self.g13_doppelklick),
+                ("G15", "Rückfrage bei ungespeicherten Änderungen", self.g15_ungespeichert),
+                ("G18", "Team ohne Kopie, Teamliste mit allen Status", self.g18_team_ohne_kopie),
+                ("G19", "Team mit Kopie (alle Angaben, nur lesen)", self.g19_team_mit_kopie),
+                ("G20", "Vergleich ohne Unterschiede", self.g20_vergleich_gleich),
+                ("G21", "Vergleich mit Unterschieden", self.g21_vergleich_unterschiede),
+                ("G22", "HTML-artige Werte in der Teamkopie; Rückfrage vor Teamwechsel", self.g22_html_und_rueckfrage),
+                ("G16", "Trennlinien der Teamtabelle bündig", self.g16_trennlinien),
+                ("G17", "Schliessschutz", self.g17_schliessschutz),
+            ]
+            for nr, name, funktion in faelle:
+                self.fall(nr, name, funktion)
+        except Exception:
+            self.ergebnisse.append({"nr": "ABBRUCH", "name": "Ablauf", "ok": False, "info": traceback.format_exc()})
+        finally:
+            self.schreibschutz_beenden()             # falls G22 nicht bis zum Ende lief
+            try:                                     # Schliessen über die Rückfrage mit OK
+                schliessen_mit_antwort(ok=True)
+                self.geschlossen = True
+            except Exception as e:
+                print(f"Schliessen über die Rückfrage fehlgeschlagen: {e}", flush=True)
+                os._exit(2)
+
+
+def wachhund():
+    time.sleep(ZEITLIMIT)
+    print(f"ABBRUCH: Zeitüberschreitung nach {ZEITLIMIT} s", flush=True)
+    os._exit(2)
+
+
+def main():
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    threading.Thread(target=wachhund, daemon=True, name="wachhund").start()
+    with tempfile.TemporaryDirectory(prefix="ap6_gui_") as ordner:
+        db_pfad = Path(ordner) / "dozent.db"
+        try:                                         # Schutz: nie die produktive Datenbank verwenden
+            produktiv = konf.app_datenordner(anlegen=False)
+            if str(db_pfad.resolve()).lower().startswith(str(produktiv.resolve()).lower()):
+                print("ABBRUCH: Test-Datenbank läge im produktiven Datenordner.")
+                return 2
+        except konf.KonfigurationsFehler:
+            pass
+        _, api, _ = app.vorbereiten(db_pfad)
+        verwaltung, _ = MappingVerwaltung.oeffnen(db_pfad)
+        fenster = app.fenster_erstellen(api)
+        test = Selbsttest(fenster, verwaltung, api)
+        start = time.time()
+        webview.start(test.ausfuehren)
+        dauer = time.time() - start
+    ok = [e for e in test.ergebnisse if e["ok"]]
+    print(f"\nGUI-Selbsttest: {len(ok)}/{len(test.ergebnisse)} Fälle bestanden ({dauer:.1f} s)")
+    if not test.ergebnisse or not test.geschlossen:
+        return 2
+    return 0 if len(ok) == len(test.ergebnisse) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

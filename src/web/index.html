@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+  <meta charset="utf-8">
+  <title>Transferarbeit Gebäudeautomation</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body data-bereit="nein" data-beschaeftigt="nein">
+  <header class="kopf">
+    <h1>Transferarbeit Gebäudeautomation</h1>
+    <nav aria-label="Bereiche">
+      <span class="reiter aktiv" aria-current="page">Mappings</span>
+    </nav>
+    <button type="button" id="btn-aktualisieren" data-aktion="aktualisieren" disabled>Aktualisieren</button>
+  </header>
+
+  <aside class="seite">
+    <section aria-labelledby="titel-vorlagen">
+      <div class="abschnitt-kopf">
+        <h2 id="titel-vorlagen">Vorlagen</h2>
+        <button type="button" id="btn-neu" data-aktion="neu" disabled>Neu</button>
+      </div>
+      <ul id="vorlagen" class="liste">
+        <li class="leer">Wird geladen …</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="titel-teams">
+      <h2 id="titel-teams">Teamkopien</h2>
+      <table id="teams" class="teams">
+        <thead>
+          <tr><th scope="col">Team</th><th scope="col">Mapping</th><th scope="col">Status</th></tr>
+        </thead>
+        <tbody>
+          <tr><td colspan="3" class="leer">Wird geladen …</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </aside>
+
+  <main id="hauptbereich" class="haupt" data-zustand="start" aria-live="polite">
+    <p class="platzhalter">Daten werden geladen …</p>
+  </main>
+
+  <footer id="meldungen" class="meldungen hinweis" role="status" aria-live="polite">
+    <p id="meldung-text">Die Anwendung wird gestartet …</p>
+    <ul id="meldung-liste"></ul>
+  </footer>
+
+  <dialog id="dialog" aria-labelledby="dialog-text">
+    <form method="dialog">
+      <p id="dialog-text"></p>
+      <p id="dialog-zusatz" class="hinweis-text"></p>
+      <div class="dialog-knoepfe">
+        <button type="submit" id="dialog-abbrechen" value="abbrechen" autofocus>Abbrechen</button>
+        <button type="submit" id="dialog-ok" value="ok" class="gefahr">OK</button>
+      </div>
+    </form>
+  </dialog>
+
+  <noscript><p class="noscript">JavaScript ist deaktiviert – die Oberfläche kann nicht angezeigt werden.</p></noscript>
+</body>
+</html>

@@ -1,0 +1,322 @@
+"""
+Python-API der Dozenten-Anwendung für JavaScript (AP6, Etappe 4).
+
+Sichere Übersetzungsschicht zwischen der Weboberfläche (pywebview) und der Mapping-Verwaltung
+(dozent.mappings). Keine Fachlogik, keine SQL-Anweisungen.
+
+Rückgabeformat (E11, verbindlich, immer alle drei Schlüssel):
+    Erfolg: {"ok": true,  "daten": …,                  "fehler": null}
+    Fehler: {"ok": false, "daten": {"art": …, …},      "fehler": "verständliche Meldung"}
+common.ergebnis bleibt unverändert; der jeweils fehlende Schlüssel wird hier ergänzt.
+
+Sicherheit:
+- pywebview 6.2.1 gibt öffentliche Attribute rekursiv an JavaScript frei; deshalb sind alle Attribute
+  privat (beginnen mit «_») und öffentlich sind nur die API-Methoden.
+- Nicht abgefangene Ausnahmen würde pywebview samt Stacktrace an JavaScript senden; deshalb fängt jede
+  Methode ausnahmslos alles ab. Stacktraces stehen nur im Python-Log.
+- Dateipfade kommen nie aus JavaScript, sondern nur aus dem nativen Dialog (Python). In Meldungen an
+  JavaScript erscheint statt des Pfads nur der Dateiname.
+- Fehlende oder überzählige Argumente aus JavaScript ergeben eine E11-Fehlerantwort (keine TypeError).
+
+Dateidialoge (Machbarkeit AP6 Etappe 4.0): direkt aus dem API-Thread; Filter «JSON Dateien (*.json)»
+(ein Bindestrich in der Bezeichnung wird von pywebview abgelehnt); None = Abbruch; nur ein Dialog
+gleichzeitig. Einschränkung: Ein Fehler innerhalb von ShowDialog wird von pywebview nur protokolliert
+und ebenfalls als None zurückgegeben – er erscheint hier deshalb als Abbruch.
+"""
+
+import json
+import logging
+import threading
+from pathlib import Path
+
+from common import dpt as dpt_modul
+from common import ergebnis
+from common import import_export as ie
+from common import konfiguration as konf
+from common import mapping, topics
+from common.datenbank import DatenbankFehler, VersionsKonflikt
+from common.konfiguration import KonfigurationsFehler
+from common.mapping import ValidierungsFehler
+from common.topics import TopicFehler
+
+from . import mappings as m
+from .mappings import BestaetigungErforderlich, EingabeFehler, VorlageGeloescht
+
+log = logging.getLogger(__name__)
+
+DATEIFILTER = ("JSON Dateien (*.json)",)
+MAX_VORSCHAU_BYTES = ie.MAX_DATEI_BYTES             # zurückgesendete Vorschau-Daten (JSON) höchstens 1 MB
+OEFFNEN, SPEICHERN = "oeffnen", "speichern"
+UNERWARTET_TEXT = "Unerwarteter Fehler – Details im Log; es wurde nichts gespeichert."
+
+
+class _ApiFehler(Exception):
+    """Fehler der API-Schicht selbst (z. B. Dialog bereits offen) mit eigener Fehlerart."""
+
+    def __init__(self, art, text):
+        super().__init__(text)
+        self.art = art
+
+
+def _erfolg(daten):
+    antwort = ergebnis.ok(daten)
+    antwort["fehler"] = None
+    return antwort
+
+
+def _fehler(text, daten):
+    antwort = ergebnis.fehler(text)
+    antwort["daten"] = daten
+    return {"ok": antwort["ok"], "daten": antwort["daten"], "fehler": antwort["fehler"]}
+
+
+def _serialisierbar(daten):
+    json.dumps(daten, ensure_ascii=False)       # wie pywebview (json.dumps); löst TypeError/ValueError aus
+    return daten
+
+
+def _ohne_pfad(text, pfad):
+    """Ersetzt einen vollständigen Pfad in einer Meldung durch den Dateinamen."""
+    if pfad is None:
+        return text
+    return text.replace(str(pfad), Path(pfad).name)
+
+
+def _keine_zusatzargumente(zuviel):
+    if zuviel:
+        raise EingabeFehler(f"Zu viele Argumente ({len(zuviel)} überzählig).")
+
+
+class DozentenApi:
+    """
+    Öffentliche Methoden = JavaScript-API (window.pywebview.api.<methode>). Alle Parameter haben
+    Standardwerte, damit fehlende Argumente als E11-Fehler gemeldet werden statt als TypeError.
+    """
+
+    def __init__(self, verwaltung, dateidialog=None):
+        self._verwaltung = verwaltung
+        self._dateidialog = dateidialog          # Ersatz für Tests: (art, dateiname) → None | str | (str, …)
+        self._fenster = None
+        self._dialog_sperre = threading.Lock()
+
+    def _fenster_setzen(self, fenster):
+        self._fenster = fenster
+
+    # ------------------------------------------------------------------ Fehlerhülle
+
+    def _aufruf(self, funktion):
+        """Führt funktion() aus und liefert immer E11 mit allen drei Schlüsseln."""
+        try:
+            daten = funktion()
+        except BestaetigungErforderlich as e:
+            return self._fehlerantwort(str(e), {"art": "bestaetigung", "grund": e.grund, "details": e.daten})
+        except EingabeFehler as e:
+            return self._fehlerantwort(str(e), {"art": "eingabe"})
+        except _ApiFehler as e:
+            return self._fehlerantwort(str(e), {"art": e.art})
+        except VorlageGeloescht as e:                     # vor DatenbankFehler (Unterklasse)
+            return self._fehlerantwort(str(e), {"art": "vorlage_geloescht"})
+        except VersionsKonflikt as e:                     # vor DatenbankFehler (Unterklasse)
+            return self._fehlerantwort(str(e), {"art": "versionskonflikt"})
+        except DatenbankFehler as e:
+            return self._fehlerantwort(str(e), {"art": "datenbank"})
+        except ValidierungsFehler as e:
+            liste = list(e.fehler)
+            text = liste[0] if len(liste) == 1 else f"{len(liste)} Fehler gefunden – nichts gespeichert."
+            return self._fehlerantwort(text, {"art": "validierung", "fehlerliste": liste})
+        except TopicFehler as e:
+            return self._fehlerantwort(str(e), {"art": "eingabe"})
+        except KonfigurationsFehler as e:
+            return self._fehlerantwort(str(e), {"art": "datei"})
+        except Exception:
+            log.exception("Unerwarteter Fehler in der Dozenten-API")
+            return _fehler(UNERWARTET_TEXT, {"art": "unerwartet"})
+        try:
+            return _erfolg(_serialisierbar(daten))
+        except (TypeError, ValueError):
+            log.exception("Ergebnis der Dozenten-API ist nicht als JSON darstellbar")
+            return _fehler("Das Ergebnis konnte nicht an die Oberfläche übertragen werden.", {"art": "unerwartet"})
+
+    @staticmethod
+    def _rufe(zuviel, funktion):
+        _keine_zusatzargumente(zuviel)
+        return funktion()
+
+    @staticmethod
+    def _fehlerantwort(text, daten):
+        try:
+            return _fehler(text, _serialisierbar(daten))
+        except (TypeError, ValueError):               # Details nicht darstellbar → nur die Art melden
+            log.exception("Fehlerdetails der Dozenten-API sind nicht als JSON darstellbar")
+            return _fehler(text, {"art": daten.get("art", "unerwartet")})
+
+    # ------------------------------------------------------------------ Dateidialog
+
+    def _dialog(self, art, dateiname=None):
+        """Nativer Dialog (nur einer gleichzeitig). Gibt einen Pfad (str) oder None (Abbruch) zurück."""
+        if not self._dialog_sperre.acquire(blocking=False):
+            raise _ApiFehler("dialog_offen", "Ein Dateidialog ist bereits geöffnet. Bitte diesen zuerst schliessen.")
+        try:
+            if self._dateidialog is not None:
+                rueckgabe = self._dateidialog(art, dateiname)
+            else:
+                rueckgabe = self._pywebview_dialog(art, dateiname)
+        finally:
+            self._dialog_sperre.release()
+        if rueckgabe is None or rueckgabe == () or rueckgabe == []:
+            return None
+        if isinstance(rueckgabe, (tuple, list)):
+            rueckgabe = rueckgabe[0]
+        if not isinstance(rueckgabe, str) or not rueckgabe.strip():
+            raise _ApiFehler("dialog", "Der Dateidialog hat keinen gültigen Pfad geliefert.")
+        return rueckgabe
+
+    def _pywebview_dialog(self, art, dateiname):
+        if self._fenster is None:
+            raise _ApiFehler("dialog", "Das Fenster ist noch nicht bereit – bitte erneut versuchen.")
+        import webview                                  # erst hier: Modul bleibt ohne Fenster testbar
+        if art == OEFFNEN:
+            return self._fenster.create_file_dialog(webview.FileDialog.OPEN, file_types=DATEIFILTER)
+        return self._fenster.create_file_dialog(webview.FileDialog.SAVE, save_filename=dateiname or "",
+                                                file_types=DATEIFILTER)
+
+    # ------------------------------------------------------------------ Stammdaten
+
+    def stammdaten(self, *zuviel):
+        def f():
+            _keine_zusatzargumente(zuviel)
+            return {
+                "richtungen": [{"wert": r, "text": mapping.RICHTUNG_TEXT[r]} for r in mapping.RICHTUNGEN],
+                "dpt": [{"wert": d, "name": dpt_modul.DPT_INFO[d].name, "werte": dpt_modul.DPT_INFO[d].werte}
+                        for d in dpt_modul.UNTERSTUETZTE_DPT],
+                "teams": list(range(topics.MIN_TEAM, topics.MAX_TEAM + 1)),
+                "max_name": mapping.MAX_NAME,
+                "max_bezeichnung": mapping.MAX_BEZEICHNUNG,
+                "max_beschreibung": m.MAX_BESCHREIBUNG,
+                "max_zuordnungen": m.MAX_ZUORDNUNGEN,
+                "max_importdatei_bytes": ie.MAX_DATEI_BYTES,
+                "vergleichsfelder": list(m.VERGLEICHSFELDER),
+                "status": list(m.STATUS_TEXT),
+            }
+        return self._aufruf(f)
+
+    # ------------------------------------------------------------------ Vorlagen
+
+    def vorlagen_liste(self, *zuviel):
+        return self._aufruf(lambda: self._rufe(zuviel, lambda: self._verwaltung.vorlagen_liste()))
+
+    def vorlage_laden(self, name=None, *zuviel):
+        return self._aufruf(lambda: self._rufe(zuviel, lambda: self._verwaltung.vorlage_laden(name)))
+
+    def pruefen(self, daten=None, team=None, *zuviel):
+        return self._aufruf(lambda: self._rufe(zuviel, lambda: self._verwaltung.pruefen(daten, team)))
+
+    def vorlage_speichern(self, daten=None, beschreibung=None, erwartete_version=None, *zuviel):
+        return self._aufruf(lambda: self._rufe(zuviel, lambda: self._verwaltung.vorlage_speichern(daten, beschreibung, erwartete_version)))
+
+    def vorlage_loeschen(self, name=None, erwartete_version=None, *zuviel):
+        return self._aufruf(lambda: self._rufe(zuviel, lambda: self._verwaltung.vorlage_loeschen(name, erwartete_version)))
+
+    # ------------------------------------------------------------------ Teamkopien
+
+    def teams_uebersicht(self, *zuviel):
+        return self._aufruf(lambda: self._rufe(zuviel, lambda: self._verwaltung.teams_uebersicht()))
+
+    def team_mapping_laden(self, team=None, *zuviel):
+        return self._aufruf(lambda: self._rufe(zuviel, lambda: self._verwaltung.team_mapping_laden(team)))
+
+    def team_mapping_speichern(self, team=None, daten=None, erwartete_version=None, *zuviel):
+        return self._aufruf(lambda: self._rufe(zuviel, lambda: self._verwaltung.team_mapping_speichern(team, daten, erwartete_version)))
+
+    def team_mapping_loeschen(self, team=None, erwartete_version=None, *zuviel):
+        return self._aufruf(lambda: self._rufe(zuviel, lambda: self._verwaltung.team_mapping_loeschen(team, erwartete_version)))
+
+    def vergleich(self, team=None, *zuviel):
+        return self._aufruf(lambda: self._rufe(zuviel, lambda: self._verwaltung.vergleich(team)))
+
+    # ------------------------------------------------------------------ Zuweisen, Übernehmen, Zurücksetzen
+
+    def zuweisen_vorschau(self, name=None, teams=None, *zuviel):
+        return self._aufruf(lambda: self._rufe(zuviel, lambda: self._verwaltung.zuweisen_vorschau(name, teams)))
+
+    def vorlage_zuweisen(self, name=None, ziele=None, *zuviel):
+        """Ergebnis pro Team in daten.ergebnisse (O7); ok bezieht sich auf den Aufruf als Ganzes."""
+        return self._aufruf(lambda: self._rufe(zuviel, lambda: self._verwaltung.vorlage_zuweisen(name, ziele)))
+
+    def vorlage_uebernehmen(self, team=None, erwartete_version=None, erwartete_vorlagenversion=None,
+                            ersetzen=False, unterschiede_verwerfen=False, *zuviel):
+        return self._aufruf(lambda: self._rufe(zuviel, lambda: self._verwaltung.vorlage_uebernehmen(
+            team, erwartete_version, erwartete_vorlagenversion, ersetzen, unterschiede_verwerfen)))
+
+    def auf_vorlage_zuruecksetzen(self, team=None, erwartete_version=None, erwartete_vorlagenversion=None,
+                                  ersetzen=False, unterschiede_verwerfen=False, *zuviel):
+        return self._aufruf(lambda: self._rufe(zuviel, lambda: self._verwaltung.auf_vorlage_zuruecksetzen(
+            team, erwartete_version, erwartete_vorlagenversion, ersetzen, unterschiede_verwerfen)))
+
+    # ------------------------------------------------------------------ Export
+
+    def _export(self, export_daten):
+        """
+        Exportdaten zuerst erzeugen (prüft, liefert Dateinamensvorschlag), dann Speichern-Dialog, dann
+        genau diese Daten atomar schreiben (Dateiinhalt passt zur Version im Dateinamen).
+        """
+        daten, dateiname = export_daten()
+        pfad = self._dialog(SPEICHERN, dateiname)
+        if pfad is None:
+            return None                                   # Abbruch: keine Datei, keine Änderung
+        try:
+            konf.speichere_json_atomar(pfad, daten)
+        except KonfigurationsFehler as e:
+            raise KonfigurationsFehler(_ohne_pfad(str(e), pfad)) from e
+        return {"dateiname": Path(pfad).name, "version": daten["herkunft"]["version"]}
+
+    def export_vorlage(self, name=None, *zuviel):
+        return self._aufruf(lambda: self._rufe(zuviel, lambda: self._export(lambda: self._verwaltung.export_daten_vorlage(name))))
+
+    def export_team(self, team=None, *zuviel):
+        return self._aufruf(lambda: self._rufe(zuviel, lambda: self._export(lambda: self._verwaltung.export_daten_team(team))))
+
+    # ------------------------------------------------------------------ Import
+
+    def import_lesen(self, art=None, ziel_team=None, *zuviel):
+        """Öffnen-Dialog → Vorschau (speichert nichts). Abbruch → daten: null."""
+        zustand = {}
+
+        def f():
+            _keine_zusatzargumente(zuviel)
+            # Form vor dem Dialog prüfen (kein Dialog bei ungültigem Aufruf); mappings prüft erneut.
+            if art not in ("vorlage", "team"):
+                raise EingabeFehler(f"«art» muss «vorlage» oder «team» sein (erhalten: {art!r}).")
+            if art == "team":
+                topics.pruefe_team(ziel_team)
+            elif ziel_team is not None:
+                raise EingabeFehler("Beim Import einer Vorlage gibt es kein Zielteam.")
+            pfad = self._dialog(OEFFNEN)
+            if pfad is None:
+                return None
+            zustand["pfad"] = pfad
+            vorschau = self._verwaltung.import_lesen(pfad, art, ziel_team)
+            vorschau["dateiname"] = Path(pfad).name
+            return vorschau
+        antwort = self._aufruf(f)
+        if not antwort["ok"] and "pfad" in zustand:      # Pfad aus Meldungen entfernen (nur Dateiname)
+            antwort["fehler"] = _ohne_pfad(antwort["fehler"], zustand["pfad"])
+            if isinstance(antwort["daten"], dict) and "fehlerliste" in antwort["daten"]:
+                antwort["daten"]["fehlerliste"] = [_ohne_pfad(t, zustand["pfad"]) for t in antwort["daten"]["fehlerliste"]]
+        return antwort
+
+    def import_uebernehmen(self, art=None, daten=None, ziel_team=None, erwartete_version=None, ersetzen=False,
+                           unterschiede_verwerfen=False, anderes_team_bestaetigt=False, *zuviel):
+        """Übernimmt die Vorschau-Daten (höchstens 1 MB als JSON); mappings prüft vollständig erneut."""
+        def f():
+            _keine_zusatzargumente(zuviel)
+            try:
+                groesse = len(json.dumps(daten, ensure_ascii=False).encode("utf-8"))
+            except (TypeError, ValueError):
+                raise ValidierungsFehler(["Vorschau-Daten sind kein gültiges JSON."]) from None
+            if groesse > MAX_VORSCHAU_BYTES:
+                raise ValidierungsFehler([f"Vorschau-Daten sind zu gross ({groesse} Bytes, höchstens "
+                                          f"{MAX_VORSCHAU_BYTES} Bytes) – nichts gespeichert."])
+            return self._verwaltung.import_uebernehmen(art, daten, ziel_team, erwartete_version, ersetzen,
+                                                       unterschiede_verwerfen, anderes_team_bestaetigt)
+        return self._aufruf(f)
