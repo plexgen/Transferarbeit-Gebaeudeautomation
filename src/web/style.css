@@ -294,6 +294,18 @@ input[type="checkbox"]:focus-visible { outline: 3px solid #f1c232; outline-offse
 .import-fehler p { margin: 0.2rem 0; overflow-wrap: anywhere; }
 .import-fehler .import-fehler-text { font-weight: 600; color: var(--fehler); }
 
+/* Vorlagen-Import (5d-3a): «Importieren …» rechts neben «Neu»; Namenskonflikt hervorgehoben; betroffene Teams */
+.abschnitt-kopf { column-gap: 0.5rem; }
+#btn-neu { margin-left: auto; }
+.import-neu { font-weight: 600; margin: 0.6rem 0; }
+.import-namenskonflikt { border: 2px solid var(--fehler); background: #fbe9e9; border-radius: 3px;
+                         padding: 0.5rem 0.9rem; margin: 0.8rem 0; }
+.import-namenskonflikt p { margin: 0.2rem 0; font-weight: 600; color: var(--fehler); overflow-wrap: anywhere; }
+.import-teams { margin: 0.8rem 0; }
+.import-teams h3 { margin: 0 0 0.4rem; }
+.import-teams ul { margin: 0.2rem 0 0.4rem; padding-left: 1.4rem; }
+.import-teams li { overflow-wrap: anywhere; }
+
 /* Rückfrage-Dialog (HTML-<dialog>) */
 dialog { border: 2px solid var(--akzent); border-radius: 4px; padding: 1rem 1.2rem; max-width: 36rem; }
 dialog::backdrop { background: rgba(0, 0, 0, 0.35); }

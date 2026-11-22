@@ -636,3 +636,332 @@ keine produktive Datenbank; nur temporäre Testdatenbanken.
 
 **Verbleibend:** Restrisiko A1 (R-5d2-1) dokumentiert und für diese Projektversion akzeptiert, keine API-Korrektur vorgesehen; Beobachtung R-5d2-6; Commit und Push
 von 5d-1, der Dateipfad-Korrektur und 5d-2 benötigen eine separate Freigabe.
+
+---
+
+## 12. Detailplanung 5d-3 – Vorlagen-Import
+
+Stand der Analyse: 22.11.2026, `main` = `91a411f` (AP6 Etappe 5d-1 und 5d-2), 2 Commits vor `origin/main`
+(`9f27b7f`), Arbeitsbaum sauber. Kennzeichnung wie oben; **[N]** = im Code nachgewiesen, **[D]** = mit dieser
+Planung entschieden (12.12).
+
+**Status:** Detailplanung freigegeben, Entscheide O-5d3-1 bis O-5d3-9 getroffen (12.12). Umsetzung erst nach
+separater Freigabe von 5d-3a.
+
+### 12.1 Ziel und Umfang
+
+Eine JSON-Datei (Format 1, `art: "vorlage"`) wird über die Dozenten-GUI als **neue Vorlage** angelegt oder ersetzt
+nach ausdrücklicher Bestätigung eine **bestehende Vorlage mit exakt gleichem Namen**. Ein Name, der sich nur in
+Gross-/Kleinschreibung von einer bestehenden Vorlage unterscheidet, sperrt den Import (L2). Kein Umbenennen, keine
+Änderung von `daten.name` in JavaScript (O-5d-3). Beim Ersetzen bleibt die Beschreibung erhalten; eine neue
+Vorlage aus einer Datei hat keine Beschreibung. Teamkopien bleiben unverändert (E8) und zeigen danach «neue
+Vorlagenversion»; die betroffenen Teams werden vor dem Ersetzen angezeigt (L5). Nicht im Umfang: Änderungen an
+API, Backend, Format, Schema und `index.html` (L7).
+
+### 12.2 Vorgefundener Code [N]
+
+**Lesen** (`api.import_lesen("vorlage")` → `MappingVerwaltung.import_lesen`):
+
+| Schritt | Verhalten |
+|---|---|
+| Form | vor dem Dialog: `art = "vorlage"`, kein Zielteam → sonst `eingabe`, kein Dialog |
+| Dialog | nativ in Python, Dialogsperre; Abbruch → `daten: null` |
+| Prüfung | wie 5d-2 (1 MB, UTF-8, JSON, 500 Zuordnungen, Format, Formatversion, unbekannte Felder, Herkunft, Mapping); `_art_passt`: Teamkopie-Datei → `validierung` «Die Datei enthält eine Teamkopie, erwartet wird eine Vorlage.» |
+| Vorschau | `art, name, team_datei (null), ziel_team (null), anzahl, herkunft, daten, dateiname` |
+| `namenskonflikt` | Name einer bestehenden Vorlage mit **anderer** Gross-/Kleinschreibung, sonst `null` |
+| `bestehend` | nur bei **exakt gleichem** Namen: `{version, teams}` (Teamnummern, deren Kopie auf die Vorlage verweist), sonst `null` |
+| `unterschiede` | nur bei `bestehend`: `unterschiede(bisherige Vorlage, Import)` |
+| `bestaetigungen` | `["ersetzen"]` bei `bestehend`, sonst `[]` |
+
+`bestehend` und `namenskonflikt` sind nie gleichzeitig gesetzt (D6: keine zwei Vorlagennamen, die sich nur in
+Gross/Klein unterscheiden).
+
+**Übernehmen** (`api.import_uebernehmen("vorlage", daten, null, erwartete_version, ersetzen)`):
+
+| Fall | Verhalten |
+|---|---|
+| allgemein | Grösse als neu serialisierte JSON ≤ 1 MB (A2); erneute vollständige Prüfung inkl. Art; `ziel_team` muss `null` sein |
+| neu (`erwartete_version = 0`) | Name inzwischen vorhanden → `bestaetigung` (`grund: ersetzen`); andere Schreibweise → `datenbank` (D6); sonst Version 1, `beschreibung = null` |
+| ersetzen (`erwartete_version = n > 0`) | Vorlage fehlt → `datenbank` («existiert nicht (mehr)»); andere Schreibweise → `datenbank`; ohne `ersetzen` → `bestaetigung`; sonst bisherige Beschreibung übernommen, Version in der Transaktion geprüft (`versionskonflikt` bei Abweichung), neue Version n+1 |
+| Ergebnis | `{art, name, version}` – **ohne** Liste der betroffenen Teams |
+| Teamkopien | nicht berührt (E8); ihr Status lautet danach `neue_version` bzw. `neue_version_inhalt_gleich` («neue Vorlagenversion v{n+1} …») |
+
+**GUI** (`app.js`): Wiederverwendbar sind `aufrufen`, `mitSperre`, `frage`, `meldung`/`fehlerMelden`,
+`vergleichZusammenfassung`/`vergleichTabelle` mit `VERGLEICH_IMPORT`, `importHerkunftText`, `anzahlText`,
+`teamTitel`, `teamnameVon`, `ladeListen`, `vorlageLaden`, `teamLaden`, `kennzeichen("vorlage")` sowie das Muster
+aus 5d-2 (Häkchen nach `bestaetigungen`, Freigabe, verbrauchte Vorschau, «Datei erneut wählen …», `await` der
+Fehleranzeige). Teamgebunden und deshalb nicht direkt nutzbar: `importAusTeamAktion`, `importVorschauAnzeigen`,
+`IMPORT_BESTAETIGUNG_TEXT`, IDs `im-*`, `zustand.importVorschau`, Hauptbereichszustand `import`. «Neu» ist eine
+statische Schaltfläche in `index.html`; eine per JavaScript erzeugte Schaltfläche mit `data-aktion` unterliegt
+automatisch der Belegt-Sperre (`sperreSetzen`). Die statischen Tests aus 5d-2 verlangen derzeit **genau einen**
+Aufruf von `import_lesen` und `import_uebernehmen` sowie genau ein `vorschau.daten`.
+
+### 12.3 Befunde und Restrisiken
+
+| Nr. | Befund | Bewertung / Massnahme |
+|---|---|---|
+| A5 | Wie A1: Python bestimmt Name und Bestätigung aus den übergebenen `daten`. Würde `daten.name` in JavaScript verändert, könnte eine **andere** Vorlage angelegt oder – bei gesetztem «ersetzen» und zufällig gleicher Version – ersetzt werden. | Restrisiko gemäss L4/O-5d-13; die GUI liest und verändert `daten` nie (statischer Test); dynamischer Nachweis über die API in G59a (O-5d3-7); **keine API-Änderung** |
+| A6 | **Löschen zwischen Prüfung und Transaktion:** Wird die Vorlage beim Ersetzen nach `_schreibweise_pruefen` und vor der Transaktion in `Datenbank.vorlage_speichern` gelöscht, findet die Transaktion keine Zeile und legt die Vorlage **neu** an (Version 1, mit der zuvor gelesenen Beschreibung), statt einen Konflikt zu melden. Dasselbe Zeitfenster besteht bereits beim Speichern im Vorlagen-Editor. | **Bekanntes Restrisiko**, sehr kleines Zeitfenster, kein Verlust bestehender Daten; dokumentiert. **Keine Änderung** an `api.py`, `mappings.py` oder dem Datenbankschema und keine eigenständige technische Korrektur in 5d-3 |
+| A7 | K-2 bei Vorlagen: Löschen und Neuanlegen beginnt wieder bei Version 1. Zeigte die Vorschau «X», Version 1, und wurde «X» inzwischen gelöscht und neu angelegt (wieder Version 1), wird die neue Vorlage nach gesetztem Häkchen ersetzt. | sehr selten; dokumentiert (wie R-5d-9); keine Backend-Änderung |
+| A8 | Ersetzen mit **gleichem Inhalt** ist im Backend erlaubt und erhöht die Version; betroffene Teams zeigen danach «neue Vorlagenversion … (Inhalt gleich)». | erlaubt (O-5d3-4) mit Hinweis in der Vorschau |
+| A9 | Die bisherige Beschreibung ist nicht Teil der Vorschau (nur im möglicherweise veralteten `zustand.vorlagen`). | nicht anzeigen, nur Hinweis «bleibt erhalten» (O-5d3-6) |
+
+### 12.4 GUI-Ablauf [D]
+
+1. **Einstieg** (O-5d3-1): Schaltfläche «Importieren …» (`btn-vorlage-import`, `data-aktion`) wird beim Start
+   **per JavaScript genau einmal** in den Kopf der Vorlagenliste neben «Neu» eingefügt; `index.html` bleibt
+   unverändert. Immer verfügbar, auch ohne Vorlagen und in jeder Ansicht; Belegt-Sperre wie alle Aktionen.
+
+   **Position und Sichtbarkeit (geprüft an `index.html` und `style.css`) [N]:**
+   * *Struktur:* Die Seite ist ein Raster aus Kopfzeile (`header.kopf`), Seitenleiste (`aside.seite`),
+     Hauptbereich (`main#hauptbereich`) und Meldungszeile. «Neu» (`#btn-neu`) steht statisch in
+     `aside.seite` › erste `section` › `div.abschnitt-kopf` (neben der Überschrift «Vorlagen»). Alle neun
+     Ansichten (12.10, G53c) ersetzen **nur den Inhalt von `#hauptbereich`** (`hauptbereichSetzen`); die
+     Seitenleiste wird nie ersetzt, `ladeListen` erneuert nur `#vorlagen` und den Tabellenkörper von `#teams`.
+     Der Kopf der Vorlagenliste ist deshalb in **jeder** Ansicht im Dokument vorhanden, an derselben Stelle und
+     bedienbar.
+   * *Einschränkung:* `aside.seite` hat einen eigenen Bildlauf (`overflow-y: auto`). In der Ausgangslage
+     (Bildlauf oben) ist der Kopf sichtbar. Scrollt die Lehrperson die Seitenleiste nach unten (viele Vorlagen,
+     Teamtabelle, 125 %), verschwindet der Kopf – wie heute «Neu» – aus dem sichtbaren Bereich; er bleibt über
+     Zurückscrollen und über die Tabulatortaste erreichbar (der Fokus holt ihn in den sichtbaren Bereich). Ein
+     Ansichtswechsel verändert den Bildlauf der Seitenleiste nicht. Ein **dauerhaft** sichtbarer Platz direkt
+     neben «Neu» ist mit der bestehenden Struktur ohne Umbau der Seitenleiste nicht möglich (ein
+     `position: sticky` des Kopfs wirkt nur innerhalb des Vorlagen-Abschnitts und endet beim Scrollen in die
+     Teamtabelle).
+   * *Festlegung gemäss O-5d3-1:* Platz im Kopf der Vorlagenliste **unmittelbar nach `#btn-neu`**
+     (`el("btn-neu").after(knopf)`, nur sichere DOM-Methoden). `style.css` gruppiert «Neu» und «Importieren …»
+     rechts neben der Überschrift (`#btn-neu { margin-left: auto; }`, Abstand zwischen den Schaltflächen);
+     sonst keine Layoutänderung. Erreichbarkeit und Bedienbarkeit sind in allen neun Ansichten gegeben; die
+     dauerhafte Sichtbarkeit gilt nur bei Bildlauf oben (Einschränkung oben).
+   * *Alternative (nicht gewählt, nur nach geändertem Entscheid O-5d3-1):* Platz in der Kopfzeile
+     (`header.kopf`) vor «Aktualisieren». Die Kopfzeile scrollt nicht und wird nie ersetzt; die Schaltfläche wäre
+     in allen neun Ansichten **dauerhaft sichtbar** und gleich bedienbar, aber optisch nicht bei «Neu». Erzeugung,
+     Duplikatschutz, Belegt-Sperre und Tests wären identisch.
+   * *Erzeugung und Duplikatschutz:* eigene Funktion, aufgerufen in `start()` nach der bestehenden Sperre
+     `if (zustand.bereit) return;` und vor `sperreSetzen()`; sie bricht ab, wenn `#btn-vorlage-import` bereits
+     existiert oder `#btn-neu` fehlt. Erneuter Aufruf von `start()` oder der Einfügefunktion erzeugt kein
+     Duplikat; ein Neuladen der Seite baut das Dokument aus dem unveränderten `index.html` neu auf und fügt die
+     Schaltfläche wieder genau einmal ein.
+   * *Belegt-Sperre:* Die Schaltfläche entsteht über `knopf(…)` mit `data-aktion` und unterliegt damit
+     `sperreSetzen()`; Klick nur über `mitSperre(…)`.
+   * *Verhalten je Ansicht:* gleiche Position und gleicher Ablauf in allen neun Ansichten. Bei ungespeicherten
+     Änderungen im Vorlagen-Editor, in einer neuen Vorlage oder im Team-Editor zuerst die Rückfrage (Punkt 2).
+     Aus der Zuweisen-Ansicht, der Team-Import-Vorschau und einer laufenden Vorlagen-Import-Vorschau wird ohne
+     Rückfrage gewechselt (dort ist nichts gespeichert; O-5c3-1, 11.4 Punkt 11); eine bestehende
+     Vorlagen-Import-Vorschau wird dabei verworfen. Während der modale Rückfrage-Dialog offen ist, ist die ganze
+     Oberfläche blockiert (gewollt).
+2. **Ungespeicherte Änderungen** (O-5d3-2) in jedem Editor (Vorlage, neue Vorlage, Teamkopie): Rückfrage
+   «Ungespeicherte Änderungen verwerfen?» mit «Änderungen verwerfen und Import fortsetzen», Abbrechen
+   vorausgewählt. Abbrechen → «Import abgebrochen – die Änderungen bleiben erhalten.», kein Dialog. Bestätigen →
+   gespeicherten Stand laden (`vorlageLaden` bzw. `teamLaden`; neue Vorlage → Platzhalter), danach Dialog.
+3. **Dateiwahl**: Meldung «Importdatei für eine Vorlage wählen …», `aufrufen("import_lesen", "vorlage")`.
+   Fehler → `fehlerMelden`, keine Vorschau; `null` → «Import abgebrochen – es wurde nichts geändert. (Dialog
+   abgebrochen oder nicht verfügbar.)»
+4. **Vorschau**: Hauptbereichszustand `vorlage_import`, Schritt `vorschau`, Kennzeichen VORLAGE, Titel «Vorlage
+   importieren»; Fälle und Inhalt in 12.5 und 12.6.
+5. **Häkchen** genau nach `vorschau.bestaetigungen`, eigener Text «Ersetzen der Vorlage bestätigen»
+   (`VORLAGE_IMPORT_BESTAETIGUNG_TEXT`); Statuszeile wie 5d-2.
+6. **Abschlussrückfrage** (`frage`, Abbrechen vorausgewählt): «Datei «x.json» als Vorlage «Name» importieren?».
+   Zusatz neu: «Es wird eine neue Vorlage angelegt (Version 1, ohne Beschreibung).» – ersetzen: «Die Vorlage «Name»
+   (Version n) wird vollständig ersetzt; die Beschreibung bleibt erhalten. Betroffen: Team 1, Team 3 – deren
+   Teamkopien bleiben unverändert und zeigen danach «neue Vorlagenversion».» bzw. «Die Vorlage wird von keinem
+   Team verwendet.» (L5).
+7. **Übernehmen**: genau ein `aufrufen("import_uebernehmen", "vorlage", vorschau.daten, null, erwarteteVersion,
+   ersetzen)`; `erwarteteVersion = bestehend ? bestehend.version : 0`; `ersetzen` nur, wenn verlangt **und**
+   gesetzt; `vorschau.daten` unverändert (L4).
+8. **Erfolg**: `ladeListen()`, `vorlageLaden(d.name)` (Vorlagen-Editor), Meldung – neu: «Datei «x.json» als neue
+   Vorlage «Name» importiert (Version 1, ohne Beschreibung).»; ersetzt: «Vorlage «Name» aus «x.json» ersetzt
+   (Version n+1); die Beschreibung bleibt erhalten.» und bei betroffenen Teams «Die Kopien von Team … bleiben
+   unverändert und zeigen nun «neue Vorlagenversion».» (Teams aus der frisch geladenen Vorlage, nicht aus der
+   Vorschau).
+9. **Fehler**: wie E-5d2-2/E-5d2-3 – Vorschau nach jedem Fehler verbraucht, bleibt zur Information sichtbar,
+   «Importieren» gesperrt; «Import fehlgeschlagen: ‹Fehlertext›» mit Hinweis je Fehlerart; «Datei erneut wählen …»
+   erstellt über den Dateidialog eine neue Vorschau; Belegt-Sperre bis zum Abschluss der Fehleranzeige (`await`).
+
+### 12.5 Zustandsmodell [D]
+
+| Fall | Bedingung (nur Vorschau-Felder) | Anzeige | Häkchen | «Importieren» | Aufruf |
+|---|---|---|---|---|---|
+| **N – neu** | `namenskonflikt === null` und `bestehend === null` | «Wird als neue Vorlage angelegt (Version 1, ohne Beschreibung).» | keines («Keine zusätzliche Bestätigung nötig.») | sofort frei | `…, null, 0, false` |
+| **E – ersetzen** | `namenskonflikt === null` und `bestehend !== null` | Version, Unterschiede, betroffene Teams, Hinweise E8 und Beschreibung | «Ersetzen der Vorlage bestätigen» | erst mit Häkchen | `…, null, bestehend.version, true` |
+| **K – Namenskonflikt** | `namenskonflikt !== null` (hat **Vorrang**) | hervorgehoben: «Es gibt bereits die Vorlage «‹namenskonflikt›». Vorlagennamen werden ohne Unterscheidung von Gross-/Kleinschreibung verglichen. Ein Import unter dem Namen «‹name›» ist nicht möglich; die Datei wird nicht umbenannt.» | keines | **nicht vorhanden** | keiner, nur «Abbrechen» |
+| **V – verbraucht** | nach jedem Fehler der Übernahme | Fehlerkasten, Statuszeile «✗ Diese Vorschau ist nach dem Fehler nicht mehr verwendbar – bitte die Datei erneut wählen.» | unverändert | gesperrt | keiner; «Datei erneut wählen …» |
+
+Zustand: `zustand.vorlageImport = { vorschau, verbraucht, zurueck }` (`zurueck` = vorherige Auswahl für
+«Abbrechen», O-5d3-5); die Vorschau-Antwort wird nie verändert. `hauptbereichSetzen` räumt `zustand.vorlageImport`
+beim Verlassen des Zustands `vorlage_import` auf (nichts gespeichert).
+
+### 12.6 Vorschau und Unterschiede [D]
+
+* Angaben: Datei (nur Name), Name des Mappings, Anzahl Zuordnungen, Herkunft der Datei (`importHerkunftText`,
+  nur Information), Ziel («Neue Vorlage» / «Bestehende Vorlage Version n wird ersetzt» / «Import nicht möglich –
+  Namenskonflikt»).
+* Fall E: «Unterschiede «Bisher» ↔ «Import»» mit `vergleichZusammenfassung`/`vergleichTabelle(u, VERGLEICH_IMPORT)`;
+  bei gleichem Inhalt «Inhalt gleich wie die bisherige Vorlage – Ersetzen erhöht trotzdem die Version.»
+  (O-5d3-4); Abschnitt «Betroffene Teams» aus `bestehend.teams` mit `teamTitel` bzw. «Die Vorlage wird von keinem
+  Team verwendet.» (L5); Hinweise «Die Teamkopien dieser Teams bleiben unverändert und zeigen danach «neue
+  Vorlagenversion».» (E8) und «Die bisherige Beschreibung bleibt erhalten.» (O-5d3-6, ohne Inhalt).
+* Fall N: «Neue Vorlage – es gibt nichts zu vergleichen.»
+* Immer: «Übernommen wird der angezeigte Inhalt; spätere Änderungen an der Datei wirken nicht.» und «Vorschau – es
+  wurde noch nichts gespeichert.»
+* Name nur als Text (kein Eingabefeld); `daten` wird nie gelesen oder gesetzt; nur `createElement`/`textContent`.
+
+### 12.7 Versionsschutz und Fehlerbehandlung
+
+| Fall | Quelle | Verhalten in der GUI |
+|---|---|---|
+| Dialog abgebrochen | `null` | Hinweis, nichts geändert |
+| nicht lesbar / zu gross / kein UTF-8 / kein JSON | `datei` | Meldung mit Dateiname, keine Vorschau |
+| ungültiges Format, Formatversion, Herkunft, Felder, Mapping, > 500 | `validierung` + `fehlerliste` | Meldung und Liste, keine Vorschau |
+| Teamkopie-Datei | `validierung` («… erwartet wird eine Vorlage.») | Meldung, keine Vorschau |
+| Vorlage nach der Vorschau geändert | `versionskonflikt` | Vorschau verbraucht; Hinweis «Die Vorlage wurde seit der Vorschau geändert. Es wurde nichts gespeichert. Bitte die Datei erneut wählen, um eine neue Vorschau zu erstellen.» |
+| nach der Vorschau angelegt (Fall N) | `bestaetigung` (`grund: ersetzen`) | verbraucht; Hinweis «Inzwischen gibt es eine Vorlage mit diesem Namen …»; neue Vorschau zeigt Fall E |
+| nach der Vorschau gelöscht (Fall E) | `datenbank` («existiert nicht (mehr)») | verbraucht; neue Vorschau zeigt Fall N (Zeitfenster A6 siehe 12.3) |
+| andere Schreibweise inzwischen angelegt | `datenbank` (D6) | verbraucht; neue Vorschau zeigt Fall K |
+| Übernahme zu gross (A2) | `validierung` | verbraucht, nichts gespeichert |
+| Datenbank-/unerwarteter Fehler, `dialog_offen` | wie bisher | Meldung ohne Details |
+
+Nach jedem Fehler `ladeListen()` (Seitenleiste aktuell, Hauptbereich bleibt die Vorschau); Python speichert in
+keinem Fehlerfall (eine Transaktion, R6).
+
+### 12.8 Abbruch in jedem Schritt
+
+| Schritt | Abbruch | Ergebnis |
+|---|---|---|
+| Rückfrage ungespeicherte Änderungen | Abbrechen/Esc | Änderungen bleiben, kein Dialog |
+| Dateidialog | Abbrechen | `null`, Meldung; Ansicht bleibt (nach bestätigtem Verwerfen: gespeicherter Stand) |
+| Vorschau | «Abbrechen» | zurück zur vorherigen Auswahl (Vorlage bzw. Team neu laden, sonst Platzhalter; O-5d3-5), «Import abgebrochen – es wurde nichts geändert.» |
+| Häkchen nicht gesetzt | – | «Importieren» gesperrt, auch bei direktem Aufruf der Aktion |
+| Abschlussrückfrage | Abbrechen/Esc | «Import abgebrochen – es wurde nichts gespeichert; die Vorschau bleibt.», Vorschau **nicht** verbraucht |
+| Vorschau verlassen (Seitenleiste, «Neu», «Aktualisieren») | ohne Rückfrage | `zustand.vorlageImport = null`, nichts gespeichert |
+
+### 12.9 Teamkopien und Team-Isolation
+
+Die GUI ruft ausschliesslich `import_uebernehmen("vorlage", …)` auf; dieses schreibt nur `mapping_vorlagen` und
+`vorlage_eintraege`. Selbsttest: Schnappschuss aller zehn Teams (`team_mappings`, `team_eintraege`) und aller
+**übrigen** Vorlagen vor/nach jedem Fall. Erwartet: Teamkopien zeilengleich – auch die der betroffenen Teams;
+deren Status danach `neue_version`/`neue_version_inhalt_gleich` mit `vorlage_version_aktuell = n+1`; nicht
+betroffene Teams mit unverändertem Status; `vorlage_id`/`vorlage_version` aller Kopien unverändert; Beschreibung
+gleich (Fall E) bzw. `null` (Fall N).
+
+### 12.10 Testkonzept G53–G59a
+
+Testdaten des Selbsttests: «Licht EG» v2 (Teams 1–4), «Gleich» v2 mit Beschreibung «nur Beschreibung» (Team 9),
+Vorlage mit HTML-artigem Namen (Team 10), «Wird gelöscht» (kein Team). Importdateien nur im temporären Ordner;
+Dialog-Ersatz über `_dateidialog`.
+
+| Nr. | Fall | Erwartung | Unteretappe |
+|---|---|---|---|
+| G53 | neue Vorlage («Neu Import») | Vorschau N, kein Häkchen, Rückfrage; danach Version 1, Beschreibung `null`, in der Liste, Editor geöffnet, Meldung; keine Teamänderung | a (Vorschau), b (Übernahme) |
+| G53a | ungespeicherte Änderungen | Vorlagen-Editor, neue Vorlage und Team-Editor: Abbrechen → Änderungen bleiben, kein Dialog; Bestätigen → gespeicherter Stand, dann Dialog | a |
+| G53b | HTML-artige Werte | Dateiname, Mapping-Name, Teamname und Fehlertexte nur als Text | a |
+| G53c | Schaltfläche per JavaScript (Position und Sichtbarkeit gemäss 12.4 Punkt 1) | in **jeder** der neun Ansichten (keine Auswahl, leere Vorlagenliste, Vorlagen-Editor, neue Vorlage, Team-Editor, Team ohne Kopie, Zuweisen, Team-Import-Vorschau, Vorlagen-Import-Vorschau): `#btn-vorlage-import` genau **einmal** im Dokument; Elternelement ist der `div.abschnitt-kopf` der Vorlagenliste in `aside.seite`, direkt vorheriges Element `#btn-neu`; nicht verborgen und dargestellt; im Ruhezustand nicht gesperrt; bei Bildlauf oben in der Seitenleiste sichtbar (Rechteck innerhalb von `aside.seite` und des Fensters), nach heruntergescrollter Seitenleiste über `scrollIntoView` bzw. Fokus wieder sichtbar; Klick startet den Ablauf (Dialog-Ersatz `null` → Meldung «Import abgebrochen …», bei ungespeicherten Änderungen zuerst die Rückfrage). **Keine Duplikate:** nach erneutem Aufruf von `start()` und der Einfügefunktion sowie nach Neuladen der Seite weiterhin genau eine Schaltfläche. **Belegt-Sperre:** während einer laufenden Aktion (verzögerter Dialog-Ersatz) `disabled`, danach wieder frei; Mehrfachklicks während der Sperre ohne Wirkung. `index.html` unverändert (SHA-256 vor/nach) | a |
+| G54 | Ersetzen «Licht EG» (Teams 1–4) | Vorschau E: Unterschiede zeichengleich mit `vorschau.unterschiede`, Teamliste = `bestehend.teams` (mit Namen); ohne Häkchen gesperrt, kein Aufruf; mit Häkchen und OK: Version +1, Beschreibung gleich, Teamkopien zeilengleich, Status «neue Vorlagenversion», Meldung nennt die Teams | a, b |
+| G54a | Ersetzen ohne Teams («Wird gelöscht») | «von keinem Team verwendet»; sonst wie G54 | b |
+| G54b | Ersetzen mit gleichem Inhalt («Gleich», Team 9) | Hinweis «Inhalt gleich …», Version +1, Beschreibung «nur Beschreibung» bleibt, Team 9 «… (Inhalt gleich)» | b |
+| G55 | Namenskonflikt (Datei «licht eg») | Vorschau K: Hinweis mit «Licht EG», kein Häkchen, **keine** Schaltfläche «Importieren», 0 Aufrufe `import_uebernehmen`, nichts geändert | a |
+| G56 | Teamkopie-Datei als Vorlage | Meldung «… erwartet wird eine Vorlage.», keine Vorschau, 0 Schreibaufrufe; ergänzend kein JSON, Formatversion 2, > 1 MB (übrige Varianten durch die Backend-Tests wie bei G49) | a |
+| G57 | Versionskonflikt (Vorlage nach der Vorschau gespeichert) | `versionskonflikt`, Fremdstand bleibt, Vorschau verbraucht; «Datei erneut wählen» liefert neue Vorschau mit neuer Version | b |
+| G57a | nach der Vorschau angelegt (Fall N → `bestaetigung`) | nichts gespeichert, verbraucht, neue Vorschau zeigt E | c |
+| G57b | nach der Vorschau gelöscht (Fall E → `datenbank`) | nichts gespeichert, verbraucht, neue Vorschau zeigt N; Zeitfenster A6 wird nicht nachgestellt, nur dokumentiert | c |
+| G58 | Abbruch | Dialog, Vorschau «Abbrechen» (zurück zur vorherigen Auswahl), Abschlussrückfrage (Vorschau bleibt nutzbar), Esc → je nichts geändert | a, b |
+| G58a | Mehrfachklicks | je genau ein `import_lesen` bzw. `import_uebernehmen` (30 Klicks) | a, b |
+| G59 | Isolation | in allen Fällen alle Teams und übrigen Vorlagen zeilengleich | a–c |
+| G59a | veränderte Vorschau-Daten (A5) | statisch: kein Lesen/Schreiben von `vorschau.daten`; dynamisch nur über die API (nicht über die GUI): veränderter Name legt eine andere Vorlage an → Restrisiko A5 bestätigt und dokumentiert; keine API-Änderung (O-5d3-7) | c |
+
+**Statisch (`test_app.py`):** `import_lesen` genau zweimal (`"team", team` in `importAusTeamAktion`, `"vorlage"` in
+der Einstiegsfunktion des Vorlagen-Imports); `import_uebernehmen` genau zweimal, je in der eigenen
+Übernahme-Aktion nach `await frage(`; `vorschau.daten` genau zweimal, nur als Argument; L4-Regex auch über die
+neuen Funktionen; `ziel_team` beim Vorlagen-Import fest `null`; Version nur aus `vorschau.bestehend`; `ersetzen`
+nur über `gesetzt("ersetzen")`; Fall K ohne Schaltfläche «Importieren»; `VORLAGE_IMPORT_BESTAETIGUNG_TEXT` nur mit
+`ersetzen`; `await` der Fehleranzeige; kein Pfad. Zur JavaScript-Schaltfläche (12.4 Punkt 1): die ID
+`btn-vorlage-import` wird genau an **einer** Stelle erzeugt, in einer eigenen Einfügefunktion; diese prüft vor
+dem Einfügen auf eine vorhandene `#btn-vorlage-import` und auf `#btn-neu`; eingefügt wird mit
+`el("btn-neu").after(…)` (keine verbotenen Muster); erzeugt über `knopf(…)` mit `data-aktion` (Belegt-Sperre),
+Klick über `mitSperre(…)`; die Einfügefunktion wird genau einmal und nur in `start()` aufgerufen, nach
+`if (zustand.bereit) return;` und vor `sperreSetzen()`; `style.css` enthält die Gruppierungsregel für
+`#btn-neu`; `index.html` enthält weiterhin weder `btn-vorlage-import` noch eine Import-Schaltfläche. S12
+unverändert (keine neuen API-Namen). Die
+Zählprüfungen aus 5d-2 werden präzisiert («genau zwei, je in ihrer Funktion»), alle übrigen Prüfungen der
+5d-2-Funktionen bleiben bestehen.
+
+**Regression:** G1–G52d, GI1–GI8, GU1–GU7, Backend-Tests – je zwei Läufe.
+
+### 12.11 Unteretappen [D]
+
+Erlaubte Dateien jeweils: `src/web/app.js`, `src/web/style.css`, `tests/dozent/test_app.py`,
+`tests/dozent/gui_selbsttest.py`. Ausgeschlossen: `src/web/index.html` (O-5d3-1), `src/dozent/*` (auch `api.py`,
+`mappings.py`), `src/common/*`, Schema, `original/*`, übrige Tests.
+
+| Unteretappe | Ziel und Umfang | Konkrete Änderungen | Automatisierte Tests | Manuelle Abnahme | Risiko | Freigabepunkt |
+|---|---|---|---|---|---|---|
+| **5d-3a – Einstieg und Vorschau** (nur lesend) | Datei wählen, Vorschau mit Fällen N, E, K | `app.js`: Einfügefunktion für die Schaltfläche (einmalig, unmittelbar nach `#btn-neu` im Kopf der Vorlagenliste, Aufruf nur in `start()`, Duplikatschutz; 12.4 Punkt 1); Einstieg mit Rückfrage und `import_lesen`; Vorschau (Fälle, Unterschiede, betroffene Teams, Häkchen, Freigabe); «Abbrechen» zur vorherigen Auswahl; Zustand `vorlage_import` in `hauptbereichSetzen`. `style.css`: Gruppierung «Neu»/«Importieren …» (`#btn-neu { margin-left: auto; }`, Abstand), Hervorhebung Namenskonflikt, Teamliste. «Importieren» noch ohne Übernahme (Hinweis «folgt in 5d-3b») | statisch (u. a. `import_lesen` zweimal, L4, kein `import_uebernehmen` in den neuen Funktionen, Schaltfläche: eine Erzeugungsstelle, Duplikatschutz, Aufruf nur in `start()`, `data-aktion`, `index.html` ohne Import-Schaltfläche); GUI: G53 (Vorschau), G53a, G53b, **G53c** (neun Ansichten, Position nach «Neu», keine Duplikate, Belegt-Sperre, Bildlauf der Seitenleiste), G54 (Vorschau), G55, G56, G58 (Dialog, Vorschau), G58a (Dialog), G59 (0 Schreibaufrufe) | echter Öffnen-Dialog; drei Fälle; Rückfrage; Schaltfläche neben «Neu» in allen neun Ansichten, auch nach Scrollen der Seitenleiste und per Tabulator; Lesbarkeit bei 125 % | gering (nur lesend) | Abnahme 5d-3a vor 5d-3b |
+| **5d-3b – Übernahme und Ergebnis** | Abschlussrückfrage, genau ein `import_uebernehmen`, Ergebnis, Fehler, verbrauchte Vorschau | `app.js`: Übernahme-Aktion, Fehleranzeige mit `await`, «Datei erneut wählen …», Erfolgsmeldungen; `test_app.py`: Zählprüfungen auf zwei Aufrufe präzisiert | G53, G54, G54a, G54b (Übernahme), G57, G58 (Rückfrage), G58a (Übernahme), G59; dynamisch: übergebene Daten = Dateiinhalt | neue Vorlage; Ersetzen einer verwendeten Vorlage (Teamliste, danach «neue Vorlagenversion», Beschreibung bleibt); Konflikt mit zwei Fenstern | mittel (schreibt Vorlagen; Teamkopien unverändert) | Abnahme 5d-3b vor 5d-3c |
+| **5d-3c – Konflikt- und Grenzfälle, Dokumentation** | Randfälle absichern, Ergebnis dokumentieren | nur `gui_selbsttest.py`/`test_app.py` (G57a, G57b, G59a, ggf. 500/501 für Vorlagen); Nachtrag in Kapitel 12; Fehlerbehebungen nur nach separater Freigabe | G57a, G57b, G59a; Gesamtlauf je zweimal | – | gering | Abnahme 5d-3 gesamt; separater Commit-Entscheid |
+
+Geschätzter Umfang: `app.js` etwa +280 Zeilen (rund 2150); keine Aufteilung in mehrere Dateien ohne Freigabe.
+
+### 12.12 Entscheide O-5d3-1 bis O-5d3-9 [D]
+
+Entschieden durch den Projektverantwortlichen am 22.11.2026.
+
+| Nr. | Frage | Entscheid |
+|---|---|---|
+| O-5d3-1 | Einstieg «Importieren …» neben «Neu» bei unverändertem `index.html` | **entschieden: Variante a** – Schaltfläche per JavaScript neben «Neu» einfügen; `index.html` bleibt unverändert; Absicherung durch G53c |
+| O-5d3-2 | Rückfrage bei ungespeicherten Änderungen | **entschieden: ja** – in jedem Editor (Vorlage, neue Vorlage, Teamkopie), wie E-5d2-1 |
+| O-5d3-3 | Code-Struktur | **entschieden: Variante a** – eigene Funktionen für den Vorlagen-Import; die Team-Import-Funktionen aus 5d-2 bleiben unverändert |
+| O-5d3-4 | Ersetzen mit gleichem Inhalt (A8) | **entschieden: erlaubt** – die Version wird trotzdem erhöht (Hinweis in der Vorschau) |
+| O-5d3-5 | Ziel von «Abbrechen» in der Vorschau | **entschieden:** zurück zur vorherigen Auswahl |
+| O-5d3-6 | Bisherige Beschreibung in der Vorschau (A9) | **entschieden: nein** – nur der Hinweis, dass sie erhalten bleibt |
+| O-5d3-7 | Dynamischer Nachweis A5 | **entschieden: ja** – G59a, ohne API-Änderung |
+| O-5d3-8 | Unterteilung | **entschieden:** drei Unteretappen 5d-3a, 5d-3b, 5d-3c |
+| O-5d3-9 | Ablage der Detailplanung | **entschieden:** als Kapitel 12 in `AP6_5d_planung.md` (dieses Kapitel) |
+
+Ergänzend festgelegt: A6 wird als bekanntes Restrisiko dokumentiert – keine Änderung an `api.py`, `mappings.py`
+oder dem Datenbankschema und keine eigenständige technische Korrektur.
+
+Bereits entschieden und unverändert: O-5d-3 (kein Umbenennen), O-5d-8, O-5d-9, O-5d-10, O-5d-13, O-5d-14 sowie L2
+und L5; Ergebnisansicht nach Erfolg gemäss Kapitel 3.C (Vorlagen-Editor der importierten Vorlage).
+
+### 12.13 Manuelle Abnahme (echte GUI, Test-Datenbank)
+
+1. Vorlage exportieren (5d-1), Namen in der Datei ändern, importieren → Fall N, danach Version 1 ohne Beschreibung.
+2. Exportierte Vorlage unverändert wieder importieren → Fall E mit «Inhalt gleich» und betroffenen Teams; mit
+   Häkchen → Version +1, Beschreibung bleibt, betroffene Teams «neue Vorlagenversion», Teamkopien unverändert.
+3. Geänderte Datei einer verwendeten Vorlage → Unterschiede «Bisher ↔ Import», Teamliste in Vorschau und Rückfrage.
+4. Datei mit anderer Gross-/Kleinschreibung des Namens → Import gesperrt, keine Schaltfläche.
+5. Teamkopie-Datei, kaputtes JSON, > 1 MB → verständliche Meldungen ohne Pfad.
+6. Abbruch in jedem Schritt (Dialog, Vorschau, Rückfrage, Esc).
+7. Ungespeicherte Änderungen im Vorlagen- und im Team-Editor → Rückfrage.
+8. Versionskonflikt mit zwei Fenstern (Vorschau in A, Speichern in B, Importieren in A).
+9. Schaltfläche «Importieren …» genau einmal unmittelbar rechts neben «Neu» im Kopf der Vorlagenliste; in allen
+   neun Ansichten (12.10, G53c) an derselben Stelle erreichbar und bedienbar; nach Herunterscrollen der
+   Seitenleiste über Zurückscrollen bzw. Tabulator wieder sichtbar (Einschränkung 12.4 Punkt 1); nach «Aktualisieren»
+   und nach Neustart der Anwendung weiterhin nur einmal vorhanden; während laufender Aktionen gesperrt.
+10. Tastatur; Lesbarkeit bei 125 %, maximiert.
+
+### 12.14 Risiken
+
+| Nr. | Risiko | Massnahme |
+|---|---|---|
+| R-5d3-1 | Ersetzen einer viel verwendeten Vorlage ändert den Status vieler Teams | Teamliste in Vorschau, Rückfrage und Ergebnis (L5); G54 |
+| R-5d3-2 | Anpassung der 5d-2-Zählprüfungen schwächt den Schutz | präzisieren («genau zwei, je in ihrer Funktion»); alle übrigen 5d-2-Prüfungen bleiben |
+| R-5d3-3 | Gleiche IDs oder Zustände wie beim Team-Import | eigene IDs `vi-…`, Zustand `vorlage_import`, `zustand.vorlageImport` |
+| R-5d3-4 | A5 – veränderte Vorschau-Daten | dokumentiert (12.3); statischer Test; G59a; keine API-Änderung |
+| R-5d3-5 | **A6 – Löschen zwischen Prüfung und Transaktion** legt die Vorlage neu an statt einen Konflikt zu melden | bekanntes Restrisiko (12.3); keine Änderung an `api.py`, `mappings.py` oder Schema; keine eigenständige Korrektur; G57b prüft nur den regulären Fall «vor der Übernahme gelöscht» |
+| R-5d3-6 | A7 – Löschen und Neuanlegen mit gleicher Version | dokumentiert (12.3, wie R-5d-9) |
+| R-5d3-7 | JavaScript-Schaltfläche: doppelt eingefügt, fehlt in einer Ansicht, umgeht die Belegt-Sperre oder ist nach Scrollen der Seitenleiste nicht sichtbar | einmaliges Einfügen mit Prüfung auf vorhandene ID, `data-aktion`; Platz unmittelbar nach «Neu» in der nie ersetzten Seitenleiste; Einschränkung beim Bildlauf dokumentiert, Alternative Kopfzeile beschrieben (12.4 Punkt 1); G53c und statischer Test; `index.html` unverändert (SHA-256) |
+| R-5d3-8 | `app.js` wächst | eigener, gegliederter Abschnitt «Vorlagen-Import (5d-3)» |
+| R-5d3-9 | Prüfzeit grosser Dateien (R-5d2-6) | Belegt-Sperre und Meldung wie bisher |
+
+### 12.15 Betroffene Dateien und Funktionen
+
+| Datei | Änderung |
+|---|---|
+| `src/web/app.js` | neu: Einfügen der Schaltfläche (in `start()` aufgerufen, einmalig), Einstieg, Vorschau, Bestätigung lesen, Freigabe, Abbrechen, Übernahme, Fehleranzeige, `VORLAGE_IMPORT_BESTAETIGUNG_TEXT`; angepasst: `zustand` (Feld `vorlageImport`), `hauptbereichSetzen` (Zustand `vorlage_import` aufräumen), Kopfkommentar |
+| `src/web/style.css` | Gruppierung «Neu»/«Importieren …» im Kopf der Vorlagenliste, Hervorhebung Namenskonflikt, Liste der betroffenen Teams |
+| `tests/dozent/test_app.py` | neue statische Tests; präzisierte Zählprüfungen aus 5d-2 |
+| `tests/dozent/gui_selbsttest.py` | G53–G59a, Helfer für Start und Vorschauprüfung (Dialog-Ersatz wie 5d-2) |
+| `docs/arbeitspakete/AP6_5d_planung.md` | dieses Kapitel; Nachtrag nach 5d-3c |
+
+Unverändert: `src/web/index.html`, `src/dozent/*`, `src/common/*`, Schema 1, `original/*`.

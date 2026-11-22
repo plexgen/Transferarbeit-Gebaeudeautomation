@@ -4,6 +4,7 @@
 // · 5c-3a: Vorlage zuweisen – Auswahl und Vorschau · 5c-3b: Zuweisung ausführen, Ergebnis pro Team
 // · 5d-1: Export von Vorlage und Teamkopie (gespeicherter Stand; Dialog in Python)
 // · 5d-2: Team-Import – Einstieg und Vorschau (Unteretappe 1), Übernahme mit Bestätigungen (Unteretappe 2)
+// · 5d-3a: Vorlagen-Import – Einstieg und Vorschau (nur lesend) · 5d-3b: Übernahme und Ergebnis
 //
 // Regeln:
 // - API-Aufrufe erst nach «pywebviewready» und nur über aufrufen().
@@ -21,7 +22,8 @@
 
 // auswahl: Name der gewählten Vorlage; teamAuswahl: Nummer des gewählten Teams (5c-1). Höchstens eines ist gesetzt.
 const zustand = { bereit: false, belegt: 0, stammdaten: null, antworten: 0, auswahl: null, editor: null,
-                  teamAuswahl: null, teams: [], vorlagen: [], zuweisen: null, importVorschau: null };
+                  teamAuswahl: null, teams: [], vorlagen: [], zuweisen: null, importVorschau: null,
+                  vorlageImport: null };
 
 const STATUS_SYMBOL = {
   kein_mapping: "–",
@@ -246,8 +248,14 @@ function hauptbereichSetzen(zustandName, ...inhalt) {
     delete bereich.dataset.zwVorlage;
     zustand.zuweisen = null;
   }
-  if (zustandName !== "zuweisen" && zustandName !== "import") delete bereich.dataset.schritt;
+  if (zustandName !== "zuweisen" && zustandName !== "import" && zustandName !== "vorlage_import") {
+    delete bereich.dataset.schritt;
+  }
   if (zustandName !== "import") zustand.importVorschau = null;   // Import-Vorschau verlassen: nichts gespeichert
+  if (zustandName !== "vorlage_import") {                         // Vorlagen-Import-Vorschau verlassen (5d-3a)
+    delete bereich.dataset.fall;
+    zustand.vorlageImport = null;
+  }
   bereich.replaceChildren(...inhalt);
 }
 
@@ -1146,6 +1154,313 @@ async function importFehlerAnzeigen(antwort) {
   fehlerMelden(antwort);
 }
 
+// ------------------------------------------------------------------ Vorlagen-Import (5d-3a: Einstieg und Vorschau)
+// Nur lesend: import_lesen("vorlage") öffnet den Dialog in Python und prüft die Datei; die Vorschau-Antwort wird
+// unverändert gespeichert, vorschau.daten wird weder gelesen noch verändert (L4). Kein Umbenennen (O-5d-3).
+// Drei Fälle nur aus den Vorschau-Feldern (12.5): N – neue Vorlage, E – bestehende Vorlage ersetzen,
+// K – Namenskonflikt (Gross-/Kleinschreibung; hat Vorrang, kein «Importieren»).
+// Die Schaltfläche «Importieren …» entsteht einmalig beim Start unmittelbar nach «Neu» (index.html unverändert).
+// 5d-3b: «Importieren» erst mit allen von Python verlangten Häkchen; Abschlussrückfrage; genau ein Aufruf
+// import_uebernehmen mit vorschau.daten unverändert, Version ausschliesslich aus der Vorschau (neu: 0) und «ersetzen»
+// nur aus dem gesetzten Häkchen. Python prüft alles erneut und ist massgebend. Nach jedem Fehler ist die Vorschau
+// verbraucht (E-5d2-2) – neue Vorschau nur über «Datei erneut wählen …».
+
+const VORLAGE_IMPORT_BESTAETIGUNG_TEXT = {
+  ersetzen: "Ersetzen der Vorlage bestätigen",
+};
+
+// Einmalig in start(): Duplikatschutz über die ID; data-aktion → Belegt-Sperre (sperreSetzen).
+function vorlageImportKnopfEinfuegen() {
+  if (el("btn-vorlage-import")) return;
+  const neuKnopf = el("btn-neu");
+  if (!neuKnopf) return;
+  const b = knopf("Importieren …", "vorlage-import");
+  b.id = "btn-vorlage-import";
+  b.title = "JSON-Datei als Vorlage importieren (mit Vorschau)";
+  b.addEventListener("click", () => mitSperre(vorlageImportAktion));
+  neuKnopf.after(b);
+}
+
+function vorlageImportPlatzhalter() {
+  if (zustand.vorlagen.length === 0) hauptbereichHinweis("Noch keine Vorlagen vorhanden.", "leer");
+  else hauptbereichHinweis("Bitte links eine Vorlage oder ein Team auswählen.", "keine_auswahl");
+}
+
+// Bestätigtes Verwerfen (O-5d3-2): gespeicherten Stand des bisherigen Editors laden bzw. neue Vorlage schliessen.
+async function vorlageImportVerwerfen(editor) {
+  if (editor.art === "team") return teamLaden(editor.team);
+  if (editor.modus === "bearbeiten") return vorlageLaden(editor.name);
+  zustand.auswahl = null;
+  zustand.teamAuswahl = null;
+  auswahlMarkieren();
+  vorlageImportPlatzhalter();
+  return true;
+}
+
+// Vorherige Auswahl für «Abbrechen» in der Vorschau (O-5d3-5)
+function vorlageImportZurueck() {
+  if (zustand.teamAuswahl !== null) return { team: zustand.teamAuswahl };
+  if (zustand.auswahl !== null) return { vorlage: zustand.auswahl };
+  return null;
+}
+
+// Einstieg: ungespeicherte Änderungen in jedem Editor nur nach ausdrücklicher Bestätigung verwerfen, sonst kein Dialog.
+async function vorlageImportAktion() {
+  const editor = zustand.editor;
+  if (editor && editor.geaendert) {
+    const weiter = await frage("Ungespeicherte Änderungen verwerfen?", "Änderungen verwerfen und Import fortsetzen",
+                               "Die Änderungen im Editor gehen verloren; danach wird die Importdatei für eine " +
+                               "Vorlage gewählt.");
+    if (!weiter) {
+      meldung("Import abgebrochen – die Änderungen bleiben erhalten.", "hinweis");
+      return;
+    }
+    if (!(await vorlageImportVerwerfen(editor))) return;
+  }
+  const zurueck = vorlageImportZurueck();
+  meldung("Importdatei für eine Vorlage wählen …", "hinweis");
+  const antwort = await aufrufen("import_lesen", "vorlage");
+  if (!antwort.ok) {                                          // Meldung aus Python ohne Pfad; keine Vorschau
+    fehlerMelden(antwort);
+    return;
+  }
+  if (antwort.daten === null) {
+    meldung("Import abgebrochen – es wurde nichts geändert. (Dialog abgebrochen oder nicht verfügbar.)", "hinweis");
+    return;
+  }
+  const fall = vorlageImportVorschauAnzeigen(antwort.daten, zurueck);
+  if (fall === "K") {
+    meldung("Import nicht möglich: Es gibt bereits die Vorlage «" + antwort.daten.namenskonflikt + "» – es wurde " +
+            "nichts gespeichert.", "fehler");
+  } else {
+    meldung("Vorschau für den Import der Vorlage «" + antwort.daten.name + "» – es wurde nichts gespeichert.", "hinweis");
+  }
+}
+
+function vorlageImportVorschauAnzeigen(vorschau, zurueck) {
+  zustand.editor = null;
+  document.body.dataset.geaendert = "nein";
+  const konflikt = vorschau.namenskonflikt !== null && vorschau.namenskonflikt !== undefined;
+  const b = konflikt ? null : vorschau.bestehend;
+  const fall = konflikt ? "K" : b ? "E" : "N";
+  const kopf = neu("div", null, "editor-kopf");
+  kopf.append(kennzeichen("vorlage"), neu("h2", "Vorlage importieren", "vorlage-titel"));
+
+  const angaben = neu("dl", null, "angaben");
+  const angabe = (titel, wert) => angaben.append(neu("dt", titel), neu("dd", wert));
+  angabe("Datei", vorschau.dateiname);
+  angabe("Mapping", vorschau.name);
+  angabe("Zuordnungen", anzahlText(vorschau.anzahl, "Zuordnung", "Zuordnungen"));
+  angabe("Herkunft der Datei", importHerkunftText(vorschau.herkunft));
+  angabe("Ziel", fall === "K" ? "Import nicht möglich – Namenskonflikt"
+                 : fall === "E" ? "Bestehende Vorlage Version " + b.version + " wird ersetzt" : "Neue Vorlage");
+
+  const inhalt = [kopf, angaben];
+  if (fall === "K") {
+    const hinweis = neu("div", null, "import-namenskonflikt");              // hervorgehoben, Import gesperrt (L2)
+    hinweis.id = "vi-namenskonflikt";
+    hinweis.append(neu("p", "Es gibt bereits die Vorlage «" + vorschau.namenskonflikt + "». Vorlagennamen werden " +
+                            "ohne Unterscheidung von Gross-/Kleinschreibung verglichen. Ein Import unter dem Namen «" +
+                            vorschau.name + "» ist nicht möglich; die Datei wird nicht umbenannt."));
+    inhalt.push(hinweis);
+  } else {
+    if (fall === "N") inhalt.push(neu("p", "Wird als neue Vorlage angelegt (Version 1, ohne Beschreibung).", "import-neu"));
+    const vergleich = neu("section", null, "import-vergleich");
+    vergleich.id = "vi-vergleich";
+    vergleich.append(neu("h3", "Unterschiede «Bisher» ↔ «Import»"));
+    const u = vorschau.unterschiede;
+    if (fall === "N" || !u) {
+      vergleich.append(neu("p", "Neue Vorlage – es gibt nichts zu vergleichen.", "hinweis-text"));
+    } else if (u.inhalt_gleich) {
+      vergleich.append(neu("p", "Inhalt gleich wie die bisherige Vorlage – Ersetzen erhöht trotzdem die Version.",
+                           "hinweis-text"));
+    } else {
+      vergleich.append(neu("p", vergleichZusammenfassung(u, VERGLEICH_IMPORT), "vergleich-zusammenfassung"));
+      const tabelle = vergleichTabelle(u, VERGLEICH_IMPORT);
+      if (tabelle) vergleich.append(tabelle);
+    }
+    inhalt.push(vergleich);
+    if (fall === "E") {                                                     // betroffene Teams vor dem Ersetzen (L5)
+      const teams = neu("section", null, "import-teams");
+      teams.id = "vi-teams";
+      teams.append(neu("h3", "Betroffene Teams"));
+      if (b.teams.length === 0) {
+        teams.append(neu("p", "Die Vorlage wird von keinem Team verwendet.", "hinweis-text"));
+      } else {
+        const liste = neu("ul");
+        for (const nummer of b.teams) liste.append(neu("li", teamTitel(nummer, teamnameVon(nummer))));
+        teams.append(liste, neu("p", "Die Teamkopien dieser Teams bleiben unverändert und zeigen danach «neue " +
+                                     "Vorlagenversion».", "hinweis-text e8"));
+      }
+      teams.append(neu("p", "Die bisherige Beschreibung bleibt erhalten.", "hinweis-text"));
+      inhalt.push(teams);
+    }
+  }
+  inhalt.push(neu("p", "Übernommen wird der angezeigte Inhalt; spätere Änderungen an der Datei wirken nicht.",
+                  "hinweis-text"));
+
+  const aktionen = neu("div", null, "aktionen");
+  const freigabe = neu("p", "", "import-freigabe");
+  freigabe.id = "vi-freigabe";
+  const bestaetigungen = neu("section", null, "import-bestaetigungen");
+  bestaetigungen.id = "vi-bestaetigungen";
+  if (fall !== "K") {                                                       // Fall K: keine Häkchen, kein «Importieren»
+    for (const bestaetigung of vorschau.bestaetigungen) {                   // genau die von Python verlangten Bestätigungen
+      const zeile = neu("label", null, "zw-bestaetigung");
+      const box = neu("input");
+      box.type = "checkbox";
+      box.dataset.bestaetigung = bestaetigung;
+      zeile.append(box, neu("span", VORLAGE_IMPORT_BESTAETIGUNG_TEXT[bestaetigung] || bestaetigung));
+      bestaetigungen.append(zeile);
+    }
+    if (vorschau.bestaetigungen.length === 0) {
+      bestaetigungen.append(neu("p", "Keine zusätzliche Bestätigung nötig.", "hinweis-text"));
+    }
+    const importieren = knopf("Importieren", "vi-importieren", "haupt-knopf");
+    importieren.id = "btn-vi-importieren";
+    importieren.dataset.gesperrt = "ja";                                    // frei erst mit allen Häkchen
+    importieren.addEventListener("click", () => mitSperre(vorlageImportUebernehmenAktion));
+    const erneut = knopf("Datei erneut wählen …", "vi-erneut", "neben-knopf");
+    erneut.id = "btn-vi-erneut";
+    erneut.hidden = true;                                                   // nur nach einem Fehler der Übernahme
+    erneut.addEventListener("click", () => mitSperre(vorlageImportAktion));
+    aktionen.append(importieren, erneut);
+    const fehlerBox = neu("div", null, "import-fehler");
+    fehlerBox.id = "vi-fehler";
+    fehlerBox.hidden = true;
+    inhalt.push(bestaetigungen, freigabe, fehlerBox);
+  } else {
+    freigabe.textContent = "✗ Import nicht möglich – Namenskonflikt.";
+    freigabe.dataset.frei = "nein";
+    inhalt.push(freigabe);
+  }
+  const abbrechen = knopf("Abbrechen", "vi-abbrechen", "neben-knopf");
+  abbrechen.id = "btn-vi-abbrechen";
+  abbrechen.addEventListener("click", () => mitSperre(vorlageImportAbbrechenAktion));
+  aktionen.append(abbrechen);
+  inhalt.push(aktionen, neu("p", "Vorschau – es wurde noch nichts gespeichert.", "hinweis-text"));
+
+  hauptbereichSetzen("vorlage_import", ...inhalt);
+  zustand.vorlageImport = { vorschau: vorschau, verbraucht: false, zurueck: zurueck, fall: fall };   // unverändert (L4)
+  const bereich = el("hauptbereich");
+  bereich.dataset.schritt = "vorschau";
+  bereich.dataset.fall = fall;
+  bestaetigungen.addEventListener("change", vorlageImportFreigabeAktualisieren);
+  vorlageImportFreigabeAktualisieren();
+  sperreSetzen();
+  return fall;
+}
+
+// Häkchen nur aus der Oberfläche lesen – nie setzen.
+function vorlageImportBestaetigt(bestaetigung) {
+  const box = document.querySelector('#vi-bestaetigungen [data-bestaetigung="' + bestaetigung + '"]');
+  return !!box && box.checked === true;
+}
+
+// «Importieren» frei genau dann, wenn alle von Python verlangten Bestätigungen gesetzt sind (nicht in Fall K).
+function vorlageImportFreigabeAktualisieren() {
+  const vi = zustand.vorlageImport;
+  const knopfImport = el("btn-vi-importieren");
+  if (!vi || !knopfImport) return;
+  const alle = vi.vorschau.bestaetigungen.every(vorlageImportBestaetigt);
+  const frei = alle && !vi.verbraucht;
+  knopfImport.dataset.gesperrt = frei ? "nein" : "ja";
+  el("vi-freigabe").textContent = vi.verbraucht
+    ? "✗ Diese Vorschau ist nach dem Fehler nicht mehr verwendbar – bitte die Datei erneut wählen."
+    : alle ? "✓ Alle nötigen Bestätigungen gesetzt." : "✗ Noch nicht alle nötigen Bestätigungen gesetzt.";
+  el("vi-freigabe").dataset.frei = frei ? "ja" : "nein";
+  sperreSetzen();
+}
+
+// 5d-3b: Übernahme nach der Abschlussrückfrage; nie im Fall K und nie mit einer verbrauchten Vorschau.
+async function vorlageImportUebernehmenAktion() {
+  const vi = zustand.vorlageImport;
+  if (!vi || vi.verbraucht || vi.fall === "K") return;
+  const vorschau = vi.vorschau;
+  if (!vorschau.bestaetigungen.every(vorlageImportBestaetigt)) {        // zusätzlich zur Sperre der Schaltfläche
+    meldung("Bitte zuerst alle nötigen Bestätigungen setzen.", "hinweis");
+    return;
+  }
+  // Nur verlangte UND gesetzte Bestätigungen; Version ausschliesslich aus der Vorschau (neue Vorlage: 0)
+  const gesetzt = (b) => vorschau.bestaetigungen.includes(b) && vorlageImportBestaetigt(b);
+  const ersetzen = gesetzt("ersetzen");
+  const bestehend = vi.fall === "E" ? vorschau.bestehend : null;
+  const erwarteteVersion = bestehend ? bestehend.version : 0;
+  const teams = bestehend ? bestehend.teams.map((nummer) => teamTitel(nummer, teamnameVon(nummer))) : [];
+  const zusatz = !bestehend ? "Es wird eine neue Vorlage angelegt (Version 1, ohne Beschreibung)."
+    : "Die Vorlage «" + vorschau.name + "» (Version " + bestehend.version + ") wird vollständig ersetzt; die " +
+      "Beschreibung bleibt erhalten. " + (teams.length > 0
+        ? "Betroffen: " + teams.join(", ") + " – deren Teamkopien bleiben unverändert und zeigen danach «neue " +
+          "Vorlagenversion»."
+        : "Die Vorlage wird von keinem Team verwendet.");
+  if (!(await frage("Datei «" + vorschau.dateiname + "» als Vorlage «" + vorschau.name + "» importieren?", "Importieren",
+                    zusatz))) {
+    meldung("Import abgebrochen – es wurde nichts gespeichert; die Vorschau bleibt.", "hinweis");
+    return;
+  }
+  const antwort = await aufrufen("import_uebernehmen", "vorlage", vorschau.daten, null, erwarteteVersion, ersetzen);
+  if (!antwort.ok) {
+    await vorlageImportFehlerAnzeigen(antwort);              // Belegt-Sperre bis zum Abschluss der Fehleranzeige
+    return;
+  }
+  const d = antwort.daten;
+  const name = d && typeof d.name === "string" ? d.name : vorschau.name;
+  const version = d && Number.isInteger(d.version) ? d.version : "?";
+  await ladeListen();
+  if (!(await vorlageLaden(name))) return;                   // Vorlagen-Editor der importierten Vorlage
+  let text;
+  if (!bestehend) {
+    text = "Datei «" + vorschau.dateiname + "» als neue Vorlage «" + name + "» importiert (Version " + version +
+           ", ohne Beschreibung).";
+  } else {
+    text = "Vorlage «" + name + "» aus «" + vorschau.dateiname + "» ersetzt (Version " + version + "); die " +
+           "Beschreibung bleibt erhalten.";
+    const betroffen = zustand.editor ? zustand.editor.teams : [];      // frisch geladen, nicht aus der Vorschau
+    if (betroffen.length > 0) {
+      text += " Die Kopien von " + teamsText(betroffen) + " bleiben unverändert und zeigen nun «neue Vorlagenversion».";
+    }
+  }
+  meldung(text, "ok");
+}
+
+// Fehler der Übernahme: Vorschau bleibt sichtbar, ist aber verbraucht; keine Wiederholung mit denselben Daten.
+async function vorlageImportFehlerAnzeigen(antwort) {
+  const vi = zustand.vorlageImport;
+  if (vi) vi.verbraucht = true;
+  const art = antwort.daten && antwort.daten.art;
+  const hinweis = {
+    versionskonflikt: "Die Vorlage wurde seit der Vorschau geändert. Es wurde nichts gespeichert. Bitte die Datei " +
+                      "erneut wählen, um eine neue Vorschau zu erstellen.",
+    bestaetigung: "Inzwischen gibt es eine Vorlage mit diesem Namen – Ersetzen muss ausdrücklich bestätigt werden. " +
+                  "Es wurde nichts gespeichert. Bitte die Datei erneut wählen.",
+    datenbank: "Die Vorlage konnte nicht gespeichert werden (z. B. inzwischen gelöscht oder Namenskonflikt). Es " +
+               "wurde nichts gespeichert. Bitte die Datei erneut wählen.",
+    validierung: "Der Inhalt ist ungültig. Es wurde nichts gespeichert; die bisherige Vorlage bleibt unverändert.",
+  }[art] || "Es wurde nichts gespeichert; die bisherige Vorlage bleibt unverändert.";
+  await ladeListen();                                        // Seitenleiste aktuell; Hauptbereich bleibt die Vorschau
+  const box = el("vi-fehler");
+  if (box) {
+    box.replaceChildren(neu("p", "Import fehlgeschlagen: " + antwort.fehler, "import-fehler-text"), neu("p", hinweis));
+    box.hidden = false;
+  }
+  const erneut = el("btn-vi-erneut");
+  if (erneut) erneut.hidden = false;
+  vorlageImportFreigabeAktualisieren();
+  fehlerMelden(antwort);
+}
+
+// «Abbrechen»: zurück zur vorherigen Auswahl (O-5d3-5); nichts gespeichert.
+async function vorlageImportAbbrechenAktion() {
+  const vi = zustand.vorlageImport;
+  if (!vi) return;
+  const ziel = vi.zurueck;
+  let ok = true;
+  if (ziel && ziel.team !== undefined) ok = await teamLaden(ziel.team);
+  else if (ziel && ziel.vorlage !== undefined) ok = await vorlageLaden(ziel.vorlage);
+  else vorlageImportPlatzhalter();
+  if (ok) meldung("Import abgebrochen – es wurde nichts geändert.", "hinweis");
+}
+
 // ------------------------------------------------------------------ Vorlage zuweisen (5c-3a: Auswahl und Vorschau)
 // Schritt 1 und 2 lesen nur (zuweisen_vorschau); gesendet wird erst nach der Abschlussrückfrage (5c-3b).
 // Eigene Ansicht im Hauptbereich (O-5c3-1); bis zum Senden wird nichts geschrieben, Verlassen ohne Rückfrage.
@@ -1851,6 +2166,7 @@ function start() {
   }
   zustand.bereit = true;
   document.body.dataset.bereit = "ja";
+  vorlageImportKnopfEinfuegen();                      // 5d-3a: «Importieren …» einmalig neben «Neu»
   sperreSetzen();
   el("btn-aktualisieren").addEventListener("click", () => mitSperre(aktualisierenAktion));
   el("btn-neu").addEventListener("click", () => mitSperre(neuAktion));

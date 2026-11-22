@@ -37,6 +37,13 @@ Fälle:  G1  Vorlagen laden, auswählen, Details; leere Liste; Fehlerzustand    
         5d-1 (Export; nativer Dialog im Testprozess über den Testanschluss _dateidialog ersetzt):
         G45 Vorlage und Teamkopie, Inhalt/herkunft  G45a Abbruch  G45b Schreibfehler
         G45c gesperrt bei ungespeicherten Änderungen             G45d Mehrfachauslösung
+        5d-3a (Vorlagen-Import, Einstieg und Vorschau, nur lesend; import_uebernehmen wird nie aufgerufen):
+        G53 neue Vorlage (Fall N)   G53a ungespeicherte Änderungen   G53b HTML-artige Werte   G54 ersetzen (Fall E)
+        G55 Namenskonflikt (Fall K) G56 Teamkopie-/ungültige Dateien G58 Abbruch   G58a Mehrfachklicks
+        G53c Schaltfläche (neun Ansichten, Bildlauf, Belegt-Sperre, Duplikate)   G59 0 Schreibaufrufe, Isolation
+        5d-3b (Vorlagen-Import, Übernahme; jede Übernahme mit Schnappschuss aller Teams und übrigen Vorlagen):
+        G53 neue Vorlage   G54b gleicher Inhalt   G54 Unterschiede   G54a ohne Teams   G57 Versionskonflikt
+        G58 Abbruch der Rückfrage   G58a Mehrfachklicks   G59 Isolation
 
 Exit-Code: 0 = alle Fälle bestanden, 1 = mindestens ein Fall fehlgeschlagen, 2 = Abbruch.
 """
@@ -47,6 +54,7 @@ sys.dont_write_bytecode = True          # keine __pycache__-Ordner im Projekt
 
 import ctypes  # noqa: E402
 import ctypes.wintypes as wt  # noqa: E402
+import hashlib  # noqa: E402
 import json  # noqa: E402
 import os  # noqa: E402
 import re  # noqa: E402
@@ -2704,6 +2712,787 @@ class Selbsttest:
                "«Unterschiede verwerfen» abgelehnt; c) RESTRISIKO A1 bestätigt: mit Teamnummer = Ziel wird «anderes Team» " \
                "nicht verlangt (nur Team 6 betroffen, übrige Teams und Vorlagen zeilengleich)"
 
+    # ------------------------------------------------------------------ 5d-3a: Vorlagen-Import – Einstieg und Vorschau
+
+    def vi_starten(self, datei, verzoegerung=0.0):
+        """Dialog-Ersatz setzen und «Importieren …» neben «Neu» klicken."""
+        self.export_dialog(datei, verzoegerung)
+        self.aktion(self.knopf("btn-vorlage-import"))
+
+    def vi_ansicht(self):
+        return self.js("[document.getElementById('hauptbereich').dataset.zustand, "
+                       "document.getElementById('hauptbereich').dataset.fall || null]")
+
+    def vi_vorschau_pruefen(self, datei):
+        """Vorlagen-Import-Vorschau vollständig gegen MappingVerwaltung.import_lesen (nur lesend) prüfen."""
+        soll = self.v.import_lesen(datei, "vorlage")
+        k = soll["namenskonflikt"]
+        b = None if k else soll["bestehend"]
+        fall = "K" if k else ("E" if b else "N")
+        self.pruefe(self.vi_ansicht() == ["vorlage_import", fall], f"Ansicht {self.vi_ansicht()} statt Fall {fall}")
+        self.pruefe(self.export_aufrufe == [("oeffnen", None)], f"Dialog {self.export_aufrufe}")
+        h = soll["herkunft"]
+        herkunft = "keine Angabe" if not h else f"exportiert als Version {h['version']}, " + (
+            f"Vorlage «{h['vorlage']}», Version {h['vorlage_version']}" if h["vorlage"] else "ohne Vorlage")
+        ziel = {"K": "Import nicht möglich – Namenskonflikt", "N": "Neue Vorlage"}.get(fall) or \
+            f"Bestehende Vorlage Version {b['version']} wird ersetzt"
+        erwartet = {"Datei": Path(datei).name, "Mapping": soll["name"],
+                    "Zuordnungen": f"{soll['anzahl']} Zuordnung" + ("" if soll["anzahl"] == 1 else "en"),
+                    "Herkunft der Datei": herkunft, "Ziel": ziel}
+        a = self.angaben()
+        self.pruefe(a == erwartet, f"Angaben {a} statt {erwartet}")
+        kopf = self.js("[document.querySelector('#hauptbereich .kennzeichen').textContent, "
+                       "document.querySelector('#hauptbereich .vorlage-titel').textContent]")
+        self.pruefe(kopf == ["VORLAGE", "Vorlage importieren"], f"Kopf {kopf}")
+        felder = self.js("document.querySelectorAll('#hauptbereich input:not([type=checkbox]), #hauptbereich select, "
+                         "#hauptbereich textarea, #hauptbereich [contenteditable]').length")
+        self.pruefe(felder == 0, f"{felder} Eingabefelder in der Vorschau (kein Umbenennen)")
+        text = self.js("document.getElementById('hauptbereich').textContent")
+        self.pruefe("Übernommen wird der angezeigte Inhalt; spätere Änderungen an der Datei wirken nicht." in text and
+                    "Vorschau – es wurde noch nichts gespeichert." in text, "Hinweise der Vorschau fehlen")
+        haekchen = self.js("[...document.querySelectorAll('#vi-bestaetigungen [data-bestaetigung]')].map(c => "
+                           "[c.dataset.bestaetigung, c.checked, c.parentElement.textContent])")
+        knoepfe = self.js("[...document.querySelectorAll('#hauptbereich button:not([hidden])')].map(b => "
+                          "[b.id, b.textContent, b.disabled])")
+        freigabe = self.js("document.getElementById('vi-freigabe').textContent")
+        if fall == "K":
+            konflikt = self.js("document.getElementById('vi-namenskonflikt') ? "
+                               "document.getElementById('vi-namenskonflikt').textContent : null")
+            soll_k = (f"Es gibt bereits die Vorlage «{k}». Vorlagennamen werden ohne Unterscheidung von Gross-/Klein"
+                      f"schreibung verglichen. Ein Import unter dem Namen «{soll['name']}» ist nicht möglich; die Datei "
+                      "wird nicht umbenannt.")
+            self.pruefe(konflikt == soll_k, f"Namenskonflikt {konflikt!r}")
+            self.pruefe(haekchen == [] and knoepfe == [["btn-vi-abbrechen", "Abbrechen", False]] and
+                        freigabe == "✗ Import nicht möglich – Namenskonflikt.", f"K: {haekchen} {knoepfe} {freigabe!r}")
+            self.pruefe(self.js("document.getElementById('vi-vergleich') === null && "
+                                "document.getElementById('vi-teams') === null"), "Vergleich/Teams trotz Namenskonflikt")
+            return soll, fall
+        vergleich = self.js("document.getElementById('vi-vergleich').textContent")
+        u = soll["unterschiede"]
+        if fall == "N":
+            self.pruefe("Neue Vorlage – es gibt nichts zu vergleichen." in vergleich and
+                        "Wird als neue Vorlage angelegt (Version 1, ohne Beschreibung)." in text and
+                        self.js("document.getElementById('vi-teams') === null"), f"N: {vergleich!r}")
+        elif u["inhalt_gleich"]:
+            self.pruefe("Inhalt gleich wie die bisherige Vorlage – Ersetzen erhöht trotzdem die Version." in vergleich,
+                        f"Vergleich {vergleich!r}")
+        else:
+            zeilen, _ = self.diff_soll(u)
+            zusammenfassung = (f"{u['gleich']} gleich · {len(u['geaendert'])} geändert · {len(u['nur_bisher'])} nur "
+                               f"bisher · {len(u['nur_neu'])} nur im Import" +
+                               (" · Reihenfolge geändert" if u["reihenfolge_geaendert"] else ""))
+            ist = self.tabelle("#vi-vergleich .vergleich-tabelle tbody tr")
+            spalten = self.js("[...document.querySelectorAll('#vi-vergleich .vergleich-tabelle th')].map(t => t.textContent)")
+            self.pruefe(ist == zeilen and spalten == ["", "Bezeichnung", "Feld", "Bisher", "Import"] and
+                        self.js("document.querySelector('#vi-vergleich .vergleich-zusammenfassung').textContent")
+                        == zusammenfassung, f"Unterschiede {ist} {spalten}")
+        if fall == "E":
+            teams = self.js("[...document.querySelectorAll('#vi-teams li')].map(li => li.textContent)")
+            self.pruefe(teams == [self.teamtitel(n) for n in b["teams"]], f"betroffene Teams {teams} statt {b['teams']}")
+            tt = self.js("document.getElementById('vi-teams').textContent")
+            self.pruefe(("Die Teamkopien dieser Teams bleiben unverändert und zeigen danach «neue Vorlagenversion»." in tt)
+                        == bool(b["teams"]) and ("Die Vorlage wird von keinem Team verwendet." in tt) == (not b["teams"])
+                        and "Die bisherige Beschreibung bleibt erhalten." in tt, f"Teams/Hinweise {tt!r}")
+        self.pruefe([x[0] for x in haekchen] == soll["bestaetigungen"] and not any(x[1] for x in haekchen),
+                    f"Bestätigungen {haekchen} statt {soll['bestaetigungen']}")
+        if fall == "E":
+            self.pruefe(haekchen[0][2] == "Ersetzen der Vorlage bestätigen", f"Text {haekchen}")
+        gesperrt = bool(soll["bestaetigungen"])
+        self.pruefe(knoepfe == [["btn-vi-importieren", "Importieren", gesperrt], ["btn-vi-abbrechen", "Abbrechen", False]],
+                    f"Schaltflächen {knoepfe}")
+        self.pruefe(freigabe == ("✗ Noch nicht alle nötigen Bestätigungen gesetzt." if gesperrt
+                                 else "✓ Alle nötigen Bestätigungen gesetzt."), f"Freigabe {freigabe!r}")
+        return soll, fall
+
+    def vi_haken(self, wert):
+        self.js(f"(() => {{ const c = document.querySelector('#vi-bestaetigungen [data-bestaetigung=\"ersetzen\"]'); "
+                f"c.checked = {json.dumps(wert)}; c.dispatchEvent(new Event('change', {{bubbles: true}})); }})()")
+
+    def vi_knopf(self):
+        return self.js("[document.getElementById('btn-vi-importieren').disabled, "
+                       "document.getElementById('btn-vi-importieren').dataset.gesperrt, "
+                       "document.getElementById('vi-freigabe').textContent]")
+
+    def vi_importieren(self, ok=True):
+        """«Importieren» klicken; Abschlussrückfrage lesen und beantworten. Gibt (Text, Zusatz, Vorauswahl) zurück."""
+        self.aktion(self.knopf("btn-vi-importieren"))
+        self.pruefe(self.dialog_offen(), "keine Abschlussrückfrage")
+        vorauswahl = self.js("document.activeElement && document.activeElement.id")
+        zusatz = self.zusatz()
+        return self.dialog_antwort(ok), zusatz, vorauswahl
+
+    def vi_knopf_pruefen(self, ansicht):
+        """«Importieren …» genau einmal, unmittelbar nach «Neu» im Kopf der Vorlagenliste, sichtbar, frei, auslösbar."""
+        z = self.js("(() => { const alle = document.querySelectorAll('#btn-vorlage-import'); const k = alle[0]; "
+                    "const s = document.querySelector('aside.seite'); if (!k) return [alle.length]; s.scrollTop = 0; "
+                    "const kopf = k.parentElement; const r = k.getBoundingClientRect(), rs = s.getBoundingClientRect(); "
+                    "return [alle.length, kopf.classList.contains('abschnitt-kopf') && s.contains(kopf) && "
+                    "kopf.querySelector('h2') !== null && kopf.querySelector('h2').id === 'titel-vorlagen', "
+                    "k.previousElementSibling ? k.previousElementSibling.id : null, k.hidden, k.offsetParent !== null, "
+                    "k.disabled, k.dataset.aktion, k.textContent, r.width > 0 && r.height > 0 && r.top >= rs.top && "
+                    "r.bottom <= rs.bottom && r.left >= rs.left && r.right <= rs.right && r.bottom <= window.innerHeight "
+                    "&& r.right <= window.innerWidth]; })()")
+        self.pruefe(z == [1, True, "btn-neu", False, True, False, "vorlage-import", "Importieren …", True],
+                    f"{ansicht}: Schaltfläche {z}")
+        zustand = self.js("document.getElementById('hauptbereich').dataset.zustand")
+        self.export_dialog(None)
+        self.aktion(self.knopf("btn-vorlage-import"))
+        m = self.meldung()
+        self.pruefe(not self.dialog_offen() and self.export_aufrufe == [("oeffnen", None)] and
+                    m[1].startswith("Import abgebrochen – es wurde nichts geändert.") and
+                    self.js("document.getElementById('hauptbereich').dataset.zustand") == zustand,
+                    f"{ansicht}: Klick {m} {self.export_aufrufe}")
+        return zustand
+
+    @staticmethod
+    def index_hash():
+        return hashlib.sha256((SRC / "web" / "index.html").read_bytes()).hexdigest()
+
+    def g53_vi_neu(self):
+        self.vi_tmp = tempfile.TemporaryDirectory(prefix="ap6_vimport_")
+        self.im_ordner = self.vi_tmp.name
+        self.vi_index = self.index_hash()
+        # Testdaten (Backend, vor dem Schnappschuss): eine Vorlage ohne Teams und ein Team ohne Kopie sicherstellen
+        if all(v["teams"] for v in self.v.vorlagen_liste()):
+            self.v.vorlage_speichern({"name": "Ohne Teams 5d3", "zuordnungen": [zuordnung(1, "OT")]}, "bleibt", 0)
+        if all(t["mapping"] for t in self.v.teams_uebersicht()):
+            k7 = self.v.team_mapping_laden(7)
+            self.v.team_mapping_loeschen(7, k7["version"])
+        liste = self.v.vorlagen_liste()
+        teams = self.v.teams_uebersicht()
+        self.vi_verwendet = next(v["name"] for v in liste if v["teams"] and v["anzahl"] and v["name"] != XSS_NAME)
+        self.vi_unbenutzt = next(v["name"] for v in liste if not v["teams"])
+        self.vi_team = next(t["team"] for t in teams if t["mapping"] and self.v.team_mapping_laden(t["team"])["zuordnungen"])
+        self.vi_team_leer = next(t["team"] for t in teams if not t["mapping"])
+        export = self.v.export_daten_vorlage(self.vi_verwendet)[0]
+        geaendert = json.loads(json.dumps(export))
+        geaendert["zuordnungen"][0]["gruppenadresse"] = "7/7/201"
+        variante = self.vi_verwendet.swapcase()
+        self.pruefe(variante != self.vi_verwendet and variante not in [v["name"] for v in liste], "Testdaten Variante")
+        self.vi_dateien = {
+            "neu": self.im_datei("vorlage_neu.json", dict(export, name="Neu Import 5d3")),
+            "geaendert": self.im_datei("vorlage_geaendert.json", geaendert),
+            "gleich": self.im_datei("vorlage_gleich.json", export),
+            "unbenutzt": self.im_datei("vorlage_unbenutzt.json", self.v.export_daten_vorlage(self.vi_unbenutzt)[0]),
+            "konflikt": self.im_datei("vorlage_konflikt.json", dict(export, name=variante)),
+            "team": self.im_datei("team_als_vorlage.json", self.v.export_daten_team(self.vi_team)[0]),
+        }
+        self.aktion(self.knopf("btn-aktualisieren"))
+        self.vi_vorher = self.db_tabellen()
+        self.vi_teams_vorher = self.team_schnappschuss()
+        self.schreibschutz_setzen()                        # bis G59: jeder schreibende API-Aufruf wird erfasst
+        try:
+            self.waehlen(self.vi_verwendet)
+            self.vi_starten(self.vi_dateien["neu"])
+            soll, fall = self.vi_vorschau_pruefen(self.vi_dateien["neu"])
+            self.pruefe(fall == "N" and soll["bestaetigungen"] == [], f"Testdaten {fall}")
+            m = self.meldung()
+            self.pruefe("hinweis" in m[0] and m[1] == "Vorschau für den Import der Vorlage «Neu Import 5d3» – es wurde "
+                                                      "nichts gespeichert.", f"Meldung {m}")
+            # «Importieren» → Abschlussrückfrage (seit 5d-3b); hier abgebrochen, unter Schreibschutz
+            text, zusatz, vorauswahl = self.vi_importieren(ok=False)
+            self.pruefe(text == "Datei «vorlage_neu.json» als Vorlage «Neu Import 5d3» importieren?" and
+                        zusatz == "Es wird eine neue Vorlage angelegt (Version 1, ohne Beschreibung)." and
+                        vorauswahl == "dialog-abbrechen", f"Rückfrage {text!r} {zusatz!r} {vorauswahl}")
+            m = self.meldung()
+            self.pruefe(m[1] == "Import abgebrochen – es wurde nichts gespeichert; die Vorschau bleibt." and
+                        self.vi_ansicht() == ["vorlage_import", "N"] and self.vi_knopf()[:2] == [False, "nein"],
+                        f"nach Abbrechen der Rückfrage {m}")
+            self.aktion(self.knopf("btn-vi-abbrechen"))      # zurück zur vorherigen Auswahl (Vorlagen-Editor)
+            self.pruefe(self.js("document.getElementById('hauptbereich').dataset.vorlage") == self.vi_verwendet and
+                        self.meldung()[1] == "Import abgebrochen – es wurde nichts geändert.", "Abbrechen der Vorschau")
+        finally:
+            self.export_dialog_entfernen()
+        return f"Fall N aus dem Vorlagen-Editor «{self.vi_verwendet}»: Angaben, Hinweise, kein Häkchen, «Importieren» " \
+               "frei; Abschlussrückfrage (Abbrechen vorausgewählt) abgebrochen, Vorschau bleibt nutzbar; Abbrechen " \
+               "zurück zur Vorlage"
+
+    def g53a_vi_ungespeichert(self):
+        info = []
+        try:
+            # 1) Vorlagen-Editor
+            self.waehlen(self.vi_unbenutzt)
+            gespeichert = self.v.vorlage_laden(self.vi_unbenutzt)
+            self.setze("document.getElementById('ed-beschreibung')", "GUI-Änderung 5d3")
+            self.vi_starten(self.vi_dateien["neu"])
+            self.pruefe(self.dialog_offen(), "Vorlage: keine Rückfrage")
+            ok_text = self.js("document.getElementById('dialog-ok').textContent")
+            vorauswahl = self.js("document.activeElement && document.activeElement.id")
+            text = self.dialog_antwort(False)
+            self.pruefe(text == "Ungespeicherte Änderungen verwerfen?" and
+                        ok_text == "Änderungen verwerfen und Import fortsetzen" and vorauswahl == "dialog-abbrechen",
+                        f"Rückfrage {text!r} / {ok_text!r} / {vorauswahl}")
+            self.pruefe(self.export_aufrufe == [] and
+                        self.js("document.getElementById('ed-beschreibung').value") == "GUI-Änderung 5d3" and
+                        self.js("document.body.dataset.geaendert") == "ja" and
+                        "Änderungen bleiben erhalten" in self.meldung()[1], "Vorlage: Abbrechen")
+            self.aktion(self.knopf("btn-vorlage-import"))
+            self.dialog_antwort(True)
+            self.vi_vorschau_pruefen(self.vi_dateien["neu"])
+            self.aktion(self.knopf("btn-vi-abbrechen"))      # zurück: gespeicherter Stand der Vorlage
+            self.pruefe(self.js("document.getElementById('hauptbereich').dataset.vorlage") == self.vi_unbenutzt and
+                        self.js("document.getElementById('ed-beschreibung').value") == (gespeichert["beschreibung"] or ""),
+                        "Vorlage: nach Verwerfen nicht der gespeicherte Stand")
+            info.append("Vorlage")
+            # 2) neue, ungespeicherte Vorlage
+            self.aktion(self.knopf("btn-neu"))
+            self.setze("document.getElementById('ed-name')", "Ungespeichert 5d3")
+            self.vi_starten(None)
+            self.dialog_antwort(False)
+            self.pruefe(self.export_aufrufe == [] and self.js("document.getElementById('ed-name').value") ==
+                        "Ungespeichert 5d3", "neue Vorlage: Abbrechen")
+            self.aktion(self.knopf("btn-vorlage-import"))
+            self.dialog_antwort(True)
+            self.pruefe(self.export_aufrufe == [("oeffnen", None)] and
+                        self.js("document.getElementById('hauptbereich').dataset.zustand") == "keine_auswahl" and
+                        self.meldung()[1].startswith("Import abgebrochen – es wurde nichts geändert."),
+                        "neue Vorlage: nach Verwerfen kein Platzhalter")
+            info.append("neue Vorlage")
+            # 3) Team-Editor
+            self.team_waehlen(self.vi_team)
+            gespeichert = self.v.team_mapping_laden(self.vi_team)
+            self.zeile_fuellen(0, gruppenadresse="6/6/201")
+            self.vi_starten(self.vi_dateien["neu"])
+            self.dialog_antwort(False)
+            self.pruefe(self.export_aufrufe == [] and self.team_editor_inhalt()[0]["gruppenadresse"] == "6/6/201",
+                        "Team: Abbrechen")
+            self.aktion(self.knopf("btn-vorlage-import"))
+            self.dialog_antwort(True)
+            self.vi_vorschau_pruefen(self.vi_dateien["neu"])
+            self.aktion(self.knopf("btn-vi-abbrechen"))      # zurück zum Team, gespeicherter Stand
+            self.pruefe(self.js("document.getElementById('hauptbereich').dataset.team") == str(self.vi_team) and
+                        self.team_editor_inhalt()[0]["gruppenadresse"] == gespeichert["zuordnungen"][0]["gruppenadresse"],
+                        "Team: nach Verwerfen nicht der gespeicherte Stand")
+            info.append(f"Team {self.vi_team}")
+        finally:
+            self.export_dialog_entfernen()
+        return "Rückfrage «Änderungen verwerfen und Import fortsetzen» (Abbrechen vorausgewählt) in " + ", ".join(info) + \
+               ": Abbrechen behält die Änderung ohne Dialog; Bestätigen lädt den gespeicherten Stand, dann Dialog"
+
+    def g53b_vi_html(self):
+        html_neu = '<i onmouseover="window.__xss=7">Neu 5d3</i>'
+        dateien = [self.im_datei("vorlage_&amp;_'x'.json", dict(self.v.export_daten_vorlage(XSS_NAME)[0], name=html_neu)),
+                   self.im_datei("vorlage_html.json", self.v.export_daten_vorlage(XSS_NAME)[0])]
+        ungueltig = json.loads(json.dumps(self.v.export_daten_vorlage(XSS_NAME)[0]))
+        ungueltig["zuordnungen"][0].update(bezeichnung=XSS_TOPIC, gruppenadresse="99/99/999")
+        ungueltig["zuordnungen"].append(dict(ungueltig["zuordnungen"][0], bezeichnung=XSS_TOPIC + " 2",
+                                             topic="Html/5d3", gruppenadresse="98/98/998"))   # zwei Fehler → Liste
+        datei_fehler = self.im_datei("vorlage_html_fehler.json", ungueltig)
+        titel = self.js("document.title")
+        try:
+            faelle = []
+            for datei in dateien:
+                self.vi_starten(datei)
+                soll, fall = self.vi_vorschau_pruefen(datei)
+                faelle.append(fall)
+                self.pruefe(self.angaben()["Mapping"] == soll["name"] and self.angaben()["Datei"] == Path(datei).name,
+                            "Name/Dateiname nicht als Text")
+            self.vi_starten(datei_fehler)
+            m = self.meldung()
+            self.pruefe("fehler" in m[0] and any(XSS_TOPIC in t for t in [m[1]] + list(m[2])), f"Fehlertext {m}")
+            time.sleep(0.5)
+            self.pruefe(self.js("window.__xss === undefined") and self.js("document.title") == titel, "Skript ausgeführt")
+            elemente = self.js("document.querySelectorAll('img, b, i, u, script:not([src])').length")
+            self.pruefe(elemente == 0, f"{elemente} Elemente aus Daten erzeugt")
+            self.pruefe(faelle == ["N", "E"], f"Fälle {faelle}")
+        finally:
+            self.export_dialog_entfernen()
+        return "HTML-artiger Dateiname und Mapping-Name (Fall N), HTML-Vorlage mit HTML-artigem Teamnamen in der " \
+               "Teamliste (Fall E) und HTML-artiger Fehlertext nur als Text, 0 Elemente"
+
+    def g54_vi_ersetzen(self):
+        try:
+            self.vi_starten(self.vi_dateien["geaendert"])
+            soll, fall = self.vi_vorschau_pruefen(self.vi_dateien["geaendert"])
+            self.pruefe(fall == "E" and soll["bestehend"]["teams"] and not soll["unterschiede"]["inhalt_gleich"],
+                        f"Testdaten {fall}")
+            self.pruefe(self.vi_knopf() == [True, "ja", "✗ Noch nicht alle nötigen Bestätigungen gesetzt."], "nicht gesperrt")
+            self.js("vorlageImportUebernehmenAktion()")      # Umgehung der Schaltfläche ohne Häkchen
+            self.ruhig()
+            self.pruefe(self.meldung()[1] == "Bitte zuerst alle nötigen Bestätigungen setzen.", "direkter Aufruf")
+            self.vi_haken(True)
+            self.pruefe(self.vi_knopf() == [False, "nein", "✓ Alle nötigen Bestätigungen gesetzt."], "mit Häkchen gesperrt")
+            text, zusatz, vorauswahl = self.vi_importieren(ok=False)     # Rückfrage nennt die betroffenen Teams (L5)
+            b = soll["bestehend"]
+            soll_zusatz = (f"Die Vorlage «{soll['name']}» (Version {b['version']}) wird vollständig ersetzt; die "
+                           "Beschreibung bleibt erhalten. Betroffen: " + ", ".join(self.teamtitel(n) for n in b["teams"]) +
+                           " – deren Teamkopien bleiben unverändert und zeigen danach «neue Vorlagenversion».")
+            self.pruefe(zusatz == soll_zusatz and vorauswahl == "dialog-abbrechen", f"Rückfrage {zusatz!r} {vorauswahl}")
+            self.pruefe(self.meldung()[1] == "Import abgebrochen – es wurde nichts gespeichert; die Vorschau bleibt.",
+                        "Abbrechen der Rückfrage")
+            self.vi_haken(False)
+            self.pruefe(self.vi_knopf()[:2] == [True, "ja"], "Häkchen zurückgenommen: nicht gesperrt")
+            info = [f"«{self.vi_verwendet}» mit Unterschieden, Teams {soll['bestehend']['teams']}"]
+            for name in ("gleich", "unbenutzt"):
+                self.vi_starten(self.vi_dateien[name])
+                soll, fall = self.vi_vorschau_pruefen(self.vi_dateien[name])
+                self.pruefe(fall == "E", f"{name}: Fall {fall}")
+                info.append("Inhalt gleich" if name == "gleich" else f"«{self.vi_unbenutzt}» von keinem Team verwendet")
+            self.pruefe(soll["bestehend"]["teams"] == [], "Testdaten unbenutzt")
+        finally:
+            self.export_dialog_entfernen()
+        return "Fall E: " + "; ".join(info) + " – Unterschiede «Bisher ↔ Import» zeichengleich, betroffene Teams mit " \
+               "Namen, Hinweise E8 und Beschreibung; «Importieren» nur mit Häkchen; Rückfrage mit Teamliste abgebrochen"
+
+    def g55_vi_namenskonflikt(self):
+        try:
+            self.waehlen(self.vi_verwendet)
+            self.vi_starten(self.vi_dateien["konflikt"])
+            soll, fall = self.vi_vorschau_pruefen(self.vi_dateien["konflikt"])
+            self.pruefe(fall == "K" and soll["namenskonflikt"] == self.vi_verwendet, f"Testdaten {fall}")
+            m = self.meldung()
+            self.pruefe("fehler" in m[0] and m[1] == f"Import nicht möglich: Es gibt bereits die Vorlage "
+                                                     f"«{self.vi_verwendet}» – es wurde nichts gespeichert.", f"Meldung {m}")
+            self.js("vorlageImportUebernehmenAktion()")      # direkter Aufruf: ohne Wirkung
+            self.ruhig()
+            self.pruefe(self.meldung() == m, "direkter Aufruf im Fall K mit Wirkung")
+            self.aktion(self.knopf("btn-vi-abbrechen"))
+            self.pruefe(self.js("document.getElementById('hauptbereich').dataset.vorlage") == self.vi_verwendet,
+                        "Abbrechen")
+        finally:
+            self.export_dialog_entfernen()
+        return f"«{soll['name']}» gegen «{self.vi_verwendet}»: Hinweis hervorgehoben, kein Häkchen, keine Schaltfläche " \
+               "«Importieren», direkter Aufruf ohne Wirkung, kein Umbenennen"
+
+    def g56_vi_ungueltig(self):
+        v2 = dict(self.v.export_daten_vorlage(self.vi_verwendet)[0], format_version=2)
+        faelle = [(self.vi_dateien["team"], "Die Datei enthält eine Teamkopie, erwartet wird eine Vorlage.", False),
+                  (self.im_datei("vi_kaputt.json", "{ kein json"), "kein gültiges JSON", True),
+                  (self.im_datei("vi_version2.json", v2), "Formatversion «2» wird nicht unterstützt", False),
+                  (self.im_datei("vi_zu_gross.json", b" " * (1024 * 1024 + 1)), "zu gross", True)]
+        try:
+            self.waehlen(self.vi_verwendet)
+            for datei, erwartet, mit_name in faelle:
+                self.vi_starten(datei)
+                m = self.meldung()
+                texte = [m[1]] + list(m[2])
+                self.pruefe("fehler" in m[0] and any(erwartet in t for t in texte) and
+                            (Path(datei).name in m[1] or not mit_name), f"{Path(datei).name}: {m}")
+                for t in texte:
+                    self.pruefe(self.im_ordner not in t and Path(self.im_ordner).name not in t and
+                                not re.search(r"[A-Za-z]:[\\/]|\\|\.tmp\b", t), f"Pfad in der Meldung: {t!r}")
+                self.pruefe(self.js("document.getElementById('hauptbereich').dataset.vorlage") == self.vi_verwendet,
+                            "Vorschau trotz Fehler")
+        finally:
+            self.export_dialog_entfernen()
+        return f"{len(faelle)} Dateien (Teamkopie-Datei, kein JSON, Formatversion 2, > 1 MB): verständliche Meldung " \
+               "ohne Pfad, keine Vorschau, Editor bleibt"
+
+    def g58_vi_abbruch(self):
+        info = []
+        try:
+            # Dialog abgebrochen: Vorlagen-Editor und Team-Editor bleiben
+            for waehle, merkmal in ((lambda: self.waehlen(self.vi_verwendet), "vorlage"),
+                                    (lambda: self.team_waehlen(self.vi_team), "team")):
+                waehle()
+                vorher = self.js(f"document.getElementById('hauptbereich').dataset.{merkmal}")
+                self.vi_starten(None)
+                self.pruefe(self.js(f"document.getElementById('hauptbereich').dataset.{merkmal}") == vorher and
+                            self.meldung()[1].startswith("Import abgebrochen – es wurde nichts geändert."),
+                            f"Dialog abgebrochen ({merkmal})")
+            info.append("Dialog")
+            # Vorschau «Abbrechen» zurück zur vorherigen Auswahl: keine Auswahl, Team ohne Kopie, Zuweisen-Ansicht
+            self.aktion(self.knopf("btn-neu"))
+            self.verwerfen()
+            self.pruefe(self.js("document.getElementById('hauptbereich').dataset.zustand") == "keine_auswahl", "Ausgang")
+            self.vi_starten(self.vi_dateien["neu"])
+            self.aktion(self.knopf("btn-vi-abbrechen"))
+            self.pruefe(self.js("document.getElementById('hauptbereich').dataset.zustand") == "keine_auswahl",
+                        "Abbrechen ohne vorherige Auswahl")
+            self.team_waehlen(self.vi_team_leer)
+            self.vi_starten(self.vi_dateien["gleich"])
+            self.aktion(self.knopf("btn-vi-abbrechen"))
+            self.pruefe(self.js("[document.getElementById('hauptbereich').dataset.zustand, "
+                                "document.getElementById('hauptbereich').dataset.team]") ==
+                        ["team_leer", str(self.vi_team_leer)], "Abbrechen zurück zum Team ohne Kopie")
+            self.waehlen(self.vi_verwendet)
+            self.aktion(self.knopf("btn-zuweisen"))
+            self.pruefe(self.js("document.getElementById('hauptbereich').dataset.zustand") == "zuweisen", "Zuweisen")
+            self.vi_starten(self.vi_dateien["neu"])
+            self.pruefe(self.js("document.getElementById('hauptbereich').dataset.zwVorlage") is None and
+                        self.js("zustand.zuweisen === null"), "Zuweisen-Zustand nicht aufgeräumt")
+            self.aktion(self.knopf("btn-vi-abbrechen"))
+            self.pruefe(self.js("document.getElementById('hauptbereich').dataset.vorlage") == self.vi_verwendet,
+                        "Abbrechen aus Zuweisen zurück zur Vorlage")
+            info.append("Vorschau (keine Auswahl, Team ohne Kopie, Zuweisen → Vorlage)")
+            # Vorschau verlassen über die Seitenleiste: Zustand aufgeräumt, keine Rückfrage
+            self.vi_starten(self.vi_dateien["geaendert"])
+            self.vi_haken(True)
+            self.team_waehlen(self.vi_team)
+            self.pruefe(self.js("document.getElementById('hauptbereich').dataset.fall") is None and
+                        self.js("zustand.vorlageImport === null"), "Vorschau-Zustand nicht aufgeräumt")
+            info.append("Verlassen über die Seitenleiste")
+        finally:
+            self.export_dialog_entfernen()
+        return "Abbruch: " + ", ".join(info) + " – jeweils nichts geändert"
+
+    def g58a_vi_mehrfach(self):
+        try:
+            self.waehlen(self.vi_verwendet)
+            self.export_dialog(self.vi_dateien["geaendert"], verzoegerung=0.6)
+            self.js("for (let i = 0; i < 10; i++) document.getElementById('btn-vorlage-import').click()")
+            self.ruhig()
+            self.pruefe(len(self.export_aufrufe) == 1 and self.vi_ansicht() == ["vorlage_import", "E"],
+                        f"{len(self.export_aufrufe)} Dialoge")
+            m = self.meldung()
+            self.js("for (let i = 0; i < 10; i++) document.getElementById('btn-vi-importieren').click()")   # gesperrt
+            self.ruhig()
+            self.pruefe(self.meldung() == m, "gesperrtes «Importieren» mit Wirkung")
+        finally:
+            self.export_dialog_entfernen()
+        return "10 Klicks → genau 1 Dialog und 1 Vorschau; gesperrtes «Importieren» ohne Wirkung"
+
+    def g53c_vi_schaltflaeche(self):
+        ansichten = []
+        try:
+            # 1) keine Auswahl
+            self.aktion(self.knopf("btn-neu"))
+            self.verwerfen()
+            ansichten.append(self.vi_knopf_pruefen("keine Auswahl"))
+            # 2) leere Vorlagenliste (Antwort von vorlagen_liste im Testprozess ersetzt)
+            self.api.vorlagen_liste = lambda *a: {"ok": True, "daten": [], "fehler": None}
+            try:
+                self.aktion(self.knopf("btn-aktualisieren"))
+                self.pruefe(self.js("document.getElementById('hauptbereich').dataset.zustand") == "leer", "leere Liste")
+                ansichten.append(self.vi_knopf_pruefen("leere Vorlagenliste"))
+            finally:
+                self.api.__dict__.pop("vorlagen_liste", None)
+            self.aktion(self.knopf("btn-aktualisieren"))
+            # 3) Vorlagen-Editor, 4) neue Vorlage, 5) Team-Editor, 6) Team ohne Kopie, 7) Zuweisen
+            self.waehlen(self.vi_verwendet)
+            ansichten.append(self.vi_knopf_pruefen("Vorlagen-Editor"))
+            self.aktion(self.knopf("btn-neu"))
+            ansichten.append(self.vi_knopf_pruefen("neue Vorlage"))
+            self.team_waehlen(self.vi_team)
+            ansichten.append(self.vi_knopf_pruefen("Team-Editor"))
+            # Bildlauf: Seitenleiste künstlich verkürzt und ganz nach unten gescrollt → Schaltfläche ausserhalb;
+            # Fokus und scrollIntoView holen sie zurück
+            for zurueck in ("focus", "scrollIntoView"):
+                lage = self.js("(() => { const s = document.querySelector('aside.seite'); "
+                               "const k = document.getElementById('btn-vorlage-import'); s.style.maxHeight = '160px'; "
+                               "s.scrollTop = s.scrollHeight; const sichtbar = () => { const r = k.getBoundingClientRect(), "
+                               "rs = s.getBoundingClientRect(); return r.top >= rs.top && r.bottom <= rs.bottom; }; "
+                               "const vorher = [s.scrollHeight > s.clientHeight, sichtbar()]; "
+                               f"if ('{zurueck}' === 'focus') k.focus(); else k.scrollIntoView({{block: 'nearest'}}); "
+                               "const nachher = [sichtbar(), s.scrollTop]; k.blur(); s.scrollTop = 0; "
+                               "s.style.maxHeight = ''; return vorher.concat(nachher); })()")
+                self.pruefe(lage[:3] == [True, False, True], f"Bildlauf ({zurueck}): {lage}")
+            self.team_waehlen(self.vi_team_leer)
+            ansichten.append(self.vi_knopf_pruefen("Team ohne Kopie"))
+            self.waehlen(self.vi_verwendet)
+            self.aktion(self.knopf("btn-zuweisen"))
+            ansichten.append(self.vi_knopf_pruefen("Zuweisen"))
+            # 8) Team-Import-Vorschau, 9) Vorlagen-Import-Vorschau
+            self.im_starten(self.vi_team, self.im_datei("vi_team_import.json", self.v.export_daten_team(self.vi_team)[0]))
+            self.pruefe(self.js("document.getElementById('hauptbereich').dataset.zustand") == "import", "Team-Import")
+            ansichten.append(self.vi_knopf_pruefen("Team-Import-Vorschau"))
+            self.vi_starten(self.vi_dateien["neu"])
+            ansichten.append(self.vi_knopf_pruefen("Vorlagen-Import-Vorschau"))
+            self.pruefe(ansichten == ["keine_auswahl", "leer", "vorlage", "neu", "team", "team_leer", "zuweisen", "import",
+                                      "vorlage_import"], f"Ansichten {ansichten}")
+            # Belegt-Sperre: während einer laufenden Aktion gesperrt, Mehrfachklicks ohne Wirkung, danach frei
+            self.export_dialog(None, verzoegerung=1.0)
+            self.js("document.getElementById('btn-vorlage-import').click()")
+            gesperrt = self.js("[document.body.dataset.beschaeftigt, document.getElementById('btn-vorlage-import').disabled, "
+                               "document.getElementById('btn-neu').disabled]")
+            self.js("for (let i = 0; i < 10; i++) document.getElementById('btn-vorlage-import').click()")
+            self.ruhig()
+            self.pruefe(gesperrt == ["ja", True, True] and len(self.export_aufrufe) == 1 and
+                        self.js("document.getElementById('btn-vorlage-import').disabled") is False,
+                        f"Belegt-Sperre {gesperrt}, {len(self.export_aufrufe)} Dialoge")
+            # Keine Duplikate: erneuter Start und erneutes Einfügen; danach Neuladen der Seite
+            anzahl = self.js("start(); vorlageImportKnopfEinfuegen(); vorlageImportKnopfEinfuegen(); "
+                             "document.querySelectorAll('#btn-vorlage-import').length")
+            self.pruefe(anzahl == 1, f"{anzahl} Schaltflächen nach erneutem Start")
+            self.js("window.__vorNeuladen = 1; setTimeout(() => location.reload(), 50); true")
+            self.warte("window.__vorNeuladen === undefined && document.body.dataset.bereit === 'ja'", text="Neuladen")
+            self.warte("Number(document.body.dataset.antworten) >= 3", text="Daten nach dem Neuladen")
+            self.ruhig()
+            ansichten.append(self.vi_knopf_pruefen("nach Neuladen"))
+            self.pruefe(self.index_hash() == self.vi_index, "index.html verändert")
+        finally:
+            self.api.__dict__.pop("vorlagen_liste", None)
+            self.export_dialog_entfernen()
+        return "neun Ansichten (keine Auswahl, leere Liste, Vorlagen-Editor, neue Vorlage, Team-Editor, Team ohne Kopie, " \
+               "Zuweisen, Team-Import- und Vorlagen-Import-Vorschau): genau einmal direkt nach «Neu», sichtbar, frei, " \
+               "auslösbar; nach Scrollen über Fokus/scrollIntoView sichtbar; Belegt-Sperre (10 Klicks → 1 Dialog); " \
+               "kein Duplikat nach erneutem Start und Neuladen; index.html unverändert (SHA-256)"
+
+    def g59_vi_isolation(self):
+        try:
+            aufrufe = self.schreibschutz_beenden()
+            self.pruefe(aufrufe == [], f"schreibende Aufrufe: {aufrufe}")
+            self.pruefe(self.db_tabellen() == self.vi_vorher, "Datenbank durch Vorschau/Abbruch verändert")
+            self.pruefe(self.team_schnappschuss() == self.vi_teams_vorher, "Teams oder Vorlagen verändert")
+            self.pruefe(self.index_hash() == self.vi_index, "index.html verändert")
+        finally:
+            self.vi_tmp.cleanup()
+        return "Einstieg, Vorschau (N, E, K), Fehler, Abbrüche, Neuladen: 0 schreibende API-Aufrufe (auch kein " \
+               "import_uebernehmen); alle zehn Teams und alle Vorlagen zeilengleich"
+
+    # ------------------------------------------------------------------ 5d-3b: Vorlagen-Import – Übernahme und Ergebnis
+
+    def vu_aufzeichnen(self):
+        """Echte Übernahme; jeder Aufruf von import_uebernehmen wird mit allen Argumenten aufgezeichnet."""
+        self.vu_aufrufe = []
+        self.vu_verzoegerung = 0.0
+        original = self.api.import_uebernehmen
+
+        def aufzeichnen(*a):
+            self.vu_aufrufe.append(json.loads(json.dumps(a)))
+            if self.vu_verzoegerung:
+                time.sleep(self.vu_verzoegerung)
+            return original(*a)
+        self.api.import_uebernehmen = aufzeichnen
+
+    def vu_andere_vorlagen(self, name):
+        """Alle Vorlagenzeilen ausser der Vorlage «name» (falls vorhanden)."""
+        with self.v.db.verbindung() as con:
+            zeile = con.execute("SELECT id FROM mapping_vorlagen WHERE name = ?", (name,)).fetchone()
+            vid = zeile[0] if zeile else -1
+            return ([tuple(r) for r in con.execute("SELECT * FROM mapping_vorlagen WHERE id != ? ORDER BY id", (vid,))],
+                    [tuple(r) for r in con.execute("SELECT * FROM vorlage_eintraege WHERE vorlage_id != ? ORDER BY id",
+                                                   (vid,))])
+
+    def vu_isoliert(self, name, text, ablauf):
+        """Ablauf ausführen; alle zehn Teamkopien zeilengleich; alle übrigen Vorlagen zeilengleich (name=None: alle)."""
+        teams_vorher, vorlagen_vorher = self.team_schnappschuss()
+        andere_vorher = self.vu_andere_vorlagen(name) if name else None
+        ablauf()
+        teams_nachher, vorlagen_nachher = self.team_schnappschuss()
+        self.pruefe(teams_vorher == teams_nachher, f"{text}: Teamkopien verändert")
+        if name:
+            self.pruefe(self.vu_andere_vorlagen(name) == andere_vorher, f"{text}: andere Vorlagen verändert")
+        else:
+            self.pruefe(vorlagen_vorher == vorlagen_nachher, f"{text}: Vorlagen verändert")
+        self.vu_isolationen.append(text)
+
+    @staticmethod
+    def vu_teams_text(teams):
+        return ("Team " if len(teams) == 1 else "Teams ") + ", ".join(str(t) for t in teams)
+
+    def vu_status(self):
+        return {t["team"]: t["status"] for t in self.v.teams_uebersicht()}
+
+    def vu_ersetzen(self, name, datei, text):
+        """Fall E vollständig: Vorschau, Häkchen, Rückfrage OK; prüft Version, Beschreibung, Teams, Aufruf und Meldung."""
+        vorher = self.v.vorlage_laden(name)
+        status_vorher = self.vu_status()
+        self.vi_starten(datei)
+        soll, fall = self.vi_vorschau_pruefen(datei)
+        self.pruefe(fall == "E" and soll["bestehend"]["version"] == vorher["version"], f"{text}: Fall {fall}")
+        self.vi_haken(True)
+        anzahl = len(self.vu_aufrufe)
+        self.vu_isoliert(name, text, lambda: self.vi_importieren(ok=True))
+        nachher = self.v.vorlage_laden(name)
+        inhalt = json.loads(Path(datei).read_text(encoding="utf-8"))
+        self.pruefe(self.vu_aufrufe[anzahl:] == [["vorlage", inhalt, None, vorher["version"], True]],
+                    f"{text}: Aufruf {self.vu_aufrufe[anzahl:]}")
+        self.pruefe(nachher["version"] == vorher["version"] + 1 and nachher["beschreibung"] == vorher["beschreibung"]
+                    and self.v.export_daten_vorlage(name)[0]["zuordnungen"] == inhalt["zuordnungen"],
+                    f"{text}: Version/Beschreibung/Inhalt")
+        status = self.vu_status()
+        for t, s in status.items():                      # betroffene Teams «neue Vorlagenversion», übrige unverändert
+            if t in vorher["teams"]:
+                self.pruefe(s["status"] in ("neue_version", "neue_version_inhalt_gleich") and
+                            s["vorlage_version_aktuell"] == nachher["version"], f"{text}: Status Team {t} {s}")
+            else:
+                self.pruefe(s == status_vorher[t], f"{text}: Status des nicht betroffenen Teams {t} verändert")
+        m = self.meldung()
+        soll_m = (f"Vorlage «{name}» aus «{Path(datei).name}» ersetzt (Version {nachher['version']}); die Beschreibung "
+                  "bleibt erhalten.")
+        if vorher["teams"]:
+            soll_m += (f" Die Kopien von {self.vu_teams_text(vorher['teams'])} bleiben unverändert und zeigen nun «neue "
+                       "Vorlagenversion».")
+        self.pruefe("ok" in m[0] and m[1] == soll_m, f"{text}: Meldung {m}")
+        self.pruefe(self.js("[document.getElementById('hauptbereich').dataset.zustand, "
+                            "document.getElementById('hauptbereich').dataset.vorlage]") == ["vorlage", name],
+                    f"{text}: nicht im Vorlagen-Editor")
+        version_liste = self.js(f"{self.vorlage_knopf(name)}.querySelector('.version').textContent")
+        self.pruefe(version_liste == f"v{nachher['version']}", f"{text}: Liste {version_liste}")
+        return vorher, nachher, status
+
+    def g53b_vu_neu(self):
+        self.vu_tmp = tempfile.TemporaryDirectory(prefix="ap6_vimport2_")
+        self.im_ordner = self.vu_tmp.name
+        self.vu_isolationen = []
+        self.vu_aufzeichnen()
+        export = self.v.export_daten_vorlage(self.vi_verwendet)[0]
+        datei = self.im_datei("vu_neu.json", dict(export, name="Neu Import 5d3b"))
+        try:
+            self.waehlen(self.vi_verwendet)
+            self.vi_starten(datei)
+            soll, fall = self.vi_vorschau_pruefen(datei)
+            self.pruefe(fall == "N", f"Fall {fall}")
+            ergebnis = {}
+
+            def importieren():
+                ergebnis["rueckfrage"] = self.vi_importieren(ok=True)
+            self.vu_isoliert("Neu Import 5d3b", "G53 neue Vorlage", importieren)
+            text, zusatz, vorauswahl = ergebnis["rueckfrage"]
+            self.pruefe(text == "Datei «vu_neu.json» als Vorlage «Neu Import 5d3b» importieren?" and
+                        zusatz == "Es wird eine neue Vorlage angelegt (Version 1, ohne Beschreibung)." and
+                        vorauswahl == "dialog-abbrechen", f"Rückfrage {text!r} {zusatz!r} {vorauswahl}")
+            inhalt = json.loads(Path(datei).read_text(encoding="utf-8"))
+            self.pruefe(self.vu_aufrufe == [["vorlage", inhalt, None, 0, False]], f"Aufruf {self.vu_aufrufe}")
+            neu_v = self.v.vorlage_laden("Neu Import 5d3b")
+            self.pruefe(neu_v["version"] == 1 and neu_v["beschreibung"] is None and neu_v["teams"] == [] and
+                        self.v.export_daten_vorlage("Neu Import 5d3b")[0]["zuordnungen"] == inhalt["zuordnungen"],
+                        f"neue Vorlage {neu_v['version']} {neu_v['beschreibung']!r}")
+            m = self.meldung()
+            self.pruefe("ok" in m[0] and m[1] == "Datei «vu_neu.json» als neue Vorlage «Neu Import 5d3b» importiert "
+                                                 "(Version 1, ohne Beschreibung).", f"Meldung {m}")
+            self.pruefe(self.js("[document.getElementById('hauptbereich').dataset.zustand, "
+                                "document.getElementById('hauptbereich').dataset.vorlage, "
+                                "document.getElementById('ed-beschreibung').value]") == ["vorlage", "Neu Import 5d3b", ""],
+                        "nicht im Vorlagen-Editor der neuen Vorlage")
+            self.pruefe(self.js(f"!!{self.vorlage_knopf('Neu Import 5d3b')}"), "neue Vorlage fehlt in der Liste")
+        finally:
+            self.export_dialog_entfernen()
+        return "Fall N: Rückfrage (Abbrechen vorausgewählt) → genau 1 Aufruf [vorlage, Dateiinhalt unverändert, null, " \
+               "0, false]; Version 1, ohne Beschreibung, in der Liste, Vorlagen-Editor geöffnet; Teams und übrige " \
+               "Vorlagen zeilengleich"
+
+    def g54b_vu_gleich(self):
+        liste = {v["name"]: v for v in self.v.vorlagen_liste()}
+        name = "Gleich" if liste.get("Gleich", {}).get("teams") else self.vi_verwendet
+        datei = self.im_datei("vu_gleich.json", self.v.export_daten_vorlage(name)[0])
+        try:
+            soll = self.v.import_lesen(datei, "vorlage")
+            self.pruefe(soll["unterschiede"]["inhalt_gleich"], "Testdaten: Inhalt nicht gleich")
+            vorher, nachher, status = self.vu_ersetzen(name, datei, "G54b Inhalt gleich")
+        finally:
+            self.export_dialog_entfernen()
+        return f"«{name}» mit gleichem Inhalt: Version {vorher['version']} → {nachher['version']}, Beschreibung " \
+               f"{vorher['beschreibung']!r} bleibt, Teams {vorher['teams']} danach " + \
+               ", ".join(status[t]["text"] for t in vorher["teams"])
+
+    def g54_vu_ersetzen(self):
+        export = self.v.export_daten_vorlage(self.vi_verwendet)[0]
+        export["zuordnungen"][0]["gruppenadresse"] = "7/7/202"
+        datei = self.im_datei("vu_geaendert.json", export)
+        try:
+            vorher, nachher, status = self.vu_ersetzen(self.vi_verwendet, datei, "G54 Ersetzen mit Unterschieden")
+            self.pruefe(vorher["teams"], "Testdaten: keine Teams")
+        finally:
+            self.export_dialog_entfernen()
+        return f"«{self.vi_verwendet}» mit Unterschieden: Version {vorher['version']} → {nachher['version']}, Inhalt = " \
+               f"Datei, Beschreibung bleibt, Teamkopien zeilengleich, Teams {vorher['teams']} «neue Vorlagenversion»"
+
+    def g54a_vu_ohne_teams(self):
+        datei = self.im_datei("vu_ohne_teams.json", self.v.export_daten_vorlage(self.vi_unbenutzt)[0])
+        try:
+            vorher, nachher, _ = self.vu_ersetzen(self.vi_unbenutzt, datei, "G54a ohne Teams")
+            self.pruefe(vorher["teams"] == [], "Testdaten: Teams vorhanden")
+        finally:
+            self.export_dialog_entfernen()
+        return f"«{self.vi_unbenutzt}» (von keinem Team verwendet): Version {vorher['version']} → {nachher['version']}, " \
+               "Meldung ohne Teamhinweis"
+
+    def g57_vu_konflikt(self):
+        name = self.vi_unbenutzt
+        datei = self.im_datei("vu_konflikt.json", self.v.export_daten_vorlage(name)[0])
+        try:
+            self.vi_starten(datei)
+            soll, fall = self.vi_vorschau_pruefen(datei)
+            self.pruefe(fall == "E", f"Fall {fall}")
+            fremd = self.v.vorlage_laden(name)                   # Fremdänderung nach der Vorschau (zweites Fenster)
+            self.v.vorlage_speichern({"name": name, "zuordnungen": fremd["zuordnungen"]}, "Fremdänderung 5d3b",
+                                     fremd["version"])
+            fremdstand = self.vorlage_inhalt(name)
+            self.vi_haken(True)
+            anzahl = len(self.vu_aufrufe)
+            self.vu_isoliert(None, "G57 Versionskonflikt", lambda: self.vi_importieren(ok=True))
+            self.pruefe(len(self.vu_aufrufe) == anzahl + 1 and self.vorlage_inhalt(name) == fremdstand,
+                        "Fremdstand überschrieben")
+            m = self.meldung()
+            self.pruefe("fehler" in m[0] and "inzwischen geändert" in m[1], f"Meldung {m}")
+            fehler = self.js("document.getElementById('vi-fehler').hidden ? null : "
+                             "document.getElementById('vi-fehler').textContent")
+            self.pruefe(fehler is not None and fehler.startswith("Import fehlgeschlagen: ") and
+                        "Die Vorlage wurde seit der Vorschau geändert. Es wurde nichts gespeichert." in fehler,
+                        f"Fehlerkasten {fehler!r}")
+            verbraucht = "✗ Diese Vorschau ist nach dem Fehler nicht mehr verwendbar – bitte die Datei erneut wählen."
+            self.pruefe(self.vi_knopf() == [True, "ja", verbraucht] and self.vi_ansicht() == ["vorlage_import", "E"] and
+                        self.js("document.getElementById('btn-vi-erneut').hidden") is False, f"verbraucht {self.vi_knopf()}")
+            # keine Wiederholung mit denselben Daten: Häkchen neu setzen, Schaltfläche und direkter Aufruf ohne Wirkung
+            self.vi_haken(False)
+            self.vi_haken(True)
+            self.js("document.getElementById('btn-vi-importieren').click(); vorlageImportUebernehmenAktion()")
+            self.ruhig()
+            self.pruefe(self.vi_knopf()[:2] == [True, "ja"] and len(self.vu_aufrufe) == anzahl + 1 and
+                        not self.dialog_offen(), "zweiter Versuch mit derselben Vorschau möglich")
+            # «Datei erneut wählen …» → neue Vorschau mit der neuen Version, ohne Häkchen, nicht verbraucht
+            self.export_dialog(datei)
+            self.aktion(self.knopf("btn-vi-erneut"))
+            soll, fall = self.vi_vorschau_pruefen(datei)
+            self.pruefe(fall == "E" and soll["bestehend"]["version"] == fremdstand["version"] and
+                        self.js("document.getElementById('vi-fehler').hidden") is True and
+                        self.js("document.getElementById('btn-vi-erneut').hidden") is True, "neue Vorschau")
+            self.aktion(self.knopf("btn-vi-abbrechen"))
+        finally:
+            self.export_dialog_entfernen()
+        return f"«{name}» nach der Vorschau anderswo gespeichert → versionskonflikt, Fremdstand v{fremdstand['version']} " \
+               "bleibt, Teams und Vorlagen zeilengleich; Vorschau verbraucht (gesperrt, auch nach neuem Häkchen und bei " \
+               "direktem Aufruf kein zweiter Aufruf); «Datei erneut wählen …» → neue Vorschau mit neuer Version"
+
+    def g58_vu_abbruch(self):
+        datei = self.im_datei("vu_abbruch.json", self.v.export_daten_vorlage(self.vi_verwendet)[0])
+        try:
+            self.vi_starten(datei)
+            self.vi_vorschau_pruefen(datei)
+            self.vi_haken(True)
+            vorher = self.db_tabellen()
+            anzahl = len(self.vu_aufrufe)
+            text, _, vorauswahl = self.vi_importieren(ok=False)
+            self.pruefe(len(self.vu_aufrufe) == anzahl and self.db_tabellen() == vorher and vorauswahl == "dialog-abbrechen",
+                        "Abbrechen der Rückfrage mit Wirkung")
+            self.pruefe(self.meldung()[1] == "Import abgebrochen – es wurde nichts gespeichert; die Vorschau bleibt." and
+                        self.vi_knopf() == [False, "nein", "✓ Alle nötigen Bestätigungen gesetzt."], "Vorschau nicht nutzbar")
+            self.aktion(self.knopf("btn-vi-abbrechen"))
+            self.pruefe(len(self.vu_aufrufe) == anzahl and self.db_tabellen() == vorher, "Abbrechen der Vorschau")
+        finally:
+            self.export_dialog_entfernen()
+        return "Abschlussrückfrage abgebrochen (Abbrechen vorausgewählt): kein Aufruf, Datenbank gleich, Vorschau " \
+               "bleibt nutzbar; danach Vorschau abgebrochen"
+
+    def g58a_vu_mehrfach(self):
+        name = "Neu Import 5d3b"
+        datei = self.im_datei("vu_mehrfach.json", self.v.export_daten_vorlage(name)[0])
+        try:
+            version = self.v.vorlage_laden(name)["version"]
+            self.vi_starten(datei)
+            self.vi_vorschau_pruefen(datei)
+            self.vi_haken(True)
+            anzahl = len(self.vu_aufrufe)
+            self.vu_verzoegerung = 0.6
+
+            def mehrfach():
+                self.js("for (let i = 0; i < 10; i++) document.getElementById('btn-vi-importieren').click()")
+                self.warte("document.getElementById('dialog').open", text="Abschlussrückfrage")
+                self.js("for (let i = 0; i < 10; i++) document.getElementById('btn-vi-importieren').click()")
+                self.js("document.getElementById('dialog-ok').click()")
+                self.js("for (let i = 0; i < 10; i++) { const b = document.getElementById('btn-vi-importieren'); "
+                        "if (b) b.click(); }")
+                self.ruhig()
+            self.vu_isoliert(name, "G58a Mehrfachklicks", mehrfach)
+        finally:
+            self.vu_verzoegerung = 0.0
+            self.export_dialog_entfernen()
+        self.pruefe(len(self.vu_aufrufe) == anzahl + 1 and self.v.vorlage_laden(name)["version"] == version + 1,
+                    f"{len(self.vu_aufrufe) - anzahl} Aufrufe")
+        return "30 Klicks vor, während und nach der Rückfrage → genau 1 Aufruf von import_uebernehmen, Version +1"
+
+    def g59b_vu_isolation(self):
+        try:
+            self.pruefe(len(self.vu_isolationen) == 6, f"{len(self.vu_isolationen)} Isolationsprüfungen")
+            self.pruefe(self.index_hash() == self.vi_index, "index.html verändert")
+        finally:
+            self.api.__dict__.pop("import_uebernehmen", None)
+            self.vu_tmp.cleanup()
+        return f"{len(self.vu_isolationen)} Übernahmen bzw. Versuche je mit Schnappschuss: alle zehn Teamkopien " \
+               "zeilengleich, übrige Vorlagen zeilengleich (" + ", ".join(self.vu_isolationen) + ")"
+
     def g17_schliessschutz(self):
         self.waehlen("Neu A")
         self.zeile_fuellen(0, bezeichnung="vor dem Schliessen")
@@ -2791,6 +3580,25 @@ class Selbsttest:
                 ("G50", "Import: 500 / 501 Zuordnungen (5d-2)", self.g50_anzahl),
                 ("G50a", "Import: Grössenrandfall beim Übernehmen, echt (5d-2)", self.g50a_groesse),
                 ("G52d", "Import: Serverprüfung und Restrisiko A1, direkte API (5d-2)", self.g52d_restrisiko_a1),
+                ("G53", "Vorlagen-Import-Vorschau: neue Vorlage (5d-3a)", self.g53_vi_neu),
+                ("G53a", "Vorlagen-Import: ungespeicherte Änderungen in drei Editoren (5d-3a)", self.g53a_vi_ungespeichert),
+                ("G53b", "Vorlagen-Import: HTML-artige Werte (5d-3a)", self.g53b_vi_html),
+                ("G54", "Vorlagen-Import-Vorschau: bestehende Vorlage ersetzen (5d-3a)", self.g54_vi_ersetzen),
+                ("G55", "Vorlagen-Import: Namenskonflikt gesperrt (5d-3a)", self.g55_vi_namenskonflikt),
+                ("G56", "Vorlagen-Import: Teamkopie-Datei und ungültige Dateien (5d-3a)", self.g56_vi_ungueltig),
+                ("G58", "Vorlagen-Import: Abbruch (5d-3a)", self.g58_vi_abbruch),
+                ("G58a", "Vorlagen-Import: Mehrfachklicks (5d-3a)", self.g58a_vi_mehrfach),
+                ("G53c", "Vorlagen-Import: Schaltfläche in neun Ansichten, Sperre, Duplikate (5d-3a)",
+                 self.g53c_vi_schaltflaeche),
+                ("G59", "Vorlagen-Import: keine Schreibaufrufe, Isolation (5d-3a)", self.g59_vi_isolation),
+                ("G53", "Vorlagen-Import: neue Vorlage übernehmen (5d-3b)", self.g53b_vu_neu),
+                ("G54b", "Vorlagen-Import: Ersetzen mit gleichem Inhalt (5d-3b)", self.g54b_vu_gleich),
+                ("G54", "Vorlagen-Import: Ersetzen mit Unterschieden (5d-3b)", self.g54_vu_ersetzen),
+                ("G54a", "Vorlagen-Import: Ersetzen ohne Teams (5d-3b)", self.g54a_vu_ohne_teams),
+                ("G57", "Vorlagen-Import: Versionskonflikt, Datei erneut wählen (5d-3b)", self.g57_vu_konflikt),
+                ("G58", "Vorlagen-Import: Abbruch der Abschlussrückfrage (5d-3b)", self.g58_vu_abbruch),
+                ("G58a", "Vorlagen-Import: Mehrfachklicks (5d-3b)", self.g58a_vu_mehrfach),
+                ("G59", "Vorlagen-Import: Isolation (5d-3b)", self.g59b_vu_isolation),
                 ("G16", "Trennlinien der Teamtabelle bündig", self.g16_trennlinien),
                 ("G17", "Schliessschutz", self.g17_schliessschutz),
             ]
