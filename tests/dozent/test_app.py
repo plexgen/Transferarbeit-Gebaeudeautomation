@@ -1,5 +1,5 @@
 """
-AP6, Etappe 5a: Start der Dozenten-Anwendung und statische Prüfung der Weboberfläche (S1–S15, 5c-1, 5c-2, 5c-3).
+AP6, Etappe 5a: Start der Dozenten-Anwendung und statische Prüfung der Weboberfläche (S1–S15, 5c-1, 5c-2, 5c-3, 5d-1, 5d-2).
 
 Ohne echtes Fenster: webview.create_window und webview.start werden ersetzt. Ein zusätzlicher Test
 startet app.py als echtes Skript (Prozess) für --help und für einen Startfehler ohne Fenster.
@@ -31,6 +31,8 @@ WEB = _pfad.SRC / "web"
 APP_PY = _pfad.SRC / "dozent" / "app.py"
 GEHEIM = "GEHEIMER-INTERNER-TEXT-4711"
 VERBOTEN = ("innerHTML", "outerHTML", "insertAdjacentHTML", "eval(", "new Function", "document.write")
+IMPORT_FUNKTIONEN = ("importAusTeamAktion", "importVorschauAnzeigen", "importHerkunftText", "importBestaetigt",
+                     "importFreigabeAktualisieren", "importUebernehmenAktion", "importFehlerAnzeigen")
 
 
 class Basis(unittest.TestCase):
@@ -311,10 +313,134 @@ class TestWeboberflaeche(unittest.TestCase):
                                  "team_mapping_laden", "vergleich",                                      # 5c-1
                                  "team_mapping_speichern", "team_mapping_loeschen",                      # 5c-2
                                  "zuweisen_vorschau",                                                    # 5c-3a
-                                 "vorlage_zuweisen"})                                                    # 5c-3b
+                                 "vorlage_zuweisen",                                                     # 5c-3b
+                                 "export_vorlage", "export_team",                                        # 5d-1
+                                 "import_lesen", "import_uebernehmen"})                                  # 5d-2
         oeffentlich = {n for n in dir(DozentenApi) if not n.startswith("_")}
         self.assertLessEqual(namen, oeffentlich)
         self.assertEqual(set(re.findall(r"pywebview\.api\.([a-z_]+)", self.js)), {"stammdaten"})
+
+    def test_5d2_import_einstieg_und_vorschau(self):
+        def rumpf(name):
+            return re.search(r"(?:async )?function " + name + r"\([^)]*\) \{(.*?)\n\}", self.js, re.S).group(1)
+        code = re.sub(r"//[^\n]*", "", self.js)            # nur Programmcode, ohne Kommentare
+        # import_lesen genau einmal, nur für Teamkopien und mit der Teamnummer aus dem Einstieg
+        self.assertEqual(code.count('aufrufen("import_lesen"'), 1)
+        einstieg = rumpf("importAusTeamAktion")
+        self.assertIn('aufrufen("import_lesen", "team", team)', einstieg)
+        # ungespeicherte Änderungen: ausdrückliche Rückfrage VOR dem Dialog, Abbrechen ohne Dialog (F-5d2-1)
+        self.assertIn('frage("Ungespeicherte Änderungen verwerfen?", "Änderungen verwerfen und Import fortsetzen"', einstieg)
+        self.assertLess(einstieg.index("frage("), einstieg.index('aufrufen("import_lesen"'))
+        self.assertLess(einstieg.index("if (!weiter)"), einstieg.index('aufrufen("import_lesen"'))
+        # Zielteam steht vor dem Dialog fest und wird angezeigt
+        self.assertLess(einstieg.index('meldung("Importdatei für " + teamTitel(team'), einstieg.index('aufrufen("import_lesen"'))
+        # Dialog abgebrochen (null) und Fehler werden unterschieden; Einstieg über die Belegt-Sperre
+        self.assertIn("if (antwort.daten === null)", einstieg)
+        self.assertIn("mitSperre(() => importAusTeamAktion(team))", rumpf("importKnopfErstellen"))
+        # L4: Vorschau-Antwort in keiner Import-Funktion verändern (keine Zuweisung an Felder, kein delete/assign/Spread)
+        import_code = "".join(rumpf(f) for f in IMPORT_FUNKTIONEN)
+        self.assertNotRegex(import_code, r"\bvorschau\.[\w.]+\s*=(?!=)|\bantwort\.daten(\.[\w.]+)?\s*=(?!=)")
+        self.assertNotRegex(import_code, r"\bdelete\s|Object\.assign\(|\.\.\.\w|JSON\.(parse|stringify)")
+        self.assertNotIn(".daten.daten", code)
+        self.assertNotIn("importVorschau.vorschau.", code)       # gespeicherte Vorschau wird nicht verändert
+        # Häkchen genau nach den von Python verlangten Bestätigungen; «Importieren» anfangs gesperrt
+        anzeigen = rumpf("importVorschauAnzeigen")
+        self.assertIn("for (const bestaetigung of vorschau.bestaetigungen)", anzeigen)
+        self.assertIn('importieren.dataset.gesperrt = "ja";', anzeigen)
+        self.assertIn("mitSperre(importUebernehmenAktion)", anzeigen)
+        # Vergleich «Bisher»/«Import»; Standardbeschriftung «Teamkopie»/«Vorlage» unverändert
+        self.assertIn('{ bisher: "Bisher", neu: "Import"', self.js)
+        self.assertIn('{ bisher: "Teamkopie", neu: "Vorlage",', self.js)
+        self.assertIn("vergleichTabelle(u, VERGLEICH_IMPORT)", anzeigen)
+        self.assertIn("const tabelle = vergleichTabelle(u);", rumpf("vergleichAnzeigen"))
+        self.assertIn("const tabelle = vergleichTabelle(u);", rumpf("zuweisenTeamBlock"))
+        # Hinweis L6 und «übernommen wird der angezeigte Inhalt»
+        self.assertIn("keinen Vorlagenbezug mehr", anzeigen)
+        self.assertIn("dieser Bezug geht verloren", anzeigen)
+        self.assertIn("Übernommen wird der angezeigte Inhalt", anzeigen)
+
+    def test_5d2_import_uebernahme_abgesichert(self):
+        def rumpf(name):
+            return re.search(r"(?:async )?function " + name + r"\([^)]*\) \{(.*?)\n\}", self.js, re.S).group(1)
+        code = re.sub(r"//[^\n]*", "", self.js)
+        # genau ein Aufruf von import_uebernehmen, nur in importUebernehmenAktion, nur nach der Abschlussrückfrage
+        self.assertEqual(code.count("import_uebernehmen"), 1)
+        uebernahme = rumpf("importUebernehmenAktion")
+        aufruf = ('aufrufen("import_uebernehmen", "team", vorschau.daten, team, erwarteteVersion, ersetzen,\n'
+                  '                                 verwerfen, anderesTeam)')
+        self.assertIn(aufruf, uebernahme)
+        self.assertLess(uebernahme.index("await frage("), uebernahme.index('aufrufen("import_uebernehmen"'))
+        self.assertIn('"Importieren", zusatz))) {', uebernahme)            # nur bei ausdrücklichem OK weiter
+        # vorschau.daten: genau einmal im ganzen Programm – als unverändertes Argument dieses Aufrufs
+        self.assertEqual(code.count("vorschau.daten"), 1)
+        self.assertIn("const iv = zustand.importVorschau;", uebernahme)
+        self.assertIn("const vorschau = iv.vorschau;", uebernahme)
+        self.assertIn("const team = iv.team;", uebernahme)
+        # Version nur aus der Vorschau; Bestätigungen nur verlangt UND gesetzt; nichts wird automatisch angehakt
+        self.assertIn("const bestehend = vorschau.bestehend;", uebernahme)
+        self.assertIn("const erwarteteVersion = bestehend ? bestehend.version : 0;", uebernahme)
+        self.assertIn("const gesetzt = (b) => vorschau.bestaetigungen.includes(b) && importBestaetigt(b);", uebernahme)
+        for flag, name in (("ersetzen", "ersetzen"), ("verwerfen", "unterschiede_verwerfen"), ("anderesTeam", "anderes_team")):
+            self.assertIn(f'const {flag} = gesetzt("{name}");', uebernahme)
+        self.assertIn("return !!box && box.checked === true;", rumpf("importBestaetigt"))
+        self.assertNotRegex("".join(rumpf(f) for f in IMPORT_FUNKTIONEN), r"\.checked\s*=(?!=)")
+        # Freigabe nur mit allen Häkchen und nicht nach einem Fehler; nach Fehler keine Wiederholung
+        freigabe = rumpf("importFreigabeAktualisieren")
+        self.assertIn("iv.vorschau.bestaetigungen.every(importBestaetigt)", freigabe)
+        self.assertIn("const frei = alle && !iv.verbraucht;", freigabe)
+        self.assertIn("if (!iv || iv.verbraucht) return;", uebernahme)
+        self.assertIn("if (iv) iv.verbraucht = true;", rumpf("importFehlerAnzeigen"))
+        # Fehleranzeige wird abgewartet: die Belegt-Sperre (mitSperre) bleibt bis zu ihrem Abschluss aktiv
+        self.assertRegex(uebernahme, r"if \(!antwort\.ok\) \{\n    await importFehlerAnzeigen\(antwort\);[^\n]*\n    return;\n  \}")
+        self.assertNotRegex(uebernahme, r"(?<!await )importFehlerAnzeigen\(")
+        self.assertIn("async function importFehlerAnzeigen(antwort)", self.js)
+        # Erfolgsmeldung nennt «kein Vorlagenbezug» nur, wenn Python «ohne_vorlage» meldet
+        self.assertIn('const ohneVorlage = status && status.status === "ohne_vorlage";', uebernahme)
+
+    def test_g52d_manipulierte_vorschau_statisch(self):
+        """G52d (statisch): keine Veränderung der Vorschau-Daten, keine Umgehung der Bestätigungen in der GUI."""
+        def rumpf(name):
+            return re.search(r"(?:async )?function " + name + r"\([^)]*\) \{(.*?)\n\}", self.js, re.S).group(1)
+        code = re.sub(r"//[^\n]*", "", self.js)
+        # Dateiinhalt wird nirgends gelesen oder verändert – weder vorschau.daten.<feld> noch indizierter Zugriff
+        self.assertNotRegex(code, r"vorschau\.daten\s*[.\[]")
+        self.assertNotRegex(code, r"importVorschau\.vorschau\.daten")
+        # Bestätigungstexte genau für die drei Bestätigungen, die Python kennt
+        texte = re.search(r"const IMPORT_BESTAETIGUNG_TEXT = \{(.*?)\n\};", self.js, re.S).group(1)
+        self.assertEqual(set(re.findall(r"^  (\w+):", texte, re.M)), {"anderes_team", "ersetzen", "unterschiede_verwerfen"})
+        # Flags ausschliesslich aus den gesetzten Häkchen – nicht aus Anzeigewerten (team_datei, Dateiname, Herkunft)
+        uebernahme = rumpf("importUebernehmenAktion")
+        for zeile in re.findall(r"const (?:ersetzen|verwerfen|anderesTeam) = [^;]+;", uebernahme):
+            self.assertRegex(zeile, r'= gesetzt\("\w+"\);$', zeile)
+        # Schreibende Aufrufe nur in genau der zuständigen Aktion – kein alternativer Weg an den Bestätigungen vorbei
+        for api_name, funktion in (("import_uebernehmen", "importUebernehmenAktion"),
+                                   ("team_mapping_speichern", "teamSpeichernAktion"),
+                                   ("team_mapping_loeschen", "teamLoeschenAktion"),
+                                   ("vorlage_zuweisen", "zuweisenAusfuehrenAktion")):
+            self.assertEqual(code.count(f'aufrufen("{api_name}"'), 1, api_name)
+            self.assertIn(f'aufrufen("{api_name}"', rumpf(funktion), api_name)
+        self.assertEqual(set(re.findall(r"pywebview\.api\.([a-z_]+)", self.js)), {"stammdaten"})
+
+    def test_5d1_export(self):
+        def rumpf(name):
+            return re.search(r"(?:async )?function " + name + r"\([^)]*\) \{(.*?)\n\}", self.js, re.S).group(1)
+        # Keine Dateipfade in der Oberfläche: kein Pfad-Bezeichner, keine Laufwerks-, file:- oder Benutzerpfade
+        code = re.sub(r"//[^\n]*", "", self.js)            # nur Programmcode, ohne Kommentare
+        for muster in (r"\bpfad\b", r"\bpath\b", r"[A-Za-z]:\\", r"file:", r"\\Users", r"/Users/"):
+            self.assertNotRegex(code, re.compile(muster, re.I), muster)
+        # Export nur über aufrufen() mit Name bzw. Teamnummer aus dem Editor – nie mit einem Pfad
+        export = rumpf("exportAktion")
+        self.assertIn('aufrufen("export_team", editor.team)', export)
+        self.assertIn('aufrufen("export_vorlage", editor.name)', export)
+        self.assertEqual(len(re.findall(r'aufrufen\("export_', self.js)), 2)
+        # Erfolg, Abbruch (null) und Fehler werden unterschieden
+        self.assertIn("if (!antwort.ok)", export)
+        self.assertIn("if (d === null)", export)
+        # L3: gesperrt bei ungespeicherten Änderungen (Schaltfläche und zusätzlich in der Aktion)
+        self.assertIn('exportKnopf.dataset.gesperrt = wert ? "ja" : "nein";', rumpf("geaendertSetzen"))
+        self.assertIn("if (editor.geaendert)", export)
+        self.assertIn("Bitte zuerst speichern oder Änderungen verwerfen.", self.js)
+        self.assertIn("mitSperre(exportAktion)", rumpf("exportElemente"))
 
     def test_5c3_zuweisen_vorschau_und_senden(self):
         def rumpf(name):
@@ -393,8 +519,8 @@ class TestWeboberflaeche(unittest.TestCase):
         self.assertIn("mitSperre(() => teamWaehlen(eintrag.team))", self.js)
         rumpf = re.search(r"async function teamWaehlen\([^)]*\) \{(.*?)\n\}", self.js, re.S).group(1)
         self.assertIn("verwerfenErlaubt()", rumpf)
-        # Aufrufe späterer Etappen (5c-4 ff., 5d) kommen noch nicht vor
-        for name in ("vorlage_uebernehmen", "auf_vorlage_zuruecksetzen", "export_", "import_"):
+        # Aufrufe späterer Etappen (5c-4, 5d-2 ff.) kommen noch nicht vor
+        for name in ("vorlage_uebernehmen", "auf_vorlage_zuruecksetzen"):
             self.assertNotIn(name, self.js, name)
         # Vorlage und Teamkopie klar gekennzeichnet; Vergleich als aufklappbarer Bereich (O-5c-7)
         self.assertIn('kennzeichen("vorlage")', self.js)

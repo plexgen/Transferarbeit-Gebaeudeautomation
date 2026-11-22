@@ -499,9 +499,12 @@ class TestF_ImportExport(Basis):
         ziel.write_text("alt", encoding="utf-8")
         os.chmod(ziel, stat.S_IREAD)
         self.dialog.antworten = [str(ziel)]
-        a = self.fehler(self.api.export_vorlage("Licht"), "datei")
+        with self.assertLogs("dozent.api", "WARNING"):
+            a = self.fehler(self.api.export_vorlage("Licht"), "datei")
         self.assertIn("schreibgeschuetzt.json", a["fehler"])
-        self.assertNotIn(str(self.ordner), a["fehler"])
+        # verschärft (Korrektur 5d-1): auch nicht in verdoppelter Schreibweise, kein Backslash, keine temporäre Datei
+        for v in (str(self.ordner), str(self.ordner).replace("\\", "\\\\"), self.ordner.name, "\\", ".tmp"):
+            self.assertNotIn(v, a["fehler"])
         self.assertEqual(ziel.read_text(encoding="utf-8"), "alt")
 
     def test_import_vorlage_mit_vorschau_und_bestaetigung(self):
@@ -631,6 +634,155 @@ class TestF_ImportExport(Basis):
 # ------------------------------------------------------------------
 # G – Fehlerbehandlung (T20)
 # ------------------------------------------------------------------
+
+class TestF2_DateifehlerOhnePfad(Basis):
+    """
+    Korrektur zu 5d-1: Windows-Fehlertexte enthalten Pfade – auch mit verdoppelten Backslashes (repr) und mit
+    temporären Dateinamen. An JavaScript gehen nur Dateiname und verständlicher Grund; Fehlerart bleibt «datei».
+    """
+
+    def setUp(self):
+        super().setUp()
+        self.v.vorlage_speichern(vorlage("Licht", 3), None, 0)
+
+    @staticmethod
+    def _texte(obj):
+        """Alle Texte einer Antwort (rekursiv), damit kein Feld ungeprüft bleibt."""
+        if isinstance(obj, str):
+            yield obj
+        elif isinstance(obj, dict):
+            for k, v in obj.items():
+                yield str(k)
+                yield from TestF2_DateifehlerOhnePfad._texte(v)
+        elif isinstance(obj, (list, tuple)):
+            for v in obj:
+                yield from TestF2_DateifehlerOhnePfad._texte(v)
+
+    def pfadfrei(self, antwort, dateiname):
+        """Keine Pfadangabe in irgendeiner Schreibweise; Dateiname enthalten; Fehlerart «datei»; E11 exakt."""
+        self.fehler(antwort, "datei")
+        self.assertIn(dateiname, antwort["fehler"])
+        ordner, heim = str(self.ordner), str(Path.home())
+        verboten = {ordner, ordner.replace("\\", "\\\\"), ordner.replace("\\", "/"), self.ordner.name,
+                    heim, heim.replace("\\", "\\\\"), heim.replace("\\", "/"), ".tmp", "WinError", "Errno"}
+        for text in self._texte(antwort):
+            for v in verboten:
+                self.assertNotIn(v, text, f"{v!r} in {text!r}")
+            self.assertNotRegex(text, r"[A-Za-z]:[\\/]", text)            # Laufwerk
+            self.assertNotIn("\\", text, text)                               # jeder Backslash (einfach oder doppelt)
+            self.assertNotRegex(text, r"(?i)/(users|home)/", text)
+
+    def pfade_im_text(self, ziel):
+        """Rohtext wie von Windows: einfache und verdoppelte Backslashes, temporäre Datei, Benutzerverzeichnis."""
+        tmp = ziel.parent / f".{ziel.name}.ab12cd34.tmp"
+        doppelt = lambda p: str(p).replace("\\", "\\\\")
+        return (f"Speichern fehlgeschlagen: {ziel} ([WinError 5] Zugriff verweigert: '{doppelt(tmp)}' -> "
+                f"'{doppelt(ziel)}') {Path.home() / 'Dokumente' / 'x.json'} {doppelt(Path.home())} "
+                f"{str(ziel).replace(chr(92), '/')}")
+
+    # --- Schreiben ---
+
+    def test_schreibfehler_echt_ursache_und_bereinigung(self):
+        ziel = self.ordner / "schreibgeschuetzt.json"
+        ziel.write_text("alt", encoding="utf-8")
+        os.chmod(ziel, stat.S_IREAD)
+        # Ursache reproduzieren: der Rohtext aus common enthält den Pfad (hier mit verdoppelten Backslashes)
+        with self.assertRaises(api_modul.KonfigurationsFehler) as roh:
+            api_modul.konf.speichere_json_atomar(ziel, {"x": 1})
+        self.assertTrue(any(s in str(roh.exception) for s in api_modul._schreibweisen(str(self.ordner))),
+                        f"Ursache nicht reproduziert: {roh.exception}")
+        self.dialog.antworten = [str(ziel)]
+        with self.assertLogs("dozent.api", "WARNING") as log:
+            a = self.api.export_vorlage("Licht")
+        self.pfadfrei(a, "schreibgeschuetzt.json")
+        self.assertEqual(a["fehler"], api_modul.SCHREIBFEHLER_TEXT.format(name="schreibgeschuetzt.json"))
+        self.assertTrue(any(str(self.ordner.name) in z for z in log.output), "Details nicht im Log")
+        self.assertEqual(ziel.read_text(encoding="utf-8"), "alt")                       # Zieldatei unverändert
+        self.assertEqual(sorted(p.name for p in self.ordner.iterdir() if p.suffix != ".db"),
+                         ["schreibgeschuetzt.json"])                                   # keine temporäre Datei
+
+    def test_schreibfehler_alle_schreibweisen(self):
+        ziel = self.ordner / "unterordner" / "team03_Licht_v1.json"
+        self.v.vorlage_zuweisen_team("Licht", {"team": 3, "erwartete_version": 0, "erwartete_vorlagenversion": 1,
+                                               "ersetzen": False, "unterschiede_verwerfen": False})
+        fehler = api_modul.KonfigurationsFehler(self.pfade_im_text(ziel))
+        for methode, argument in (("export_vorlage", "Licht"), ("export_team", 3)):
+            with self.subTest(methode=methode):
+                self.dialog.antworten = [str(ziel)]
+                with mock.patch.object(api_modul.konf, "speichere_json_atomar", side_effect=fehler), \
+                        self.assertLogs("dozent.api", "WARNING"):
+                    a = getattr(self.api, methode)(argument)
+                self.pfadfrei(a, ziel.name)
+                self.assertEqual(a["fehler"], api_modul.SCHREIBFEHLER_TEXT.format(name=ziel.name))
+
+    # --- Lesen ---
+
+    def test_lesefehler_echt_ursache_und_bereinigung(self):
+        ordner_statt_datei = self.ordner / "mapping.json"                 # Öffnen eines Ordners → OSError
+        ordner_statt_datei.mkdir()
+        with self.assertRaises(api_modul.KonfigurationsFehler) as roh:
+            ie.lade_importdatei(ordner_statt_datei)
+        self.assertTrue(any(s in str(roh.exception) for s in api_modul._schreibweisen(str(self.ordner))),
+                        f"Ursache nicht reproduziert: {roh.exception}")
+        vorher = self.schnappschuss()
+        for art, team in (("vorlage", None), ("team", 2)):
+            with self.subTest(art=art):
+                self.dialog.antworten = [str(ordner_statt_datei)]
+                with self.assertLogs("dozent.api", "WARNING"):
+                    a = self.api.import_lesen(art, team)
+                self.pfadfrei(a, "mapping.json")
+                self.assertEqual(a["fehler"], api_modul.LESEFEHLER_TEXT.format(name="mapping.json"))
+        self.assertEqual(self.schnappschuss(), vorher)
+
+    def test_lesefehler_nicht_gefunden(self):
+        self.dialog.antworten = [str(self.ordner / "fehlt" / "mapping.json")]
+        with self.assertLogs("dozent.api", "WARNING"):
+            a = self.api.import_lesen("vorlage")
+        self.pfadfrei(a, "mapping.json")
+        self.assertEqual(a["fehler"], api_modul.LESEFEHLER_TEXT.format(name="mapping.json"))
+
+    def test_lesefehler_alle_schreibweisen(self):
+        ziel = self.ordner / "unterordner" / "mapping.json"
+        text = self.pfade_im_text(ziel)
+
+        def mit_os_ursache(pfad):
+            raise api_modul.KonfigurationsFehler(text) from PermissionError(13, "Zugriff verweigert", str(pfad))
+
+        def ohne_os_ursache(pfad):                                       # Sicherheitsnetz: Pfadrest ohne OSError
+            raise api_modul.KonfigurationsFehler(text)
+        for funktion, erwartet in ((mit_os_ursache, api_modul.LESEFEHLER_TEXT),
+                                   (ohne_os_ursache, api_modul.DATEIFEHLER_TEXT)):
+            with self.subTest(funktion=funktion.__name__):
+                self.dialog.antworten = [str(ziel)]
+                with mock.patch.object(m.ie, "lade_importdatei", side_effect=funktion), \
+                        self.assertLogs("dozent.api", "WARNING"):
+                    a = self.api.import_lesen("team", 4)
+                self.pfadfrei(a, "mapping.json")
+                self.assertEqual(a["fehler"], erwartet.format(name="mapping.json"))
+
+    def test_verstaendliche_dateifehler_bleiben(self):
+        """Grösse, UTF-8 und JSON: weiterhin die genaue Meldung, nur mit Dateinamen."""
+        gross = self.ordner / "gross.json"
+        gross.write_bytes(b" " * (ie.MAX_DATEI_BYTES + 1))
+        kaputt = self.ordner / "kaputt.json"
+        kaputt.write_text("{ kein json", encoding="utf-8")
+        latin = self.ordner / "latin.json"
+        latin.write_bytes('{"name": "Gr\xfcn"}'.encode("latin-1"))
+        for datei, erwartet in ((gross, "zu gross"), (kaputt, "kein gültiges JSON"), (latin, "nicht in UTF-8")):
+            with self.subTest(datei=datei.name):
+                self.dialog.antworten = [str(datei)]
+                a = self.api.import_lesen("vorlage")
+                self.pfadfrei(a, datei.name)
+                self.assertIn(erwartet, a["fehler"])
+
+    def test_ohne_pfad_schreibweisen(self):
+        pfad = Path("C:/Users/jemand/Dokumente/Ordner") / "datei.json"
+        text = self.pfade_im_text(pfad).replace(str(Path.home()), "").replace(str(Path.home()).replace("\\", "\\\\"), "")
+        bereinigt = api_modul._ohne_pfad(text, pfad)
+        for s in api_modul._schreibweisen(str(pfad)) + api_modul._schreibweisen(str(pfad.parent)):
+            self.assertNotIn(s, bereinigt)
+        self.assertIn("datei.json", bereinigt)
+
 
 class TestG_Fehlerbehandlung(Basis):
     def test_unerwarteter_fehler(self):

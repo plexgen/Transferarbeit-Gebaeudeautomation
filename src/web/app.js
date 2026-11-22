@@ -2,6 +2,8 @@
 // AP6, Etappe 5a: Grundgerüst · 5b-1: Vorlagen anzeigen · 5b-2: Vorlagen erstellen, bearbeiten, prüfen, speichern, löschen
 // · 5c-1: Teamkopie anzeigen und mit der Vorlage vergleichen · 5c-2: Teamkopie bearbeiten, prüfen, speichern, löschen
 // · 5c-3a: Vorlage zuweisen – Auswahl und Vorschau · 5c-3b: Zuweisung ausführen, Ergebnis pro Team
+// · 5d-1: Export von Vorlage und Teamkopie (gespeicherter Stand; Dialog in Python)
+// · 5d-2: Team-Import – Einstieg und Vorschau (Unteretappe 1), Übernahme mit Bestätigungen (Unteretappe 2)
 //
 // Regeln:
 // - API-Aufrufe erst nach «pywebviewready» und nur über aufrufen().
@@ -19,7 +21,7 @@
 
 // auswahl: Name der gewählten Vorlage; teamAuswahl: Nummer des gewählten Teams (5c-1). Höchstens eines ist gesetzt.
 const zustand = { bereit: false, belegt: 0, stammdaten: null, antworten: 0, auswahl: null, editor: null,
-                  teamAuswahl: null, teams: [], vorlagen: [], zuweisen: null };
+                  teamAuswahl: null, teams: [], vorlagen: [], zuweisen: null, importVorschau: null };
 
 const STATUS_SYMBOL = {
   kein_mapping: "–",
@@ -239,12 +241,13 @@ function hauptbereichSetzen(zustandName, ...inhalt) {
   const bereich = el("hauptbereich");
   bereich.dataset.zustand = zustandName;
   if (zustandName !== "vorlage") delete bereich.dataset.vorlage;
-  if (zustandName !== "team" && zustandName !== "team_leer") delete bereich.dataset.team;
+  if (zustandName !== "team" && zustandName !== "team_leer" && zustandName !== "import") delete bereich.dataset.team;
   if (zustandName !== "zuweisen") {                 // Zuweisen-Ablauf verlassen: nichts gespeichert (O-5c3-1)
-    delete bereich.dataset.schritt;
     delete bereich.dataset.zwVorlage;
     zustand.zuweisen = null;
   }
+  if (zustandName !== "zuweisen" && zustandName !== "import") delete bereich.dataset.schritt;
+  if (zustandName !== "import") zustand.importVorschau = null;   // Import-Vorschau verlassen: nichts gespeichert
   bereich.replaceChildren(...inhalt);
 }
 
@@ -502,6 +505,7 @@ function editorAnzeigen(vorlage) {
   const loeschHinweis = neu("p", "", "hinweis-text");
   loeschHinweis.id = "ed-loesch-hinweis";
   loeschHinweis.hidden = true;
+  const unterAktionen = [];                              // Hinweise unter den Schaltflächen
   if (vorlage) {
     const loeschenKnopf = knopf("Löschen", "loeschen", "gefahr");
     loeschenKnopf.id = "btn-loeschen";
@@ -514,10 +518,12 @@ function editorAnzeigen(vorlage) {
     const zuweisenKnopf = knopf("Zuweisen an Teams …", "zuweisen", "neben-knopf");   // 5c-3a
     zuweisenKnopf.id = "btn-zuweisen";
     zuweisenKnopf.addEventListener("click", () => mitSperre(zuweisenAusVorlageAktion));
-    aktionen.append(zuweisenKnopf, loeschenKnopf);
+    const { exportKnopf, exportHinweis } = exportElemente();             // 5d-1: nur gespeicherte Vorlage
+    aktionen.append(zuweisenKnopf, exportKnopf, loeschenKnopf);
+    unterAktionen.push(exportHinweis);
   }
 
-  felder.append(formular, neu("h3", "Zuordnungen"), huelle, leer, aktionen, loeschHinweis);
+  felder.append(formular, neu("h3", "Zuordnungen"), huelle, leer, aktionen, ...unterAktionen, loeschHinweis);
   felder.addEventListener("input", () => geaendertSetzen(true));
   felder.addEventListener("change", () => geaendertSetzen(true));
   beschreibung.addEventListener("input", zaehlerAktualisieren);
@@ -546,6 +552,61 @@ function geaendertSetzen(wert) {
   document.body.dataset.geaendert = wert ? "ja" : "nein";
   const marker = el("ed-geaendert");
   if (marker) marker.hidden = !wert;
+  // L3 (5d-1): Export gesperrt, solange ungespeicherte Änderungen bestehen
+  const exportKnopf = el("btn-export");
+  if (exportKnopf) {
+    exportKnopf.dataset.gesperrt = wert ? "ja" : "nein";
+    el("ed-export-hinweis").hidden = !wert;
+    sperreSetzen();
+  }
+}
+
+// ------------------------------------------------------------------ Export (5d-1)
+// Exportiert wird der gespeicherte Stand (export_vorlage / export_team). Den Speichern-Dialog öffnet Python;
+// JavaScript übergibt und erhält keinen Pfad, nur den Dateinamen. Antwort null = Abbruch.
+
+const EXPORT_GESPERRT_TEXT = "Export gesperrt: Bitte zuerst speichern oder Änderungen verwerfen.";
+
+function exportElemente() {
+  const exportKnopf = knopf("Exportieren …", "export", "neben-knopf");
+  exportKnopf.id = "btn-export";
+  exportKnopf.title = "Gespeicherten Stand als JSON-Datei exportieren";
+  exportKnopf.addEventListener("click", () => mitSperre(exportAktion));
+  const exportHinweis = neu("p", EXPORT_GESPERRT_TEXT, "hinweis-text export-hinweis");
+  exportHinweis.id = "ed-export-hinweis";
+  exportHinweis.hidden = true;
+  return { exportKnopf, exportHinweis };
+}
+
+async function exportAktion() {
+  const editor = zustand.editor;
+  if (!editor || editor.modus !== "bearbeiten") return;
+  if (editor.geaendert) {                                    // zusätzlich zur Sperre der Schaltfläche (L3)
+    meldung(EXPORT_GESPERRT_TEXT, "hinweis");
+    return;
+  }
+  const team = editor.art === "team";
+  const was = team ? "Teamkopie von Team " + editor.team + " («" + editor.name + "»)" : "Vorlage «" + editor.name + "»";
+  const antwort = team ? await aufrufen("export_team", editor.team) : await aufrufen("export_vorlage", editor.name);
+  if (!antwort.ok) {                                         // Meldung aus Python enthält höchstens den Dateinamen
+    fehlerMelden(antwort);
+    return;
+  }
+  const d = antwort.daten;
+  if (d === null) {
+    meldung("Export abgebrochen – es wurde keine Datei geschrieben.", "hinweis");
+    return;
+  }
+  if (typeof d !== "object" || typeof d.dateiname !== "string" || !Number.isInteger(d.version)) {
+    meldung("Ungültige Antwort von Python – bitte prüfen, ob die Datei geschrieben wurde.", "fehler");
+    return;
+  }
+  let text = was + ", Version " + d.version + ", exportiert als «" + d.dateiname + "».";
+  if (d.version !== editor.version) {                        // inzwischen anderswo gespeichert
+    text += " Hinweis: Die exportierte Version ist neuer als die angezeigte (v" + editor.version +
+            ") – bitte «Neu laden» bzw. «Aktualisieren».";
+  }
+  meldung(text, "ok");
 }
 
 function konfliktAnzeigen(sichtbar) {
@@ -682,12 +743,18 @@ function teamAngaben(kopie) {
   return angaben;
 }
 
+// Beschriftung des Vergleichs (bisher = erste Seite, neu = zweite Seite). Standard unverändert «Teamkopie»/«Vorlage»;
+// beim Team-Import «Bisher»/«Import» (O-5d-10).
+const VERGLEICH_STANDARD = { bisher: "Teamkopie", neu: "Vorlage",
+                             nurBisher: "nur in der Teamkopie", nurNeu: "nur in der Vorlage" };
+const VERGLEICH_IMPORT = { bisher: "Bisher", neu: "Import", nurBisher: "nur bisher", nurNeu: "nur im Import" };
+
 // Zusammenfassung des Vergleichs; Zahlen und Reihenfolge direkt aus vergleich() (Python).
-function vergleichZusammenfassung(u) {
+function vergleichZusammenfassung(u, beschriftung = VERGLEICH_STANDARD) {
   const teile = [anzahlText(u.gleich, "gleich", "gleich"),
                  anzahlText(u.geaendert.length, "geändert", "geändert"),
-                 u.nur_bisher.length + " nur in der Teamkopie",
-                 u.nur_neu.length + " nur in der Vorlage"];
+                 u.nur_bisher.length + " " + beschriftung.nurBisher,
+                 u.nur_neu.length + " " + beschriftung.nurNeu];
   let text = teile.join(" · ");
   if (u.reihenfolge_geaendert) text += " · Reihenfolge geändert";
   return text;
@@ -728,11 +795,11 @@ function vergleichAnzeigen(vergleich) {
 
 // Tabelle der Unterschiede (≠ / − / +) aus vergleich() bzw. zuweisen_vorschau(); null, wenn es keine Zeilen gibt
 // (nur Reihenfolge geändert). Gemeinsam für den Vergleich im Team-Editor und die Zuweisen-Vorschau (5c-3a).
-function vergleichTabelle(u) {
+function vergleichTabelle(u, beschriftung = VERGLEICH_STANDARD) {
   if (u.geaendert.length + u.nur_bisher.length + u.nur_neu.length === 0) return null;
   const tabelle = neu("table", null, "zuordnungen nurlesen vergleich-tabelle");
   const kopf = neu("tr");
-  for (const t of ["", "Bezeichnung", "Feld", "Teamkopie", "Vorlage"]) kopf.append(neu("th", t));
+  for (const t of ["", "Bezeichnung", "Feld", beschriftung.bisher, beschriftung.neu]) kopf.append(neu("th", t));
   const thead = neu("thead");
   thead.append(kopf);
   const tbody = neu("tbody");
@@ -750,8 +817,8 @@ function vergleichTabelle(u) {
             feldText(f.feld, f.bisher), feldText(f.feld, f.neu), "geändert");
     }
   }
-  for (const b of u.nur_bisher) zeile("nur_bisher", "−", b, "", "vorhanden", "fehlt", "nur in der Teamkopie");
-  for (const b of u.nur_neu) zeile("nur_neu", "+", b, "", "fehlt", "vorhanden", "nur in der Vorlage");
+  for (const b of u.nur_bisher) zeile("nur_bisher", "−", b, "", "vorhanden", "fehlt", beschriftung.nurBisher);
+  for (const b of u.nur_neu) zeile("nur_neu", "+", b, "", "fehlt", "vorhanden", beschriftung.nurNeu);
   tabelle.append(thead, tbody);
   return tabelle;
 }
@@ -792,9 +859,11 @@ function teamEditorAnzeigen(kopie, vergleich, teamname) {
   const loeschenKnopf = knopf("Löschen", "loeschen", "gefahr");
   loeschenKnopf.id = "btn-loeschen";
   loeschenKnopf.addEventListener("click", () => mitSperre(teamLoeschenAktion));
-  aktionen.append(plus, pruefenKnopf, speichernKnopf, verwerfenKnopf, loeschenKnopf);
+  const { exportKnopf, exportHinweis } = exportElemente();               // 5d-1
+  const importKnopf = importKnopfErstellen(kopie.team);                  // 5d-2
+  aktionen.append(plus, pruefenKnopf, speichernKnopf, verwerfenKnopf, exportKnopf, importKnopf, loeschenKnopf);
 
-  felder.append(neu("h3", "Zuordnungen"), huelle, leer, aktionen);
+  felder.append(neu("h3", "Zuordnungen"), huelle, leer, aktionen, exportHinweis);
   felder.addEventListener("input", () => geaendertSetzen(true));
   felder.addEventListener("change", () => geaendertSetzen(true));
 
@@ -812,7 +881,7 @@ function teamLeerAnzeigen(nummer, teamname) {
   const zuweisen = knopf("Vorlage zuweisen …", "zuweisen");
   zuweisen.id = "btn-team-zuweisen";
   const aktionen = neu("div", null, "aktionen");
-  aktionen.append(zuweisen);
+  aktionen.append(zuweisen, importKnopfErstellen(nummer));               // 5d-2: Import in Team ohne Kopie
   const inhalt = [teamKopf(nummer, teamname), neu("p", "Team " + nummer + " hat noch keine Teamkopie.", "hinweis"),
                   aktionen];
   if (zustand.vorlagen.length === 0) {
@@ -823,6 +892,258 @@ function teamLeerAnzeigen(nummer, teamname) {
   hauptbereichSetzen("team_leer", ...inhalt);
   el("hauptbereich").dataset.team = String(nummer);
   sperreSetzen();
+}
+
+// ------------------------------------------------------------------ Team-Import (5d-2: Einstieg, Vorschau, Übernahme)
+// Unteretappe 1: import_lesen (Dialog und Prüfung in Python, kein Pfad in JavaScript). Die Vorschau-Antwort wird
+// unverändert gespeichert und nie verändert (L4).
+// Unteretappe 2: «Importieren» erst mit allen von Python verlangten Häkchen; Abschlussrückfrage; genau ein Aufruf
+// import_uebernehmen mit vorschau.daten unverändert, Version aus vorschau.bestehend und den gesetzten Häkchen.
+// Python prüft alles erneut und ist massgebend. Nach einem Fehler ist diese Vorschau verbraucht (kein zweiter
+// Versuch mit derselben Vorschau) – neue Vorschau nur über «Datei erneut wählen».
+
+const IMPORT_BESTAETIGUNG_TEXT = {
+  anderes_team: (v) => "Datei von Team " + v.team_datei + " in Team " + v.ziel_team + " übernehmen (die Teamnummer " +
+                       "wird auf " + v.ziel_team + " gesetzt)",
+  ersetzen: () => "Ersetzen der Teamkopie bestätigen",
+  unterschiede_verwerfen: () => "Unterschiede verwerfen (bisherige Zuordnungen gehen verloren)",
+};
+
+function importKnopfErstellen(team) {
+  const b = knopf("Importieren …", "import", "neben-knopf");
+  b.id = "btn-import";
+  b.title = "JSON-Datei als Teamkopie von Team " + team + " importieren (mit Vorschau)";
+  b.addEventListener("click", () => mitSperre(() => importAusTeamAktion(team)));
+  return b;
+}
+
+function teamnameVon(team) {
+  const eintrag = zustand.teams.find((t) => t.team === team);
+  return eintrag ? eintrag.teamname : null;
+}
+
+// Einstieg: Zielteam steht vor dem Dialog fest (Meldung); ungespeicherte Änderungen nur nach ausdrücklicher
+// Bestätigung verwerfen (F-5d2-1), sonst kein Dialog.
+async function importAusTeamAktion(team) {
+  const editor = zustand.editor;
+  if (editor && editor.geaendert) {
+    const weiter = await frage("Ungespeicherte Änderungen verwerfen?", "Änderungen verwerfen und Import fortsetzen",
+                               "Die Änderungen an der Teamkopie von Team " + team + " gehen verloren; danach wird die " +
+                               "Importdatei gewählt.");
+    if (!weiter) {
+      meldung("Import abgebrochen – die Änderungen bleiben erhalten.", "hinweis");
+      return;
+    }
+    if (!(await teamLaden(team))) return;                     // Änderungen ausdrücklich verworfen: gespeicherter Stand
+  }
+  meldung("Importdatei für " + teamTitel(team, teamnameVon(team)) + " wählen …", "hinweis");
+  const antwort = await aufrufen("import_lesen", "team", team);
+  if (!antwort.ok) {                                          // Meldung aus Python ohne Pfad; keine Vorschau
+    fehlerMelden(antwort);
+    return;
+  }
+  if (antwort.daten === null) {
+    meldung("Import abgebrochen – es wurde nichts geändert. (Dialog abgebrochen oder nicht verfügbar.)", "hinweis");
+    return;
+  }
+  importVorschauAnzeigen(team, antwort.daten);
+  meldung("Vorschau für den Import in " + teamTitel(team, teamnameVon(team)) + " – es wurde nichts gespeichert.",
+          "hinweis");
+}
+
+function importHerkunftText(h) {
+  if (!h) return "keine Angabe";
+  return "exportiert als Version " + h.version + ", " +
+         (h.vorlage ? "Vorlage «" + h.vorlage + "», Version " + h.vorlage_version : "ohne Vorlage");
+}
+
+function importVorschauAnzeigen(team, vorschau) {
+  zustand.editor = null;
+  document.body.dataset.geaendert = "nein";
+  const name = teamTitel(team, teamnameVon(team));
+  const kopf = neu("div", null, "editor-kopf");
+  kopf.append(kennzeichen("team"), neu("h2", "Import in " + name, "team-titel"));
+
+  const angaben = neu("dl", null, "angaben");
+  const angabe = (titel, wert) => angaben.append(neu("dt", titel), neu("dd", wert));
+  angabe("Ziel", name);
+  angabe("Datei", vorschau.dateiname);
+  angabe("Mapping", vorschau.name);
+  angabe("Zuordnungen", anzahlText(vorschau.anzahl, "Zuordnung", "Zuordnungen"));
+  angabe("Team in der Datei", "Team " + vorschau.team_datei + (vorschau.anderes_team ? " – anderes Team als das Ziel" : ""));
+  angabe("Herkunft der Datei", importHerkunftText(vorschau.herkunft));
+  const b = vorschau.bestehend;
+  angabe("Teamkopie", b ? "Bestehende Teamkopie Version " + b.version + " wird ersetzt" : "Neue Teamkopie");
+  if (b) {
+    angaben.append(neu("dt", "Bisheriger Status"), statusAnzeige(b.status));
+    angabe("Bisherige Herkunft", b.herkunft ? "Vorlage «" + b.herkunft.vorlage + "», Version " + b.herkunft.vorlage_version
+                                            : "ohne Vorlage");
+  }
+
+  const bezug = neu("div", null, "import-ohne-vorlage");             // L6, hervorgehoben
+  bezug.id = "im-ohne-vorlage";
+  bezug.append(neu("p", "Nach dem Import hat die Teamkopie keinen Vorlagenbezug mehr (Status «ohne Vorlage»). " +
+                        "Vergleich, Übernehmen und Zurücksetzen gegenüber einer Vorlage sind danach nicht möglich; " +
+                        "die Herkunft aus der Datei wird nicht übernommen."));
+  if (b && b.herkunft) {
+    const verlust = neu("p", "Bisher: Vorlage «" + b.herkunft.vorlage + "», Version " + b.herkunft.vorlage_version +
+                             " – dieser Bezug geht verloren.", "import-bezug-verloren");
+    verlust.id = "im-bezug-verloren";
+    bezug.append(verlust);
+  }
+
+  const vergleich = neu("section", null, "import-vergleich");
+  vergleich.id = "im-vergleich";
+  vergleich.append(neu("h3", "Unterschiede «Bisher» ↔ «Import»"));
+  const u = vorschau.unterschiede;
+  if (!b || !u) {
+    vergleich.append(neu("p", "Neue Teamkopie – Team " + team + " hat noch keine Kopie, es gibt nichts zu vergleichen.",
+                         "hinweis-text"));
+  } else if (u.inhalt_gleich) {
+    vergleich.append(neu("p", "Inhalt gleich wie die bisherige Teamkopie.", "hinweis-text"));
+  } else {
+    vergleich.append(neu("p", vergleichZusammenfassung(u, VERGLEICH_IMPORT), "vergleich-zusammenfassung"));
+    const tabelle = vergleichTabelle(u, VERGLEICH_IMPORT);
+    if (tabelle) vergleich.append(tabelle);
+  }
+
+  const bestaetigungen = neu("section", null, "import-bestaetigungen");
+  bestaetigungen.id = "im-bestaetigungen";
+  for (const bestaetigung of vorschau.bestaetigungen) {             // genau die von Python verlangten Bestätigungen
+    const zeile = neu("label", null, "zw-bestaetigung");
+    const box = neu("input");
+    box.type = "checkbox";
+    box.dataset.bestaetigung = bestaetigung;
+    const text = IMPORT_BESTAETIGUNG_TEXT[bestaetigung];
+    zeile.append(box, neu("span", text ? text(vorschau) : bestaetigung));
+    bestaetigungen.append(zeile);
+  }
+  if (vorschau.bestaetigungen.length === 0) {
+    bestaetigungen.append(neu("p", "Keine zusätzliche Bestätigung nötig.", "hinweis-text"));
+  }
+
+  const freigabe = neu("p", "", "import-freigabe");
+  freigabe.id = "im-freigabe";
+
+  const importieren = knopf("Importieren", "im-importieren", "haupt-knopf");
+  importieren.id = "btn-im-importieren";
+  importieren.dataset.gesperrt = "ja";                               // frei erst mit allen Häkchen
+  importieren.addEventListener("click", () => mitSperre(importUebernehmenAktion));
+  const abbrechen = knopf("Abbrechen", "im-abbrechen", "neben-knopf");
+  abbrechen.id = "btn-im-abbrechen";
+  abbrechen.addEventListener("click", () => mitSperre(async () => {
+    if (await teamLaden(team)) meldung("Import abgebrochen – es wurde nichts geändert.", "hinweis");
+  }));
+  const erneut = knopf("Datei erneut wählen …", "im-erneut", "neben-knopf");
+  erneut.id = "btn-im-erneut";
+  erneut.hidden = true;                                              // nur nach einem Fehler der Übernahme
+  erneut.addEventListener("click", () => mitSperre(() => importAusTeamAktion(team)));
+  const aktionen = neu("div", null, "aktionen");
+  aktionen.append(importieren, erneut, abbrechen);
+  const fehlerBox = neu("div", null, "import-fehler");
+  fehlerBox.id = "im-fehler";
+  fehlerBox.hidden = true;
+
+  hauptbereichSetzen("import", kopf, angaben, bezug, vergleich,
+                     neu("p", "Übernommen wird der angezeigte Inhalt; spätere Änderungen an der Datei wirken nicht.",
+                         "hinweis-text"),
+                     bestaetigungen, freigabe, fehlerBox, aktionen,
+                     neu("p", "Vorschau – es wurde noch nichts gespeichert.", "hinweis-text"));
+  zustand.importVorschau = { team: team, vorschau: vorschau, verbraucht: false };   // vorschau unverändert (L4)
+  const bereich = el("hauptbereich");
+  bereich.dataset.team = String(team);
+  bereich.dataset.schritt = "vorschau";
+  bestaetigungen.addEventListener("change", importFreigabeAktualisieren);
+  importFreigabeAktualisieren();
+}
+
+// Häkchen nur aus der Oberfläche lesen – nie setzen.
+function importBestaetigt(bestaetigung) {
+  const box = document.querySelector('#im-bestaetigungen [data-bestaetigung="' + bestaetigung + '"]');
+  return !!box && box.checked === true;
+}
+
+// «Importieren» frei genau dann, wenn alle von Python verlangten Bestätigungen gesetzt sind und die Vorschau
+// nicht durch einen Fehler verbraucht ist.
+function importFreigabeAktualisieren() {
+  const iv = zustand.importVorschau;
+  const knopfImport = el("btn-im-importieren");
+  if (!iv || !knopfImport) return;
+  const alle = iv.vorschau.bestaetigungen.every(importBestaetigt);
+  const frei = alle && !iv.verbraucht;
+  knopfImport.dataset.gesperrt = frei ? "nein" : "ja";
+  el("im-freigabe").textContent = iv.verbraucht
+    ? "✗ Diese Vorschau ist nach dem Fehler nicht mehr verwendbar – bitte die Datei erneut wählen."
+    : alle ? "✓ Alle nötigen Bestätigungen gesetzt." : "✗ Noch nicht alle nötigen Bestätigungen gesetzt.";
+  el("im-freigabe").dataset.frei = frei ? "ja" : "nein";
+  sperreSetzen();
+}
+
+async function importUebernehmenAktion() {
+  const iv = zustand.importVorschau;
+  if (!iv || iv.verbraucht) return;
+  const vorschau = iv.vorschau;
+  const team = iv.team;
+  if (!vorschau.bestaetigungen.every(importBestaetigt)) {           // zusätzlich zur Sperre der Schaltfläche
+    meldung("Bitte zuerst alle nötigen Bestätigungen setzen.", "hinweis");
+    return;
+  }
+  // Nur verlangte UND gesetzte Bestätigungen; Version ausschliesslich aus der Vorschau
+  const gesetzt = (b) => vorschau.bestaetigungen.includes(b) && importBestaetigt(b);
+  const ersetzen = gesetzt("ersetzen");
+  const verwerfen = gesetzt("unterschiede_verwerfen");
+  const anderesTeam = gesetzt("anderes_team");
+  const bestehend = vorschau.bestehend;
+  const erwarteteVersion = bestehend ? bestehend.version : 0;
+  const ziel = teamTitel(team, teamnameVon(team));
+  const zusatz = [bestehend ? "Die bisherige Teamkopie (Version " + bestehend.version + ") wird vollständig ersetzt."
+                            : "Es wird eine neue Teamkopie angelegt.",
+                  anderesTeam ? "Die Datei stammt von Team " + vorschau.team_datei + "; die Teamnummer wird auf " + team +
+                                " gesetzt." : "",
+                  verwerfen ? "Die Unterschiede zur bisherigen Teamkopie gehen verloren." : "",
+                  "Danach hat die Teamkopie keinen Vorlagenbezug mehr (Status «ohne Vorlage»)."]
+    .filter((s) => s).join(" ");
+  if (!(await frage("Datei «" + vorschau.dateiname + "» in " + ziel + " importieren?", "Importieren", zusatz))) {
+    meldung("Import abgebrochen – es wurde nichts gespeichert; die Vorschau bleibt.", "hinweis");
+    return;
+  }
+  const antwort = await aufrufen("import_uebernehmen", "team", vorschau.daten, team, erwarteteVersion, ersetzen,
+                                 verwerfen, anderesTeam);
+  if (!antwort.ok) {
+    await importFehlerAnzeigen(antwort);                     // Belegt-Sperre bis zum Abschluss der Fehleranzeige
+    return;
+  }
+  const d = antwort.daten;
+  await ladeListen();
+  if (!(await teamLaden(team))) return;
+  const status = d && d.status ? d.status : null;
+  const ohneVorlage = status && status.status === "ohne_vorlage";
+  meldung("Datei «" + vorschau.dateiname + "» in " + ziel + " importiert: «" + (d ? d.name : vorschau.name) + "», Version " +
+          (d ? d.version : "?") + ". " + (ohneVorlage ? "Die Teamkopie hat keinen Vorlagenbezug (Status «ohne Vorlage»)."
+                                                      : "Status: " + (status ? status.text : "unbekannt") + "."), "ok");
+}
+
+// Fehler der Übernahme: Vorschau bleibt sichtbar, ist aber verbraucht; keine Wiederholung mit denselben Daten.
+async function importFehlerAnzeigen(antwort) {
+  const iv = zustand.importVorschau;
+  if (iv) iv.verbraucht = true;
+  const art = antwort.daten && antwort.daten.art;
+  const hinweis = {
+    versionskonflikt: "Die Teamkopie wurde seit der Vorschau geändert, angelegt oder gelöscht. Es wurde nichts " +
+                      "gespeichert. Bitte die Datei erneut wählen, um eine neue Vorschau zu erstellen.",
+    bestaetigung: "Python verlangt eine weitere Bestätigung. Es wurde nichts gespeichert. Bitte die Datei erneut wählen.",
+    validierung: "Der Inhalt ist ungültig. Es wurde nichts gespeichert; die bisherige Teamkopie bleibt unverändert.",
+  }[art] || "Es wurde nichts gespeichert; die bisherige Teamkopie bleibt unverändert.";
+  await ladeListen();                                        // Seitenleiste aktuell; Hauptbereich bleibt die Vorschau
+  const box = el("im-fehler");
+  if (box) {
+    box.replaceChildren(neu("p", "Import fehlgeschlagen: " + antwort.fehler, "import-fehler-text"), neu("p", hinweis));
+    box.hidden = false;
+  }
+  const erneut = el("btn-im-erneut");
+  if (erneut) erneut.hidden = false;
+  importFreigabeAktualisieren();
+  fehlerMelden(antwort);
 }
 
 // ------------------------------------------------------------------ Vorlage zuweisen (5c-3a: Auswahl und Vorschau)

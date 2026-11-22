@@ -34,6 +34,9 @@ Fälle:  G1  Vorlagen laden, auswählen, Details; leere Liste; Fehlerzustand    
         G31–G35 Senden, Bestätigungen, Abbruch in der Rückfrage   G36 drei Teams, eines mit Versionskonflikt
         G37 F3 (Vorlage nach Vorschau geändert)  G38 F0 (gelöscht)  G38a gemischte/fehlerhafte Ergebnisse
         G38b Aufruf abgelehnt (ok:false)          G38c Doppelklick    G38f Isolation
+        5d-1 (Export; nativer Dialog im Testprozess über den Testanschluss _dateidialog ersetzt):
+        G45 Vorlage und Teamkopie, Inhalt/herkunft  G45a Abbruch  G45b Schreibfehler
+        G45c gesperrt bei ungespeicherten Änderungen             G45d Mehrfachauslösung
 
 Exit-Code: 0 = alle Fälle bestanden, 1 = mindestens ein Fall fehlgeschlagen, 2 = Abbruch.
 """
@@ -731,12 +734,13 @@ class Selbsttest:
         self.pruefe(self.js("document.getElementById('hauptbereich').dataset.team") == str(nr), f"Team {nr} nicht geladen")
 
     def hauptbereich_ohne_eingaben(self):
-        """Team ohne Kopie: keine Eingabefelder; einzige Aktion «Vorlage zuweisen …» (seit 5c-3a)."""
+        """Team ohne Kopie: keine Eingabefelder; Aktionen «Vorlage zuweisen …» (5c-3a) und «Importieren …» (5d-2)."""
         anzahl = self.js("document.querySelectorAll('#hauptbereich input, #hauptbereich select, "
                          "#hauptbereich textarea, #hauptbereich [contenteditable]').length")
         self.pruefe(anzahl == 0, f"{anzahl} Eingabeelemente in der Teamansicht")
         knoepfe = self.js("[...document.querySelectorAll('#hauptbereich button')].map(b => [b.id, b.textContent])")
-        self.pruefe(knoepfe == [["btn-team-zuweisen", "Vorlage zuweisen …"]], f"Schaltflächen {knoepfe}")
+        self.pruefe(knoepfe == [["btn-team-zuweisen", "Vorlage zuweisen …"], ["btn-import", "Importieren …"]],
+                    f"Schaltflächen {knoepfe}")
 
     def tabelle(self, selektor):
         return json.loads(self.js(f"JSON.stringify([...document.querySelectorAll('{selektor}')].map(tr => "
@@ -1865,6 +1869,841 @@ class Selbsttest:
         return f"{anzahl} Zuweisungen je mit Schnappschuss: nicht ausgewählte Teams zeilengleich; Teams 8, 10 " \
                "(abgelehnt) unverändert; Vorlagen Licht EG, Neu A und HTML-Vorlage unverändert"
 
+    # ------------------------------------------------------------------ G45–G45d (5d-1: Export)
+
+    def export_dialog(self, rueckgabe, verzoegerung=0.0):
+        """Ersetzt den nativen Dialog nur im Testprozess (Testanschluss _dateidialog der API, api.py unverändert)."""
+        self.export_aufrufe = []
+
+        def dialog(art, dateiname):
+            self.export_aufrufe.append((art, dateiname))
+            if verzoegerung:
+                time.sleep(verzoegerung)
+            return rueckgabe
+        self.api._dateidialog = dialog
+
+    def export_dialog_entfernen(self):
+        self.api._dateidialog = None
+
+    def export_knopf(self):
+        return self.js("[!!document.getElementById('btn-export'), document.getElementById('btn-export') ? "
+                       "document.getElementById('btn-export').disabled : null, document.getElementById('btn-export') ? "
+                       "document.getElementById('btn-export').dataset.gesperrt : null, "
+                       "document.getElementById('ed-export-hinweis') ? document.getElementById('ed-export-hinweis').hidden "
+                       ": null, document.getElementById('ed-export-hinweis') ? "
+                       "document.getElementById('ed-export-hinweis').textContent : null]")
+
+    @staticmethod
+    def ohne_zeitstempel(daten):
+        return {k: v for k, v in daten.items() if k != "exportiert"}
+
+    def export_pruefen(self, ziel, soll_daten, soll_name, ordner):
+        self.pruefe(self.export_aufrufe == [("speichern", soll_name)], f"Dialog {self.export_aufrufe}")
+        inhalt = json.loads(Path(ziel).read_text(encoding="utf-8"))
+        self.pruefe(self.ohne_zeitstempel(inhalt) == self.ohne_zeitstempel(soll_daten), f"Inhalt {inhalt}")
+        self.pruefe(inhalt["format"] == "transferarbeit-ga-mapping" and inhalt["format_version"] == 1 and
+                    isinstance(inhalt["exportiert"], str), "Formatkopf")
+        m = self.meldung()
+        self.pruefe(ordner not in json.dumps(m, ensure_ascii=False) and str(Path(ordner)) not in m[1],
+                    f"Pfad in der Meldung {m}")
+        return inhalt, m
+
+    def g45_export(self):
+        vorher = self.db_tabellen()
+        info = []
+        with tempfile.TemporaryDirectory(prefix="ap6_export_") as ordner:
+            try:
+                for vorlage in ("Licht EG", XSS_NAME):                           # Vorlagen
+                    ziel = Path(ordner) / f"vorlage_{len(info)}.json"
+                    self.waehlen(vorlage)
+                    self.pruefe(self.export_knopf()[:4] == [True, False, "nein", True], f"Knopf {self.export_knopf()}")
+                    soll, name = self.v.export_daten_vorlage(vorlage)
+                    self.export_dialog(str(ziel))
+                    self.aktion(self.knopf("btn-export"))
+                    inhalt, m = self.export_pruefen(ziel, soll, name, ordner)
+                    self.pruefe(inhalt["art"] == "vorlage" and inhalt["herkunft"] == {
+                        "version": soll["herkunft"]["version"], "vorlage": None, "vorlage_version": None}, "Herkunft")
+                    self.pruefe("ok" in m[0] and m[1] == f"Vorlage «{vorlage}», Version {soll['herkunft']['version']}, "
+                                                        f"exportiert als «{ziel.name}».", f"Meldung {m}")
+                    info.append(name)
+                for team in (2, 8):                                              # mit und ohne Vorlagenbezug
+                    ziel = Path(ordner) / f"team_{team}.json"
+                    self.team_waehlen(team)
+                    soll, name = self.v.export_daten_team(team)
+                    k = self.v.team_mapping_laden(team)
+                    self.export_dialog(str(ziel))
+                    self.aktion(self.knopf("btn-export"))
+                    inhalt, m = self.export_pruefen(ziel, soll, name, ordner)
+                    h = k["herkunft"]
+                    self.pruefe(inhalt["art"] == "team" and inhalt["team"] == team and inhalt["herkunft"] == {
+                        "version": k["version"], "vorlage": h["vorlage"] if h else None,
+                        "vorlage_version": h["vorlage_version"] if h else None}, f"Team {team}: {inhalt['herkunft']}")
+                    self.pruefe("ok" in m[0] and m[1] == f"Teamkopie von Team {team} («{k['name']}»), Version "
+                                                        f"{k['version']}, exportiert als «{ziel.name}».", f"Meldung {m}")
+                    info.append(name)
+                self.pruefe(self.js("document.querySelectorAll('img, b, i, u, script:not([src])').length") == 0 and
+                            self.js("window.__xss === undefined"), "HTML aus Vorlagennamen erzeugt")
+            finally:
+                self.export_dialog_entfernen()
+        self.pruefe(self.db_tabellen() == vorher, "Datenbank durch Export verändert")
+        return "Vorlagen und Teamkopien (mit/ohne Vorlagenbezug): Vorschlag J7, Inhalt = export_daten_*, herkunft, " \
+               "Format 1; Meldung nur mit Dateinamen; Datenbank unverändert – " + ", ".join(info)
+
+    def g45a_export_abbruch(self):
+        with tempfile.TemporaryDirectory(prefix="ap6_export_") as ordner:
+            try:
+                self.waehlen("Licht EG")
+                self.export_dialog(None)                                         # Abbruch im Dialog
+                self.aktion(self.knopf("btn-export"))
+                m = self.meldung()
+                self.pruefe(len(self.export_aufrufe) == 1 and "hinweis" in m[0] and
+                            m[1] == "Export abgebrochen – es wurde keine Datei geschrieben.", f"Meldung {m}")
+                self.team_waehlen(2)
+                self.aktion(self.knopf("btn-export"))
+                self.pruefe("abgebrochen" in self.meldung()[1], "Abbruch Team")
+                self.pruefe(list(Path(ordner).iterdir()) == [], "Datei trotz Abbruch geschrieben")
+            finally:
+                self.export_dialog_entfernen()
+        return "Abbruch im Dialog (Vorlage und Team): Hinweis, keine Datei"
+
+    def g45b_export_schreibfehler(self):
+        with tempfile.TemporaryDirectory(prefix="ap6_export_") as ordner:
+            ziel = Path(ordner) / "schreibgeschuetzt.json"
+            ziel.write_text("alt", encoding="utf-8")
+            os.chmod(ziel, 0o444)
+            try:
+                self.waehlen("Licht EG")
+                self.export_dialog(str(ziel))
+                self.aktion(self.knopf("btn-export"))
+                m = self.meldung()
+            finally:
+                self.export_dialog_entfernen()
+                os.chmod(ziel, 0o666)
+            self.pruefe("fehler" in m[0] and "schreibgeschuetzt.json" in m[1], f"Meldung {m}")
+            # Pfad in jeder Schreibweise ausschliessen (auch mit verdoppelten Backslashes aus Python-Fehlertexten)
+            ordnername = Path(ordner).name
+            self.pruefe(ordnername not in m[1] and not re.search(r"[A-Za-z]:\\|\\Users|\\\\", m[1]),
+                        f"Pfad in der Meldung: {m[1]!r}")
+            self.pruefe(ziel.read_text(encoding="utf-8") == "alt", "bestehende Zieldatei verändert")
+            self.pruefe(sorted(p.name for p in Path(ordner).iterdir()) == ["schreibgeschuetzt.json"],
+                        "temporäre Datei zurückgeblieben")
+        return f"schreibgeschützte Zieldatei: Fehlermeldung nur mit Dateinamen ({m[1][:60]}…), Datei unverändert"
+
+    def g45c_export_gesperrt(self):
+        info = []
+        with tempfile.TemporaryDirectory(prefix="ap6_export_") as ordner:
+            ziel = Path(ordner) / "export.json"
+            try:
+                self.export_dialog(str(ziel))
+                # Vorlage: ändern → gesperrt; Speichern → frei
+                self.waehlen("Neu A")
+                self.setze("document.getElementById('ed-beschreibung')", "Export-Sperre")
+                k = self.export_knopf()
+                self.pruefe(k == [True, True, "ja", False, "Export gesperrt: Bitte zuerst speichern oder Änderungen "
+                                  "verwerfen."], f"nicht gesperrt: {k}")
+                self.js("document.getElementById('btn-export').click()")
+                self.js("exportAktion()")                                         # Umgehung der Schaltfläche
+                self.ruhig()
+                self.pruefe(self.export_aufrufe == [] and not ziel.exists(), "trotz ungespeicherter Änderungen exportiert")
+                self.pruefe("Bitte zuerst speichern" in self.meldung()[1], "Hinweis bei direktem Aufruf fehlt")
+                self.aktion(self.knopf("btn-speichern"))
+                self.pruefe(self.export_knopf()[:4] == [True, False, "nein", True], "nach Speichern gesperrt")
+                self.aktion(self.knopf("btn-export"))
+                self.pruefe(len(self.export_aufrufe) == 1 and
+                            json.loads(ziel.read_text(encoding="utf-8"))["name"] == "Neu A", "Export nach Speichern")
+                info.append("Vorlage: Speichern")
+                # Vorlage: ändern → gesperrt; Verwerfen → frei
+                self.setze("document.getElementById('ed-beschreibung')", "wieder geändert")
+                self.pruefe(self.export_knopf()[1] is True, "nicht gesperrt")
+                self.verwerfen()
+                self.pruefe(self.export_knopf()[:4] == [True, False, "nein", True], "nach Verwerfen gesperrt")
+                info.append("Verwerfen")
+                # Teamkopie: ändern → gesperrt; Verwerfen → frei
+                self.team_waehlen(2)
+                self.zeile_fuellen(0, gruppenadresse="7/7/7")
+                self.pruefe(self.export_knopf()[1:4] == [True, "ja", False], "Team nicht gesperrt")
+                self.verwerfen()
+                self.pruefe(self.export_knopf()[1:4] == [False, "nein", True], "Team nach Verwerfen gesperrt")
+                info.append("Team: Verwerfen")
+            finally:
+                self.export_dialog_entfernen()
+        return "Export gesperrt mit Hinweis «Bitte zuerst speichern oder Änderungen verwerfen.» (auch bei direktem " \
+               "Aufruf kein Dialog); wieder frei nach " + ", ".join(info)
+
+    def g45d_export_doppelklick(self):
+        with tempfile.TemporaryDirectory(prefix="ap6_export_") as ordner:
+            ziel = Path(ordner) / "doppelt.json"
+            original = self.api.export_vorlage
+            api_aufrufe = []
+
+            def gezaehlt(*a):
+                api_aufrufe.append(1)
+                return original(*a)
+            try:
+                self.waehlen("Licht EG")
+                self.export_dialog(str(ziel), verzoegerung=0.6)
+                self.api.export_vorlage = gezaehlt
+                self.js("for (let i = 0; i < 10; i++) document.getElementById('btn-export').click()")
+                self.ruhig()
+                self.js("for (let i = 0; i < 10; i++) document.getElementById('btn-export').click()")   # danach erneut
+                self.ruhig()
+            finally:
+                self.api.__dict__.pop("export_vorlage", None)
+                self.export_dialog_entfernen()
+            self.pruefe(len(api_aufrufe) == 2 and len(self.export_aufrufe) == 2,
+                        f"{len(api_aufrufe)} API-Aufrufe, {len(self.export_aufrufe)} Dialoge (erwartet je 2 für 2 Serien)")
+            self.pruefe([p.name for p in Path(ordner).iterdir()] == ["doppelt.json"], "Dateien")
+        return "2 Serien à 10 Klicks → je genau 1 Dialog und 1 Aufruf von export_vorlage"
+
+    # ------------------------------------------------------------------ 5d-2, Unteretappe 1: Import-Einstieg und Vorschau
+
+    def im_datei(self, name, inhalt):
+        """Testdatei im temporären Import-Ordner (Dict → JSON, str → Text, bytes → Bytes)."""
+        pfad = Path(self.im_ordner) / name
+        if isinstance(inhalt, dict):
+            pfad.write_text(json.dumps(inhalt, ensure_ascii=False), encoding="utf-8")
+        elif isinstance(inhalt, bytes):
+            pfad.write_bytes(inhalt)
+        else:
+            pfad.write_text(inhalt, encoding="utf-8")
+        return str(pfad)
+
+    def teamtitel(self, team):
+        name = next(t["teamname"] for t in self.v.teams_uebersicht() if t["team"] == team)
+        return f"Team {team}" if not name or name == f"Team {team}" else f"Team {team} – {name}"
+
+    def im_starten(self, team, datei, editor=True):
+        """Team wählen, Dialog-Ersatz setzen, «Importieren …» klicken."""
+        self.team_waehlen(team)
+        self.export_dialog(datei)
+        self.aktion(self.knopf("btn-import"))
+
+    def im_vorschau_pruefen(self, team, datei):
+        """Import-Vorschau in der GUI vollständig gegen MappingVerwaltung.import_lesen (nur lesend) prüfen."""
+        soll = self.v.import_lesen(datei, "team", team)
+        self.pruefe(self.js("[document.getElementById('hauptbereich').dataset.zustand, "
+                            "document.getElementById('hauptbereich').dataset.team]") == ["import", str(team)],
+                    "keine Import-Vorschau")
+        self.pruefe(self.export_aufrufe == [("oeffnen", None)], f"Dialog {self.export_aufrufe}")
+        a = self.angaben()
+        h = soll["herkunft"]
+        herkunft = "keine Angabe" if not h else f"exportiert als Version {h['version']}, " + (
+            f"Vorlage «{h['vorlage']}», Version {h['vorlage_version']}" if h["vorlage"] else "ohne Vorlage")
+        b = soll["bestehend"]
+        erwartet = {"Ziel": self.teamtitel(team), "Datei": Path(datei).name, "Mapping": soll["name"],
+                    "Zuordnungen": f"{soll['anzahl']} Zuordnung" + ("" if soll["anzahl"] == 1 else "en"),
+                    "Team in der Datei": f"Team {soll['team_datei']}" + (" – anderes Team als das Ziel"
+                                                                        if soll["anderes_team"] else ""),
+                    "Herkunft der Datei": herkunft,
+                    "Teamkopie": f"Bestehende Teamkopie Version {b['version']} wird ersetzt" if b else "Neue Teamkopie"}
+        if b:
+            s = b["status"]
+            erwartet["Bisheriger Status"] = STATUS_SYMBOL[s["status"]] + s["text"]
+            erwartet["Bisherige Herkunft"] = (f"Vorlage «{b['herkunft']['vorlage']}», Version "
+                                              f"{b['herkunft']['vorlage_version']}" if b["herkunft"] else "ohne Vorlage")
+        self.pruefe(a == erwartet, f"Angaben {a} statt {erwartet}")
+        self.pruefe(self.js("document.querySelector('#hauptbereich .team-titel').textContent") ==
+                    "Import in " + self.teamtitel(team), "Titel/Zielteam")
+        # Hinweis L6 und verlorener Vorlagenbezug
+        l6 = self.js("document.getElementById('im-ohne-vorlage').textContent")
+        self.pruefe("keinen Vorlagenbezug mehr" in l6, f"Hinweis L6 {l6!r}")
+        verlust = self.js("document.getElementById('im-bezug-verloren') ? "
+                          "document.getElementById('im-bezug-verloren').textContent : null")
+        soll_verlust = (f"Bisher: Vorlage «{b['herkunft']['vorlage']}», Version {b['herkunft']['vorlage_version']} – "
+                        "dieser Bezug geht verloren.") if b and b["herkunft"] else None
+        self.pruefe(verlust == soll_verlust, f"Bezug {verlust!r} statt {soll_verlust!r}")
+        # Vergleich «Bisher» ↔ «Import»
+        u = soll["unterschiede"]
+        text = self.js("document.getElementById('im-vergleich').textContent")
+        if not b:
+            self.pruefe(f"Neue Teamkopie – Team {team} hat noch keine Kopie" in text, f"Vergleich {text!r}")
+        elif u["inhalt_gleich"]:
+            self.pruefe("Inhalt gleich wie die bisherige Teamkopie." in text, f"Vergleich {text!r}")
+        else:
+            zeilen, _ = self.diff_soll(u)
+            zusammenfassung = (f"{u['gleich']} gleich · {len(u['geaendert'])} geändert · {len(u['nur_bisher'])} nur "
+                               f"bisher · {len(u['nur_neu'])} nur im Import" +
+                               (" · Reihenfolge geändert" if u["reihenfolge_geaendert"] else ""))
+            ist = self.tabelle("#im-vergleich .vergleich-tabelle tbody tr")
+            kopf = self.js("[...document.querySelectorAll('#im-vergleich .vergleich-tabelle th')].map(t => t.textContent)")
+            self.pruefe(ist == zeilen and kopf == ["", "Bezeichnung", "Feld", "Bisher", "Import"] and
+                        self.js("document.querySelector('#im-vergleich .vergleich-zusammenfassung').textContent")
+                        == zusammenfassung, f"Unterschiede {ist} {kopf}")
+        # Bestätigungen genau nach Python; «Importieren» gesperrt; Hinweis «angezeigter Inhalt»
+        haekchen = self.js("[...document.querySelectorAll('#im-bestaetigungen [data-bestaetigung]')]"
+                           ".map(c => c.dataset.bestaetigung)")
+        self.pruefe(haekchen == soll["bestaetigungen"], f"Bestätigungen {haekchen} statt {soll['bestaetigungen']}")
+        if soll["anderes_team"]:
+            self.pruefe(f"Datei von Team {soll['team_datei']} in Team {team} übernehmen" in
+                        self.js("document.getElementById('im-bestaetigungen').textContent"), "Text anderes Team")
+        self.pruefe(self.js("[document.getElementById('btn-im-importieren').disabled, "
+                            "document.getElementById('btn-im-importieren').dataset.gesperrt]") == [True, "ja"],
+                    "«Importieren» nicht gesperrt")
+        self.pruefe("Übernommen wird der angezeigte Inhalt" in self.js("document.getElementById('hauptbereich').textContent"),
+                    "Hinweis «angezeigter Inhalt» fehlt")
+        return soll
+
+    def gi1_import_bestehend(self):
+        self.im_tmp = tempfile.TemporaryDirectory(prefix="ap6_import_")
+        self.im_ordner = self.im_tmp.name
+        # Testdaten (Backend, vor dem Schnappschuss): Team 5 ohne Kopie; Dateien aus Exporten
+        k5 = self.v.team_mapping_laden(5)
+        self.v.team_mapping_loeschen(5, k5["version"])
+        self.im_team2 = self.im_datei("team02_export.json", self.v.export_daten_team(2)[0])
+        self.im_team3 = self.im_datei("team03_export.json", self.v.export_daten_team(3)[0])
+        self.im_team8 = self.im_datei("team08_export.json", self.v.export_daten_team(8)[0])   # anderer Inhalt
+        self.aktion(self.knopf("btn-aktualisieren"))
+        self.im_vorher = self.db_tabellen()
+        self.schreibschutz_setzen()                        # bis GI9: jeder schreibende API-Aufruf wird erfasst
+        try:
+            self.im_starten(3, self.im_team3)                # eigene Datei: Inhalt gleich → nur «ersetzen»
+            soll = self.im_vorschau_pruefen(3, self.im_team3)
+            self.pruefe(soll["bestaetigungen"] == ["ersetzen"], f"Testdaten {soll['bestaetigungen']}")
+            self.im_starten(3, self.im_team2)                # Datei aus Team 2 (gleicher Inhalt): anderes Team
+            soll = self.im_vorschau_pruefen(3, self.im_team2)
+            self.pruefe("anderes_team" in soll["bestaetigungen"], f"Testdaten {soll['bestaetigungen']}")
+            self.im_starten(3, self.im_team8)                # Datei aus Team 8: anderes Team, Unterschiede, Bezug
+            soll = self.im_vorschau_pruefen(3, self.im_team8)
+            self.pruefe(soll["bestaetigungen"] == ["anderes_team", "ersetzen", "unterschiede_verwerfen"] and
+                        soll["bestehend"]["herkunft"], f"Testdaten {soll['bestaetigungen']}")
+        finally:
+            self.export_dialog_entfernen()
+        return "Team 3 (Kopie mit Vorlagenbezug): eigene Datei → nur «ersetzen», Inhalt gleich; Datei aus Team 2 → " \
+               "anderes Team; Datei aus Team 8 → anderes Team, ersetzen, Unterschiede «Bisher ↔ Import» zeichengleich, " \
+               "verlorener Bezug genannt; «Importieren» gesperrt"
+
+    def gi2_import_ohne_kopie(self):
+        try:
+            self.team_waehlen(5)
+            self.pruefe(self.js("document.getElementById('hauptbereich').dataset.zustand") == "team_leer", "Team 5 hat Kopie")
+            self.im_starten(5, self.im_team2)
+            soll = self.im_vorschau_pruefen(5, self.im_team2)
+            self.pruefe(soll["bestehend"] is None and soll["bestaetigungen"] == ["anderes_team"], f"Testdaten {soll}")
+            self.aktion(self.knopf("btn-im-abbrechen"))      # zurück zur Ansicht ohne Kopie
+            self.pruefe(self.js("[document.getElementById('hauptbereich').dataset.zustand, "
+                                "document.getElementById('hauptbereich').dataset.team]") == ["team_leer", "5"],
+                        "Abbrechen der Vorschau")
+        finally:
+            self.export_dialog_entfernen()
+        return "Team 5 ohne Kopie: Einstieg in der leeren Ansicht, Vorschau «Neue Teamkopie», nur «anderes Team»; " \
+               "Abbrechen zurück zu Team 5"
+
+    def gi3_import_abbruch(self):
+        try:
+            for team in (3, 5):                              # Editor und Ansicht ohne Kopie
+                self.im_starten(team, None)
+                zustand = "team" if team == 3 else "team_leer"
+                m = self.meldung()
+                self.pruefe(self.js("[document.getElementById('hauptbereich').dataset.zustand, "
+                                    "document.getElementById('hauptbereich').dataset.team]") == [zustand, str(team)] and
+                            "hinweis" in m[0] and m[1].startswith("Import abgebrochen – es wurde nichts geändert."),
+                            f"Team {team}: {m}")
+                self.pruefe(self.export_aufrufe == [("oeffnen", None)], "Dialog")
+        finally:
+            self.export_dialog_entfernen()
+        return "Dialog abgebrochen (Team 3 und Team 5): Hinweis, Ansicht unverändert, keine Vorschau"
+
+    def gi4_import_fehler(self):
+        vorlage_datei = self.im_datei("vorlage_licht.json", self.v.export_daten_vorlage("Licht EG")[0])
+        v2 = dict(self.v.export_daten_team(2)[0], format_version=2)
+        # (Datei, erwarteter Text, Dateiname in der Meldung?) – Dateifehler nennen die Datei, Inhaltsfehler nicht
+        faelle = [(self.im_datei("kaputt.json", "{ kein json"), "kein gültiges JSON", True),
+                  (self.im_datei("latin.json", '{"name": "Gr\xfcn"}'.encode("latin-1")), "nicht in UTF-8", True),
+                  (self.im_datei("version2.json", v2), "Formatversion «2» wird nicht unterstützt", False),
+                  (vorlage_datei, "enthält eine Vorlage", False),
+                  (self.im_datei("zu_gross.json", b" " * (1024 * 1024 + 1)), "zu gross", True)]
+        ordner_statt_datei = Path(self.im_ordner) / "ordner.json"
+        ordner_statt_datei.mkdir()
+        faelle.append((str(ordner_statt_datei), "konnte nicht gelesen werden", True))
+        try:
+            for datei, erwartet, mit_name in faelle:
+                self.im_starten(3, datei)
+                m = self.meldung()
+                texte = [m[1]] + list(m[2])
+                self.pruefe("fehler" in m[0] and any(erwartet in t for t in texte) and
+                            (Path(datei).name in m[1] or not mit_name), f"{Path(datei).name}: {m}")
+                for t in texte:
+                    self.pruefe(self.im_ordner not in t and Path(self.im_ordner).name not in t and
+                                not re.search(r"[A-Za-z]:[\\/]|\\|\.tmp\b", t), f"Pfad in der Meldung: {t!r}")
+                self.pruefe(self.js("document.getElementById('hauptbereich').dataset.zustand") == "team", "Vorschau trotz Fehler")
+        finally:
+            self.export_dialog_entfernen()
+        return f"{len(faelle)} fehlerhafte Dateien (JSON, UTF-8, Formatversion 2, Vorlage-Datei, > 1 MB, Ordner): " \
+               "verständliche Meldung (Dateifehler mit Dateiname), ohne Pfad, keine Vorschau"
+
+    def gi5_import_html(self):
+        xss = self.im_datei("html_werte.json", self.v.export_daten_team(10)[0])    # Name, Bezeichnung, Topic HTML-artig
+        titel = self.js("document.title")
+        try:
+            self.im_starten(4, xss)
+            self.im_vorschau_pruefen(4, xss)
+            time.sleep(0.5)
+            self.pruefe(self.js("window.__xss === undefined") and self.js("document.title") == titel, "Skript ausgeführt")
+            elemente = self.js("document.querySelectorAll('img, b, i, u, script:not([src])').length")
+            self.pruefe(elemente == 0, f"{elemente} Elemente aus Daten erzeugt")
+            self.pruefe(self.angaben()["Mapping"] == XSS_NAME, "Name nicht als Text")
+        finally:
+            self.export_dialog_entfernen()
+        return "HTML-artiger Mapping-Name, Bezeichnungen und Topics in Angaben und Unterschieden nur als Text, 0 Elemente"
+
+    def gi6_import_ungespeichert(self):
+        try:
+            self.team_waehlen(3)
+            gespeichert = self.v.team_mapping_laden(3)
+            self.zeile_fuellen(0, gruppenadresse="6/6/6")
+            self.export_dialog(self.im_team2)
+            self.aktion(self.knopf("btn-import"))
+            self.pruefe(self.dialog_offen(), "keine Rückfrage")
+            ok_text = self.js("document.getElementById('dialog-ok').textContent")
+            vorauswahl = self.js("document.activeElement && document.activeElement.id")
+            text = self.dialog_antwort(False)                    # Abbrechen
+            self.pruefe(text == "Ungespeicherte Änderungen verwerfen?" and
+                        ok_text == "Änderungen verwerfen und Import fortsetzen" and vorauswahl == "dialog-abbrechen",
+                        f"Rückfrage {text!r} / {ok_text!r} / {vorauswahl}")
+            self.pruefe(self.export_aufrufe == [] and self.team_editor_inhalt()[0]["gruppenadresse"] == "6/6/6" and
+                        self.js("document.body.dataset.geaendert") == "ja", "Abbrechen: Dialog geöffnet oder Änderung verloren")
+            self.pruefe("Änderungen bleiben erhalten" in self.meldung()[1], "Meldung nach Abbrechen")
+            self.aktion(self.knopf("btn-import"))
+            self.dialog_antwort(True)                            # ausdrücklich verwerfen
+            self.pruefe(self.export_aufrufe == [("oeffnen", None)], "nach Bestätigen kein Dialog")
+            self.im_vorschau_pruefen(3, self.im_team2)
+            self.pruefe(self.v.team_mapping_laden(3) == gespeichert, "verworfene Änderung gespeichert")
+            # Mit verworfenen Änderungen und abgebrochenem Dialog: gespeicherter Stand im Editor
+            self.team_waehlen(3)
+            self.zeile_fuellen(0, gruppenadresse="6/6/7")
+            self.export_dialog(None)
+            self.aktion(self.knopf("btn-import"))
+            self.dialog_antwort(True)
+            self.pruefe(self.js("document.getElementById('hauptbereich').dataset.zustand") == "team" and
+                        self.team_editor_inhalt()[0]["gruppenadresse"] == gespeichert["zuordnungen"][0]["gruppenadresse"],
+                        "nach Verwerfen nicht der gespeicherte Stand")
+        finally:
+            self.export_dialog_entfernen()
+        return "Rückfrage «Änderungen verwerfen und Import fortsetzen» (Abbrechen vorausgewählt): Abbrechen behält " \
+               "die Änderung und öffnet keinen Dialog; Bestätigen verwirft (gespeicherter Stand) und öffnet den Dialog"
+
+    def gi7_import_mehrfach(self):
+        try:
+            self.team_waehlen(3)
+            self.export_dialog(self.im_team2, verzoegerung=0.6)
+            self.js("for (let i = 0; i < 10; i++) document.getElementById('btn-import').click()")
+            self.ruhig()
+            self.pruefe(len(self.export_aufrufe) == 1, f"{len(self.export_aufrufe)} Dialoge")
+            self.js("document.getElementById('btn-im-importieren').click()")      # gesperrt: keine Wirkung
+            self.ruhig()
+        finally:
+            self.export_dialog_entfernen()
+        return "10 Klicks → genau 1 Dialog; gesperrtes «Importieren» ohne Wirkung"
+
+    def gi8_import_isolation(self):
+        try:
+            aufrufe = self.schreibschutz_beenden()
+            self.pruefe(aufrufe == [], f"schreibende Aufrufe: {aufrufe}")
+            self.pruefe(self.db_tabellen() == self.im_vorher, "Datenbank durch Vorschau/Abbruch verändert")
+        finally:
+            self.im_tmp.cleanup()
+        return "Einstieg, Vorschau, Abbrüche und Fehler: 0 schreibende API-Aufrufe (auch kein import_uebernehmen); " \
+               "alle Teams und Vorlagen zeilengleich"
+
+    # ------------------------------------------------------------------ 5d-2, Unteretappe 2: Importübernahme
+
+    def gu_aufzeichnen(self):
+        """Echte Übernahme, aber jeder Aufruf von import_uebernehmen wird mit allen Argumenten aufgezeichnet."""
+        self.gu_aufrufe = []
+        self.gu_antworten = []
+        original = self.api.import_uebernehmen
+
+        def aufzeichnen(*a):
+            self.gu_aufrufe.append(json.loads(json.dumps(a)))
+            antwort = original(*a)
+            self.gu_antworten.append(antwort)
+            return antwort
+        self.api.import_uebernehmen = aufzeichnen
+
+    def gu_ersetzen_entfernen(self):
+        self.api.__dict__.pop("import_uebernehmen", None)
+
+    def gu_haken(self, bestaetigung, wert=True):
+        self.js(f"(() => {{ const c = document.querySelector('#im-bestaetigungen [data-bestaetigung=\"{bestaetigung}\"]'); "
+                f"c.checked = {json.dumps(wert)}; c.dispatchEvent(new Event('change', {{bubbles: true}})); }})()")
+
+    def gu_frei(self):
+        return self.js("[document.getElementById('btn-im-importieren').disabled, "
+                       "document.getElementById('btn-im-importieren').dataset.gesperrt, "
+                       "document.getElementById('im-freigabe').textContent]")
+
+    def gu_importieren(self, ok=True):
+        """«Importieren» klicken; Abschlussrückfrage lesen und beantworten. Gibt (Text, Zusatz, Vorauswahl) zurück."""
+        self.aktion(self.knopf("btn-im-importieren"))
+        self.pruefe(self.dialog_offen(), "keine Abschlussrückfrage")
+        vorauswahl = self.js("document.activeElement && document.activeElement.id")
+        zusatz = self.zusatz()
+        return self.dialog_antwort(ok), zusatz, vorauswahl
+
+    def gu_vorschau(self, team, datei):
+        self.im_starten(team, datei)
+        return self.im_vorschau_pruefen(team, datei)
+
+    def gu1_neue_kopie(self):
+        self.gu_tmp = tempfile.TemporaryDirectory(prefix="ap6_import2_")
+        self.im_ordner = self.gu_tmp.name
+        self.gu_team8 = self.im_datei("team08_export.json", self.v.export_daten_team(8)[0])
+        self.gu_team2 = self.im_datei("team02_export.json", self.v.export_daten_team(2)[0])
+        self.zw_isolationen = []
+        self.gu_aufzeichnen()
+        try:
+            self.pruefe(self.v.teams_uebersicht()[4]["mapping"] is None, "Testdaten: Team 5 hat eine Kopie")
+            soll = self.gu_vorschau(5, self.gu_team8)                      # Team ohne Kopie, Datei aus Team 8
+            self.pruefe(soll["bestaetigungen"] == ["anderes_team"], f"Testdaten {soll['bestaetigungen']}")
+            self.pruefe(self.gu_frei()[:2] == [True, "ja"], "frei ohne Bestätigung")
+            self.gu_haken("anderes_team")
+            self.pruefe(self.gu_frei() == [False, "nein", "✓ Alle nötigen Bestätigungen gesetzt."], f"{self.gu_frei()}")
+
+            def importieren():
+                text, zusatz, vorauswahl = self.gu_importieren()
+                self.pruefe(text == f"Datei «team08_export.json» in {self.teamtitel(5)} importieren?" and
+                            vorauswahl == "dialog-abbrechen", f"Rückfrage {text!r} {vorauswahl}")
+                self.pruefe("Es wird eine neue Teamkopie angelegt." in zusatz and "Teamnummer wird auf 5 gesetzt" in zusatz
+                            and "keinen Vorlagenbezug mehr" in zusatz, f"Zusatz {zusatz!r}")
+            self.zw_isoliert({5}, "GU1 neue Kopie", importieren)
+            datei = json.loads(Path(self.gu_team8).read_text(encoding="utf-8"))
+            self.pruefe(self.gu_aufrufe == [["team", datei, 5, 0, False, False, True]],
+                        f"Argumente {self.gu_aufrufe}")                  # Daten unverändert, Version 0
+            k = self.v.team_mapping_laden(5)
+            self.pruefe(k["version"] == 1 and k["herkunft"] is None and k["status"]["status"] == "ohne_vorlage" and
+                        [z["bezeichnung"] for z in k["zuordnungen"]] == [z["bezeichnung"] for z in datei["zuordnungen"]],
+                        f"Team 5 {k['version']} {k['herkunft']} {k['status']}")
+            m = self.meldung()
+            self.pruefe("ok" in m[0] and m[1] == f"Datei «team08_export.json» in {self.teamtitel(5)} importiert: "
+                        f"«{datei['name']}», Version 1. Die Teamkopie hat keinen Vorlagenbezug (Status «ohne Vorlage»).",
+                        f"Meldung {m}")
+            self.pruefe(self.js("[document.getElementById('hauptbereich').dataset.zustand, "
+                                "document.getElementById('hauptbereich').dataset.team]") == ["team", "5"] and
+                        self.angaben()["Herkunft"] == "ohne Vorlage" and
+                        self.js("document.querySelector('#teams tr[data-team=\"5\"] td.status').className") ==
+                        "status status-ohne_vorlage", "Editor/Teamliste nach dem Import")
+        finally:
+            self.gu_ersetzen_entfernen()
+            self.export_dialog_entfernen()
+        return "Team 5 ohne Kopie, Datei aus Team 8: «Importieren» erst mit Häkchen «anderes Team»; Rückfrage " \
+               "(Abbrechen vorausgewählt); genau 1 Aufruf mit Dateiinhalt unverändert, Version 0; Kopie v1 «ohne Vorlage»"
+
+    def gu2_abbrueche(self):
+        self.gu_aufzeichnen()
+        try:
+            vorher = self.db_tabellen()
+            soll = self.gu_vorschau(4, self.gu_team8)
+            self.pruefe(soll["bestaetigungen"] == ["anderes_team", "ersetzen", "unterschiede_verwerfen"], "Testdaten")
+            self.gu_haken("anderes_team")
+            self.gu_haken("ersetzen")
+            self.pruefe(self.gu_frei()[:2] == [True, "ja"], "frei mit zwei von drei Häkchen")
+            self.js("document.getElementById('btn-im-importieren').click()")
+            self.js("importUebernehmenAktion()")                          # Umgehung der Schaltfläche
+            self.ruhig()
+            self.pruefe(not self.dialog_offen() and self.gu_aufrufe == [], "ohne alle Häkchen weiter")
+            self.gu_haken("unterschiede_verwerfen")
+            self.pruefe(self.gu_frei()[:2] == [False, "nein"], "nicht frei mit allen Häkchen")
+            self.gu_haken("anderes_team", False)                          # zusätzliche Bestätigung zurückgenommen
+            self.pruefe(self.gu_frei()[:2] == [True, "ja"], "frei nach Zurücknehmen")
+            self.gu_haken("anderes_team")
+            text, _, _ = self.gu_importieren(ok=False)                    # Abschlussrückfrage abbrechen
+            self.pruefe(self.gu_aufrufe == [] and self.db_tabellen() == vorher, "trotz Abbruch übernommen")
+            self.pruefe(self.js("document.getElementById('hauptbereich').dataset.zustand") == "import" and
+                        self.gu_frei()[:2] == [False, "nein"] and "Vorschau bleibt" in self.meldung()[1],
+                        "Vorschau nach Abbruch verloren")
+            self.aktion(self.knopf("btn-im-abbrechen"))
+            self.pruefe(self.gu_aufrufe == [] and self.db_tabellen() == vorher, "Abbrechen hat übernommen")
+        finally:
+            self.gu_ersetzen_entfernen()
+            self.export_dialog_entfernen()
+        return "Fehlende/zurückgenommene Bestätigung sperrt «Importieren» (auch direkter Aufruf ohne Wirkung); " \
+               "Abbruch der Rückfrage: Vorschau mit Häkchen bleibt, 0 Aufrufe, Datenbank gleich"
+
+    def gu3_ersatz(self):
+        self.gu_aufzeichnen()
+        try:
+            soll = self.gu_vorschau(4, self.gu_team8)                     # Kopie mit Vorlagenbezug ersetzen
+            vorher = self.v.team_mapping_laden(4)
+            self.pruefe(vorher["herkunft"] is not None, "Testdaten: Team 4 ohne Vorlagenbezug")
+            for b in soll["bestaetigungen"]:
+                self.gu_haken(b)
+            self.zw_isoliert({4}, "GU3 Ersatz", lambda: self.gu_importieren())
+            datei = json.loads(Path(self.gu_team8).read_text(encoding="utf-8"))
+            self.pruefe(self.gu_aufrufe == [["team", datei, 4, soll["bestehend"]["version"], True, True, True]],
+                        f"Argumente {self.gu_aufrufe}")
+            k = self.v.team_mapping_laden(4)
+            self.pruefe(k["version"] == vorher["version"] + 1 and k["herkunft"] is None and
+                        k["status"]["status"] == "ohne_vorlage", f"Team 4 {k}")
+            # gleiche Datei des eigenen Teams: nur «ersetzen»
+            soll2 = self.gu_vorschau(2, self.gu_team2)
+            self.pruefe(soll2["bestaetigungen"] == ["ersetzen"], f"Testdaten {soll2['bestaetigungen']}")
+            self.gu_haken("ersetzen")
+            self.zw_isoliert({2}, "GU3 eigene Datei", lambda: self.gu_importieren())
+            self.pruefe(self.gu_aufrufe[1][2:] == [2, soll2["bestehend"]["version"], True, False, False],
+                        f"Argumente {self.gu_aufrufe[1][2:]}")
+        finally:
+            self.gu_ersetzen_entfernen()
+            self.export_dialog_entfernen()
+        return f"Team 4: erwartete Version {soll['bestehend']['version']} aus der Vorschau, alle drei Bestätigungen, " \
+               "Vorlagenbezug entfernt; Team 2 eigene Datei: nur «ersetzen» (False für die übrigen)"
+
+    def gu4_konflikt(self):
+        self.gu_aufzeichnen()
+        try:
+            soll = self.gu_vorschau(3, self.gu_team8)
+            for b in soll["bestaetigungen"]:
+                self.gu_haken(b)
+            k = self.v.team_mapping_laden(3)                              # Fremdänderung nach der Vorschau
+            z = [dict(x) for x in k["zuordnungen"]]
+            z[0]["topic"] = "Fremd/Import"
+            self.v.team_mapping_speichern(3, {"name": k["name"], "zuordnungen": z}, k["version"])
+            fremd = self.v.team_mapping_laden(3)
+            self.gu_importieren()
+            m = self.meldung()
+            self.pruefe("fehler" in m[0] and "inzwischen geändert" in m[1], f"Meldung {m}")
+            self.pruefe(self.v.team_mapping_laden(3) == fremd, "Fremdänderung überschrieben")
+            self.pruefe(len(self.gu_aufrufe) == 1, f"{len(self.gu_aufrufe)} Aufrufe")
+            zust = self.js("[document.getElementById('hauptbereich').dataset.zustand, "
+                           "document.getElementById('im-fehler').hidden, document.getElementById('btn-im-erneut').hidden, "
+                           "document.getElementById('im-fehler').textContent]")
+            self.pruefe(zust[0] == "import" and zust[1] is False and zust[2] is False and "erneut wählen" in zust[3],
+                        f"Fehleranzeige {zust}")
+            self.pruefe(self.gu_frei()[:2] == [True, "ja"], "verbrauchte Vorschau erneut freigegeben")
+            self.js("importUebernehmenAktion()")                          # kein zweiter Versuch mit derselben Vorschau
+            self.ruhig()
+            self.pruefe(not self.dialog_offen() and len(self.gu_aufrufe) == 1, "zweiter Versuch mit alter Vorschau")
+            # Datei erneut wählen → neue Vorschau mit aktueller Version, ohne Häkchen
+            self.export_dialog(self.gu_team8)
+            self.aktion(self.knopf("btn-im-erneut"))
+            neu_soll = self.im_vorschau_pruefen(3, self.gu_team8)
+            self.pruefe(neu_soll["bestehend"]["version"] == fremd["version"] and self.gu_frei()[:2] == [True, "ja"] and
+                        not self.js("[...document.querySelectorAll('#im-bestaetigungen input')].some(c => c.checked)"),
+                        "neue Vorschau nicht aktuell oder mit Häkchen")
+            for b in neu_soll["bestaetigungen"]:
+                self.gu_haken(b)
+            self.zw_isoliert({3}, "GU4 nach Konflikt", lambda: self.gu_importieren())
+            self.pruefe(len(self.gu_aufrufe) == 2 and self.gu_aufrufe[1][3] == fremd["version"] and
+                        self.v.team_mapping_laden(3)["status"]["status"] == "ohne_vorlage", "Import nach neuer Vorschau")
+        finally:
+            self.gu_ersetzen_entfernen()
+            self.export_dialog_entfernen()
+        return f"Fremdänderung nach der Vorschau: Konflikt, Fremdänderung (v{fremd['version']}) bleibt, Vorschau " \
+               "verbraucht (kein 2. Versuch); «Datei erneut wählen» → neue Vorschau mit aktueller Version, danach erfolgreich"
+
+    def gu5_serverpruefung(self):
+        """Veränderte Vorschau-Daten (nur im Test): Python prüft und entscheidet erneut."""
+        self.gu_aufzeichnen()
+        info = []
+        try:
+            for name, eingriff, art in (
+                    ("ungültig", "z[0].gruppenadresse = '1/9/1'", "validierung"),
+                    ("anderer Inhalt", "z[0].topic = 'Manipuliert/1'", "bestaetigung")):
+                soll = self.gu_vorschau(2, self.gu_team2)                 # Inhalt gleich → nur «ersetzen»
+                self.pruefe(soll["bestaetigungen"] == ["ersetzen"], f"Testdaten {soll['bestaetigungen']}")
+                vorher = self.v.team_mapping_laden(2)
+                self.js(f"(() => {{ const z = zustand.importVorschau.vorschau.daten.zuordnungen; {eingriff}; }})()")
+                self.gu_haken("ersetzen")
+                self.gu_importieren()
+                m = self.meldung()
+                self.pruefe("fehler" in m[0] and self.gu_aufrufe[-1][0] == "team", f"{name}: {m}")
+                antwort = self.gu_antworten[-1]
+                self.pruefe(antwort["ok"] is False and antwort["daten"]["art"] == art and m[1] == antwort["fehler"],
+                            f"{name}: Antwort {antwort}")
+                self.pruefe(self.v.team_mapping_laden(2) == vorher, f"{name}: Teamkopie verändert")
+                self.pruefe(self.js("document.getElementById('hauptbereich').dataset.zustand") == "import" and
+                            "Import fehlgeschlagen" in self.js("document.getElementById('im-fehler').textContent"),
+                            f"{name}: Fehleranzeige")
+                info.append(f"{name} → {art}")
+            # Datenbankfehler (simuliert): keine Erfolgsmeldung
+            soll = self.gu_vorschau(2, self.gu_team2)
+            self.gu_haken("ersetzen")
+            vorher = self.db_tabellen()
+            self.api.import_uebernehmen = lambda *a: {"ok": False, "daten": {"art": "datenbank"},
+                                                      "fehler": "Die Datenbank ist gesperrt."}
+            self.gu_importieren()
+            m = self.meldung()
+            self.pruefe("fehler" in m[0] and m[1] == "Die Datenbank ist gesperrt." and "importiert" not in m[1] and
+                        self.db_tabellen() == vorher and
+                        self.js("document.getElementById('hauptbereich').dataset.zustand") == "import", f"Datenbank {m}")
+            info.append("Datenbankfehler ohne Erfolgsmeldung")
+        finally:
+            self.gu_ersetzen_entfernen()
+            self.export_dialog_entfernen()
+        return "; ".join(info) + "; Teamkopie jeweils unverändert, Vorschau mit Fehleranzeige bleibt"
+
+    def gu6_mehrfach(self):
+        original = self.api.import_uebernehmen
+        aufrufe = []
+
+        def gezaehlt(*a):
+            aufrufe.append(1)
+            time.sleep(0.6)
+            return original(*a)
+        try:
+            soll = self.gu_vorschau(2, self.gu_team2)
+            self.gu_haken("ersetzen")
+            version = self.v.team_mapping_laden(2)["version"]
+            self.api.import_uebernehmen = gezaehlt
+            self.js("for (let i = 0; i < 10; i++) document.getElementById('btn-im-importieren').click()")
+            self.warte("document.getElementById('dialog').open", text="Abschlussrückfrage")
+            self.js("for (let i = 0; i < 10; i++) document.getElementById('btn-im-importieren').click()")
+            self.js("document.getElementById('dialog-ok').click()")
+            self.js("for (let i = 0; i < 10; i++) { const b = document.getElementById('btn-im-importieren'); "
+                    "if (b) b.click(); }")
+            self.ruhig()
+        finally:
+            self.gu_ersetzen_entfernen()
+            self.export_dialog_entfernen()
+        self.pruefe(len(aufrufe) == 1 and self.v.team_mapping_laden(2)["version"] == version + 1,
+                    f"{len(aufrufe)} Aufrufe")
+        return "30 Klicks vor, während und nach der Rückfrage → genau 1 Aufruf von import_uebernehmen, Version +1"
+
+    def gu7_isolation(self):
+        try:
+            self.pruefe(len(self.zw_isolationen) == 4, f"{len(self.zw_isolationen)} Isolationsprüfungen")
+        finally:
+            self.gu_tmp.cleanup()
+        return f"{len(self.zw_isolationen)} Übernahmen je mit Schnappschuss: übrige Teams und alle Vorlagen zeilengleich"
+
+    # ------------------------------------------------------------------ 5d-2: Grenzfälle G50, G50a, G52d
+
+    @staticmethod
+    def gg_zuordnungen(anzahl):
+        return [{"bezeichnung": f"G50 {i}", "topic": f"G50/Raum{i}", "gruppenadresse": f"4/{i // 250}/{i % 250 + 1}",
+                 "dpt": "1.001", "richtung": "mqtt_zu_knx", "uebersetzung": None, "aktiv": True} for i in range(anzahl)]
+
+    def gg_ohne_pfad(self, texte):
+        for t in texte:
+            self.pruefe(self.im_ordner not in t and Path(self.im_ordner).name not in t and
+                        not re.search(r"[A-Za-z]:[\\/]|\\|\.tmp\b", t), f"Pfad in der Meldung: {t!r}")
+
+    def g50_anzahl(self):
+        self.gg_tmp = tempfile.TemporaryDirectory(prefix="ap6_grenzen_")
+        self.im_ordner = self.gg_tmp.name
+        basis = self.v.export_daten_team(8)[0]
+        f500 = self.im_datei("g50_500.json", dict(basis, zuordnungen=self.gg_zuordnungen(500)))
+        f501 = self.im_datei("g50_501.json", dict(basis, zuordnungen=self.gg_zuordnungen(501)))
+        vorher = self.db_tabellen()
+        self.schreibschutz_setzen()
+        try:
+            soll = self.gu_vorschau(8, f500)                                  # genau 500: Vorschau
+            self.pruefe(soll["anzahl"] == 500 and self.angaben()["Zuordnungen"] == "500 Zuordnungen", "500")
+            self.aktion(self.knopf("btn-im-abbrechen"))
+            self.im_starten(8, f501)                                          # 501: abgelehnt, keine Vorschau
+            m = self.meldung()
+            self.pruefe("fehler" in m[0] and "Zu viele Zuordnungen (501, höchstens 500)." in [m[1]] + list(m[2]),
+                        f"501: {m}")
+            self.pruefe(self.js("[document.getElementById('hauptbereich').dataset.zustand, "
+                                "document.getElementById('hauptbereich').dataset.team]") == ["team", "8"], "Vorschau trotz 501")
+            self.gg_ohne_pfad([m[1]] + list(m[2]))
+            aufrufe = self.schreibschutz_beenden()
+            self.pruefe(aufrufe == [] and self.db_tabellen() == vorher, f"Schreibaufrufe {aufrufe} oder Datenbank verändert")
+        finally:
+            self.schreibschutz_beenden()
+            self.export_dialog_entfernen()
+        return "genau 500 Zuordnungen: Vorschau «500 Zuordnungen»; 501: «Zu viele Zuordnungen (501, höchstens 500).», " \
+               "keine Vorschau, ohne Pfad, 0 Schreibaufrufe, Datenbank (Kopie von Team 8) unverändert"
+
+    def g50a_groesse(self):
+        """
+        A2 echt reproduziert: Datei kompakt geschrieben (ohne Leerzeichen) und ≤ 1 MB; Python serialisiert die
+        Vorschau-Daten beim Übernehmen mit ", " und ": " neu – dadurch über 1 MB → Ablehnung beim Übernehmen.
+        """
+        import common.import_export as ie
+        grenze = ie.MAX_DATEI_BYTES
+        basis = dict(self.v.export_daten_team(2)[0])                          # Team 2, damit Bestätigungen nötig sind
+        # 2000 Übersetzungspaare mit langen MQTT-Werten: Datei knapp unter der Grenze (jede Verlängerung um ein
+        # Zeichen pro Schlüssel kostet 2000 Bytes); die Neuserialisierung fügt pro Paar 2 Bytes hinzu (≈ 4000).
+        paare = 2000
+        def daten_mit(laenge):
+            z = {"bezeichnung": "Gross 1", "topic": "G50a/Gross1", "gruppenadresse": "3/0/1", "dpt": "1.001",
+                 "richtung": "mqtt_zu_knx", "aktiv": True,
+                 "uebersetzung": {f"k{i:04d}-" + "x" * laenge: "ON" for i in range(paare)}}
+            return dict(basis, zuordnungen=[z])
+        kompakt = lambda d: json.dumps(d, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        python = lambda d: json.dumps(d, ensure_ascii=False).encode("utf-8")   # wie api.import_uebernehmen
+        laenge = 400
+        while len(kompakt(daten_mit(laenge + 1))) <= grenze:
+            laenge += 1
+        daten = daten_mit(laenge)
+        roh = kompakt(daten)
+        pfad = Path(self.im_ordner) / "g50a_gross.json"
+        pfad.write_bytes(roh)
+        self.pruefe(len(roh) <= grenze < len(python(daten)),
+                    f"Randfall nicht erreicht: Datei {len(roh)}, neu serialisiert {len(python(daten))}, Grenze {grenze}")
+        vorher = self.db_tabellen()
+        team2 = self.v.team_mapping_laden(2)
+        self.gu_aufzeichnen()
+        try:
+            soll = self.gu_vorschau(2, str(pfad))                             # 1. Vorschau wird angezeigt
+            self.pruefe(soll["bestaetigungen"] == ["ersetzen", "unterschiede_verwerfen"], f"2. {soll['bestaetigungen']}")
+            self.pruefe(self.gu_frei()[:2] == [True, "ja"], "frei ohne Bestätigungen")
+            for b in soll["bestaetigungen"]:
+                self.gu_haken(b)
+            text, _, _ = self.gu_importieren()                                # 3. Rückfrage erscheint
+            self.pruefe(text == f"Datei «g50a_gross.json» in {self.teamtitel(2)} importieren?", f"3. {text!r}")
+            a = self.gu_antworten[0]                                          # 4. Python lehnt ab
+            self.pruefe(len(self.gu_aufrufe) == 1 and a["ok"] is False and a["daten"]["art"] == "validierung" and
+                        "Vorschau-Daten sind zu gross" in a["fehler"], f"4. {a['fehler'] if not a['ok'] else a}")
+            self.pruefe(self.gu_aufrufe[0][1] == daten, "Daten nicht unverändert übergeben")
+            m = self.meldung()                                                # 5. keine Erfolgsmeldung
+            self.pruefe("fehler" in m[0] and "importiert" not in m[1], f"5. {m}")
+            self.pruefe(self.v.team_mapping_laden(2) == team2, "6. Teamkopie verändert")
+            self.pruefe(self.gu_frei()[:2] == [True, "ja"] and                # 7. Vorschau verbraucht
+                        "nicht mehr verwendbar" in self.gu_frei()[2], f"7. {self.gu_frei()}")
+            self.js("importUebernehmenAktion()")
+            self.ruhig()
+            self.pruefe(len(self.gu_aufrufe) == 1 and not self.dialog_offen(), "9. zweiter Versuch")
+            self.export_dialog(str(pfad))                                     # 8. Datei erneut wählen
+            self.aktion(self.knopf("btn-im-erneut"))
+            self.im_vorschau_pruefen(2, str(pfad))
+            self.pruefe(len(self.gu_aufrufe) == 1 and self.gu_frei()[:2] == [True, "ja"], "9. automatischer Versuch")
+            self.aktion(self.knopf("btn-im-abbrechen"))
+            self.pruefe(self.db_tabellen() == vorher, "10. Datenbank verändert")
+            self.pruefe(sorted(p.name for p in Path(self.im_ordner).iterdir()) ==
+                        ["g50_500.json", "g50_501.json", "g50a_gross.json"], "10. zusätzliche Dateien")
+        finally:
+            self.gu_ersetzen_entfernen()
+            self.export_dialog_entfernen()
+        return f"Datei {len(roh):,} Bytes (≤ {grenze:,}), von Python neu serialisiert {len(python(daten)):,} Bytes; " \
+               f"Vorschau und Bestätigungen ok, Rückfrage, Übernahme abgelehnt («{a['fehler'][:45]}…»), keine " \
+               "Erfolgsmeldung, Kopie unverändert, Vorschau verbraucht, neue Vorschau über «Datei erneut wählen», " \
+               "1 Aufruf".replace(",", "'")
+
+    def g52d_restrisiko_a1(self):
+        """
+        G52d (Dokumentation, direkter API-Aufruf AUSSERHALB der GUI): Python prüft Inhalt und Bestätigungen neu.
+        Restrisiko A1: Wird die Teamnummer in den Daten auf das Zielteam gesetzt, verlangt Python die Bestätigung
+        «anderes Team» nicht mehr – das wird hier ausdrücklich gezeigt, nicht verhindert.
+        """
+        datei = self.im_datei("g52d_team08.json", self.v.export_daten_team(8)[0])
+        vorschau = self.v.import_lesen(datei, "team", 6)
+        self.pruefe(vorschau["bestaetigungen"] == ["anderes_team", "ersetzen", "unterschiede_verwerfen"], "Testdaten")
+        version = vorschau["bestehend"]["version"]
+        daten = vorschau["daten"]
+        vorher6 = self.v.team_mapping_laden(6)
+        # a) unveränderte Daten ohne «anderes Team» → abgelehnt
+        a = self.api.import_uebernehmen("team", daten, 6, version, True, True, False)
+        self.pruefe(a["ok"] is False and a["daten"]["art"] == "bestaetigung" and a["daten"]["grund"] == "anderes_team",
+                    f"a) {a}")
+        # b) Inhalt verändert (anderes Topic), «Unterschiede verwerfen» fehlt → abgelehnt
+        anders = json.loads(json.dumps(daten))
+        anders["team"] = 6
+        a = self.api.import_uebernehmen("team", anders, 6, version, True, False, True)
+        self.pruefe(a["ok"] is False and a["daten"]["grund"] == "unterschiede_verwerfen", f"b) {a}")
+        self.pruefe(self.v.team_mapping_laden(6) == vorher6, "a/b) Teamkopie verändert")
+        # c) A1: Teamnummer auf das Zielteam gesetzt → «anderes Team» wird NICHT mehr verlangt (Restrisiko)
+        def c():
+            a = self.api.import_uebernehmen("team", anders, 6, version, True, True, False)
+            self.pruefe(a["ok"] is True and a["daten"]["team"] == 6, f"c) {a}")
+        self.zw_isolationen = []
+        self.zw_isoliert({6}, "G52d A1", c)
+        self.pruefe(self.v.team_mapping_laden(6)["status"]["status"] == "ohne_vorlage", "c) Status")
+        self.gg_tmp.cleanup()
+        return "direkt über die API (nicht über die GUI): a) ohne «anderes Team» abgelehnt; b) veränderter Inhalt ohne " \
+               "«Unterschiede verwerfen» abgelehnt; c) RESTRISIKO A1 bestätigt: mit Teamnummer = Ziel wird «anderes Team» " \
+               "nicht verlangt (nur Team 6 betroffen, übrige Teams und Vorlagen zeilengleich)"
+
     def g17_schliessschutz(self):
         self.waehlen("Neu A")
         self.zeile_fuellen(0, bezeichnung="vor dem Schliessen")
@@ -1929,6 +2768,29 @@ class Selbsttest:
                 ("G38b", "Zuweisen: Aufruf insgesamt abgelehnt (5c-3b)", self.g38b_zw_abgelehnt),
                 ("G38c", "Zuweisen: Doppelklick (5c-3b)", self.g38c_zw_doppelklick),
                 ("G38f", "Zuweisen: Isolation (5c-3b)", self.g38f_zw_isolation),
+                ("G45", "Export Vorlage und Teamkopie (5d-1)", self.g45_export),
+                ("G45a", "Export abbrechen (5d-1)", self.g45a_export_abbruch),
+                ("G45b", "Export: Schreibfehler (5d-1)", self.g45b_export_schreibfehler),
+                ("G45c", "Export gesperrt bei ungespeicherten Änderungen (5d-1)", self.g45c_export_gesperrt),
+                ("G45d", "Export: Mehrfachauslösung (5d-1)", self.g45d_export_doppelklick),
+                ("GI1", "Import-Vorschau: bestehende Kopie (5d-2.1)", self.gi1_import_bestehend),
+                ("GI2", "Import-Vorschau: Team ohne Kopie (5d-2.1)", self.gi2_import_ohne_kopie),
+                ("GI3", "Import: Dialog abgebrochen (5d-2.1)", self.gi3_import_abbruch),
+                ("GI4", "Import: fehlerhafte Dateien ohne Pfad (5d-2.1)", self.gi4_import_fehler),
+                ("GI5", "Import-Vorschau: HTML-artige Werte (5d-2.1)", self.gi5_import_html),
+                ("GI6", "Import: ungespeicherte Änderungen (5d-2.1)", self.gi6_import_ungespeichert),
+                ("GI7", "Import: Mehrfachklicks (5d-2.1)", self.gi7_import_mehrfach),
+                ("GI8", "Import: keine Schreibaufrufe, Isolation (5d-2.1)", self.gi8_import_isolation),
+                ("GU1", "Import: neue Kopie mit Bestätigung «anderes Team» (5d-2.2)", self.gu1_neue_kopie),
+                ("GU2", "Import: fehlende Bestätigung, Abbruch der Rückfrage (5d-2.2)", self.gu2_abbrueche),
+                ("GU3", "Import: Ersatz bestehender Kopien (5d-2.2)", self.gu3_ersatz),
+                ("GU4", "Import: Versionskonflikt, Datei erneut wählen (5d-2.2)", self.gu4_konflikt),
+                ("GU5", "Import: Serverprüfung, Datenbankfehler (5d-2.2)", self.gu5_serverpruefung),
+                ("GU6", "Import: Mehrfachklicks (5d-2.2)", self.gu6_mehrfach),
+                ("GU7", "Import: Isolation (5d-2.2)", self.gu7_isolation),
+                ("G50", "Import: 500 / 501 Zuordnungen (5d-2)", self.g50_anzahl),
+                ("G50a", "Import: Grössenrandfall beim Übernehmen, echt (5d-2)", self.g50a_groesse),
+                ("G52d", "Import: Serverprüfung und Restrisiko A1, direkte API (5d-2)", self.g52d_restrisiko_a1),
                 ("G16", "Trennlinien der Teamtabelle bündig", self.g16_trennlinien),
                 ("G17", "Schliessschutz", self.g17_schliessschutz),
             ]

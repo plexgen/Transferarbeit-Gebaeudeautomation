@@ -1,0 +1,638 @@
+# AP6 Etappe 5d – Planung: Import und Export in der Dozenten-GUI
+
+| | |
+|---|---|
+| **Arbeitspaket** | AP6 Mapping-Verwaltung, Etappe 5d |
+| **Status** | Planung finalisiert – Entscheide O-5d-1 bis O-5d-14 freigegeben (Kapitel 6); Umsetzung erst nach Freigabe von 5d-1 |
+| **Datum** | 22.11.2026 (Erstfassung und Finalisierung) |
+| **Ausgangsstand** | `main` = `2cc56e1` (AP6 Etappe 5c-3), 1 Commit vor `origin/main` (`9f27b7f`), Arbeitsbaum sauber |
+| **Grundlagen** | `AP6_konzept_mapping_verwaltung.md` (O3, O8, F1, J1–J7, Kapitel 7, G-M6), `AP6_5c_planung.md` (O-5c-1: Import/Export gesamthaft in 5d), Umsetzung 5a–5c-3 |
+
+Kennzeichnung: **[E]** bereits entschieden/umgesetzt · **[V]** Vorschlag dieser Planung · **[F]** mit der
+Finalisierung dieser Planung festgelegt (Kapitel 6).
+
+### Verbindliche Festlegungen der Finalisierung [F]
+
+| Nr. | Festlegung |
+|---|---|
+| L1 | Vier Unteretappen 5d-1 bis 5d-4 (Kapitel 5); die empfohlenen Varianten aus Kapitel 6 gelten. |
+| L2 | Vorlagen-Import (O-5d-3): **exakt gleicher Name** → Ersetzen nur nach ausdrücklicher Bestätigung; Name unterscheidet sich **nur in Gross/Klein** von einer bestehenden Vorlage → Import **gesperrt**; **kein** automatisches Überschreiben und **kein** Umbenennen beim Import. |
+| L3 | Export bei ungespeicherten Änderungen ist **gesperrt** (O-5d-6). |
+| L4 | Restrisiko «Vorschau-Daten in JavaScript veränderbar» wird dokumentiert (Kapitel 4); **keine API-Änderung** in 5d; ein **statischer Test** stellt sicher, dass die GUI `vorschau.daten` unverändert an `import_uebernehmen` weitergibt (O-5d-13). |
+| L5 | Ersetzen einer Vorlage: die **betroffenen Teams** (`bestehend.teams`) werden vor der Bestätigung sichtbar aufgelistet; ihre Teamkopien bleiben unverändert (E8). |
+| L6 | Import einer Teamkopie: deutlicher Hinweis, dass die Kopie danach **keinen Vorlagenbezug** hat (Status «ohne Vorlage»; F1, J5) – in der Vorschau, in der Abschlussrückfrage und im Ergebnis. |
+| L7 | Bisherige Schutzmechanismen und API-Verträge bleiben unverändert (`api.py`, `mappings.py`, `src/common/*`, Schema 1). |
+
+---
+
+## 1. Ist-Analyse
+
+### 1.1 Ergebnis in Kürze
+
+Import und Export sind **im Backend und in der API vollständig vorhanden und getestet** (Etappen 3 und 4).
+In der Weboberfläche gibt es dafür noch **keine** Bedienung. Etappe 5d ist deshalb eine **reine
+GUI-Etappe**: `api.py`, `mappings.py`, `src/common/*` und das Schema bleiben unverändert (L7).
+
+Hinweis zum Auftrag: Eine Datei `src/dozent/import_export.py` gibt es nicht. Das Austauschformat liegt in
+`src/common/import_export.py`, die Abläufe in `src/dozent/mappings.py`, die Dialoge in `src/dozent/api.py`.
+
+### 1.2 Vorhandene Bausteine (geprüft am Code)
+
+| Schicht | Baustein | Leistung | |
+|---|---|---|---|
+| Format | `common/import_export.py` | Format `transferarbeit-ga-mapping`, **Formatversion 1**; Kopffelder `format, format_version, art, team, name, exportiert, herkunft, zuordnungen`; unbekannte Kopf- und Zuordnungsfelder → Fehler; `herkunft` optional und vollständig geprüft (J1–J3) | [E] |
+| Grenzen | `lade_importdatei(pfad)` | `os.stat` > 1 048 576 Bytes → abgelehnt; danach höchstens 1 MB + 1 Byte lesen und tatsächliche Menge prüfen (Datei wächst nach `stat`); UTF-8; JSON mit Zeile/Spalte im Fehler | [E] O8 |
+| Grenzen | `pruefe_anzahl_zuordnungen` | > 500 Zuordnungen → abgelehnt (beim Lesen **und** beim Übernehmen) | [E] O8 |
+| Export | `MappingVerwaltung.export_daten_vorlage(name)` / `export_daten_team(team)` | prüfen, `herkunft` setzen (J4), Dateinamensvorschlag `vorlage_<name>_v<n>.json` bzw. `team<nn>_<name>_v<n>.json` (J7) | [E] |
+| Import | `MappingVerwaltung.import_lesen(pfad, art, ziel_team)` | liest und prüft vollständig, **speichert nichts**; liefert eine Vorschau (Kapitel 2.2) | [E] |
+| Import | `MappingVerwaltung.import_uebernehmen(…)` | prüft die Vorschau-Daten **erneut vollständig**; Vorlage neu/ersetzen bzw. Teamkopie ersetzen in **einer** Transaktion mit erwarteter Version; Bestätigungen erzwungen (`BestaetigungErforderlich`) | [E] R1, R2, R5, R6, R7 |
+| Schreiben | `konfiguration.speichere_json_atomar` | temporäre Datei, `fsync`, `os.replace`; bestehende Zieldatei bleibt bei Fehlern | [E] E15 |
+| API | `export_vorlage`, `export_team`, `import_lesen`, `import_uebernehmen` | nativer Dialog **in Python**; Pfade nie aus JavaScript; Meldungen nur mit Dateinamen; Dialogsperre (nur ein Dialog); Abbruch → `daten: null`; E11 `{ok, daten, fehler}` | [E] |
+| Tests | `test_import_herkunft` (37), `test_mappings`, `test_api` (`TestF_ImportExport`) | Format, Herkunft, Grenzen (1 MB, 500), Abbruch, Fehler ohne Pfad, Bestätigungen, anderes Team, fehlerhafte Importe ändern nichts | [E] |
+| GUI | `src/web/*` | **kein** Import/Export; wiederverwendbar: `vergleichTabelle`, Bestätigungs-Häkchen und Abschlussrückfrage aus 5c-3, `mitSperre`, `frage`, `aufrufen` | – |
+
+### 1.3 Befunde, die die Planung beeinflussen
+
+| Nr. | Befund |
+|---|---|
+| B1 | **Kein Umbenennen beim Vorlagen-Import.** Das Konzept 7.2 nennt «neue Vorlage (Name frei)»; `import_uebernehmen` übernimmt den Namen jedoch aus der Datei. Bei gleichem Namen ist nur *ersetzen* oder *abbrechen* möglich; ein Name, der sich nur in Gross/Klein unterscheidet, wird abgelehnt (D6, `namenskonflikt` in der Vorschau). → **festgelegt in L2 / O-5d-3**: kein Umbenennen; bewusste Abweichung vom Konzept 7.2, im Etappenprotokoll festzuhalten |
+| B2 | **Teamkopie verliert beim Import den Vorlagenbezug** (F1, J5): gespeichert mit `team_mapping_ersetzen_ohne_vorlage`, Status danach `ohne_vorlage`, auch wenn die Datei eine `herkunft` mit Vorlage enthält. Das ist entschieden, muss der Lehrperson aber vor dem Import klar angezeigt werden. |
+| B3 | **Vorlagen-Ersatz verlangt nur «ersetzen»**, nicht «Unterschiede verwerfen». Die Unterschiede liefert die Vorschau trotzdem (bisherige Vorlage ↔ Import) und sollen angezeigt werden. Die Beschreibung der Vorlage bleibt beim Ersatz erhalten; eine neue Vorlage aus einem Import hat keine Beschreibung (das Format enthält keine). |
+| B4 | **Teamkopien einer ersetzten Vorlage bleiben unverändert** (E8) und zeigen danach «neue Vorlagenversion» – wie beim Speichern im Vorlagen-Editor. |
+| B5 | **Vergleichsbeschriftung**: `vergleichTabelle`/`vergleichZusammenfassung` beschriften fest mit «Teamkopie»/«Vorlage». Für den Import braucht es «Bisher»/«Import» → kleine Parametrisierung in `app.js` (G20/G21/G31 ff. sichern die bisherige Darstellung). |
+| B6 | `import_uebernehmen` hat für `erwartete_version` keinen gültigen Standard (`None` → Fehler `eingabe`); die GUI muss sie immer aus der Vorschau übergeben (`bestehend.version`, sonst `0`). |
+| B7 | Ein Fehler **innerhalb** des nativen Dialogs erscheint (pywebview-Einschränkung, Etappe 4.0) wie ein Abbruch (`daten: null`). |
+| B8 | Die Vorschau gibt den vollständigen Dateiinhalt als `daten` an JavaScript; `import_uebernehmen` erhält ihn zurück (höchstens 1 MB als JSON, erneute vollständige Prüfung). Die Datei wird nur **einmal** gelesen. |
+| B9 | Für den GUI-Selbsttest gibt es den Testanschluss `DozentenApi(…, dateidialog=…)` bzw. das private Attribut `_dateidialog`; der Selbsttest kann den nativen Dialog im Prozess ersetzen, ohne `api.py` zu ändern. |
+| B10 | Laut `AP6_5c_planung.md` sind **5c-4** (Übernehmen/Zurücksetzen, G39–G44) und **5c-6** (Integration) noch offen. 5d hängt fachlich nicht davon ab. → O-5d-1 |
+
+---
+
+## 2. Bestehende API- und Datenverträge
+
+### 2.1 Export
+
+| Aufruf (JavaScript) | Erfolg `daten` | Fehler `daten.art` |
+|---|---|---|
+| `export_vorlage(name)` | `{dateiname, version}` bzw. `null` bei Abbruch | `datenbank` (Vorlage fehlt – **vor** dem Dialog), `dialog`, `dialog_offen`, `datei` (Schreibfehler; Meldung nur mit Dateinamen), `eingabe` |
+| `export_team(team)` | `{dateiname, version}` bzw. `null` | `datenbank` («Team n hat noch kein Mapping.» – vor dem Dialog), `dialog`, `dialog_offen`, `datei`, `eingabe` |
+
+Exportiert wird immer der **gespeicherte** Stand; die Version im Dateinamen passt zum Inhalt (Daten vor
+dem Dialog erzeugt).
+
+### 2.2 Import
+
+`import_lesen(art, ziel_team)` – Form wird **vor** dem Dialog geprüft (`art` = `vorlage`/`team`, Teamnummer 1–10,
+Vorlage ohne Zielteam). Abbruch → `daten: null`. Vorschau (`daten`):
+
+| Feld | Inhalt |
+|---|---|
+| `art`, `name`, `anzahl`, `dateiname` | Art, Name aus der Datei, Anzahl Zuordnungen, nur Dateiname |
+| `team_datei`, `ziel_team` | Teamnummer in der Datei, gewähltes Zielteam (Vorlage: `null`) |
+| `herkunft` | Information aus der Datei (`{version, vorlage, vorlage_version}`) oder `null`; wird nicht übernommen (J5) |
+| `bestehend` | Vorlage: `{version, teams}`; Team: `{version, herkunft, status}`; sonst `null` |
+| `unterschiede` | wie `vergleich()` (bisher = bestehend, neu = Import) oder `null` |
+| `bestaetigungen` | Vorlage: `[]` oder `["ersetzen"]`; Team: Teilmenge von `["anderes_team", "ersetzen", "unterschiede_verwerfen"]` |
+| `namenskonflikt` | nur Vorlage: Name einer bestehenden Vorlage mit anderer Gross/Klein-Schreibung, sonst `null` |
+| `anderes_team` | nur Team: `true`, wenn `team_datei` ≠ `ziel_team` |
+| `daten` | unveränderter Dateiinhalt für `import_uebernehmen` |
+
+Fehler `daten.art`: `datei` (zu gross, nicht lesbar, kein UTF-8, kein JSON), `validierung` (mit `fehlerliste`:
+Format, Formatversion, unbekannte Felder, Herkunft, > 500 Zuordnungen, Mapping-Inhalt, falsche Art),
+`eingabe`, `dialog`, `dialog_offen`, `unerwartet`.
+
+`import_uebernehmen(art, daten, ziel_team, erwartete_version, ersetzen, unterschiede_verwerfen, anderes_team_bestaetigt)`:
+Erfolg Vorlage `{art, name, version}`, Team `{art, name, team, version, status}`; Fehler `validierung`,
+`bestaetigung` (`grund`), `versionskonflikt`, `datenbank` (z. B. Namenskonflikt D6, Vorlage existiert nicht mehr),
+`eingabe`, `unerwartet`.
+
+---
+
+## 3. Bedienabläufe [F]
+
+Grundsätze: gleiche Bausteine wie 5c-3 (eigene Ansicht im Hauptbereich, Häkchen genau nach
+`bestaetigungen`, Abschlussrückfrage mit «Abbrechen» als Standard, Belegt-Sperre); Meldungen nur über
+`textContent`; Dateiinhalt (`daten`) wird in JavaScript **nie verändert**, nur zurückgegeben.
+
+### A. Exportieren
+1. **Einstieg**: «Exportieren …» im Vorlagen-Editor (nur gespeicherte Vorlage) und im Team-Editor (nur mit Kopie).
+   Team ohne Kopie: kein Export (nichts vorhanden).
+2. Ungespeicherte Änderungen → Export **gesperrt** (L3): «Exportieren …» ist deaktiviert, solange der Merker
+   «● geändert» gesetzt ist; Hinweis «Exportiert wird der gespeicherte Stand – zuerst speichern oder verwerfen».
+   Nach Speichern oder Verwerfen ist der Export wieder frei.
+3. `export_vorlage(name)` bzw. `export_team(team)` → nativer Speichern-Dialog mit Vorschlag nach J7.
+4. Ergebnis: «Vorlage «X» (Version n) als «datei.json» exportiert.» bzw. Abbruch: «Export abgebrochen – keine Datei geschrieben.»
+5. Fehler: Meldung aus Python (nur Dateiname); bestehende Zieldatei bleibt unverändert (atomar).
+
+### B. Teamkopie importieren
+1. **Einstieg**: «Importieren …» im Team-Editor und in der Ansicht «Team n hat noch keine Teamkopie».
+   Ungespeicherte Änderungen im Team-Editor → Rückfrage (O-5d-7).
+2. `import_lesen("team", n)` → Öffnen-Dialog. Abbruch → Meldung, nichts geändert.
+3. **Vorschau** (Ansicht im Hauptbereich): Dateiname, Name, Anzahl Zuordnungen, Teamnummer der Datei,
+   Herkunft aus der Datei (nur Information), bestehende Kopie (Version, Status, Herkunft) oder «neu»,
+   Unterschiede «Bisher ↔ Import» und ein **hervorgehobener Hinweis** (L6): «Nach dem Import hat die Teamkopie
+   **keinen Vorlagenbezug** mehr (Status ‹ohne Vorlage›). Vergleich, Übernehmen und Zurücksetzen gegenüber einer
+   Vorlage sind danach nicht möglich; die Herkunft aus der Datei wird nicht übernommen.» Hat die bestehende Kopie
+   einen Vorlagenbezug, wird zusätzlich genannt, welcher verloren geht («bisher: Vorlage «X», Version n»).
+4. Häkchen nach `bestaetigungen`: «Datei von Team m in Team n übernehmen» (`anderes_team`),
+   «Ersetzen der Teamkopie bestätigen», «Unterschiede verwerfen (eigene Änderungen gehen verloren)».
+   «Importieren» erst frei, wenn alle Häkchen gesetzt sind.
+5. Abschlussrückfrage (Abbrechen vorausgewählt), Zusatz enthält «danach ohne Vorlagenbezug» (L6)
+   → `import_uebernehmen("team", vorschau.daten, n, bestehend?.version ?? 0, …)`; `vorschau.daten` unverändert (L4).
+6. Erfolg: `ladeListen()`, Team-Editor von Team n mit dem Import; Meldung mit Version und Status «ohne Vorlage» (L6).
+   Fehler: Meldung und `fehlerliste`; Vorschau bleibt; bei `versionskonflikt` → «Datei erneut lesen» (neue Vorschau).
+
+### C. Vorlage importieren
+1. **Einstieg**: «Importieren …» im Kopf der Vorlagenliste neben «Neu» (immer verfügbar).
+   Ungespeicherte Änderungen im Editor → Rückfrage.
+2. `import_lesen("vorlage")` → Öffnen-Dialog.
+3. **Vorschau**: Dateiname, Name, Anzahl, Herkunft (Version beim Export); dann einer von drei Fällen:
+   * **neue Vorlage** – Name existiert nicht (auch nicht in anderer Schreibweise) → «Wird als neue Vorlage
+     angelegt (ohne Beschreibung)»;
+   * **ersetzen** – **exakt gleicher** Name existiert (L2) → bestehende Version, Unterschiede «Bisher ↔ Import»,
+     **Liste der betroffenen Teams** aus `bestehend.teams` (L5, z. B. «Betroffen: Team 1, Team 3, Team 4»; bei
+     keinem Team «von keinem Team verwendet»), Hinweis «Die Teamkopien dieser Teams bleiben unverändert und zeigen
+     danach ‹neue Vorlagenversion›» (B4), «Die Beschreibung bleibt erhalten» (B3), Häkchen «Ersetzen der Vorlage
+     bestätigen» – ohne Häkchen kein Import;
+   * **Namenskonflikt** – Name unterscheidet sich nur in Gross/Klein (`namenskonflikt` gesetzt) → Hinweis «Es gibt
+     bereits die Vorlage «Licht eg» – Namen werden ohne Unterscheidung von Gross/Klein verglichen», Import
+     **gesperrt**, nur «Abbrechen» (L2). Kein Umbenennen, kein Ausweichen auf «ersetzen».
+4. Abschlussrückfrage (Zusatz bei «ersetzen» erneut mit den betroffenen Teams, L5)
+   → `import_uebernehmen("vorlage", vorschau.daten, null, bestehend?.version ?? 0, ersetzen)`; `vorschau.daten` unverändert (L4).
+5. Erfolg: `ladeListen()`, Vorlagen-Editor der importierten Vorlage. Fehler wie B.6.
+
+### D. Fehler- und Sonderfälle
+
+| Fall | Vorhandener Schutz | Neue GUI-Logik |
+|---|---|---|
+| Ungültiges JSON / kein UTF-8 / nicht lesbar / nicht gefunden | `lade_importdatei` → `datei` | Meldung (nur Dateiname), keine Vorschau |
+| Datei > 1 MB (auch beim Lesen gewachsen) | `stat` + begrenztes Lesen | Meldung |
+| > 500 Zuordnungen | `pruefe_anzahl_zuordnungen` (Lesen und Übernehmen) | Meldung |
+| Fehlende/falsche Pflichtfelder, unbekannte Felder, falsches Format/Formatversion, ungültige Herkunft, ungültige Mappings | `importiere_mit_herkunft` → `validierung` mit `fehlerliste` | Liste aller Fehler in der Meldungszeile |
+| Falsche Art (Vorlage-Datei beim Team-Import und umgekehrt) | `_art_passt` → `validierung` | Meldung |
+| Datei nach der Vorschau verändert | ohne Wirkung: übernommen wird der gelesene Inhalt (B8) | Hinweis in der Vorschau «übernommen wird der hier angezeigte Inhalt» |
+| Vorlage/Teamkopie zwischen Vorschau und Import geändert | `erwartete_version` → `versionskonflikt` | Meldung + «Datei erneut lesen» |
+| Vorlage zwischen Vorschau und Import angelegt/gelöscht | `BestaetigungErforderlich`/`datenbank` | Meldung, Vorschau bleibt, Listen neu laden |
+| Datenbankfehler | Transaktion → Rollback (R6) | Meldung |
+| Dialog bereits offen / Fehler im Dialog | Dialogsperre, `dialog_offen`/`dialog`; Fehler im Dialog = Abbruch (B7) | Meldung |
+| Abbruch (Dialog, Vorschau, Rückfrage) | `null` bzw. kein Aufruf | Meldung «nichts gespeichert/geschrieben» |
+
+---
+
+## 4. Sicherheits- und Konfliktkonzept
+
+| Thema | Umsetzung | |
+|---|---|---|
+| Dateipfade | nur aus dem nativen Dialog in Python; JavaScript übergibt nie einen Pfad und sieht nur den Dateinamen | [E] |
+| Dateiinhalt | einmal gelesen (Python), vollständig geprüft; JavaScript behandelt `daten` als undurchsichtig und gibt es unverändert zurück (statischer Test: kein Schreibzugriff auf `daten`) | [E] / [V] Test |
+| Grösse | 1 MB vor und beim Lesen; 1 MB als JSON beim Übernehmen; 500 Zuordnungen bei beiden Schritten | [E] |
+| TOCTOU Datei | kein zweites Lesen → Änderungen nach der Vorschau wirken nicht; Wachstum zwischen `stat` und Lesen wird erkannt | [E] |
+| TOCTOU Datenbank | `erwartete_version` aus der Vorschau (Vorlage und Team); neue Vorlage nur mit `0` (bestehend → Bestätigung); D6-Prüfung vor dem Speichern | [E] |
+| Atomarität | Export: `speichere_json_atomar`; Import: eine Transaktion (`vorlage_speichern` bzw. `team_mapping_ersetzen_ohne_vorlage`) | [E] |
+| Keine stille Ersetzung | Backend erzwingt `ersetzen`, `unterschiede_verwerfen`, `anderes_team_bestaetigt`; GUI zeigt Häkchen genau nach `bestaetigungen` und eine Abschlussrückfrage | [E] / [V] |
+| Team-Isolation | Import schreibt nur `ziel_team` (R7); GUI-Test mit Schnappschuss aller anderen Teams und Vorlagen | [E] / [V] Test |
+| Darstellung | nur `createElement`/`textContent`/`value`; HTML-artige Namen, Fehlertexte und Dateinamen als Text | [E] |
+| E11 | alle Aufrufe über `aufrufen()` mit vollständiger E11-Prüfung | [E] |
+| Mehrfachauslösung | Belegt-Sperre (`mitSperre`) und Dialogsperre in Python | [E] |
+| Restrisiko (L4) | `vorschau.daten` liegt zwischen Vorschau und Übernahme in JavaScript und wäre dort veränderbar (Programmierfehler der GUI oder Eingriff über die Entwicklerwerkzeuge des Fensters). Python prüft beim Übernehmen erneut vollständig (Format, Herkunft, Inhalt, 500 Zuordnungen, 1 MB als JSON, Version, Bestätigungen) – ein veränderter, aber gültiger Inhalt würde jedoch **nicht** als «anders als in der Vorschau» erkannt (kein Prüfwert). **Massnahme in 5d:** keine API-Änderung; die GUI liest `daten` nie aus und verändert es nie, sondern gibt genau das Objekt aus der Vorschau-Antwort weiter; ein **statischer Test** sichert das ab (Kapitel 7). Ein Prüfwert in Vorschau und Übernahme wäre eine spätere, separat freizugebende API-Änderung. | [F] |
+
+---
+
+## 5. Etappierung [F]
+
+Jede Unteretappe: Vorschlag → Freigabe → Umsetzung → Bericht → Abnahme → separater Commit-Entscheid.
+Erlaubte Dateien jeweils: `src/web/app.js`, `src/web/style.css`, `tests/dozent/test_app.py`,
+`tests/dozent/gui_selbsttest.py`. **Nicht** verändert: `index.html`, `src/dozent/*`, `src/common/*`,
+`original/*`, Schema 1. Testnummern: G45–G52 wie in der 5c-Planung reserviert, ergänzt um G53–G59
+(G39–G44 bleiben für 5c-4 frei).
+
+### 5d-1 – Export (Vorlage und Teamkopie)
+| | |
+|---|---|
+| **Ziel** | Gespeicherte Vorlage bzw. Teamkopie als Datei im Format 1 mit `herkunft` exportieren |
+| **Backend/API** | keine Änderung |
+| **GUI** | «Exportieren …» in beiden Editoren; gesperrt bei ungespeicherten Änderungen (L3); Meldungen Erfolg/Abbruch/Fehler |
+| **Automatisiert** | G45 Export Vorlage und Teamkopie (Dialog im Selbsttest ersetzt): Dateiname-Vorschlag J7, Inhalt = `export_daten_*`, `herkunft`; G45a Abbruch → keine Datei; G45b Schreibfehler (schreibgeschützte Zieldatei) → Meldung nur mit Dateiname, Datei unverändert; G45c Export gesperrt bei ungespeicherten Änderungen; G45d Doppelklick → ein Dialog; statische Tests (API-Namen, kein Pfad in `app.js`) |
+| **Manuell** | echter Speichern-Dialog, Überschreib-Rückfrage von Windows, Abbrechen |
+| **Risiko** | gering (nur lesend in der Datenbank) |
+| **Freigabepunkt** | Abnahme 5d-1 vor 5d-2 |
+
+### 5d-2 – Import einer Teamkopie
+| | |
+|---|---|
+| **Ziel** | Datei in das gewählte Team importieren, mit Vorschau und Bestätigungen |
+| **Backend/API** | keine Änderung |
+| **GUI** | Einstieg in Team-Editor und Ansicht ohne Kopie; Vorschau-Ansicht mit Hinweis «danach ohne Vorlagenbezug» (L6); Häkchen nach `bestaetigungen`; Abschlussrückfrage; Ergebnis; Parametrisierung der Vergleichsbeschriftung (B5); `vorschau.daten` unverändert weitergeben (L4) |
+| **Automatisiert** | G46 Import in Team ohne Kopie → `ohne_vorlage`, Version 1; Hinweis «keinen Vorlagenbezug» in Vorschau, Rückfrage und Ergebnis sichtbar (L6); G46a Ersetzen einer Kopie **mit** Vorlagenbezug → Vorschau nennt den verlorenen Bezug, danach `herkunft` = `null`; G47 Datei eines **anderen Teams** nur mit Häkchen; G48 Ersetzen nur mit Bestätigungen (gleicher Inhalt: eine; Unterschiede: zwei), danach `ohne_vorlage`; G49 ungültige Dateien (kein JSON, kein UTF-8, falsches Format, Formatversion 2, ungültige Herkunft, unbekannte Felder, ungültige Mappings, Vorlage-Datei) → nichts geändert, Fehlerliste; G50 Datei > 1 MB und 501 Zuordnungen → abgelehnt, genau 500 akzeptiert; G51 Abbruch in Dialog, Vorschau und Rückfrage → nichts geändert; G52 Team-Isolation (Schnappschuss); G52a Versionskonflikt (Fremdänderung nach der Vorschau) → nichts überschrieben, «Datei erneut lesen»; G52b HTML-artige Werte in Datei und Dateiname als Text; G52c Doppelklick → genau ein `import_uebernehmen` |
+| **Manuell** | echter Öffnen-Dialog; Import neue Kopie, Ersetzen, anderes Team, ungültige Datei |
+| **Risiko** | mittel (schreibt Teamkopien) |
+| **Freigabepunkt** | Abnahme 5d-2 vor 5d-3 |
+
+### 5d-3 – Import einer Vorlage
+| | |
+|---|---|
+| **Ziel** | Datei als neue Vorlage anlegen oder bestehende Vorlage nach Bestätigung ersetzen |
+| **Backend/API** | keine Änderung (L7) |
+| **GUI** | «Importieren …» neben «Neu»; Vorschau mit drei Fällen (neu, ersetzen bei exakt gleichem Namen, Namenskonflikt Gross/Klein → gesperrt) (L2); Liste der betroffenen Teams vor der Bestätigung (L5); Hinweise E8 und Beschreibung; kein Umbenennen |
+| **Automatisiert** | G53 neue Vorlage (ohne Beschreibung, Version 1, in der Liste); G54 exakt gleicher Name: ersetzen nur mit Häkchen, ohne Häkchen kein Aufruf; Liste der betroffenen Teams entspricht `bestehend.teams` (auch «von keinem Team verwendet»); Version +1, Beschreibung bleibt, Teamkopien zeilengleich und danach «neue Vorlagenversion»; G55 Namenskonflikt Gross/Klein → Import gesperrt (keine Schaltfläche, kein Aufruf), nichts gespeichert; G56 Teamkopie-Datei als Vorlage → abgelehnt; G57 Versionskonflikt (Vorlage nach der Vorschau geändert) bzw. inzwischen angelegt/gelöscht; G58 Abbruch in jedem Schritt; G59 Isolation (alle Teams und übrigen Vorlagen zeilengleich) |
+| **Manuell** | Vorlage aus Export wieder importieren (ersetzen), als neue Vorlage auf einem zweiten Testdatenbestand, Namenskonflikt |
+| **Risiko** | mittel (betrifft verwendete Vorlagen; Teamkopien bleiben unverändert) |
+| **Freigabepunkt** | Abnahme 5d-3 vor 5d-4 |
+
+### 5d-4 – Integration und Abschluss 5d
+| | |
+|---|---|
+| **Ziel** | Gesamtablauf Export → Import (Rundreise) zwischen zwei Test-Datenbanken; Regression; manuelle Abnahme G-M6 |
+| **Automatisiert** | G1–G59 (ohne G39–G44, falls 5c-4 noch offen), Grundlagen, Simulator, Dozenten, `test_app` – je zwei Läufe; Rundreise-Test: Export Vorlage/Team aus DB A → Import in DB B → Inhalt gleich |
+| **Manuell** | Kapitel 8 |
+| **Freigabepunkt** | Abnahme 5d gesamt; Commit-Entscheid; Protokoll erst nach Freigabe |
+
+---
+
+## 6. Entscheide O-5d-1 bis O-5d-14 [F]
+
+Freigegeben mit der Finalisierung; jeweils die empfohlene Variante, präzisiert durch L1–L7.
+
+| Nr. | Frage | Festgelegt | Auswirkungen |
+|---|---|---|---|
+| **O-5d-1** | Reihenfolge gegenüber 5c-4 (Übernehmen/Zurücksetzen) und 5c-6 (Integration) | **5d jetzt**, 5c-4 danach, eine gemeinsame Integration am Schluss | G39–G44 bleiben für 5c-4 reserviert; Abnahme AP6 erst nach 5c-4 |
+| **O-5d-2** | Importstrategie | **vollständiger Ersatz** (wie Backend); kein Zusammenführen | keine neue Backend-Logik |
+| **O-5d-3** | Vorlagen-Import und Namen | **exakt gleicher Name** → Ersetzen nur nach ausdrücklicher Bestätigung; **nur Gross/Klein verschieden** → Import gesperrt; **kein** automatisches Überschreiben, **kein** Umbenennen (L2) | bewusste Abweichung vom Konzept 7.2 («Name frei»), im Protokoll festhalten; keine API-Änderung |
+| **O-5d-4** | Import in ein Team ohne Kopie | **erlaubt** (neue Kopie ohne Vorlagenbezug) | entspricht Backend; G46 |
+| **O-5d-5** | Datei eines anderen Teams | **erlaubt mit Häkchen** «Datei von Team m in Team n übernehmen» | Teamnummer wird auf das Zielteam gesetzt (Backend); G47 |
+| **O-5d-6** | Export bei ungespeicherten Änderungen | **gesperrt** mit Hinweis «zuerst speichern oder verwerfen» (L3) | keine Verwechslung zwischen Editor- und Dateiinhalt; G45c |
+| **O-5d-7** | Import bei ungespeicherten Änderungen | **Rückfrage** vor dem Öffnen-Dialog (wie «Zuweisen») | einheitlich mit 5c-3 |
+| **O-5d-8** | Darstellung der Vorschau | **eigene Ansicht im Hauptbereich** | `index.html` unverändert |
+| **O-5d-9** | Abschlussrückfrage vor `import_uebernehmen` | **ja**, Abbrechen vorausgewählt | einheitlich mit 5c-3b |
+| **O-5d-10** | Beschriftung der Unterschiede beim Import | **«Bisher» / «Import»** (Parametrisierung `vergleichTabelle`) | G20/G21/G31 ff. sichern die bisherige Darstellung |
+| **O-5d-11** | Meldung nach dem Export | **nur Dateiname** (wie API) | keine API-Änderung |
+| **O-5d-12** | Exportumfang | **einzeln** (eine Vorlage bzw. eine Teamkopie) | kein Sammelexport |
+| **O-5d-13** | Restrisiko «veränderbare Vorschau-Daten» | **dokumentieren** (Kapitel 4), **keine API-Änderung**, **statischer Test** «Vorschau-Daten unverändert weitergeben» (L4) | ein Prüfwert wäre eine spätere, separat freizugebende API-Änderung |
+| **O-5d-14** | Unterteilung | **5d-1 bis 5d-4** (L1) | einzeln prüfbare Schritte mit eigenem Freigabepunkt |
+
+Zusätzlich festgelegt: L5 (betroffene Teams vor dem Ersetzen einer Vorlage sichtbar auflisten, Teamkopien
+unverändert), L6 (deutlicher Hinweis «ohne Vorlagenbezug» beim Team-Import), L7 (Schutzmechanismen und
+API-Verträge unverändert).
+
+---
+
+## 7. Testkonzept
+
+| Ebene | Inhalt |
+|---|---|
+| Bestehend (Regression) | `test_import_herkunft` (Format, Herkunft, 1 MB, 500), `test_mappings` (Import/Export, Bestätigungen, Konflikte, Rollback), `test_api` `TestF_ImportExport` (Dialog-Ersatz, Abbruch, Fehler ohne Pfad, anderes Team) – unverändert, je zwei Läufe |
+| Statisch (`test_app.py`) | neue API-Namen in S12 (`export_vorlage`, `export_team`, `import_lesen`, `import_uebernehmen`); kein Pfad und kein `pywebview.api` ausser über `aufrufen`; `erwartete_version` nur aus `vorschau.bestehend`; Häkchen nach `bestaetigungen`; Abschlussrückfrage vor `import_uebernehmen`; Export-Schaltfläche an den Merker «geändert» gebunden (L3) |
+| Statisch – Vorschau-Daten (L4) | `import_uebernehmen` wird ausschliesslich mit `vorschau.daten` aus der gespeicherten Vorschau-Antwort aufgerufen; in `app.js` gibt es **keinen** schreibenden Zugriff auf `daten` (keine Zuweisung an `.daten` bzw. `.daten.<feld>`, kein `delete`, kein `Object.assign`/Spread auf `daten`, keine Kopie über `JSON.parse(JSON.stringify(…))`) und keine Auswertung von Feldern innerhalb von `daten`; ergänzend prüft der GUI-Selbsttest, dass das an `import_uebernehmen` übergebene Objekt dem gelesenen Dateiinhalt entspricht |
+| GUI-Selbsttest | Dialog-Ersatz über `self.api._dateidialog = …` (nur im Testprozess, B9); Testdateien nur im temporären Ordner; Schnappschuss aller Teams und Vorlagen vor/nach jedem Import; Fälle G45–G59 (Kapitel 5) |
+| Datenbank | ausschliesslich temporäre Datenbanken; Schutz gegen den produktiven Datenordner wie bisher |
+| Nebenbedingungen | SHA-256 der Originale, unveränderte Python-Module, Schema 1, `pip check`, keine Rückstände, keine Prozesse |
+
+---
+
+## 8. Manuelle Abnahme (echte pywebview-GUI, Test-Datenbank)
+
+Grundlage G-M6 des Konzepts, ergänzt:
+
+1. Vorlage exportieren: Speichern-Dialog, vorgeschlagener Dateiname, Datei im Editor prüfen (`herkunft`, Format 1).
+2. Vorhandene Datei überschreiben (Windows-Rückfrage) und Export abbrechen.
+3. Teamkopie exportieren; Team ohne Kopie bietet keinen Export.
+4. Teamkopie importieren: in Team ohne Kopie, Ersetzen mit beiden Bestätigungen, Datei eines anderen Teams;
+   Hinweis «danach ohne Vorlagenbezug» in Vorschau, Rückfrage und Ergebnis deutlich sichtbar (L6).
+5. Vorlage importieren: neue Vorlage; exakt gleicher Name → betroffene Teams vor der Bestätigung aufgelistet,
+   ersetzen nur mit Häkchen (Beschreibung bleibt, Teamkopien unverändert mit «neue Vorlagenversion») (L2, L5);
+   Name nur in Gross/Klein verschieden → Import gesperrt (L2).
+6. Ungültige Dateien: kein JSON, falsche Formatversion, ungültige Herkunft, > 1 MB, 501 Zuordnungen, Vorlage-Datei beim Team-Import.
+7. Abbruch in jedem Schritt (Dialog, Vorschau, Rückfrage) – nichts geändert.
+8. Ungespeicherte Änderungen: Export gesperrt (L3), Import mit Rückfrage.
+9. Tastaturbedienung und Lesbarkeit bei 125 %, maximiert.
+
+---
+
+## 9. Risiken und Abhängigkeiten
+
+| Nr. | Risiko / Abhängigkeit | Massnahme |
+|---|---|---|
+| R-5d-1 | Abweichung vom Konzept 7.2 («Name frei») | festgelegt in L2/O-5d-3; im Protokoll festhalten |
+| R-5d-2 | Lehrperson erwartet Vorlagenbezug nach Team-Import (F1/J5) | hervorgehobener Hinweis in Vorschau, Abschlussrückfrage und Ergebnis (L6); G46/G46a |
+| R-5d-3 | Vorschau-Daten könnten in JavaScript verändert werden (GUI-Fehler oder Entwicklerwerkzeuge) | dokumentiert (Kapitel 4); erneute vollständige Prüfung in Python; statischer Test und Selbsttest (L4); keine API-Änderung in 5d |
+| R-5d-4 | Fehler im nativen Dialog erscheint als Abbruch (B7) | Meldung «abgebrochen oder Dialog nicht verfügbar» |
+| R-5d-5 | Ersetzen einer verwendeten Vorlage ändert indirekt den Status vieler Teamkopien | Liste der betroffenen Teams vor der Bestätigung und in der Rückfrage (L5); Teamkopien bleiben zeilengleich (G54) |
+| R-5d-6 | `app.js` wächst (heute 1547 Zeilen, geschätzt +450) | eine Datei, gegliedert (O-5c-11); Aufteilung nach AP6 prüfen |
+| R-5d-7 | Offene Etappen 5c-4/5c-6 | O-5d-1; Testnummern reserviert |
+| R-5d-8 | Bridge (AP7) lädt exportierte Teamdateien | Format 1 und `importiere()` bleiben unverändert (J6); kein Handlungsbedarf in 5d |
+| R-5d-9 | K-2 (Version nach Löschen und Neuanlegen) gilt auch nach einem Team-Import in ein zuvor geleertes Team | wie bisher dokumentiert, keine Backend-Änderung |
+
+---
+
+## 10. Grenzen des Auftrags
+
+- Diese Datei ist **nur Planung**; keine Implementierung, keine Tests, keine Datenbank, keine Git-Aktion.
+- Nicht im Umfang von 5d: Zusammenführen von Zuordnungen, Sammelexport, Umbenennen beim Import (L2),
+  Prüfwert für Vorschau-Daten (L4), Synchronisierung mit Team-PCs, Bridge (AP7), Änderungen an Format, Schema,
+  Backend und API (L7).
+- Unverändert: `original/*`, `src/common/*`, `src/dozent/*`, `src/web/index.html`, Datenbankschema 1.
+- Keine neuen Python-Pakete; keine produktive Datenbank.
+
+Nachtrag zu 5d-1: Mit separater Freigabe wurde `src/dozent/api.py` korrigiert (Meldungen bei Datei- und
+Lesefehlern nur mit Dateinamen; vorher konnten Windows-Fehlertexte vollständige Pfade enthalten). Vertrag
+(E11, Fehlerart `datei`, Signaturen) unverändert; Tests in `tests/dozent/test_api.py` (`TestF2_DateifehlerOhnePfad`).
+
+---
+
+## 11. Detailplanung 5d-2 – Team-Import
+
+Stand der Analyse: 22.11.2026, Arbeitsbaum mit 5d-1 und der Dateipfad-Korrektur (nicht committet),
+HEAD `2cc56e1`. Kennzeichnung wie oben; **[N]** = im Code nachgewiesen.
+
+**Status (Nachtrag nach Umsetzung):** 5d-2 umgesetzt in zwei Unteretappen (1: Einstieg und Vorschau,
+2: Übernahme), ergänzt um Grenzfallprüfungen und eine Korrektur (`await`); automatisierte Tests in zwei Läufen
+bestanden; manuelle Abnahme durch den Projektverantwortlichen bestätigt. Entscheide, Ergebnisse und die Zuordnung
+der Testfälle in **Kapitel 11.10**; die Fragen aus 11.9 sind entschieden bzw. abgeschlossen.
+
+### 11.1 Ziel und Umfang
+
+Eine JSON-Datei (Format 1, `art: "team"`) wird als **vollständiger Ersatz** in die Teamkopie des gewählten
+Teams übernommen – mit Vorschau, Bestätigungen und erneuter Prüfung in Python. Nur das gewählte Team wird
+verändert. Nicht im Umfang: Vorlagen-Import (5d-3), Integration (5d-4), Zusammenführen, Umbenennen,
+Änderungen an API, Backend, Format oder Schema.
+
+### 11.2 Vorgefundener Code [N]
+
+**Dateiauswahl und Lesen** (`api.py` → `mappings.py` → `common/import_export.py`):
+
+| Schritt | Ort | Verhalten |
+|---|---|---|
+| 1 | `DozentenApi.import_lesen(art, ziel_team)` | prüft **vor** dem Dialog: `art` ∈ {`vorlage`, `team`}, Teamnummer 1–10, bei `vorlage` kein Zielteam → sonst `eingabe`, kein Dialog |
+| 2 | `_dialog(OEFFNEN)` | nativer Öffnen-Dialog in Python, Filter «JSON Dateien (*.json)», Dialogsperre (`dialog_offen`); Abbruch → `daten: null` |
+| 3 | `MappingVerwaltung.import_lesen(pfad, "team", n)` | `lade_importdatei`: `os.stat` > 1 048 576 Bytes → abgelehnt; höchstens 1 MB + 1 Byte lesen; UTF-8; JSON → sonst `KonfigurationsFehler` (`datei`) |
+| 4 | | `pruefe_anzahl_zuordnungen` (≤ 500), `importiere_mit_herkunft` (Format, Formatversion 1, unbekannte Kopf- und Zuordnungsfelder, Herkunft, vollständige Mapping-Prüfung) → sonst `ValidierungsFehler` (`validierung`, `fehlerliste`); `_art_passt`: Vorlage-Datei → «Die Datei enthält eine Vorlage, erwartet wird eine Teamkopie.» |
+| 5 | | Vorschau: `art, name, team_datei, ziel_team, anzahl, herkunft, daten` (unveränderter Dateiinhalt), `anderes_team` (`team_datei ≠ ziel_team`), `bestehend` (`{version, herkunft, status}` oder `null`), `unterschiede` = `unterschiede(bisherige Kopie, Import mit Zielteam)` oder `null`, `bestaetigungen` ⊆ [`anderes_team`, `ersetzen`, `unterschiede_verwerfen`] |
+| 6 | `api.import_lesen` | ergänzt `dateiname` (nur Name); Fehlermeldungen ohne Pfad (Korrektur 5d-1: Lesefehler des Betriebssystems → feste Meldung, Sicherheitsnetz für Pfadreste) |
+
+**Übernehmen** (`DozentenApi.import_uebernehmen(art, daten, ziel_team, erwartete_version, ersetzen, unterschiede_verwerfen, anderes_team_bestaetigt)`):
+
+| Prüfung | Verhalten |
+|---|---|
+| Grösse | `daten` erneut als JSON serialisiert; > 1 MB → `validierung` |
+| Form | `erwartete_version` ganze Zahl ≥ 0 (Standard `None` → `eingabe`, **muss** übergeben werden); Wahrheitswerte als `bool` |
+| Inhalt | **erneut vollständig** geprüft (500 Zuordnungen, Format, Herkunft, Mapping, Art) – die Vorschau wird nicht vorausgesetzt |
+| anderes Team | Teamnummer **im übergebenen Inhalt** ≠ Zielteam und `anderes_team_bestaetigt` fehlt → `bestaetigung` (`grund: anderes_team`); sonst Teamnummer auf das Zielteam gesetzt |
+| Version | Team ohne Kopie: `erwartete_version` muss `0` sein, sonst `versionskonflikt`; Team mit Kopie: Version muss gleich sein, sonst `versionskonflikt` |
+| Ersetzen | bestehende Kopie ohne `ersetzen` → `bestaetigung` (`ersetzen`); Unterschiede (**neu berechnet** aus aktueller Kopie und übergebenem Inhalt) ohne `unterschiede_verwerfen` → `bestaetigung` (`unterschiede_verwerfen`) |
+| Speichern | `Datenbank.team_mapping_ersetzen_ohne_vorlage` in **einer** Transaktion; Version im selben Schritt nochmals geprüft; `vorlage_id`/`vorlage_version` → `NULL` (F1); Team ohne Kopie → Version 1 |
+| Ergebnis | `{art, name, team, version, status}`; Status `ohne_vorlage` |
+
+**Fehlerfall**: Alle Prüfungen laufen vor dem Schreiben bzw. innerhalb der Transaktion → bei jedem Fehler
+bleibt die bisherige Teamkopie unverändert (R6, E15). Abgesichert durch `test_api` `TestF_ImportExport`
+(`test_import_team_anderes_team`, `test_import_abbruch_und_wiederholt`, `test_fehlerhafter_import_aendert_nichts`,
+`test_grenzen`), `TestF2_DateifehlerOhnePfad` und `test_mappings`.
+
+**GUI** (`app.js`, `style.css`): **kein** Import vorhanden; `test_app.py` verbietet `import_` derzeit
+ausdrücklich. Wiederverwendbar: Ansicht im Hauptbereich (Muster «Zuweisen»), Häkchen genau nach
+`bestaetigungen` (`BESTAETIGUNG_TEXT`, `zuweisenZiele`), `vergleichTabelle`/`vergleichZusammenfassung`
+(derzeit fest «Teamkopie»/«Vorlage»), `frage()` mit Abbrechen als Standard, `mitSperre`, `aufrufen`,
+`verwerfenErlaubt`, `teamLaden`, `ladeListen`, Export-Schaltfläche aus 5d-1 als Vorbild.
+
+### 11.3 Befunde zur API (keine Änderung in 5d-2)
+
+| Nr. | Befund | Bewertung |
+|---|---|---|
+| A1 | Die Bestätigungen werden in `import_uebernehmen` **aus dem übergebenen Inhalt und der aktuellen Datenbank neu bestimmt**. Ein in JavaScript veränderter Inhalt kann daher «Unterschiede verwerfen» nicht umgehen – wohl aber «anderes Team»: Setzt jemand `daten.team` auf das Zielteam, verlangt Python diese Bestätigung nicht mehr. | Teil des dokumentierten Restrisikos L4 (Prüfwert wäre eine API-Änderung); kein zwingender Fehler, da die Datei weiterhin vollständig geprüft wird und nur das gewählte Team betroffen ist |
+| A2 | Grössenprüfung beim Übernehmen über die **neu serialisierte** JSON (`json.dumps` mit `", "`/`": "`): Eine stark verdichtete Datei knapp unter 1 MB kann dabei grösser werden und beim Übernehmen abgelehnt werden, obwohl die Vorschau sie akzeptiert hat. | Randfall, nichts wird falsch gespeichert; im Test G50a dokumentieren; keine Änderung. **Nachtrag:** in G50a echt reproduziert (Kapitel 11.10) |
+| A3 | Ein Fehler **im** nativen Dialog erscheint als Abbruch (`null`, B7). | bekannt; Meldung «abgebrochen oder Dialog nicht verfügbar» |
+| A4 | Nach einem Konflikt gibt es keinen Pfad mehr in JavaScript: eine **neue Vorschau** bedeutet erneutes Öffnen des Dialogs (Datei neu wählen). | gewollt (Pfade bleiben in Python) |
+
+**Zwingender Änderungsbedarf an der API: keiner erkannt.**
+
+### 11.4 GUI-Ablauf [V]
+
+1. **Angebot**: Schaltfläche «Importieren …» (`btn-import`) im Team-Editor (neben «Exportieren …») und in der
+   Ansicht «Team n hat noch keine Teamkopie» (neben «Vorlage zuweisen …»). Belegt-Sperre wie alle Aktionen.
+2. **Zielteam**: immer das gewählte Team (`zustand.editor.team` bzw. Team der leeren Ansicht); in Vorschau,
+   Rückfrage und Ergebnis als «Ziel: Team n – Name» angezeigt; Kopf mit Kennzeichen TEAMKOPIE.
+3. **Ungespeicherte Änderungen**: entschieden (F-5d2-1, Variante a): Rückfrage «Ungespeicherte Änderungen
+   verwerfen?» mit der Schaltfläche «Änderungen verwerfen und Import fortsetzen», Abbrechen vorausgewählt.
+   Abbrechen behält die Änderungen und öffnet keinen Dialog; Bestätigen lädt den gespeicherten Stand und öffnet
+   danach den Dateidialog. Keine stille Verwerfung.
+4. **Dateiwahl**: `aufrufen("import_lesen", "team", n)` → Öffnen-Dialog in Python. `null` → Meldung
+   «Import abgebrochen – nichts geändert.» (bzw. «abgebrochen oder Dialog nicht verfügbar», A3).
+5. **Vorschau** (Ansicht `import`, Schritt `vorschau`, im Hauptbereich):
+   * Datei: Dateiname, Name des Mappings, Anzahl Zuordnungen, Teamnummer in der Datei, Herkunft aus der Datei
+     (nur Information: «exportiert als Version v, Vorlage «X» v» bzw. «ohne Vorlage»);
+   * Ziel: «Team n hat noch keine Teamkopie – es wird eine neue angelegt» **oder** bestehende Kopie mit
+     Version, Status (Symbol + Text) und Herkunft;
+   * Unterschiede «**Bisher** ↔ **Import**» (Zusammenfassung und Tabelle über die parametrisierte
+     `vergleichTabelle`, O-5d-10); bei gleichem Inhalt der Hinweis «Inhalt gleich»;
+   * **hervorgehobener Hinweis L6**: «Nach dem Import hat die Teamkopie **keinen Vorlagenbezug** mehr (Status
+     ‹ohne Vorlage›) …», bei bisherigem Bezug zusätzlich «bisher: Vorlage «X», Version n – dieser Bezug geht
+     verloren»;
+   * Hinweis «Übernommen wird der hier angezeigte Inhalt; spätere Änderungen an der Datei wirken nicht.»
+6. **Bestätigungen** genau nach `vorschau.bestaetigungen`:
+   * `anderes_team` → «Datei von Team m in Team n übernehmen (die Teamnummer wird auf n gesetzt)»;
+   * `ersetzen` → «Ersetzen der Teamkopie bestätigen»;
+   * `unterschiede_verwerfen` → «Unterschiede verwerfen (bisherige Zuordnungen gehen verloren)».
+   «Importieren» ist nur frei, wenn **alle** verlangten Häkchen gesetzt sind; Statuszeile sonst
+   «✗ Noch nicht alle nötigen Bestätigungen gesetzt.», mit allen Häkchen «✓ Alle nötigen Bestätigungen gesetzt.»
+   (Wortlaut gemäss Umsetzung, `app.js`).
+   «Abbrechen» der zusätzlichen Bestätigung = Häkchen nicht setzen bzw. «Abbrechen» der Vorschau.
+7. **Abschlussrückfrage** (`frage`, Abbrechen vorausgewählt): «Datei «x.json» in Team n importieren?»;
+   Zusatz: neu/ersetzt Version v, anderes Team, «danach ohne Vorlagenbezug», «Unterschiede gehen verloren».
+8. **Übernehmen**: `aufrufen("import_uebernehmen", "team", vorschau.daten, n, bestehend ? bestehend.version : 0,
+   ersetzen, unterschiede_verwerfen, anderes_team_bestaetigt)` – Werte nur aus der Vorschau und den Häkchen;
+   `vorschau.daten` **unverändert** (L4, statischer Test).
+9. **Ergebnis**: Erfolg → `ladeListen()`, Team-Editor von Team n, Meldung (Wortlaut gemäss Umsetzung, `app.js`)
+   «Datei «x.json» in Team n importiert: «Name», Version v. Die Teamkopie hat keinen Vorlagenbezug (Status «ohne
+   Vorlage»).» – «Team n» ggf. mit Teamname («Team n – Name»). Der Satz zum Vorlagenbezug erscheint **nur**, wenn
+   Python den Status `ohne_vorlage` meldet; sonst lautet der Schluss «Status: ‹Statustext aus Python›.».
+   Fehler (Wortlaut und Verhalten gemäss Umsetzung, `app.js`, Entscheid E-5d2-2) → Nach **jedem**
+   fehlgeschlagenen Aufruf von `import_uebernehmen` ist die Vorschau **verbraucht**: Sie bleibt zur Information
+   sichtbar, «Importieren» bleibt gesperrt (Statuszeile «✗ Diese Vorschau ist nach dem Fehler nicht mehr
+   verwendbar – bitte die Datei erneut wählen.»); ein erneuter Übernahmeversuch mit denselben Vorschau-Daten ist
+   nicht möglich. Angezeigt werden «Import fehlgeschlagen: ‹Fehlertext›» mit einem Hinweis je Fehlerart
+   (Meldung mit `fehlerliste` bei mehreren Validierungsfehlern); die bisherige Teamkopie bleibt unverändert, es
+   wurde nichts gespeichert. Die GUI bietet «Datei erneut wählen …» an; für einen neuen Versuch muss über den
+   Dateidialog eine neue Vorschau erstellt werden (A4). Die Belegt-Sperre bleibt bis zum Abschluss der
+   Fehleranzeige aktiv (E-5d2-3).
+10. **Mehrfachauslösung**: alle Schaltflächen über `mitSperre`; Dialogsperre in Python; Doppelklick ergibt
+    genau einen `import_lesen` bzw. `import_uebernehmen`.
+11. **Abbrechen/Verlassen** der Vorschau: zurück zum Team (Editor bzw. leere Ansicht); nichts gespeichert;
+    Verlassen ohne Rückfrage (es gibt bis zum Übernehmen nichts zu verlieren).
+
+### 11.5 Fehler- und Konfliktbehandlung
+
+| Fall | Quelle | Anzeige / Verhalten |
+|---|---|---|
+| Dialog abgebrochen | `daten: null` | Hinweis, nichts geändert |
+| Datei nicht vorhanden / nicht lesbar / Ordner | `datei` (feste Meldung, Korrektur 5d-1) | Fehlermeldung mit Dateiname, keine Vorschau |
+| zu gross, kein UTF-8, kein JSON | `datei` | Meldung mit Grund und Dateiname |
+| ungültiges Mapping, Format, Formatversion, Herkunft, unbekannte Felder, > 500, Vorlage-Datei | `validierung` + `fehlerliste` | Meldung und Liste, keine Vorschau |
+| Versionskonflikt (Kopie nach der Vorschau geändert, angelegt oder gelöscht) | `versionskonflikt` | Meldung; Vorschau bleibt zur Information sichtbar, ist aber nach dem fehlgeschlagenen Übernahmeversuch verbraucht («Importieren» gesperrt, kein zweiter Versuch mit denselben Daten); «Datei erneut wählen …» erstellt über den Dateidialog eine neue Vorschau; Kopie unverändert |
+| Bestätigung fehlt (nur bei veränderten Daten oder neuer Kopie seit der Vorschau) | `bestaetigung` + `grund` | Meldung; Vorschau bleibt zur Information sichtbar, ist aber nach dem fehlgeschlagenen Übernahmeversuch verbraucht («Importieren» gesperrt); «Datei erneut wählen …» erstellt über den Dateidialog eine neue Vorschau; Kopie unverändert |
+| Übernehmen zu gross (A2) | `validierung` | Meldung, nichts gespeichert |
+| Dialog bereits offen | `dialog_offen` | Meldung |
+| Datenbank-/unerwarteter Fehler | `datenbank`/`unerwartet` | Meldung ohne Details, nichts gespeichert |
+
+### 11.6 Betroffene Dateien (spätere Umsetzung)
+
+| Datei | Änderung |
+|---|---|
+| `src/web/app.js` | Schaltflächen, Import-Ansicht, Bestätigungen, Abschlussrückfrage, Übernahme, Ergebnis; Parametrisierung der Vergleichsbeschriftung |
+| `src/web/style.css` | Hervorhebung L6, kleine Ergänzungen der Import-Ansicht |
+| `tests/dozent/test_app.py` | S12 (`import_lesen`, `import_uebernehmen`), Verbotsliste (nur noch `vorlage_uebernehmen`, `auf_vorlage_zuruecksetzen`), statische Tests |
+| `tests/dozent/gui_selbsttest.py` | G46–G52g; Dialog-Ersatz über `_dateidialog` wie in 5d-1 |
+
+**Ausgeschlossen**: `src/dozent/*` (auch `api.py`), `src/common/*`, `src/web/index.html`, Schema, `original/*`,
+`tests/dozent/test_api.py` und alle übrigen Testdateien, neue Pakete.
+
+### 11.7 Testfälle
+
+**Bestehende automatisierte Tests (Backend, unverändert, Regression):** `test_api` (44), `test_mappings`,
+`test_import_herkunft`, Grundlagen, Simulator – je zwei Läufe.
+
+**Statisch (`test_app.py`) [V]:**
+* S12 enthält `import_lesen`, `import_uebernehmen`; `import_lesen` nur mit `"team"` (5d-3 folgt).
+* `import_uebernehmen` wird genau einmal aufgerufen, mit `vorschau.daten`; kein schreibender Zugriff auf
+  `daten` (Zuweisung, `delete`, `Object.assign`, Spread, `JSON.parse(JSON.stringify(…))`) und kein Lesen von
+  Feldern in `daten` (L4).
+* `erwartete_version` nur aus `vorschau.bestehend`; Häkchen nach `bestaetigungen`; `frage(` vor `import_uebernehmen`.
+* kein Pfad im Programmcode (wie 5d-1).
+
+**GUI-Selbsttest [V]** (Dialog-Ersatz, Testdateien nur im temporären Ordner, Schnappschuss aller Teams und
+Vorlagen vor/nach jedem Fall):
+
+| Nr. | Fall | Erwartung |
+|---|---|---|
+| G46 | gültiger Import in Team **ohne** Kopie | Vorschau «neu», keine Häkchen nötig; Rückfrage; Version 1, `ohne_vorlage`, Hinweis L6 in Vorschau, Rückfrage und Ergebnis |
+| G46a | Ersatz einer Kopie **mit** Vorlagenbezug | Vorschau nennt den verlorenen Bezug; danach `herkunft = null` |
+| G47 | Datei aus **anderem Team** | Häkchen «anderes Team» nötig; ohne Häkchen kein Aufruf; mit Häkchen Teamnummer = Ziel |
+| G47a | Abbruch der zusätzlichen Bestätigung | Häkchen nicht gesetzt / Vorschau abgebrochen → kein `import_uebernehmen`, nichts geändert |
+| G48 | Ersatz einer bestehenden Kopie | gleicher Inhalt: nur «ersetzen»; Unterschiede: beide Häkchen; Unterschiede «Bisher ↔ Import» zeichengleich mit `vorschau.unterschiede`; danach Version +1, `ohne_vorlage` |
+| G49 | ungültige Dateien | kein JSON, kein UTF-8, falsches Format, Formatversion 2, ungültige Herkunft, unbekanntes Feld, ungültiges Mapping, Vorlage-Datei → Meldung (Liste), keine Vorschau, Datenbank gleich |
+| G50 | Grenzen | > 1 MB, 501 Zuordnungen → abgelehnt; genau 500 akzeptiert |
+| G50a | Randfall A2 | dokumentiert das Verhalten bei verdichteter Datei knapp unter 1 MB (abgelehnt beim Übernehmen, nichts gespeichert) |
+| G51 | Abbruch | Dialog (`null`), Vorschau «Abbrechen», Abschlussrückfrage «Abbrechen» → nichts geändert |
+| G51a | nicht vorhanden / nicht lesbar | feste Meldung mit Dateiname, ohne Pfad |
+| G52 | Team-Isolation | übrige neun Teams und alle Vorlagen zeilengleich |
+| G52a | Versionskonflikt | Fremdänderung nach der Vorschau → `versionskonflikt`, Kopie mit Fremdänderung bleibt; «Datei erneut wählen» liefert neue Vorschau mit neuer Version |
+| G52b | HTML-artige Werte | Dateiname, Mapping-Name, Bezeichnungen und Fehlertexte nur als Text |
+| G52c | Mehrfachklicks | je genau ein `import_lesen` bzw. `import_uebernehmen` |
+| G52d | veränderte Vorschau-Daten | im Test (nicht in der GUI) wird `vorschau.daten` vor dem Übernehmen verändert: ungültig → `validierung`, nichts gespeichert; gültig mit anderem Inhalt → Python verlangt die Bestätigungen neu (A1) – dokumentiert die Grenzen von L4 |
+| G52e | ungespeicherte Änderungen | Rückfrage «Änderungen verwerfen und Import fortsetzen»: Abbrechen behält die Änderungen ohne Dialog; Bestätigen verwirft und öffnet den Dialog (F-5d2-1 entschieden) |
+| G52f | Fehler ohne Verlust | nach Validierungs-, Konflikt- und Datenbankfehler (simuliert) bleibt die bisherige Kopie zeilengleich |
+| G52g | erneute Vorschau | nach Konflikt bzw. Fehler: neue Vorschau ohne Häkchen, aktuelle Version |
+
+**Regression:** G1–G45d unverändert; G20/G21/G31 ff. sichern die parametrisierte Vergleichsbeschriftung.
+
+### 11.8 Manuelle Abnahme (echte pywebview-GUI, Test-Datenbank)
+
+1. Teamkopie aus 5d-1 exportieren; in ein Team **ohne** Kopie importieren → Vorschau, Hinweis «ohne Vorlagenbezug», Rückfrage, Ergebnis.
+2. Dieselbe Datei in ein **anderes** Team mit Kopie importieren → Häkchen «anderes Team», «ersetzen», ggf. «Unterschiede verwerfen».
+3. Ersetzen einer Kopie mit Vorlagenbezug → verlorener Bezug wird genannt; danach Status «ohne Vorlage».
+4. Ungültige Dateien (kaputtes JSON, Formatversion 2, > 1 MB, Vorlage-Datei) → verständliche Meldungen ohne Pfad.
+5. Abbruch: Dialog, Vorschau, Abschlussrückfrage (auch mit Esc).
+6. Versionskonflikt mit zwei Fenstern (Vorschau in A, Speichern in B, Importieren in A).
+7. Ungespeicherte Änderungen: Rückfrage «Änderungen verwerfen und Import fortsetzen» (F-5d2-1 entschieden).
+8. Tastatur (Tab, Leertaste auf Häkchen, Enter) und Lesbarkeit bei 125 %, maximiert.
+
+### 11.9 Offene Fragen und Risiken
+
+| Nr. | Frage / Risiko | Stand |
+|---|---|---|
+| **F-5d2-1** | **Widerspruch**: O-5d-7 (freigegeben) sieht beim Import eine **Rückfrage** «Ungespeicherte Änderungen verwerfen?» vor (wie «Zuweisen»); der Auftrag zu 5d-2 verlangt «zuerst ausdrücklich speichern oder verwerfen» – das kann auch eine **Sperre** wie beim Export (L3) bedeuten. Varianten: a) Rückfrage (Bestätigen verwirft die Änderungen ausdrücklich, dann Dateiwahl) · b) «Importieren …» gesperrt mit Hinweis «Bitte zuerst speichern oder Änderungen verwerfen» | **entschieden: Variante a** (E-5d2-1, Kapitel 11.10); umgesetzt und mit GI6 geprüft |
+| F-5d2-2 | Sollen Teams mit ungespeicherten Änderungen **in einem anderen Fenster** berücksichtigt werden? | nicht möglich ohne API; Versionsschutz greift beim Speichern dort (5c-2) – nur zur Kenntnis; **abgeschlossen** (Kenntnisnahme) |
+| R-5d2-1 | A1: «anderes Team» lässt sich durch veränderte Vorschau-Daten umgehen | dokumentiert (L4); statischer Test; G52d. **Ergebnis:** Restrisiko dynamisch **bestätigt**: Python bestimmt die Bestätigung «anderes Team» aus der Teamnummer im übergebenen Inhalt; wird `daten.team` durch manipuliertes JavaScript oder bei einem direkten API-Aufruf auf das Zielteam gesetzt, verlangt Python diese Bestätigung nicht mehr (Inhalt, Version und «Unterschiede verwerfen» prüft Python weiterhin; betroffen ist nur das gewählte Team). Die GUI verändert die Vorschau-Daten nachweislich nicht (statischer Test, GU1/GU3: übergebene Daten = Dateiinhalt). **Restrisiko A1 durch den Projektverantwortlichen für diese Projektversion akzeptiert; keine API-Korrektur vorgesehen.** |
+| R-5d2-2 | A2: Randfall Grösse beim Übernehmen | dokumentiert; G50a. **Ergebnis:** echt reproduziert, Übernahme abgelehnt, nichts gespeichert (Kapitel 11.10) |
+| R-5d2-3 | Lehrperson übersieht den Verlust des Vorlagenbezugs | Hinweis L6 an drei Stellen; Abnahme Punkt 3 |
+| R-5d2-4 | `app.js` wächst weiter (heute rund 1610 Zeilen) | Wiederverwendung der Muster aus 5c-3. **Stand nach 5d-2:** 1868 Zeilen |
+| R-5d2-5 | Parametrisierung von `vergleichTabelle` berührt den Vergleich und die Zuweisen-Vorschau | Standardwerte «Teamkopie»/«Vorlage» beibehalten; G20/G21/G31 ff. – **in allen Läufen bestanden** |
+| R-5d2-6 | Prüfzeit grosser Übersetzungstabellen im Backend (rund 0,6 ms pro Paar; Vorschau bei 68'000 Paaren rund 40 s, die GUI bleibt in dieser Zeit gesperrt) | Beobachtung aus G50a; keine Änderung in 5d-2 |
+
+### 11.10 Umsetzung, Entscheide und Ergebnisse (Nachtrag)
+
+**Unteretappen**
+
+| Unteretappe | Inhalt | Ergebnis |
+|---|---|---|
+| 1 – Einstieg und Vorschau | «Importieren …» im Team-Editor und in der Ansicht ohne Kopie; Rückfrage bei ungespeicherten Änderungen; `import_lesen`; Vorschau mit Zielteam, Angaben, Hinweis «ohne Vorlagenbezug», verlorenem Bezug, Unterschieden «Bisher ↔ Import», Häkchen nach `bestaetigungen`; nur lesend | umgesetzt, automatisiert geprüft (GI1–GI8), manuell abgenommen |
+| 2 – Übernahme | Freigabe erst mit allen Häkchen; Abschlussrückfrage (Abbrechen vorausgewählt); genau ein `import_uebernehmen` mit `vorschau.daten` unverändert, Version aus `vorschau.bestehend` (sonst 0) und den gesetzten Häkchen; Erfolg → Team-Editor, Meldung «kein Vorlagenbezug» nur bei `ohne_vorlage`; Fehler → Vorschau bleibt verbraucht, «Datei erneut wählen …» | umgesetzt, automatisiert geprüft (GU1–GU7) |
+| Grenzfälle | G50 (500/501), G50a (Grösse beim Übernehmen, echt), G52d (statisch und dynamisch) | geprüft; nur Testdateien geändert |
+| Korrektur | `await importFehlerAnzeigen(antwort)` in `importUebernehmenAktion` | umgesetzt (eine Zeile `app.js`, Anpassung `test_app.py`) |
+
+**Entscheide**
+
+| Nr. | Entscheid |
+|---|---|
+| E-5d2-1 | F-5d2-1, Variante a: bei ungespeicherten Änderungen Rückfrage «Ungespeicherte Änderungen verwerfen?» mit der Schaltfläche «Änderungen verwerfen und Import fortsetzen»; Abbrechen vorausgewählt, behält die Änderungen und öffnet keinen Dialog; Bestätigen lädt den gespeicherten Stand und öffnet danach den Dialog |
+| E-5d2-2 | Nach **jedem** fehlgeschlagenen Übernahmeversuch ist die Vorschau verbraucht: «Importieren» bleibt gesperrt, kein zweiter Versuch mit denselben Daten; neue Vorschau nur über «Datei erneut wählen …» (verbindlich bestätigt) |
+| E-5d2-3 | Korrektur einer Race Condition: Die Fehleranzeige wird abgewartet (`await`), damit die Belegt-Sperre bis zu ihrem Abschluss aktiv bleibt. Nachweis durch einen separaten Zeitmesslauf in der echten GUI (Fehleranzeige künstlich um 2 s verzögert): ohne `await` 13 Messungen «frei» vor fertiger Fehleranzeige, mit `await` 0 (14 Messungen gesperrt bis zum Abschluss); jeweils genau 1 Aufruf trotz Mehrfachklicks. Kein zusätzlicher Dauertest (G52h entfällt), der Zeitmesslauf gilt als Nachweis |
+| E-5d2-4 | Testbezeichnungen GI1–GI8 (Unteretappe 1) und GU1–GU7 (Unteretappe 2) bleiben bestehen; Zuordnung zu G46–G52g siehe unten |
+
+**Zuordnung der Testfälle (Planung 11.7 → umgesetzte Fälle)**
+
+| Geplant | Fall | Umgesetzt in |
+|---|---|---|
+| G46 | Import in Team ohne Kopie | GI2 (Vorschau «Neue Teamkopie»), GU1 (Übernahme: Version 1, `ohne_vorlage`, Hinweis in Vorschau, Rückfrage und Ergebnis) |
+| G46a | Ersatz einer Kopie mit Vorlagenbezug | GI1 (verlorener Bezug genannt), GU3 (Team 4: danach `herkunft = null`) |
+| G47 | Datei aus anderem Team | GI1, GI2 (Häkchen «anderes Team»), GU1 (nur mit Häkchen, Teamnummer = Ziel), GU3 |
+| G47a | Abbruch der zusätzlichen Bestätigung | GU2 (fehlendes bzw. zurückgenommenes Häkchen sperrt; direkter Aufruf ohne Wirkung) |
+| G48 | Ersatz einer bestehenden Kopie | GI1 (Unterschiede zeichengleich, gleicher Inhalt → nur «ersetzen»), GU3 (drei Bestätigungen bzw. nur «ersetzen», Version aus der Vorschau, Version +1) |
+| G49 | ungültige Dateien | **GUI** GI4: kein JSON, kein UTF-8, Formatversion 2, Vorlage-Datei, > 1 MB, Ordner statt Datei (sechs Fälle); **Backend** (`test_import_herkunft`, `test_import_export`, `test_mappings`, ergänzend `test_api`): ungültige Herkunft, unbekanntes Feld, ungültiges Mapping; ergänzend GU5 (ungültiger Inhalt bei der Übernahme). Einzelheiten unten |
+| G50 | Grenzen 500/501 | G50 |
+| G50a | Randfall Grösse (A2) | G50a |
+| G51 | Abbruch (Dialog, Vorschau, Rückfrage) | GI3 (Dialog), GI2/GU2 (Vorschau «Abbrechen»), GU2 (Abschlussrückfrage) |
+| G51a | nicht vorhanden / nicht lesbar | GI4 (Ordner statt Datei); `test_api` `TestF2_DateifehlerOhnePfad` (nicht vorhanden, kein Zugriff) |
+| G52 | Team-Isolation | GI8 (0 Schreibaufrufe, Datenbank gleich), GU7 (4 Übernahmen je mit Schnappschuss), G52d c) |
+| G52a | Versionskonflikt | GU4 |
+| G52b | HTML-artige Werte | GI5 |
+| G52c | Mehrfachklicks | GI7 (Dialog), GU6 (Übernahme: 30 Klicks → 1 Aufruf) |
+| G52d | veränderte Vorschau-Daten | statisch `test_app` (`test_g52d_manipulierte_vorschau_statisch`, `test_5d2_import_uebernahme_abgesichert`); dynamisch GU5 (Python verlangt Bestätigungen neu) und G52d (direkter API-Aufruf, Restrisiko A1 bestätigt) |
+| G52e | ungespeicherte Änderungen | GI6 |
+| G52f | Fehler ohne Verlust | GU4, GU5 (`validierung`, `bestaetigung`, simulierter Datenbankfehler), G50a |
+| G52g | erneute Vorschau | GU4, G50a |
+
+**G49 im Einzelnen (GUI- und Backend-Abdeckung)**
+
+| G49-Prüfung | Abdeckung |
+|---|---|
+| kein JSON | GUI: GI4 |
+| kein UTF-8 | GUI: GI4 |
+| Formatversion 2 | GUI: GI4 |
+| Vorlage-Datei | GUI: GI4 |
+| Datei über 1 MB | GUI: GI4 |
+| Ordner statt Datei | GUI: GI4 |
+| ungültige Herkunft | Backend: `tests/grundlagen/test_import_herkunft.py` (`test_ungueltige_herkunft`, `test_importiere_prueft_herkunft_ebenfalls`) |
+| unbekanntes Feld | Backend: `tests/grundlagen/test_import_herkunft.py` (unbekannte Felder im Kopf und in `herkunft`), `tests/grundlagen/test_import_export.py` |
+| ungültiges Mapping | Backend: `tests/dozent/test_mappings.py` (`test_t15_ungueltige_mappings`, auch über `import_uebernehmen`); `tests/dozent/test_api.py` (`test_ungueltige_mapping_daten_strukturiert`, dieselbe Prüfung über `vorlage_speichern`/`pruefen`) |
+
+GI4 deckt die sechs erstgenannten Fälle über die GUI ab. Die drei übrigen Varianten sind nur durch die
+Backend-Tests abgedeckt (`test_import_herkunft`, `test_import_export`, `test_mappings`, ergänzend `test_api`);
+eine zusätzliche GUI-Testabdeckung wird dafür nicht behauptet. Damit sind alle für G49 vorgesehenen Prüfungen
+durch vorhandene Tests abgedeckt; neue Tests wurden nicht angelegt.
+
+**Ergebnisse der Grenzfälle**
+
+| Fall | Ergebnis |
+|---|---|
+| G50 | genau 500 Zuordnungen: Vorschau «500 Zuordnungen»; 501: «Zu viele Zuordnungen (501, höchstens 500).», keine Vorschau, Meldung ohne Pfad, 0 Schreibaufrufe, Kopie unverändert |
+| G50a | echt reproduziert: kompakt geschriebene Datei mit 2000 Übersetzungspaaren, 1'048'363 Bytes (Grenze 1'048'576), von Python neu serialisiert 1'052'395 Bytes; Vorschau und Bestätigungen korrekt, Rückfrage, Übernahme abgelehnt («Vorschau-Daten sind zu gross …», `validierung`), keine Erfolgsmeldung, Kopie unverändert, Vorschau verbraucht, neue Vorschau über «Datei erneut wählen», genau 1 Aufruf, keine zusätzlichen Dateien |
+| G52d | statisch: kein Lesen oder Verändern von `vorschau.daten`, Flags nur aus Häkchen, jeder schreibende Aufruf genau einmal in der zuständigen Aktion; dynamisch über die API: a) ohne «anderes Team» abgelehnt, b) veränderter Inhalt ohne «Unterschiede verwerfen» abgelehnt, c) **Restrisiko A1 bestätigt** |
+
+**Automatisierte Tests (je zwei Läufe, Stand nach der `await`-Korrektur)**
+
+| Prüfung | Ergebnis |
+|---|---|
+| GUI-Selbsttest (G1–G45d, GI1–GI8, GU1–GU7, G50, G50a, G52d) | 73/73 |
+| `tests/dozent` gesamt | 166 OK |
+| `test_app.py` | 30 OK |
+| `test_api.py` | 44 OK |
+| Grundlagen | 201 OK |
+| Simulator | 38 OK |
+| `pip check` | ohne Fehler |
+
+Nebenbedingungen: Originaldateien (SHA-256), `src/common`, Schema 1, `index.html` und `mappings.py` unverändert;
+keine produktive Datenbank; nur temporäre Testdatenbanken.
+
+**Manuelle Abnahme:** Unteretappe 1 und 5d-2 gesamt durch den Projektverantwortlichen bestätigt (22.11.2026).
+
+**Verbleibend:** Restrisiko A1 (R-5d2-1) dokumentiert und für diese Projektversion akzeptiert, keine API-Korrektur vorgesehen; Beobachtung R-5d2-6; Commit und Push
+von 5d-1, der Dateipfad-Korrektur und 5d-2 benötigen eine separate Freigabe.

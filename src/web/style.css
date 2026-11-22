@@ -278,6 +278,22 @@ input[type="checkbox"]:focus-visible { outline: 3px solid #f1c232; outline-offse
 .zw-ergebnis[data-art="nicht_gesendet"] { border-left-color: var(--warnung); }
 .zw-ergebnis[data-art="nicht_gesendet"] .zw-ergebnis-art { color: var(--warnung); }
 
+/* Team-Import (5d-2): Vorschau im Hauptbereich; Hinweis «ohne Vorlagenbezug» hervorgehoben (L6) */
+.import-ohne-vorlage { border: 2px solid var(--warnung); background: #fff6e0; border-radius: 3px;
+                       padding: 0.5rem 0.9rem; margin: 0.8rem 0; }
+.import-ohne-vorlage p { margin: 0.2rem 0; font-weight: 600; color: var(--warnung); overflow-wrap: anywhere; }
+.import-ohne-vorlage .import-bezug-verloren { color: var(--fehler); }
+.import-vergleich { margin: 0.8rem 0; }
+.import-vergleich h3 { margin: 0 0 0.4rem; }
+.import-bestaetigungen { margin: 0.8rem 0; }
+.import-freigabe { font-weight: 600; margin: 0.4rem 0; }
+.import-freigabe[data-frei="ja"] { color: var(--ok); }
+.import-freigabe[data-frei="nein"] { color: var(--warnung); }
+.import-fehler { border: 2px solid var(--fehler); background: #fbe9e9; border-radius: 3px; padding: 0.5rem 0.9rem;
+                 margin: 0.6rem 0; }
+.import-fehler p { margin: 0.2rem 0; overflow-wrap: anywhere; }
+.import-fehler .import-fehler-text { font-weight: 600; color: var(--fehler); }
+
 /* Rückfrage-Dialog (HTML-<dialog>) */
 dialog { border: 2px solid var(--akzent); border-radius: 4px; padding: 1rem 1.2rem; max-width: 36rem; }
 dialog::backdrop { background: rgba(0, 0, 0, 0.35); }

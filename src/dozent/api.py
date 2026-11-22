@@ -26,6 +26,7 @@ und ebenfalls als None zurückgegeben – er erscheint hier deshalb als Abbruch.
 
 import json
 import logging
+import re
 import threading
 from pathlib import Path
 
@@ -48,6 +49,16 @@ DATEIFILTER = ("JSON Dateien (*.json)",)
 MAX_VORSCHAU_BYTES = ie.MAX_DATEI_BYTES             # zurückgesendete Vorschau-Daten (JSON) höchstens 1 MB
 OEFFNEN, SPEICHERN = "oeffnen", "speichern"
 UNERWARTET_TEXT = "Unerwarteter Fehler – Details im Log; es wurde nichts gespeichert."
+
+# Meldungen bei Dateifehlern (Korrektur zu 5d-1): nur Dateiname und verständlicher Grund. Windows-Fehlertexte
+# enthalten Pfade, teils mit verdoppelten Backslashes und mit temporären Dateinamen; sie gehen nur ins Log.
+SCHREIBFEHLER_TEXT = ("Die Datei «{name}» konnte nicht geschrieben werden (schreibgeschützt, geöffnet oder kein "
+                      "Zugriff). Die bestehende Datei bleibt unverändert.")
+LESEFEHLER_TEXT = ("Die Datei «{name}» konnte nicht gelesen werden. Bitte prüfe, ob die Datei vorhanden und "
+                   "zugänglich ist.")
+DATEIFEHLER_TEXT = "Bei der Datei «{name}» ist ein Fehler aufgetreten – Details im Log; es wurde nichts gespeichert."
+# Rest eines Pfads nach der Bereinigung: Laufwerk, Backslash, UNC, typische Verzeichnisse, temporäre Datei
+_PFADREST = re.compile(r"[A-Za-z]:[\\/]|\\|//|/(?:Users|home|tmp|var)/|\.tmp\b", re.IGNORECASE)
 
 
 class _ApiFehler(Exception):
@@ -75,11 +86,30 @@ def _serialisierbar(daten):
     return daten
 
 
+def _schreibweisen(text):
+    """Schreibweisen, in denen ein Windows-Pfad in Meldungen vorkommt (auch repr mit verdoppelten Backslashes)."""
+    return sorted({text, text.replace("\\", "\\\\"), text.replace("\\", "/")}, key=len, reverse=True)
+
+
 def _ohne_pfad(text, pfad):
-    """Ersetzt einen vollständigen Pfad in einer Meldung durch den Dateinamen."""
+    """
+    Ersetzt einen vollständigen Pfad in einer Meldung durch den Dateinamen und den Ordner durch «…» –
+    in allen Schreibweisen (einfache und verdoppelte Backslashes, Schrägstriche).
+    """
     if pfad is None:
         return text
-    return text.replace(str(pfad), Path(pfad).name)
+    name = Path(pfad).name
+    for voll in _schreibweisen(str(pfad)):
+        text = text.replace(voll, name)
+    ordner = str(Path(pfad).parent)
+    if len(ordner) > 3:                                   # nie nur «C:\» ersetzen
+        for schreibweise in _schreibweisen(ordner):
+            text = text.replace(schreibweise, "…")
+    return text
+
+
+def _enthaelt_pfad(text):
+    return bool(_PFADREST.search(text))
 
 
 def _keine_zusatzargumente(zuviel):
@@ -267,7 +297,9 @@ class DozentenApi:
         try:
             konf.speichere_json_atomar(pfad, daten)
         except KonfigurationsFehler as e:
-            raise KonfigurationsFehler(_ohne_pfad(str(e), pfad)) from e
+            # Details (mit Pfad) nur ins Log; an JavaScript nur Dateiname und verständlicher Grund
+            log.warning("Export: Datei konnte nicht geschrieben werden: %s", e)
+            raise KonfigurationsFehler(SCHREIBFEHLER_TEXT.format(name=Path(pfad).name)) from e
         return {"dateiname": Path(pfad).name, "version": daten["herkunft"]["version"]}
 
     def export_vorlage(self, name=None, *zuviel):
@@ -295,14 +327,28 @@ class DozentenApi:
             if pfad is None:
                 return None
             zustand["pfad"] = pfad
-            vorschau = self._verwaltung.import_lesen(pfad, art, ziel_team)
+            try:
+                vorschau = self._verwaltung.import_lesen(pfad, art, ziel_team)
+            except KonfigurationsFehler as e:
+                # Lesefehler des Betriebssystems (nicht gefunden, kein Zugriff, Ordner statt Datei …): Meldung
+                # ohne Systemtext; Grösse, UTF-8 und JSON behalten ihre verständliche Meldung (ohne OSError).
+                if isinstance(e.__cause__ or e.__context__, OSError):
+                    log.warning("Import: Datei konnte nicht gelesen werden: %s", e)
+                    raise KonfigurationsFehler(LESEFEHLER_TEXT.format(name=Path(pfad).name)) from e
+                raise
             vorschau["dateiname"] = Path(pfad).name
             return vorschau
         antwort = self._aufruf(f)
         if not antwort["ok"] and "pfad" in zustand:      # Pfad aus Meldungen entfernen (nur Dateiname)
-            antwort["fehler"] = _ohne_pfad(antwort["fehler"], zustand["pfad"])
+            pfad = zustand["pfad"]
+            antwort["fehler"] = _ohne_pfad(antwort["fehler"], pfad)
             if isinstance(antwort["daten"], dict) and "fehlerliste" in antwort["daten"]:
-                antwort["daten"]["fehlerliste"] = [_ohne_pfad(t, zustand["pfad"]) for t in antwort["daten"]["fehlerliste"]]
+                antwort["daten"]["fehlerliste"] = [_ohne_pfad(t, pfad) for t in antwort["daten"]["fehlerliste"]]
+            # Sicherheitsnetz für Dateifehler: bleibt trotzdem ein Pfadrest, nur eine allgemeine Meldung senden
+            if isinstance(antwort["daten"], dict) and antwort["daten"].get("art") == "datei" \
+                    and _enthaelt_pfad(antwort["fehler"]):
+                log.warning("Import: Meldung mit Pfadrest ersetzt: %s", antwort["fehler"])
+                antwort["fehler"] = DATEIFEHLER_TEXT.format(name=Path(pfad).name)
         return antwort
 
     def import_uebernehmen(self, art=None, daten=None, ziel_team=None, erwartete_version=None, ersetzen=False,
