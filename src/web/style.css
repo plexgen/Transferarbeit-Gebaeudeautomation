@@ -220,8 +220,9 @@ button.gefahr:disabled, button.neben-knopf:disabled, .uebersetzung-schalter:disa
 .kennzeichen-team { background: #fff6e0; color: var(--warnung); border: 1px solid var(--warnung); }
 .team-titel { font-size: 1.25rem; margin: 0 0 0.6rem; overflow-wrap: anywhere; }
 .angaben dd.status { padding-left: 1.3em; text-indent: -1.3em; }
-/* Gruppenadresse und DPT nicht umbrechen («1.00 / 1» wäre missverständlich) */
-#team-tabelle td:nth-child(5), #team-tabelle td:nth-child(6) { white-space: nowrap; overflow-wrap: normal; }
+/* Team-Editor (5c-2): Vergleich mit Abstand unter den Aktionen; Hinweis auf den gespeicherten Stand */
+.haupt[data-zustand="team"] .vergleich { margin-top: 1.4rem; }
+.vergleich .vergleich-stand { margin-top: 0.5rem; }
 
 /* Vergleich Teamkopie ↔ Vorlage (5c-1, nur lesend) */
 .vergleich { margin: 1rem 0; border: 1px solid var(--rand); border-radius: 3px; padding: 0.4rem 0.8rem; }

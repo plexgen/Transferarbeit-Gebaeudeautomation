@@ -20,6 +20,11 @@ Fälle:  G1  Vorlagen laden, auswählen, Details; leere Liste; Fehlerzustand    
         G18 Team ohne Kopie                  G21 Vergleich mit Unterschieden (≠ / − / +, Reihenfolge)
         G19 Team mit Kopie (alle Angaben)    G22 HTML-artige Werte in Teamkopie und Teamname; Rückfrage
         G20 Vergleich ohne Unterschiede          bei ungespeicherten Änderungen vor dem Wechsel zu einem Team
+        5c-2 (Teamkopie bearbeiten; jede schreibende Aktion mit Schnappschuss der übrigen neun Teams):
+        G23 Bearbeiten und Speichern         G27 Versionskonflikte Speichern/Löschen, inzwischen gelöscht
+        G24 Ungültig ersetzt nichts; Version G28 Team-Isolation (Zusammenfassung)
+        G25 E16 in der Teamkopie             G29 Ungespeicherte Änderungen Team ↔ Team / Vorlage
+        G26 Löschen; Vorlage danach löschbar G30 Doppelklickschutz
 
 Exit-Code: 0 = alle Fälle bestanden, 1 = mindestens ein Fall fehlgeschlagen, 2 = Abbruch.
 """
@@ -790,12 +795,12 @@ class Selbsttest:
             self.pruefe(a == erwartet, f"Team {team}: Angaben {a} statt {erwartet}")
             self.pruefe(self.js("document.querySelector('#hauptbereich dd.status').className")
                         == "status status-" + k["status"]["status"], f"Team {team}: Statusklasse")
-            zeilen = [z[1:] for z in self.tabelle("#team-tabelle tbody tr")]
-            soll = [[str(i + 1), z["bezeichnung"], feld_text("richtung", z["richtung"]), z["topic"], z["gruppenadresse"],
-                     z["dpt"], feld_text("uebersetzung", z["uebersetzung"]), feld_text("aktiv", z["aktiv"])]
-                    for i, z in enumerate(k["zuordnungen"])]
-            self.pruefe(zeilen == soll, f"Team {team}: Zuordnungen {zeilen} statt {soll}")
-            self.hauptbereich_ohne_eingaben()
+            # 5c-2: Zuordnungen im bearbeitbaren Editor (Werte wie team_mapping_laden); Name nur in den Angaben
+            self.pruefe(self.team_editor_inhalt() == self.team_soll(k["zuordnungen"]),
+                        f"Team {team}: Editor {self.team_editor_inhalt()} statt {self.team_soll(k['zuordnungen'])}")
+            self.pruefe(self.js("document.querySelectorAll('#ed-name, #ed-beschreibung').length") == 0,
+                        f"Team {team}: Name oder Beschreibung bearbeitbar")
+            self.pruefe(self.js("document.body.dataset.geaendert") == "nein", f"Team {team}: Merker gesetzt")
             geprueft.append(f"{team}:{k['status']['status']}")
         self.pruefe(self.js("document.querySelector('#hauptbereich .team-titel').textContent")
                     == "Team 10 – " + XSS_TEAMNAME_10, "Teamname im Titel")
@@ -804,7 +809,8 @@ class Selbsttest:
                     == ["VORLAGE"], "Vorlage nicht gekennzeichnet")
         self.pruefe(self.js("document.querySelectorAll('.team-knopf[aria-pressed=\"true\"]').length") == 0,
                     "Teamauswahl nicht aufgehoben")
-        return "Angaben, Status, Zuordnungen wie team_mapping_laden(); keine Eingaben; " + ", ".join(geprueft)
+        return "Angaben, Status, Editorzeilen wie team_mapping_laden(); Name/Beschreibung nicht bearbeitbar; " + \
+               ", ".join(geprueft)
 
     def g20_vergleich_gleich(self):
         for team in (2, 9):
@@ -859,8 +865,9 @@ class Selbsttest:
         self.pruefe(self.js("document.title") == titel, "Fenstertitel verändert")
         elemente = self.js("document.querySelectorAll('img, b, i, u, script:not([src])').length")
         self.pruefe(elemente == 0, f"{elemente} Elemente aus Daten erzeugt")
-        zeile = self.tabelle("#team-tabelle tbody tr")[0]
-        self.pruefe(zeile[2] == "<i>kursiv</i>" and zeile[4] == XSS_TOPIC and zeile[7] == "<b>EIN</b> → ON", f"Zeile {zeile}")
+        zeile = self.team_editor_inhalt()[0]                    # 5c-2: Werte in Eingabefeldern
+        self.pruefe(zeile["bezeichnung"] == "<i>kursiv</i>" and zeile["topic"] == XSS_TOPIC and
+                    zeile["paare"] == [["<b>EIN</b>", "ON"]], f"Zeile {zeile}")
         diff = self.tabelle("#team-vergleich tbody tr")
         self.pruefe(diff == [["geaendert", "≠", "<i>kursiv</i>", "MQTT-Topic", XSS_TOPIC, "Raum/<u>x</u>"]], f"Vergleich {diff}")
         liste = self.js("document.querySelector('#teams tr[data-team=\"10\"] .teamname').textContent")
@@ -888,6 +895,340 @@ class Selbsttest:
         self.pruefe(self.db_tabellen() == self.db_vorher, "Datenbank in G18–G22 verändert")
         return "HTML-artige Werte und Teamnamen nur als Text, 0 Elemente; Rückfrage vor Teamwechsel; " \
                "0 schreibende Aufrufe, Datenbank zeilengleich"
+
+    # ------------------------------------------------------------------ G23–G30 (5c-2)
+
+    def team_editor_inhalt(self):
+        """Editorzeilen der Teamkopie: Felder der Hauptzeile und Übersetzungspaare (Werte aus den Eingabefeldern)."""
+        return json.loads(self.js(
+            f"JSON.stringify([...{EDITOR_ZEILEN}].map(e => {{ const o = Object.fromEntries("
+            "[...e.querySelectorAll('.haupt-zeile [data-feld]')].map(f => "
+            "[f.dataset.feld, f.type === 'checkbox' ? f.checked : f.value])); "
+            "o.paare = [...e.querySelectorAll('.paar')].map(p => [p.querySelector('[data-feld=\"mqtt\"]').value, "
+            "p.querySelector('[data-feld=\"knx\"]').value]); return o; }))"))
+
+    @staticmethod
+    def team_soll(zuordnungen):
+        return [{"bezeichnung": z["bezeichnung"], "richtung": z["richtung"], "topic": z["topic"],
+                 "gruppenadresse": z["gruppenadresse"], "dpt": z["dpt"], "aktiv": z["aktiv"],
+                 "paare": [[k, v] for k, v in (z["uebersetzung"] or {}).items()]} for z in zuordnungen]
+
+    def team_schnappschuss(self):
+        """Je Team: (Mapping-Zeile, Einträge) oder None; dazu alle Vorlagen mit Einträgen."""
+        with self.v.db.verbindung() as con:
+            teams = {}
+            for tid, nummer in [tuple(r) for r in con.execute("SELECT id, nummer FROM teams")]:
+                m = con.execute("SELECT id, * FROM team_mappings WHERE team_id = ?", (tid,)).fetchone()
+                teams[nummer] = None if m is None else (
+                    tuple(m), [tuple(e) for e in con.execute(
+                        "SELECT * FROM team_eintraege WHERE team_mapping_id = ? ORDER BY id", (m[0],))])
+            vorlagen = [tuple(r) for r in con.execute("SELECT * FROM mapping_vorlagen ORDER BY id")] + \
+                       [tuple(r) for r in con.execute("SELECT * FROM vorlage_eintraege ORDER BY id")]
+        return teams, vorlagen
+
+    def isoliert(self, team, text, ablauf):
+        """G28: Ablauf ausführen; die übrigen neun Teams und alle Vorlagen müssen zeilengleich bleiben."""
+        vorher_teams, vorher_vorlagen = self.team_schnappschuss()
+        ablauf()
+        nachher_teams, nachher_vorlagen = self.team_schnappschuss()
+        for t in range(1, 11):
+            if t != team:
+                self.pruefe(vorher_teams[t] == nachher_teams[t], f"{text}: Team {t} verändert")
+        self.pruefe(vorher_vorlagen == nachher_vorlagen, f"{text}: Vorlagen verändert")
+        self.isolationen.append(text)
+
+    def zusatz(self):
+        return self.js("document.getElementById('dialog-zusatz').textContent")
+
+    def konflikt_sichtbar(self):
+        return self.js("!!document.getElementById('ed-konflikt') && !document.getElementById('ed-konflikt').hidden")
+
+    def g23_team_speichern(self):
+        self.isolationen = []
+        self.start_teams, _ = self.team_schnappschuss()
+        self.team_waehlen(2)
+        vorher = self.v.team_mapping_laden(2)
+        self.pruefe(vorher["status"]["status"] == "entspricht_vorlage", f"Testdaten Team 2: {vorher['status']}")
+
+        def bearbeiten():
+            self.zeile_fuellen(0, gruppenadresse="1/0/21")
+            self.js(f"{EDITOR_ZEILEN}[1].querySelector('[data-feld=\"aktiv\"]').click()")       # Licht 2 aktiv
+            self.paar_hinzufuegen(2, "EIN", "ON")
+            self.zeile_plus()
+            self.zeile_fuellen(4, bezeichnung="Neu 5", topic="Licht/Raum5", gruppenadresse="1/0/5")
+            self.pruefe(self.js("document.body.dataset.geaendert") == "ja" and
+                        self.js("document.getElementById('ed-geaendert').hidden") is False, "Merker fehlt")
+            self.aktion(self.knopf("btn-pruefen"))
+            m = self.meldung()
+            self.pruefe("ok" in m[0] and "Prüfung bestanden: 5 Zuordnungen" in m[1], f"Prüfen {m}")
+            self.aktion(self.knopf("btn-speichern"))
+        self.isoliert(2, "G23 Speichern", bearbeiten)
+        k = self.v.team_mapping_laden(2)
+        self.pruefe(k["version"] == vorher["version"] + 1, f"Version {vorher['version']} → {k['version']}")
+        self.pruefe(k["status"]["status"] == "eigene_aenderungen", f"Status {k['status']}")
+        self.pruefe(k["herkunft"] == vorher["herkunft"], f"Herkunft {vorher['herkunft']} → {k['herkunft']}")
+        z = k["zuordnungen"]
+        self.pruefe(len(z) == 5 and z[0]["gruppenadresse"] == "1/0/21" and z[1]["aktiv"] is True and
+                    z[2]["uebersetzung"] == {"EIN": "ON"} and z[4]["bezeichnung"] == "Neu 5", f"Inhalt {z}")
+        self.pruefe(self.team_editor_inhalt() == self.team_soll(z), "Editor nach Speichern ≠ Datenbank")
+        m = self.meldung()
+        self.pruefe("ok" in m[0] and m[1].startswith(f"Teamkopie von Team 2 gespeichert (Version {k['version']})"),
+                    f"Meldung {m}")
+        self.pruefe(self.angaben()["Eigene Version"] == f"v{k['version']}" and
+                    self.js("document.body.dataset.geaendert") == "nein", "Angaben/Merker nach Speichern")
+        liste = self.js("document.querySelector('#teams tr[data-team=\"2\"] td.status').className")
+        self.pruefe(liste == "status status-eigene_aenderungen", f"Teamtabelle {liste}")
+        self.pruefe(self.js("document.getElementById('team-vergleich').dataset.ergebnis") == "unterschiede",
+                    "Vergleich nicht aktualisiert")
+        self.isoliert(2, "G23 unverändert speichern", lambda: self.aktion(self.knopf("btn-speichern")))
+        k2 = self.v.team_mapping_laden(2)
+        self.pruefe(k2["version"] == k["version"] + 1 and k2["zuordnungen"] == z, "unverändert: Version nicht +1")
+        return f"v{vorher['version']} → v{k['version']} (Feld, aktiv, Paar, neue Zeile), eigene_aenderungen, " \
+               f"Herkunft erhalten, Liste/Vergleich aktualisiert; unverändert → v{k2['version']}"
+
+    def g24_team_ungueltig(self):
+        self.team_waehlen(4)
+        vorher = self.db_tabellen()
+
+        def ungueltig():
+            self.zeile_fuellen(1, gruppenadresse="1/9/1")
+            self.aktion(self.knopf("btn-pruefen"))
+            m = self.meldung()
+            self.pruefe("fehler" in m[0] and any("Mittelgruppe" in t for t in m[2] + [m[1]]), f"Prüfen {m}")
+            self.aktion(self.knopf("btn-speichern"))
+            m = self.meldung()
+            self.pruefe("fehler" in m[0] and "Mittelgruppe" in m[1], f"Speichern {m}")
+            self.pruefe(self.js(f"{EDITOR_ZEILEN}[1].classList.contains('fehlerhaft')"), "Zeile 2 nicht markiert")
+            self.pruefe(self.team_editor_inhalt()[1]["gruppenadresse"] == "1/9/1", "Editorinhalt verloren")
+            # Versionsschutz: geladene Version 0 → weder Speichern noch Löschen wird gesendet
+            self.zeile_fuellen(1, gruppenadresse="1/0/2")
+            self.js("zustand.editor.version = 0")
+            antworten = self.antworten()
+            self.aktion(self.knopf("btn-speichern"))
+            m1 = self.meldung()
+            self.aktion(self.knopf("btn-loeschen"))
+            self.dialog_antwort(True)
+            m2 = self.meldung()
+            self.pruefe(self.antworten() == antworten, f"bei Version 0 gesendet ({antworten} → {self.antworten()})")
+            for m in (m1, m2):
+                self.pruefe("fehler" in m[0] and "Es wurde nichts gesendet" in m[1], f"Versionsschutz {m}")
+        self.isoliert(4, "G24 ungültig", ungueltig)
+        self.pruefe(self.db_tabellen() == vorher, "Datenbank verändert")
+        self.verwerfen()
+        self.pruefe(self.angaben()["Eigene Version"] == f"v{self.v.team_mapping_laden(4)['version']}", "nach Verwerfen")
+        return "GA 1/9/1: Prüfen/Speichern abgelehnt, Zeile markiert, Editor erhalten; Version 0: nichts gesendet; " \
+               "Datenbank zeilengleich"
+
+    def g25_team_e16(self):
+        self.team_waehlen(4)
+        version = self.v.team_mapping_laden(4)["version"]
+
+        def e16():
+            self.zeile_fuellen(1, dpt="1.007", richtung="mqtt_zu_knx")
+            self.paar_hinzufuegen(1, "STEP_DOWN", "INCREASE")
+            self.paar_hinzufuegen(1, "STOP", "INCREASE")
+            self.aktion(self.knopf("btn-pruefen"))
+            m = self.meldung()
+            self.pruefe("ok" in m[0] and "Prüfung bestanden" in m[1], f"Prüfen MQTT→KNX {m}")
+            self.aktion(self.knopf("btn-speichern"))
+            self.zeile_fuellen(1, richtung="knx_zu_mqtt")
+            self.aktion(self.knopf("btn-pruefen"))
+            m = self.meldung()
+            self.pruefe("fehler" in m[0] and any("Rückrichtung" in t for t in m[2]), f"Prüfen KNX→MQTT {m}")
+            self.aktion(self.knopf("btn-speichern"))
+            m = self.meldung()
+            self.pruefe("fehler" in m[0] and self.js(f"{EDITOR_ZEILEN}[1].classList.contains('fehlerhaft')"),
+                        f"Speichern KNX→MQTT {m}")
+        self.isoliert(4, "G25 E16", e16)
+        k = self.v.team_mapping_laden(4)
+        self.pruefe(k["version"] == version + 1 and k["zuordnungen"][1]["richtung"] == "mqtt_zu_knx" and
+                    k["zuordnungen"][1]["uebersetzung"] == {"STEP_DOWN": "INCREASE", "STOP": "INCREASE"},
+                    f"Datenbank {k['version']} {k['zuordnungen'][1]}")
+        self.verwerfen()
+        return f"MQTT→KNX STEP_DOWN/STOP→INCREASE gespeichert (v{k['version']}); KNX→MQTT abgelehnt, Datenbank unverändert"
+
+    def g26_team_loeschen(self):
+        self.team_waehlen(9)
+        version = self.v.team_mapping_laden(9)["version"]
+        vorlage = self.v.team_mapping_laden(9)["herkunft"]["vorlage"]
+
+        def loeschen():
+            self.aktion(self.knopf("btn-loeschen"))
+            self.pruefe(self.js("document.activeElement && document.activeElement.id") == "dialog-abbrechen",
+                        "Abbrechen nicht vorausgewählt")
+            z1 = self.zusatz()
+            text = self.dialog_antwort(False)
+            self.pruefe(text == "Teamkopie von Team 9 wirklich löschen?", f"Dialogtext {text!r}")
+            self.pruefe(z1 == f"Version {version}. Team 9 hat danach kein Mapping; die Vorlage bleibt unverändert.",
+                        f"Zusatz {z1!r}")
+            self.pruefe(self.v.team_mapping_laden(9)["version"] == version, "trotz Abbrechen gelöscht")
+            self.zeile_fuellen(0, gruppenadresse="1/0/99")                    # ungespeicherte Änderung
+            self.aktion(self.knopf("btn-loeschen"))
+            z2 = self.zusatz()
+            self.pruefe(z2.endswith(" Ungespeicherte Änderungen gehen ebenfalls verloren."), f"Zusatz {z2!r}")
+            self.dialog_antwort(True)
+        self.isoliert(9, "G26 Löschen", loeschen)
+        team9 = next(t for t in self.v.teams_uebersicht() if t["team"] == 9)
+        self.pruefe(team9["mapping"] is None, "Teamkopie nicht gelöscht")
+        a = self.js("[document.getElementById('hauptbereich').dataset.zustand, document.getElementById('hauptbereich')"
+                    ".textContent, document.body.dataset.geaendert, document.querySelector('#teams tr[data-team=\"9\"] "
+                    "td.status').className]")
+        self.pruefe(a[0] == "team_leer" and "Team 9 hat noch keine Teamkopie." in a[1] and a[2] == "nein" and
+                    a[3] == "status status-kein_mapping", f"Ansicht {a}")
+        m = self.meldung()
+        self.pruefe("ok" in m[0] and "gelöscht" in m[1], f"Meldung {m}")
+        eintrag = next(v for v in self.v.vorlagen_liste() if v["name"] == vorlage)
+        self.pruefe(eintrag["teams"] == [], f"Vorlage {eintrag}")
+        self.waehlen(vorlage)                                    # R3: Vorlage jetzt löschbar
+        self.pruefe(self.js("[document.getElementById('btn-loeschen').disabled, "
+                            "document.getElementById('btn-loeschen').dataset.gesperrt === undefined]") == [False, True],
+                    "Vorlage weiterhin gesperrt")
+        self.aktion(self.knopf("btn-loeschen"))
+        self.dialog_antwort(True)
+        self.pruefe(not any(v["name"] == vorlage for v in self.v.vorlagen_liste()), "Vorlage nicht löschbar")
+        return f"Abbrechen (vorausgewählt) behält v{version}; Bestätigen (mit Hinweis auf ungespeicherte Änderungen) " \
+               f"löscht nur Team 9; Vorlage «{vorlage}» danach freigegeben und gelöscht"
+
+    def g27_team_konflikte(self):
+        self.team_waehlen(3)
+
+        def fremd_aendern(topic):
+            k = self.v.team_mapping_laden(3)
+            z = [dict(x) for x in k["zuordnungen"]]
+            z[1]["topic"] = topic
+            self.v.team_mapping_speichern(3, {"name": k["name"], "zuordnungen": z}, k["version"])
+            return k["version"] + 1
+
+        def speichern_konflikt():
+            self.zeile_fuellen(0, gruppenadresse="1/0/77")
+            fremd = fremd_aendern("Fremd/A")
+            self.aktion(self.knopf("btn-speichern"))
+            m = self.meldung()
+            self.pruefe("fehler" in m[0] and "inzwischen geändert" in m[1] and self.konflikt_sichtbar(), f"Konflikt {m}")
+            k = self.v.team_mapping_laden(3)
+            self.pruefe(k["version"] == fremd and k["zuordnungen"][1]["topic"] == "Fremd/A" and
+                        k["zuordnungen"][0]["gruppenadresse"] != "1/0/77", "Fremdänderung überschrieben")
+            self.pruefe(self.team_editor_inhalt()[0]["gruppenadresse"] == "1/0/77", "Editorinhalt verloren")
+            self.aktion("document.querySelector('[data-aktion=\"neu-laden\"]')")
+            self.pruefe(self.dialog_antwort(False) == "Ungespeicherte Änderungen verwerfen?", "keine Rückfrage")
+            self.pruefe(self.team_editor_inhalt()[0]["gruppenadresse"] == "1/0/77" and self.konflikt_sichtbar(),
+                        "nach Abbrechen verändert")
+            self.aktion("document.querySelector('[data-aktion=\"neu-laden\"]')")
+            self.dialog_antwort(True)
+            self.pruefe(self.team_editor_inhalt()[1]["topic"] == "Fremd/A" and not self.konflikt_sichtbar() and
+                        self.angaben()["Eigene Version"] == f"v{fremd}", "nicht neu geladen")
+
+        def loeschen_konflikt():
+            fremd = fremd_aendern("Fremd/B")
+            self.aktion(self.knopf("btn-loeschen"))
+            self.dialog_antwort(True)
+            m = self.meldung()
+            self.pruefe("fehler" in m[0] and "inzwischen geändert" in m[1] and self.konflikt_sichtbar(), f"Konflikt {m}")
+            self.pruefe(self.v.team_mapping_laden(3)["version"] == fremd, "trotz Konflikt gelöscht")
+            self.aktion("document.querySelector('[data-aktion=\"neu-laden\"]')")      # ohne Änderungen: ohne Rückfrage
+            self.pruefe(not self.dialog_offen() and self.angaben()["Eigene Version"] == f"v{fremd}", "nicht neu geladen")
+
+        def inzwischen_geloescht():
+            self.zeile_fuellen(0, gruppenadresse="1/0/78")
+            self.v.team_mapping_loeschen(3, self.v.team_mapping_laden(3)["version"])
+            self.aktion(self.knopf("btn-speichern"))
+            m = self.meldung()
+            self.pruefe("fehler" in m[0] and self.konflikt_sichtbar(), f"Speichern gelöscht {m}")
+            self.js("document.getElementById('ed-konflikt').hidden = true")
+            self.aktion(self.knopf("btn-loeschen"))
+            self.dialog_antwort(True)
+            m = self.meldung()
+            self.pruefe("fehler" in m[0] and m[1] == "Team 3 hat kein Mapping." and self.konflikt_sichtbar(),
+                        f"Löschen gelöscht {m}")
+            self.pruefe(self.team_editor_inhalt()[0]["gruppenadresse"] == "1/0/78", "Editorinhalt verloren")
+            self.aktion("document.querySelector('[data-aktion=\"neu-laden\"]')")
+            self.dialog_antwort(True)
+            self.pruefe(self.js("document.getElementById('hauptbereich').dataset.zustand") == "team_leer",
+                        "nach Neu laden nicht «ohne Teamkopie»")
+        self.isoliert(3, "G27 Konflikt Speichern", speichern_konflikt)
+        self.isoliert(3, "G27 Konflikt Löschen", loeschen_konflikt)
+        self.isoliert(3, "G27 inzwischen gelöscht", inzwischen_geloescht)
+        # Andere Datenbankfehler sind kein Versionskonflikt (Antworten simuliert, Datenbank unberührt)
+        self.team_waehlen(10)
+        vorher = self.db_tabellen()
+        gesperrt = {"ok": False, "daten": {"art": "datenbank"}, "fehler": "Die Datenbank ist gesperrt."}
+        fehlt = {"ok": False, "daten": {"art": "datenbank"}, "fehler": "Team 10 hat kein Mapping."}
+        try:
+            self.api.team_mapping_loeschen = lambda *a: gesperrt
+            self.aktion(self.knopf("btn-loeschen"))
+            self.dialog_antwort(True)
+            m1, k1 = self.meldung(), self.konflikt_sichtbar()
+            self.api.team_mapping_speichern = lambda *a: fehlt          # beim Speichern kein Konfliktfall
+            self.aktion(self.knopf("btn-speichern"))
+            m2, k2 = self.meldung(), self.konflikt_sichtbar()
+        finally:
+            self.api.__dict__.pop("team_mapping_loeschen", None)
+            self.api.__dict__.pop("team_mapping_speichern", None)
+        self.pruefe("fehler" in m1[0] and m1[1] == "Die Datenbank ist gesperrt." and not k1, f"anderer Fehler {m1} {k1}")
+        self.pruefe("fehler" in m2[0] and not k2, f"Speichern {m2} {k2}")
+        self.pruefe(self.db_tabellen() == vorher, "Datenbank verändert")
+        return "Speichern/Löschen nach Fremdänderung: Konflikt, Editor und Fremdänderung erhalten, Neu laden mit " \
+               "Rückfrage; inzwischen gelöscht: Konflikt, danach «ohne Teamkopie»; andere Fehler ohne Konfliktbox"
+
+    def g28_isolation(self):
+        jetzt, _ = self.team_schnappschuss()
+        unberuehrt = [t for t in (1, 5, 6, 7, 8) if self.start_teams[t] == jetzt[t]]
+        self.pruefe(unberuehrt == [1, 5, 6, 7, 8], f"nie bearbeitete Teams verändert: {unberuehrt}")
+        self.pruefe(len(self.isolationen) >= 8, f"nur {len(self.isolationen)} Isolationsprüfungen")
+        return f"{len(self.isolationen)} Aktionen je mit Schnappschuss: übrige neun Teams und Vorlagen zeilengleich; " \
+               "Teams 1, 5–8 seit G23 unverändert"
+
+    def g29_team_ungespeichert(self):
+        self.team_waehlen(10)
+        vorher, _ = self.team_schnappschuss()
+        self.zeile_fuellen(0, gruppenadresse="9/9/9")
+        for ausloeser in (self.team_knopf(4), self.vorlage_knopf("Licht EG"), self.knopf("btn-aktualisieren"),
+                          self.knopf("btn-neu"), self.knopf("btn-verwerfen")):
+            self.aktion(ausloeser)
+            text = self.dialog_antwort(False)
+            self.pruefe(text == "Ungespeicherte Änderungen verwerfen?", f"Dialogtext {text!r}")
+            self.pruefe(self.js("document.getElementById('hauptbereich').dataset.team") == "10" and
+                        self.team_editor_inhalt()[0]["gruppenadresse"] == "9/9/9", f"nach Abbrechen ({ausloeser})")
+        self.aktion(self.team_knopf(4))                              # Team → Team bestätigen
+        self.dialog_antwort(True)
+        self.pruefe(self.js("document.getElementById('hauptbereich').dataset.team") == "4" and
+                    self.js("document.body.dataset.geaendert") == "nein", "Team → Team")
+        self.zeile_fuellen(0, gruppenadresse="9/9/8")
+        self.aktion(self.vorlage_knopf("Licht EG"))                  # Team → Vorlage bestätigen
+        self.dialog_antwort(True)
+        self.pruefe(self.js("document.getElementById('hauptbereich').dataset.vorlage") == "Licht EG", "Team → Vorlage")
+        self.zeile_fuellen(0, gruppenadresse="9/9/7")
+        self.aktion(self.team_knopf(2))                              # Vorlage → Team
+        self.dialog_antwort(False)
+        self.pruefe(self.js("document.getElementById('hauptbereich').dataset.vorlage") == "Licht EG", "Vorlage → Team")
+        self.aktion(self.team_knopf(2))
+        self.dialog_antwort(True)
+        self.pruefe(self.js("document.getElementById('hauptbereich').dataset.team") == "2", "Vorlage → Team")
+        nachher, _ = self.team_schnappschuss()
+        self.pruefe(nachher == vorher, "verworfene Änderungen gespeichert")
+        return "Rückfrage bei Team→Team, Team→Vorlage, Aktualisieren, Neu, Verwerfen und Vorlage→Team; " \
+               "Abbrechen behält alles, Bestätigen wechselt; nichts gespeichert"
+
+    def g30_team_doppelklick(self):
+        self.team_waehlen(2)
+        version = self.v.team_mapping_laden(2)["version"]
+        self.zeile_fuellen(0, topic="Doppel/Klick")
+        original = self.api.team_mapping_speichern
+        aufrufe = []
+
+        def gezaehlt(*a):
+            aufrufe.append(1)
+            time.sleep(0.6)
+            return original(*a)
+        self.api.team_mapping_speichern = gezaehlt
+        try:
+            self.js("for (let i = 0; i < 10; i++) document.getElementById('btn-speichern').click()")
+            self.ruhig()
+        finally:
+            self.api.__dict__.pop("team_mapping_speichern", None)
+        self.pruefe(len(aufrufe) == 1, f"{len(aufrufe)} Aufrufe")
+        self.pruefe(self.v.team_mapping_laden(2)["version"] == version + 1, "nicht genau einmal gespeichert")
+        return "10 Klicks → genau 1 Aufruf von team_mapping_speichern, Version +1"
 
     def g17_schliessschutz(self):
         self.waehlen("Neu A")
@@ -922,10 +1263,18 @@ class Selbsttest:
                 ("G13", "Doppelklickschutz", self.g13_doppelklick),
                 ("G15", "Rückfrage bei ungespeicherten Änderungen", self.g15_ungespeichert),
                 ("G18", "Team ohne Kopie, Teamliste mit allen Status", self.g18_team_ohne_kopie),
-                ("G19", "Team mit Kopie (alle Angaben, nur lesen)", self.g19_team_mit_kopie),
+                ("G19", "Team mit Kopie (alle Angaben, Editorzeilen)", self.g19_team_mit_kopie),
                 ("G20", "Vergleich ohne Unterschiede", self.g20_vergleich_gleich),
                 ("G21", "Vergleich mit Unterschieden", self.g21_vergleich_unterschiede),
                 ("G22", "HTML-artige Werte in der Teamkopie; Rückfrage vor Teamwechsel", self.g22_html_und_rueckfrage),
+                ("G23", "Teamkopie bearbeiten und speichern", self.g23_team_speichern),
+                ("G24", "Teamkopie ungültig ersetzt nichts; Versionsschutz", self.g24_team_ungueltig),
+                ("G25", "E16 in der Teamkopie", self.g25_team_e16),
+                ("G26", "Teamkopie löschen; Vorlage danach löschbar", self.g26_team_loeschen),
+                ("G27", "Versionskonflikte Teamkopie", self.g27_team_konflikte),
+                ("G28", "Team-Isolation", self.g28_isolation),
+                ("G29", "Ungespeicherte Änderungen Team ↔ Team / Vorlage", self.g29_team_ungespeichert),
+                ("G30", "Doppelklickschutz Teamkopie", self.g30_team_doppelklick),
                 ("G16", "Trennlinien der Teamtabelle bündig", self.g16_trennlinien),
                 ("G17", "Schliessschutz", self.g17_schliessschutz),
             ]

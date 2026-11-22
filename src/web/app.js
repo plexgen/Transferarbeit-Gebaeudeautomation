@@ -1,6 +1,6 @@
 // Dozenten-Anwendung – Bereich «Mappings»
 // AP6, Etappe 5a: Grundgerüst · 5b-1: Vorlagen anzeigen · 5b-2: Vorlagen erstellen, bearbeiten, prüfen, speichern, löschen
-// · 5c-1: Teamkopie anzeigen (nur lesen) und mit der Vorlage vergleichen
+// · 5c-1: Teamkopie anzeigen und mit der Vorlage vergleichen · 5c-2: Teamkopie bearbeiten, prüfen, speichern, löschen
 //
 // Regeln:
 // - API-Aufrufe erst nach «pywebviewready» und nur über aufrufen().
@@ -400,12 +400,42 @@ function angabenListe(vorlage) {
   return angaben;
 }
 
+// Gemeinsame Zuordnungstabelle für Vorlagen und Teamkopien (5c-2): gleiche IDs und Texte wie in 5b-2,
+// damit Lesen, Fehlermarkierung und Strukturprüfung für beide Editoren identisch arbeiten.
+function zuordnungsEditor(zuordnungen) {
+  const sd = zustand.stammdaten;
+  const tabelle = neu("table", null, "zuordnungen editor");
+  tabelle.id = "ed-tabelle";
+  const kopf = neu("tr");
+  for (const t of ["Nr.", "Bezeichnung", "Richtung", "MQTT-Topic", "Gruppenadresse", "DPT", "Übersetzung", "Aktiv", ""]) {
+    const th = neu("th", t);
+    th.scope = "col";
+    kopf.append(th);
+  }
+  const thead = neu("thead");
+  thead.append(kopf);
+  tabelle.append(thead);
+  for (const z of zuordnungen) tabelle.append(zeileErstellen(z));
+  const huelle = neu("div", null, "tabelle-huelle");
+  huelle.append(tabelle);
+  const leer = neu("p", "Noch keine Zuordnungen – «Zeile +» fügt eine hinzu.", "leer");
+  leer.id = "ed-leer";
+
+  const plus = knopf("Zeile +", "zeile-plus");
+  plus.addEventListener("click", () => {
+    tabelle.append(zeileErstellen({ bezeichnung: "", topic: "", gruppenadresse: "", dpt: sd.dpt[0].wert,
+                                    richtung: "mqtt_zu_knx", uebersetzung: null, aktiv: true }));
+    zeilenNummerieren();
+    geaendertSetzen(true);
+  });
+  return { huelle, leer, plus };
+}
+
 // Baut den Editor für eine geladene Vorlage (bearbeiten) oder eine neue Vorlage (vorlage = null).
 function editorAnzeigen(vorlage) {
-  const sd = zustand.stammdaten;
   const modus = vorlage ? "bearbeiten" : "neu";
-  zustand.editor = { modus: modus, name: vorlage ? vorlage.name : null, version: vorlage ? vorlage.version : 0,
-                     teams: vorlage ? vorlage.teams : [], geaendert: false };
+  zustand.editor = { art: "vorlage", modus: modus, name: vorlage ? vorlage.name : null,
+                     version: vorlage ? vorlage.version : 0, teams: vorlage ? vorlage.teams : [], geaendert: false };
 
   const titel = neu("h2", vorlage ? vorlage.name : "Neue Vorlage", "vorlage-titel");
   const marker = neu("span", "● geändert", "geaendert-marker");
@@ -450,30 +480,7 @@ function editorAnzeigen(vorlage) {
   konflikt.append(neu("p", "Diese Vorlage wurde inzwischen geändert. Ihre Änderungen wurden nicht gespeichert; " +
                            "die neuere Version wurde nicht überschrieben."), neuLaden);
 
-  const tabelle = neu("table", null, "zuordnungen editor");
-  tabelle.id = "ed-tabelle";
-  const kopf = neu("tr");
-  for (const t of ["Nr.", "Bezeichnung", "Richtung", "MQTT-Topic", "Gruppenadresse", "DPT", "Übersetzung", "Aktiv", ""]) {
-    const th = neu("th", t);
-    th.scope = "col";
-    kopf.append(th);
-  }
-  const thead = neu("thead");
-  thead.append(kopf);
-  tabelle.append(thead);
-  for (const z of vorlage ? vorlage.zuordnungen : []) tabelle.append(zeileErstellen(z));
-  const huelle = neu("div", null, "tabelle-huelle");
-  huelle.append(tabelle);
-  const leer = neu("p", "Noch keine Zuordnungen – «Zeile +» fügt eine hinzu.", "leer");
-  leer.id = "ed-leer";
-
-  const plus = knopf("Zeile +", "zeile-plus");
-  plus.addEventListener("click", () => {
-    tabelle.append(zeileErstellen({ bezeichnung: "", topic: "", gruppenadresse: "", dpt: sd.dpt[0].wert,
-                                    richtung: "mqtt_zu_knx", uebersetzung: null, aktiv: true }));
-    zeilenNummerieren();
-    geaendertSetzen(true);
-  });
+  const { huelle, leer, plus } = zuordnungsEditor(vorlage ? vorlage.zuordnungen : []);
 
   const aktionen = neu("div", null, "aktionen");
   const pruefenKnopf = knopf("Prüfen", "pruefen");
@@ -591,6 +598,11 @@ function editorLesen() {
       aktiv: wert("aktiv").checked,
     };
   });
+  // Teamkopie: Name nur lesbar (aus dem geladenen Zustand), keine Beschreibung (Schema 1)
+  if (zustand.editor && zustand.editor.art === "team") {
+    return { daten: { name: zustand.editor.name, zuordnungen: zuordnungen }, beschreibung: null,
+             strukturfehler: strukturfehler };
+  }
   const beschreibung = el("ed-beschreibung").value;
   return {
     daten: { name: el("ed-name").value, zuordnungen: zuordnungen },
@@ -603,8 +615,9 @@ function strukturfehlerMelden(liste) {
   meldung("Doppelte MQTT-Werte in einer Übersetzung – bitte bereinigen. Es wurde nichts gesendet.", "fehler", liste);
 }
 
-// ------------------------------------------------------------------ Anzeige: Teamkopie (5c-1, nur lesen)
-// Keine schreibenden Aufrufe: nur teams_uebersicht (Liste), team_mapping_laden und vergleich.
+// ------------------------------------------------------------------ Teamkopie: Anzeige (5c-1) und Editor (5c-2)
+// Schreibende Aufrufe nur team_mapping_speichern und team_mapping_loeschen, immer mit der geladenen Version
+// (zustand.editor.version, mindestens 1) und nur für das gewählte Team.
 
 const FELD_TEXT = { bezeichnung: "Bezeichnung", topic: "MQTT-Topic", gruppenadresse: "Gruppenadresse", dpt: "DPT",
                     richtung: "Richtung", uebersetzung: "Übersetzung", aktiv: "Aktiv" };
@@ -660,31 +673,6 @@ function teamAngaben(kopie) {
   return angaben;
 }
 
-function teamZuordnungen(zuordnungen) {
-  const tabelle = neu("table", null, "zuordnungen nurlesen");
-  tabelle.id = "team-tabelle";
-  const kopf = neu("tr");
-  for (const titel of ["Nr", "Bezeichnung", "Richtung", "MQTT-Topic", "Gruppenadresse", "DPT", "Übersetzung", "Aktiv"]) {
-    kopf.append(neu("th", titel));
-  }
-  const thead = neu("thead");
-  thead.append(kopf);
-  const tbody = neu("tbody");
-  zuordnungen.forEach((z, index) => {
-    const zeile = neu("tr");
-    if (z.aktiv === false) zeile.classList.add("inaktiv");
-    zeile.append(neu("td", String(index + 1), "nr"), neu("td", z.bezeichnung), neu("td", richtungText(z.richtung)),
-                 neu("td", z.topic), neu("td", z.gruppenadresse), neu("td", z.dpt),
-                 neu("td", uebersetzungText(z.uebersetzung)), neu("td", feldText("aktiv", z.aktiv), "mitte"));
-    tbody.append(zeile);
-  });
-  tabelle.append(thead, tbody);
-  const huelle = neu("div", null, "tabelle-huelle");
-  huelle.append(tabelle);
-  if (zuordnungen.length === 0) huelle.append(neu("p", "Keine Zuordnungen.", "hinweis-text"));
-  return huelle;
-}
-
 // Zusammenfassung des Vergleichs; Zahlen und Reihenfolge direkt aus vergleich() (Python).
 function vergleichZusammenfassung(u) {
   const teile = [anzahlText(u.gleich, "gleich", "gleich"),
@@ -705,6 +693,9 @@ function vergleichAnzeigen(vergleich) {
     ? "Vergleich mit Vorlage «" + status.vorlage + "» (Version " + status.vorlage_version_aktuell + ")"
     : "Vergleich mit Vorlage";
   bereich.append(neu("summary", titel));
+  // O-5c2-3: Vergleich immer mit dem gespeicherten Stand; nach dem Speichern wird er neu geladen.
+  bereich.append(neu("p", "Vergleich mit dem gespeicherten Stand der Teamkopie – ungespeicherte Änderungen im " +
+                          "Editor sind nicht berücksichtigt.", "hinweis-text vergleich-stand"));
   if (!u) {
     bereich.dataset.ergebnis = "ohne_vorlage";
     bereich.append(neu("p", "Keine Vorlage zugeordnet – kein Vergleich möglich.", "hinweis-text"));
@@ -750,17 +741,53 @@ function vergleichAnzeigen(vergleich) {
   return bereich;
 }
 
-function teamAnsichtAnzeigen(kopie, vergleich, teamname) {
-  zustand.editor = null;
-  document.body.dataset.geaendert = "nein";
-  const inhalt = [teamKopf(kopie.team, teamname),
-                  neu("p", "Nur Ansicht – Bearbeiten der Teamkopie folgt in einer späteren Etappe.", "hinweis-text"),
-                  teamAngaben(kopie),
-                  neu("h3", "Zuordnungen"),
-                  teamZuordnungen(kopie.zuordnungen),
-                  vergleichAnzeigen(vergleich)];
-  hauptbereichSetzen("team", ...inhalt);
+// Team-Editor (5c-2): gleiche Zuordnungstabelle wie bei Vorlagen; Name nur lesbar, keine Beschreibung.
+function teamEditorAnzeigen(kopie, vergleich, teamname) {
+  zustand.editor = { art: "team", modus: "bearbeiten", team: kopie.team, name: kopie.name, version: kopie.version,
+                     herkunft: kopie.herkunft, status: kopie.status, geaendert: false };
+
+  const kopfzeile = teamKopf(kopie.team, teamname);
+  const marker = neu("span", "● geändert", "geaendert-marker");
+  marker.id = "ed-geaendert";
+  marker.hidden = true;
+  kopfzeile.append(marker);
+
+  const konflikt = neu("div", null, "konflikt");
+  konflikt.id = "ed-konflikt";
+  konflikt.hidden = true;
+  const neuLaden = knopf("Neu laden (eigene Änderungen verwerfen)", "neu-laden");
+  neuLaden.addEventListener("click", () => mitSperre(() => teamNeuLadenAktion("neu-laden")));
+  konflikt.append(neu("p", "Diese Teamkopie wurde inzwischen geändert oder gelöscht. Ihre Änderungen wurden nicht " +
+                           "gespeichert; der neuere Stand wurde nicht überschrieben."), neuLaden);
+
+  const felder = neu("fieldset");
+  felder.id = "editor-felder";
+  const { huelle, leer, plus } = zuordnungsEditor(kopie.zuordnungen);
+
+  const aktionen = neu("div", null, "aktionen");
+  const pruefenKnopf = knopf("Prüfen", "pruefen");
+  pruefenKnopf.id = "btn-pruefen";
+  pruefenKnopf.addEventListener("click", () => mitSperre(pruefenAktion));
+  const speichernKnopf = knopf("Speichern", "speichern", "haupt-knopf");
+  speichernKnopf.id = "btn-speichern";
+  speichernKnopf.addEventListener("click", () => mitSperre(teamSpeichernAktion));
+  const verwerfenKnopf = knopf("Verwerfen", "verwerfen", "neben-knopf");
+  verwerfenKnopf.id = "btn-verwerfen";
+  verwerfenKnopf.addEventListener("click", () => mitSperre(() => teamNeuLadenAktion("verwerfen")));
+  const loeschenKnopf = knopf("Löschen", "loeschen", "gefahr");
+  loeschenKnopf.id = "btn-loeschen";
+  loeschenKnopf.addEventListener("click", () => mitSperre(teamLoeschenAktion));
+  aktionen.append(plus, pruefenKnopf, speichernKnopf, verwerfenKnopf, loeschenKnopf);
+
+  felder.append(neu("h3", "Zuordnungen"), huelle, leer, aktionen);
+  felder.addEventListener("input", () => geaendertSetzen(true));
+  felder.addEventListener("change", () => geaendertSetzen(true));
+
+  hauptbereichSetzen("team", kopfzeile, teamAngaben(kopie), konflikt, felder, vergleichAnzeigen(vergleich));
   el("hauptbereich").dataset.team = String(kopie.team);
+  zeilenNummerieren();
+  geaendertSetzen(false);
+  sperreSetzen();
 }
 
 function teamLeerAnzeigen(nummer, teamname) {
@@ -795,8 +822,89 @@ async function teamLaden(nummer) {
     fehlerMelden(vergleich);
     return false;
   }
-  teamAnsichtAnzeigen(kopie.daten, vergleich.daten, teamname);
+  teamEditorAnzeigen(kopie.daten, vergleich.daten, teamname);
   return true;
+}
+
+// ------------------------------------------------------------------ Teamkopie: Aktionen (5c-2)
+
+// Konflikt beim Speichern oder Löschen: Versionskonflikt; beim Löschen zusätzlich die erwartete Meldung
+// «Team n hat kein Mapping.» (inzwischen gelöscht). Andere Datenbankfehler sind kein Konflikt.
+function teamKonflikt(antwort, aktion, team) {
+  const art = antwort.daten && antwort.daten.art;
+  if (art === "versionskonflikt") return true;
+  return aktion === "loeschen" && art === "datenbank" && antwort.fehler === "Team " + team + " hat kein Mapping.";
+}
+
+// Fehler beim Speichern/Löschen: Editorinhalt bleibt unverändert; nichts wird neu geladen.
+function teamSchreibfehler(antwort, aktion, team) {
+  const art = antwort.daten && antwort.daten.art;
+  if (teamKonflikt(antwort, aktion, team)) konfliktAnzeigen(true);
+  if (art === "validierung") {
+    fehlerzeilenMarkieren(antwort.daten.fehlerliste);
+    meldung(antwort.fehler, "fehler", antwort.daten.fehlerliste);
+  } else {
+    fehlerMelden(antwort);
+  }
+}
+
+// Version 0 würde ein Team ohne Kopie neu anlegen (ohne Vorlage) – deshalb nur geladene Versionen ab 1.
+function geladeneVersionGueltig(version) {
+  if (Number.isInteger(version) && version >= 1) return true;
+  meldung("Keine gültige geladene Version der Teamkopie – bitte neu laden. Es wurde nichts gesendet.", "fehler");
+  return false;
+}
+
+async function teamSpeichernAktion() {
+  if (!zustand.editor || zustand.editor.art !== "team") return;
+  const team = zustand.editor.team;
+  markierungenEntfernen();
+  const { daten, strukturfehler } = editorLesen();
+  if (strukturfehler.length > 0) { strukturfehlerMelden(strukturfehler); return; }
+  const version = zustand.editor.version;                     // geladene Version (R2)
+  if (!geladeneVersionGueltig(version)) return;
+  const antwort = await aufrufen("team_mapping_speichern", team, daten, version);
+  if (!antwort.ok) { teamSchreibfehler(antwort, "speichern", team); return; }
+  const ergebnis = antwort.daten;
+  geaendertSetzen(false);
+  const liste = await ladeListen();                           // Teamtabelle und Vorlagenliste (U11)
+  if (liste === null) return;
+  if (!(await teamLaden(team))) return;                       // Angaben und Vergleich neu (O-5c2-3)
+  meldung("Teamkopie von Team " + team + " gespeichert (Version " + ergebnis.version + "). Status: " +
+          ergebnis.status.text + ".", "ok");
+}
+
+// «Verwerfen» und «Neu laden»: Rückfrage bei ungespeicherten Änderungen, dann gespeicherten Stand laden.
+async function teamNeuLadenAktion(anlass) {
+  if (!zustand.editor || zustand.editor.art !== "team") return;
+  if (!(await verwerfenErlaubt())) return;
+  const team = zustand.editor.team;
+  const liste = await ladeListen();
+  if (liste === null) return;
+  if (!(await teamLaden(team))) return;
+  if (!zustand.editor) {
+    meldung("Team " + team + " hat keine Teamkopie mehr.", "hinweis");
+  } else {
+    meldung(anlass === "verwerfen" ? "Änderungen verworfen." : "Teamkopie von Team " + team + " neu geladen.", "hinweis");
+  }
+}
+
+async function teamLoeschenAktion() {
+  const editor = zustand.editor;
+  if (!editor || editor.art !== "team") return;
+  const team = editor.team;
+  const version = zustand.editor.version;
+  const zusatz = "Version " + version + ". Team " + team + " hat danach kein Mapping; die Vorlage bleibt unverändert." +
+                 (editor.geaendert ? " Ungespeicherte Änderungen gehen ebenfalls verloren." : "");
+  if (!(await frage("Teamkopie von Team " + team + " wirklich löschen?", "Löschen", zusatz))) return;
+  if (!geladeneVersionGueltig(version)) return;
+  const antwort = await aufrufen("team_mapping_loeschen", team, version);
+  if (!antwort.ok) { teamSchreibfehler(antwort, "loeschen", team); return; }
+  geaendertSetzen(false);
+  const liste = await ladeListen();
+  if (liste === null) return;
+  await teamLaden(team);                                      // O-5c2-4: Ansicht ohne Teamkopie
+  meldung("Teamkopie von Team " + team + " gelöscht. Die Vorlage bleibt unverändert.", "ok");
 }
 
 // ------------------------------------------------------------------ Aktionen
@@ -900,7 +1008,9 @@ async function pruefenAktion() {
   markierungenEntfernen();
   const { daten, strukturfehler } = editorLesen();
   if (strukturfehler.length > 0) { strukturfehlerMelden(strukturfehler); return; }
-  const antwort = await aufrufen("pruefen", daten);
+  const antwort = zustand.editor && zustand.editor.art === "team"
+    ? await aufrufen("pruefen", daten, zustand.editor.team)                  // Teamkopie: mit Teamnummer
+    : await aufrufen("pruefen", daten);
   if (!antwort.ok) { fehlerMelden(antwort); return; }
   if (antwort.daten.gueltig) {
     meldung("Prüfung bestanden: " + anzahlText(antwort.daten.anzahl, "Zuordnung", "Zuordnungen") + " gültig.", "ok");

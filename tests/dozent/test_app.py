@@ -1,5 +1,5 @@
 """
-AP6, Etappe 5a: Start der Dozenten-Anwendung und statische Prüfung der Weboberfläche (S1–S15, 5c-1).
+AP6, Etappe 5a: Start der Dozenten-Anwendung und statische Prüfung der Weboberfläche (S1–S15, 5c-1, 5c-2).
 
 Ohne echtes Fenster: webview.create_window und webview.start werden ersetzt. Ein zusätzlicher Test
 startet app.py als echtes Skript (Prozess) für --help und für einen Startfehler ohne Fenster.
@@ -308,10 +308,39 @@ class TestWeboberflaeche(unittest.TestCase):
         namen = set(re.findall(r'aufrufen\("([a-z_]+)"', self.js))
         self.assertEqual(namen, {"stammdaten", "vorlagen_liste", "teams_uebersicht", "vorlage_laden",    # 5b-1
                                  "pruefen", "vorlage_speichern", "vorlage_loeschen",                     # 5b-2
-                                 "team_mapping_laden", "vergleich"})                                     # 5c-1
+                                 "team_mapping_laden", "vergleich",                                      # 5c-1
+                                 "team_mapping_speichern", "team_mapping_loeschen"})                     # 5c-2
         oeffentlich = {n for n in dir(DozentenApi) if not n.startswith("_")}
         self.assertLessEqual(namen, oeffentlich)
         self.assertEqual(set(re.findall(r"pywebview\.api\.([a-z_]+)", self.js)), {"stammdaten"})
+
+    def test_5c2_teamkopie_schreiben_geschuetzt(self):
+        def rumpf(name):
+            return re.search(r"(?:async )?function " + name + r"\([^)]*\) \{(.*?)\n\}", self.js, re.S).group(1)
+        # Speichern und Löschen nur mit der geladenen Version aus zustand.editor.version, nie unter 1
+        speichern, loeschen = rumpf("teamSpeichernAktion"), rumpf("teamLoeschenAktion")
+        for text in (speichern, loeschen):
+            self.assertIn("const version = zustand.editor.version;", text)
+            self.assertIn("if (!geladeneVersionGueltig(version)) return;", text)
+        self.assertIn('aufrufen("team_mapping_speichern", team, daten, version)', speichern)
+        self.assertIn('aufrufen("team_mapping_loeschen", team, version)', loeschen)
+        self.assertLess(loeschen.index("frage("), loeschen.index('aufrufen("team_mapping_loeschen"'))
+        self.assertIn("Ungespeicherte Änderungen gehen ebenfalls verloren.", loeschen)
+        self.assertIn("Number.isInteger(version) && version >= 1", rumpf("geladeneVersionGueltig"))
+        # Neu laden / Verwerfen nur nach Rückfrage bei ungespeicherten Änderungen
+        self.assertIn("verwerfenErlaubt()", rumpf("teamNeuLadenAktion"))
+        # Konflikt: Versionskonflikt oder (nur beim Löschen) genau «Team n hat kein Mapping.»
+        konflikt = rumpf("teamKonflikt")
+        self.assertIn('art === "versionskonflikt"', konflikt)
+        self.assertIn('aktion === "loeschen" && art === "datenbank" && antwort.fehler === "Team " + team + " hat kein Mapping."',
+                      konflikt)
+        # Teamkopie: Prüfen mit Teamnummer; Name aus dem Zustand, keine Beschreibung
+        self.assertIn('aufrufen("pruefen", daten, zustand.editor.team)', self.js)
+        self.assertIn("daten: { name: zustand.editor.name, zuordnungen: zuordnungen }, beschreibung: null", self.js)
+        # Vorlagen-Editor unverändert an seine Aktionen gebunden
+        for bindung in ("mitSperre(speichernAktion)", "mitSperre(loeschenAktion)", "mitSperre(verwerfenAktion)",
+                        "mitSperre(neuLadenAktion)", "mitSperre(teamSpeichernAktion)", "mitSperre(teamLoeschenAktion)"):
+            self.assertIn(bindung, self.js)
 
     def test_5c1_teamansicht_nur_lesend(self):
         # Teams über eine Schaltfläche in der Teamzelle wählbar (O-5c-8), gesperrt wie alle Aktionen
@@ -320,8 +349,8 @@ class TestWeboberflaeche(unittest.TestCase):
         self.assertIn("mitSperre(() => teamWaehlen(eintrag.team))", self.js)
         rumpf = re.search(r"async function teamWaehlen\([^)]*\) \{(.*?)\n\}", self.js, re.S).group(1)
         self.assertIn("verwerfenErlaubt()", rumpf)
-        # 5c-1 ruft keine schreibenden Team-Methoden auf
-        for name in ("team_mapping_speichern", "team_mapping_loeschen", "vorlage_zuweisen", "vorlage_uebernehmen",
+        # Aufrufe späterer Etappen (5c-3 ff., 5d) kommen noch nicht vor
+        for name in ("vorlage_zuweisen", "vorlage_uebernehmen",
                      "auf_vorlage_zuruecksetzen", "zuweisen_vorschau", "export_", "import_"):
             self.assertNotIn(name, self.js, name)
         # Vorlage und Teamkopie klar gekennzeichnet; Vergleich als aufklappbarer Bereich (O-5c-7)
