@@ -1,6 +1,7 @@
 // Dozenten-Anwendung – Bereich «Mappings»
 // AP6, Etappe 5a: Grundgerüst · 5b-1: Vorlagen anzeigen · 5b-2: Vorlagen erstellen, bearbeiten, prüfen, speichern, löschen
 // · 5c-1: Teamkopie anzeigen und mit der Vorlage vergleichen · 5c-2: Teamkopie bearbeiten, prüfen, speichern, löschen
+// · 5c-3a: Vorlage zuweisen – Auswahl und Vorschau · 5c-3b: Zuweisung ausführen, Ergebnis pro Team
 //
 // Regeln:
 // - API-Aufrufe erst nach «pywebviewready» und nur über aufrufen().
@@ -18,7 +19,7 @@
 
 // auswahl: Name der gewählten Vorlage; teamAuswahl: Nummer des gewählten Teams (5c-1). Höchstens eines ist gesetzt.
 const zustand = { bereit: false, belegt: 0, stammdaten: null, antworten: 0, auswahl: null, editor: null,
-                  teamAuswahl: null, teams: [] };
+                  teamAuswahl: null, teams: [], vorlagen: [], zuweisen: null };
 
 const STATUS_SYMBOL = {
   kein_mapping: "–",
@@ -239,6 +240,11 @@ function hauptbereichSetzen(zustandName, ...inhalt) {
   bereich.dataset.zustand = zustandName;
   if (zustandName !== "vorlage") delete bereich.dataset.vorlage;
   if (zustandName !== "team" && zustandName !== "team_leer") delete bereich.dataset.team;
+  if (zustandName !== "zuweisen") {                 // Zuweisen-Ablauf verlassen: nichts gespeichert (O-5c3-1)
+    delete bereich.dataset.schritt;
+    delete bereich.dataset.zwVorlage;
+    zustand.zuweisen = null;
+  }
   bereich.replaceChildren(...inhalt);
 }
 
@@ -505,7 +511,10 @@ function editorAnzeigen(vorlage) {
       loeschHinweis.hidden = false;
     }
     loeschenKnopf.addEventListener("click", () => mitSperre(loeschenAktion));
-    aktionen.append(loeschenKnopf);
+    const zuweisenKnopf = knopf("Zuweisen an Teams …", "zuweisen", "neben-knopf");   // 5c-3a
+    zuweisenKnopf.id = "btn-zuweisen";
+    zuweisenKnopf.addEventListener("click", () => mitSperre(zuweisenAusVorlageAktion));
+    aktionen.append(zuweisenKnopf, loeschenKnopf);
   }
 
   felder.append(formular, neu("h3", "Zuordnungen"), huelle, leer, aktionen, loeschHinweis);
@@ -712,8 +721,15 @@ function vergleichAnzeigen(vergleich) {
                             + ". Unterschiede können eigene Änderungen enthalten.", "hinweis-text"));
   }
   if (keinUnterschied) return bereich;
-  if (u.geaendert.length + u.nur_bisher.length + u.nur_neu.length === 0) return bereich;   // nur Reihenfolge
+  const tabelle = vergleichTabelle(u);
+  if (tabelle) bereich.append(tabelle);
+  return bereich;
+}
 
+// Tabelle der Unterschiede (≠ / − / +) aus vergleich() bzw. zuweisen_vorschau(); null, wenn es keine Zeilen gibt
+// (nur Reihenfolge geändert). Gemeinsam für den Vergleich im Team-Editor und die Zuweisen-Vorschau (5c-3a).
+function vergleichTabelle(u) {
+  if (u.geaendert.length + u.nur_bisher.length + u.nur_neu.length === 0) return null;
   const tabelle = neu("table", null, "zuordnungen nurlesen vergleich-tabelle");
   const kopf = neu("tr");
   for (const t of ["", "Bezeichnung", "Feld", "Teamkopie", "Vorlage"]) kopf.append(neu("th", t));
@@ -737,8 +753,7 @@ function vergleichAnzeigen(vergleich) {
   for (const b of u.nur_bisher) zeile("nur_bisher", "−", b, "", "vorhanden", "fehlt", "nur in der Teamkopie");
   for (const b of u.nur_neu) zeile("nur_neu", "+", b, "", "fehlt", "vorhanden", "nur in der Vorlage");
   tabelle.append(thead, tbody);
-  bereich.append(tabelle);
-  return bereich;
+  return tabelle;
 }
 
 // Team-Editor (5c-2): gleiche Zuordnungstabelle wie bei Vorlagen; Name nur lesbar, keine Beschreibung.
@@ -793,10 +808,445 @@ function teamEditorAnzeigen(kopie, vergleich, teamname) {
 function teamLeerAnzeigen(nummer, teamname) {
   zustand.editor = null;
   document.body.dataset.geaendert = "nein";
-  hauptbereichSetzen("team_leer", teamKopf(nummer, teamname),
-                     neu("p", "Team " + nummer + " hat noch keine Teamkopie.", "hinweis"),
-                     neu("p", "Das Zuweisen einer Vorlage folgt in einer späteren Etappe.", "hinweis-text"));
+  // 5c-3a: Einstieg in den Zuweisen-Ablauf mit diesem Team vorausgewählt (O-5c3-4)
+  const zuweisen = knopf("Vorlage zuweisen …", "zuweisen");
+  zuweisen.id = "btn-team-zuweisen";
+  const aktionen = neu("div", null, "aktionen");
+  aktionen.append(zuweisen);
+  const inhalt = [teamKopf(nummer, teamname), neu("p", "Team " + nummer + " hat noch keine Teamkopie.", "hinweis"),
+                  aktionen];
+  if (zustand.vorlagen.length === 0) {
+    zuweisen.dataset.gesperrt = "ja";
+    inhalt.push(neu("p", "Es gibt noch keine Vorlage, die zugewiesen werden könnte.", "hinweis-text"));
+  }
+  zuweisen.addEventListener("click", () => mitSperre(() => zuweisenAusTeamAktion(nummer)));
+  hauptbereichSetzen("team_leer", ...inhalt);
   el("hauptbereich").dataset.team = String(nummer);
+  sperreSetzen();
+}
+
+// ------------------------------------------------------------------ Vorlage zuweisen (5c-3a: Auswahl und Vorschau)
+// Schritt 1 und 2 lesen nur (zuweisen_vorschau); gesendet wird erst nach der Abschlussrückfrage (5c-3b).
+// Eigene Ansicht im Hauptbereich (O-5c3-1); bis zum Senden wird nichts geschrieben, Verlassen ohne Rückfrage.
+// Erwartete Team- und Vorlagenversionen stammen ausschliesslich aus der Vorschau.
+
+const BESTAETIGUNG_TEXT = { ersetzen: "Ersetzen der Teamkopie bestätigen",
+                            unterschiede_verwerfen: "Unterschiede verwerfen (eigene Änderungen gehen verloren)" };
+
+function zuweisenKopf() {
+  const kopf = neu("div", null, "editor-kopf");
+  kopf.append(kennzeichen("vorlage"), neu("h2", "Vorlage an Teams zuweisen", "vorlage-titel"));
+  return kopf;
+}
+
+function vorlagenEintrag(name) {
+  return zustand.vorlagen.find((v) => v.name === name) || null;
+}
+
+function zuweisenGewaehlteTeams() {
+  return [...document.querySelectorAll("#zw-teams input[data-team]")].filter((c) => c.checked)
+    .map((c) => Number(c.dataset.team));
+}
+
+function zuweisenGewaehlteVorlage() {
+  const zw = zustand.zuweisen;
+  if (!zw) return "";
+  return zw.quelle === "vorlage" ? zw.vorlage : el("zw-vorlage").value;
+}
+
+// Schritt 1: Vorlage und Teams wählen
+function zuweisenAuswahlAnzeigen(start) {
+  zustand.editor = null;
+  document.body.dataset.geaendert = "nein";
+  const inhalt = [zuweisenKopf()];
+
+  if (start.quelle === "vorlage") {
+    const eintrag = vorlagenEintrag(start.vorlage);
+    inhalt.push(neu("p", "Vorlage «" + start.vorlage + "»" + (eintrag ? ", Version " + eintrag.version : "") +
+                         " – zugewiesen wird der gespeicherte Stand.", "zw-vorlage-text"));
+  } else {
+    const auswahl = neu("select");
+    auswahl.id = "zw-vorlage";
+    const leer = neu("option", "– Vorlage wählen –");
+    leer.value = "";
+    auswahl.append(leer);
+    for (const v of zustand.vorlagen) {
+      const option = neu("option", v.name + " (v" + v.version + ")");
+      option.value = v.name;
+      auswahl.append(option);
+    }
+    auswahl.value = start.vorlage && vorlagenEintrag(start.vorlage) ? start.vorlage : "";
+    const beschriftung = neu("label", "Vorlage");
+    beschriftung.htmlFor = "zw-vorlage";
+    const formular = neu("div", null, "formular");
+    formular.append(beschriftung, auswahl);
+    inhalt.push(formular);
+  }
+
+  const teams = neu("fieldset", null, "zw-teams");
+  teams.id = "zw-teams";
+  teams.append(neu("legend", "Teams"));
+  for (const t of zustand.teams) {
+    const zeile = neu("label", null, "zw-team-wahl");
+    const box = neu("input");
+    box.type = "checkbox";
+    box.dataset.team = String(t.team);
+    box.checked = start.vorauswahl.includes(t.team);
+    const status = neu("span", null, "status status-" + t.status.status);
+    status.append(neu("span", STATUS_SYMBOL[t.status.status] || "", "symbol"), neu("span", t.status.text, "text"));
+    const kopie = t.mapping ? t.mapping.name + " v" + t.mapping.version : "–";
+    zeile.append(box, neu("span", teamTitel(t.team, t.teamname), "zw-teamname"), neu("span", kopie, "zw-kopie"), status);
+    teams.append(zeile);
+  }
+  inhalt.push(neu("p", "Teams auswählen; die Vorschau zeigt pro Team, was geschehen würde. Es wird noch nichts " +
+                       "gespeichert.", "hinweis-text"), teams);
+
+  const vorschau = knopf("Vorschau", "zw-vorschau", "haupt-knopf");
+  vorschau.id = "btn-zw-vorschau";
+  vorschau.addEventListener("click", () => mitSperre(zuweisenVorschauAktion));
+  const abbrechen = knopf("Abbrechen", "zw-abbrechen", "neben-knopf");
+  abbrechen.id = "btn-zw-abbrechen";
+  abbrechen.addEventListener("click", () => mitSperre(zuweisenAbbrechenAktion));
+  const aktionen = neu("div", null, "aktionen");
+  aktionen.append(vorschau, abbrechen);
+  inhalt.push(aktionen);
+
+  hauptbereichSetzen("zuweisen", ...inhalt);
+  zustand.zuweisen = { quelle: start.quelle, team: start.team === undefined ? null : start.team,
+                       vorlage: start.vorlage, auswahl: [], vorschau: null };
+  const bereich = el("hauptbereich");
+  bereich.dataset.schritt = "auswahl";
+  const pruefen = () => {
+    vorschau.dataset.gesperrt = zuweisenGewaehlteVorlage() && zuweisenGewaehlteTeams().length > 0 ? "nein" : "ja";
+    sperreSetzen();
+  };
+  bereich.querySelectorAll("#zw-teams, #zw-vorlage").forEach((e) => e.addEventListener("change", pruefen));
+  pruefen();
+}
+
+// Schritt 2: Vorschau pro Team (nur lesen)
+function zuweisenTeamBlock(t) {
+  const eintrag = zustand.teams.find((e) => e.team === t.team);
+  const block = neu("section", null, "zw-team");
+  block.dataset.team = String(t.team);
+  block.dataset.vorschauAktion = t.aktion;
+  block.append(neu("h3", teamTitel(t.team, eintrag ? eintrag.teamname : null)));
+  if (t.aktion === "neu") {
+    block.append(neu("p", "Neue Teamkopie – Team " + t.team + " hat noch kein Mapping.", "zw-aktion"));
+  } else {
+    const b = t.bestehend;
+    const herkunft = b.herkunft ? "Vorlage «" + b.herkunft.vorlage + "», Version " + b.herkunft.vorlage_version
+                                : "ohne Vorlage";
+    block.append(neu("p", "Ersetzt die bestehende Teamkopie (Version " + b.version + ", Herkunft: " + herkunft + ").",
+                     "zw-aktion"));
+    const status = neu("p", null, "status status-" + b.status.status);
+    status.append(neu("span", STATUS_SYMBOL[b.status.status] || "", "symbol"), neu("span", b.status.text, "text"));
+    block.append(status);
+    const u = t.unterschiede;
+    if (u.inhalt_gleich) {
+      block.append(neu("p", "Inhalt gleich wie die Vorlage – beim Ersetzen gehen keine Zuordnungen verloren.",
+                       "hinweis-text zw-inhalt-gleich"));
+    } else {
+      block.append(neu("p", "Die Teamkopie unterscheidet sich von der Vorlage. Diese Unterschiede können eigene " +
+                            "Änderungen enthalten und gehen beim Ersetzen verloren.", "zw-warnung"),
+                   neu("p", vergleichZusammenfassung(u), "vergleich-zusammenfassung"));
+      const tabelle = vergleichTabelle(u);
+      if (tabelle) block.append(tabelle);
+    }
+  }
+  for (const bestaetigung of t.bestaetigungen) {             // genau die von Python verlangten Bestätigungen
+    const zeile = neu("label", null, "zw-bestaetigung");
+    const box = neu("input");
+    box.type = "checkbox";
+    box.dataset.bestaetigung = bestaetigung;
+    zeile.append(box, neu("span", BESTAETIGUNG_TEXT[bestaetigung] || bestaetigung));
+    block.append(zeile);
+  }
+  block.append(neu("p", "", "zw-senden"));
+  return block;
+}
+
+// Ziele aus Vorschau und Häkchen: nur Teams mit allen verlangten Bestätigungen; Versionen nur aus der Vorschau.
+function zuweisenZiele() {
+  const vorschau = zustand.zuweisen.vorschau;
+  const ziele = [];
+  const nichtGesendet = [];
+  for (const t of vorschau.teams) {
+    const block = document.querySelector('.zw-team[data-team="' + t.team + '"]');
+    const bestaetigt = (b) => {
+      const box = block ? block.querySelector('[data-bestaetigung="' + b + '"]') : null;
+      return !!box && box.checked === true;
+    };
+    if (!block || !t.bestaetigungen.every(bestaetigt)) {
+      nichtGesendet.push(t.team);
+      continue;
+    }
+    ziele.push({ team: t.team, erwartete_version: t.erwartete_version,
+                 erwartete_vorlagenversion: vorschau.vorlagenversion,
+                 ersetzen: bestaetigt("ersetzen"), unterschiede_verwerfen: bestaetigt("unterschiede_verwerfen") });
+  }
+  return { ziele, nichtGesendet };
+}
+
+function zuweisenSendenAktualisieren() {
+  const { ziele, nichtGesendet } = zuweisenZiele();
+  const gesendet = new Set(ziele.map((z) => z.team));
+  for (const block of document.querySelectorAll(".zw-team")) {
+    const ja = gesendet.has(Number(block.dataset.team));
+    block.dataset.senden = ja ? "ja" : "nein";
+    block.querySelector(".zw-senden").textContent = ja ? "✓ würde gesendet"
+                                                       : "✗ würde nicht gesendet – Bestätigung fehlt";
+  }
+  const zuweisen = el("btn-zw-zuweisen");
+  zuweisen.textContent = "Zuweisen (" + anzahlText(ziele.length, "Team", "Teams") + ")";
+  zuweisen.dataset.gesperrt = ziele.length > 0 ? "nein" : "ja";   // 5c-3b: nur mit mindestens einem bestätigten Team
+  sperreSetzen();
+  el("zw-zusammenfassung").textContent =
+    "Würde gesendet: " + (ziele.length ? teamsText([...gesendet]) : "kein Team") +
+    (nichtGesendet.length ? " · nicht gesendet (Bestätigung fehlt): " + teamsText(nichtGesendet) : "");
+}
+
+function zuweisenVorschauAnzeigen(vorschau) {
+  const zw = zustand.zuweisen;
+  const liste = neu("div", null, "zw-vorschau");
+  liste.id = "zw-vorschau";
+  for (const t of vorschau.teams) liste.append(zuweisenTeamBlock(t));
+  const zusammenfassung = neu("p", "", "zw-zusammenfassung");
+  zusammenfassung.id = "zw-zusammenfassung";
+
+  const zuweisen = knopf("Zuweisen", "zw-zuweisen", "haupt-knopf");
+  zuweisen.id = "btn-zw-zuweisen";
+  zuweisen.dataset.gesperrt = "ja";                          // frei erst mit bestätigten Teams (zuweisenSendenAktualisieren)
+  zuweisen.addEventListener("click", () => mitSperre(zuweisenAusfuehrenAktion));
+  const zurueck = knopf("Zurück zur Auswahl", "zw-zurueck", "neben-knopf");
+  zurueck.id = "btn-zw-zurueck";
+  zurueck.addEventListener("click", () => mitSperre(async () => zuweisenAuswahlAnzeigen(
+    { quelle: zw.quelle, team: zw.team, vorlage: zw.vorlage, vorauswahl: zw.auswahl })));
+  const abbrechen = knopf("Abbrechen", "zw-abbrechen", "neben-knopf");
+  abbrechen.id = "btn-zw-abbrechen";
+  abbrechen.addEventListener("click", () => mitSperre(zuweisenAbbrechenAktion));
+  const aktionen = neu("div", null, "aktionen");
+  aktionen.append(zuweisen, zurueck, abbrechen);
+
+  hauptbereichSetzen("zuweisen", zuweisenKopf(),
+                     neu("p", "Vorlage «" + vorschau.vorlage + "», Version " + vorschau.vorlagenversion +
+                              " (Stand der Vorschau).", "zw-vorlage-text"),
+                     neu("p", "Vorschau – es wurde noch nichts gespeichert. Gesendet werden nur Teams mit allen nötigen " +
+                              "Bestätigungen; vor dem Senden folgt eine abschliessende Rückfrage.", "hinweis-text"),
+                     liste, zusammenfassung, aktionen);
+  zustand.zuweisen = Object.assign(zw, { vorschau: vorschau });
+  const bereich = el("hauptbereich");
+  bereich.dataset.schritt = "vorschau";
+  bereich.dataset.zwVorlage = vorschau.vorlage;
+  liste.addEventListener("change", zuweisenSendenAktualisieren);
+  zuweisenSendenAktualisieren();
+  sperreSetzen();
+}
+
+async function zuweisenVorschauAktion() {
+  const zw = zustand.zuweisen;
+  if (!zw) return;
+  const name = zuweisenGewaehlteVorlage();
+  const teams = zuweisenGewaehlteTeams();
+  if (!name || teams.length === 0) return;
+  zw.vorlage = name;
+  zw.auswahl = teams;
+  const antwort = await aufrufen("zuweisen_vorschau", name, teams);
+  if (!antwort.ok) {                                         // Auswahl bleibt; nichts gespeichert
+    fehlerMelden(antwort);
+    const liste = await ladeListen();
+    if (liste !== null && !liste.some((v) => v.name === name)) {   // F0: Vorlage fehlt – keine neue Vorschau
+      if (zw.quelle === "vorlage") zustand.auswahl = null;
+      auswahlMarkieren();
+      hauptbereichHinweis("Die Vorlage «" + name + "» existiert nicht mehr – keine Vorschau möglich.", "fehler");
+    }
+    return;
+  }
+  zuweisenVorschauAnzeigen(antwort.daten);
+  meldung("Vorschau für " + teamsText(teams) + " erstellt – es wurde nichts gespeichert.", "hinweis");
+}
+
+// ------------------------------------------------------------------ Vorlage zuweisen (5c-3b: Senden und Ergebnis)
+// Gesendet werden nur die Ziele aus zuweisenZiele() (Vorschau + Häkchen). ok:true der API heisst NICHT, dass alle
+// Teams erfolgreich waren: massgebend ist allein der Eintrag pro Team in daten.ergebnisse. Fehlertexte werden nur
+// angezeigt, nie ausgewertet (O-5c3-2).
+
+const ERGEBNIS_TEXT = { erfolgreich: "erfolgreich", fehlgeschlagen: "fehlgeschlagen", unerwartet: "unerwarteter Fehler",
+                        keine_antwort: "keine verwertbare Antwort", nicht_gesendet: "nicht zugewiesen" };
+
+// Ergebnis pro Team der Vorschau; jedes Team erhält genau eine Art.
+function zuweisenErgebnisAuswerten(vorschau, ziele, ergebnisse) {
+  const gesendet = new Set(ziele.map((z) => z.team));
+  const liste = Array.isArray(ergebnisse) ? ergebnisse : [];
+  return vorschau.teams.map((t) => {
+    if (!gesendet.has(t.team)) {
+      return { team: t.team, art: "nicht_gesendet", text: "Nicht zugewiesen – nicht alle nötigen Bestätigungen gesetzt." };
+    }
+    const treffer = liste.filter((e) => e !== null && typeof e === "object" && e.team === t.team);
+    const e = treffer.length === 1 ? treffer[0] : null;
+    if (e && e.ok === true && Number.isInteger(e.version)) {
+      let text = "Zugewiesen: Teamkopie Version " + e.version;
+      if (!Number.isInteger(e.vorlagenversion)) {
+        text += "; die zugewiesene Vorlagenversion ist nicht bestimmbar.";
+      } else {
+        text += ", Vorlage Version " + e.vorlagenversion + ".";
+        if (e.vorlagenversion !== vorschau.vorlagenversion) {
+          text += " Achtung: abweichend von der Vorschau (Version " + vorschau.vorlagenversion + ").";
+        }
+      }
+      return { team: t.team, art: "erfolgreich", text: text };
+    }
+    if (e && e.ok === false && typeof e.fehler === "string" && e.fehler.trim() !== "") {
+      return { team: t.team, art: e.unerwartet === true ? "unerwartet" : "fehlgeschlagen", text: e.fehler };
+    }
+    return { team: t.team, art: "keine_antwort",
+             text: "Keine verwertbare Antwort für dieses Team – Ergebnis unbekannt. Bitte «Aktualisieren» und den " +
+                   "Status prüfen." };
+  });
+}
+
+// Gesamtmeldung nur aus den Zeilen pro Team: positiv nur, wenn alle Teams der Vorschau erfolgreich waren.
+function zuweisenGesamt(name, zeilen) {
+  const zahl = (art) => zeilen.filter((z) => z.art === art).length;
+  const teile = ["erfolgreich", "fehlgeschlagen", "unerwartet", "keine_antwort", "nicht_gesendet"]
+    .filter((art) => zahl(art) > 0).map((art) => zahl(art) + " " + ERGEBNIS_TEXT[art]);
+  const alleErfolgreich = zeilen.length > 0 && zahl("erfolgreich") === zeilen.length;
+  const fehler = zahl("fehlgeschlagen") + zahl("unerwartet") + zahl("keine_antwort") > 0;
+  return { art: alleErfolgreich ? "ok" : fehler ? "fehler" : "hinweis",
+           text: (alleErfolgreich ? "Zuweisung abgeschlossen" : "Zuweisung nicht vollständig") + " – Vorlage «" + name +
+                 "»: " + teile.join(" · ") + "." };
+}
+
+function zuweisenErgebnisAnzeigen(vorschau, zeilen) {
+  const zw = zustand.zuweisen;
+  const gesamt = zuweisenGesamt(vorschau.vorlage, zeilen);
+  const liste = neu("div", null, "zw-ergebnisse");
+  liste.id = "zw-ergebnisse";
+  for (const z of zeilen) {
+    const eintrag = zustand.teams.find((e) => e.team === z.team);
+    const block = neu("section", null, "zw-ergebnis");
+    block.dataset.team = String(z.team);
+    block.dataset.art = z.art;
+    const kopf = neu("div", null, "zw-ergebnis-kopf");
+    kopf.append(neu("h3", teamTitel(z.team, eintrag ? eintrag.teamname : null)),
+                neu("span", ERGEBNIS_TEXT[z.art], "zw-ergebnis-art"));
+    block.append(kopf, neu("p", z.text, "zw-ergebnis-text"));
+    liste.append(block);
+  }
+  const zusammenfassung = neu("p", gesamt.text, "zw-gesamt zw-gesamt-" + gesamt.art);
+  zusammenfassung.id = "zw-gesamt";
+
+  const aktionen = neu("div", null, "aktionen");
+  const inhalt = [zuweisenKopf(), neu("p", "Vorlage «" + vorschau.vorlage + "», Version " + vorschau.vorlagenversion +
+                                           " (Stand der Vorschau).", "zw-vorlage-text"), zusammenfassung, liste];
+  // Erneuter Versuch nur für fehlgeschlagene, unerwartete und unbeantwortete Teams; erfolgreiche nie.
+  const erneut = zeilen.filter((z) => ["fehlgeschlagen", "unerwartet", "keine_antwort"].includes(z.art))
+    .map((z) => z.team);
+  const vorlageVorhanden = !!vorlagenEintrag(vorschau.vorlage);
+  if (!vorlageVorhanden) {                                   // F0: keine neue Vorschau für eine gelöschte Vorlage
+    inhalt.push(neu("p", "Die Vorlage «" + vorschau.vorlage + "» existiert nicht mehr – keine neue Vorschau möglich.",
+                    "zw-warnung"));
+  } else if (erneut.length > 0) {
+    const knopfErneut = knopf("Neue Vorschau für nicht erfolgreiche Teams (" + teamsText(erneut) + ")", "zw-erneut",
+                              "haupt-knopf");
+    knopfErneut.id = "btn-zw-erneut";
+    knopfErneut.addEventListener("click", () => mitSperre(() => zuweisenErneutAktion(erneut)));
+    aktionen.append(knopfErneut);
+  }
+  const fertig = knopf("Fertig", "zw-fertig", "neben-knopf");
+  fertig.id = "btn-zw-fertig";
+  fertig.addEventListener("click", () => mitSperre(zuweisenFertigAktion));
+  aktionen.append(fertig);
+  inhalt.push(aktionen);
+
+  hauptbereichSetzen("zuweisen", ...inhalt);
+  zustand.zuweisen = Object.assign(zw, { vorschau: null, ergebnis: zeilen });
+  el("hauptbereich").dataset.schritt = "ergebnis";
+  el("hauptbereich").dataset.zwVorlage = vorschau.vorlage;
+  meldung(gesamt.text, gesamt.art);
+  sperreSetzen();
+}
+
+async function zuweisenAusfuehrenAktion() {
+  const zw = zustand.zuweisen;
+  if (!zw || !zw.vorschau) return;
+  const vorschau = zw.vorschau;
+  const { ziele, nichtGesendet } = zuweisenZiele();
+  if (ziele.length === 0) return;
+  const teamsZiele = ziele.map((z) => z.team);
+  const ersetzt = vorschau.teams.filter((t) => t.aktion === "ersetzen" && teamsZiele.includes(t.team))
+    .map((t) => "Team " + t.team + " (Kopie v" + t.bestehend.version + ")");
+  const neuAngelegt = vorschau.teams.filter((t) => t.aktion === "neu" && teamsZiele.includes(t.team)).map((t) => t.team);
+  const zusatz = [neuAngelegt.length ? "Neue Teamkopie: " + teamsText(neuAngelegt) + "." : "",
+                  ersetzt.length ? "Ersetzt: " + ersetzt.join(", ") + "." : "",
+                  nichtGesendet.length ? "Nicht gesendet (Bestätigung fehlt): " + teamsText(nichtGesendet) + "." : "",
+                  "Jedes Team wird einzeln gespeichert; ein Fehler bei einem Team hält die anderen nicht auf."]
+    .filter((s) => s).join(" ");
+  if (!(await frage("Vorlage «" + vorschau.vorlage + "» (Version " + vorschau.vorlagenversion + ") an " +
+                    teamsText(teamsZiele) + " zuweisen?", "Zuweisen", zusatz))) {
+    meldung("Zuweisen abgebrochen – es wurde nichts gespeichert.", "hinweis");
+    return;
+  }
+  const antwort = await aufrufen("vorlage_zuweisen", vorschau.vorlage, ziele);
+  if (!antwort.ok) {                     // ganzer Aufruf abgelehnt (z. B. Formfehler): nichts gespeichert, Vorschau bleibt
+    fehlerMelden(antwort);
+    return;
+  }
+  const ergebnisse = antwort.daten && typeof antwort.daten === "object" ? antwort.daten.ergebnisse : null;
+  const zeilen = zuweisenErgebnisAuswerten(vorschau, ziele, ergebnisse);
+  await ladeListen();                    // Teamtabelle, «n Teams» und Löschsperre aktualisieren (U11)
+  zuweisenErgebnisAnzeigen(vorschau, zeilen);
+}
+
+// Neue Vorschau nur für nicht erfolgreiche Teams: liest den aktuellen Stand neu; alle Bestätigungen erneut nötig.
+async function zuweisenErneutAktion(teams) {
+  const zw = zustand.zuweisen;
+  if (!zw) return;
+  zuweisenAuswahlAnzeigen({ quelle: zw.quelle, team: zw.team, vorlage: zw.vorlage, vorauswahl: teams });
+  await zuweisenVorschauAktion();
+}
+
+async function zuweisenFertigAktion() {
+  const zw = zustand.zuweisen;
+  if (!zw) return;
+  if (zw.quelle === "team") {
+    await teamLaden(zw.team);
+  } else if (vorlagenEintrag(zw.vorlage)) {
+    await vorlageLaden(zw.vorlage);
+  } else {
+    hauptbereichHinweis("Bitte links eine Vorlage oder ein Team auswählen.", "keine_auswahl");
+  }
+}
+
+async function zuweisenAbbrechenAktion() {
+  const zw = zustand.zuweisen;
+  if (!zw) return;
+  const ok = zw.quelle === "team" ? await teamLaden(zw.team) : await vorlageLaden(zw.vorlage);
+  if (ok) meldung("Zuweisen abgebrochen – es wurde nichts gespeichert.", "hinweis");
+}
+
+// Einstieg aus dem Vorlagen-Editor: zugewiesen wird der gespeicherte Stand → Rückfrage bei Änderungen
+async function zuweisenAusVorlageAktion() {
+  const editor = zustand.editor;
+  if (!editor || editor.art !== "vorlage" || editor.modus !== "bearbeiten") return;
+  if (!(await verwerfenErlaubt())) return;
+  const name = editor.name;
+  if ((await ladeListen()) === null) return;                 // aktuelle Status der Teams
+  if (!vorlagenEintrag(name)) {
+    zustand.auswahl = null;
+    auswahlMarkieren();
+    hauptbereichHinweis("Die Vorlage «" + name + "» existiert nicht mehr.", "fehler");
+    return;
+  }
+  zuweisenAuswahlAnzeigen({ quelle: "vorlage", vorlage: name, vorauswahl: [] });
+  meldung("Teams auswählen und «Vorschau» wählen – es wird noch nichts gespeichert.", "hinweis");
+}
+
+// Einstieg aus «Team n hat noch keine Teamkopie»: dieses Team vorausgewählt, Vorlage wählen
+async function zuweisenAusTeamAktion(nummer) {
+  if ((await ladeListen()) === null) return;
+  zuweisenAuswahlAnzeigen({ quelle: "team", team: nummer, vorlage: null, vorauswahl: [nummer] });
+  meldung("Vorlage wählen und «Vorschau» wählen – es wird noch nichts gespeichert.", "hinweis");
 }
 
 async function teamLaden(nummer) {
@@ -917,6 +1367,7 @@ async function ladeListen() {
   }
   const vorlagen = await aufrufen("vorlagen_liste");
   if (vorlagen.ok) {
+    zustand.vorlagen = vorlagen.daten;
     if (zustand.auswahl !== null && !vorlagen.daten.some((v) => v.name === zustand.auswahl)) zustand.auswahl = null;
     zeigeVorlagen(vorlagen.daten);
   }

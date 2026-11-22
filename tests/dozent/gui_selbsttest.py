@@ -25,6 +25,15 @@ Fälle:  G1  Vorlagen laden, auswählen, Details; leere Liste; Fehlerzustand    
         G24 Ungültig ersetzt nichts; Version G28 Team-Isolation (Zusammenfassung)
         G25 E16 in der Teamkopie             G29 Ungespeicherte Änderungen Team ↔ Team / Vorlage
         G26 Löschen; Vorlage danach löschbar G30 Doppelklickschutz
+        5c-3a (Zuweisen: Auswahl und Vorschau, nur lesen; vorlage_zuweisen wird nie aufgerufen):
+        G31 neue Kopien, beide Einstiege     G35  Abbrechen in Schritt 1 und 2
+        G32/G34 Unterschiede, 2 Bestätigungen G38d Rückfrage bei ungespeicherten Änderungen
+        G33 Inhalt gleich, 1 Bestätigung     G38e HTML-artige Werte; 0 Schreibaufrufe, Datenbank gleich
+        G38 Vorschau: Vorlage inzwischen gelöscht
+        5c-3b (Zuweisen ausführen; jede Zuweisung mit Schnappschuss der nicht ausgewählten Teams):
+        G31–G35 Senden, Bestätigungen, Abbruch in der Rückfrage   G36 drei Teams, eines mit Versionskonflikt
+        G37 F3 (Vorlage nach Vorschau geändert)  G38 F0 (gelöscht)  G38a gemischte/fehlerhafte Ergebnisse
+        G38b Aufruf abgelehnt (ok:false)          G38c Doppelklick    G38f Isolation
 
 Exit-Code: 0 = alle Fälle bestanden, 1 = mindestens ein Fall fehlgeschlagen, 2 = Abbruch.
 """
@@ -722,9 +731,12 @@ class Selbsttest:
         self.pruefe(self.js("document.getElementById('hauptbereich').dataset.team") == str(nr), f"Team {nr} nicht geladen")
 
     def hauptbereich_ohne_eingaben(self):
+        """Team ohne Kopie: keine Eingabefelder; einzige Aktion «Vorlage zuweisen …» (seit 5c-3a)."""
         anzahl = self.js("document.querySelectorAll('#hauptbereich input, #hauptbereich select, "
-                         "#hauptbereich textarea, #hauptbereich button, #hauptbereich [contenteditable]').length")
+                         "#hauptbereich textarea, #hauptbereich [contenteditable]').length")
         self.pruefe(anzahl == 0, f"{anzahl} Eingabeelemente in der Teamansicht")
+        knoepfe = self.js("[...document.querySelectorAll('#hauptbereich button')].map(b => [b.id, b.textContent])")
+        self.pruefe(knoepfe == [["btn-team-zuweisen", "Vorlage zuweisen …"]], f"Schaltflächen {knoepfe}")
 
     def tabelle(self, selektor):
         return json.loads(self.js(f"JSON.stringify([...document.querySelectorAll('{selektor}')].map(tr => "
@@ -773,7 +785,8 @@ class Selbsttest:
         # Tastatur: Team-Schaltflächen sind fokussierbar
         self.pruefe(self.js(f"(() => {{ const b = {self.team_knopf(5)}; b.focus(); "
                             "return document.activeElement === b; })()"), "Team-Schaltfläche nicht fokussierbar")
-        return "Teamliste mit allen sechs Status wie teams_uebersicht(); Team 7: Hinweis ohne Aktion, ohne Aufruf, markiert"
+        return "Teamliste mit allen sechs Status wie teams_uebersicht(); Team 7: Hinweis ohne Eingaben, einzige Aktion " \
+               "«Vorlage zuweisen …», ohne Aufruf, markiert"
 
     def g19_team_mit_kopie(self):
         geprueft = []
@@ -1230,6 +1243,628 @@ class Selbsttest:
         self.pruefe(self.v.team_mapping_laden(2)["version"] == version + 1, "nicht genau einmal gespeichert")
         return "10 Klicks → genau 1 Aufruf von team_mapping_speichern, Version +1"
 
+    # ------------------------------------------------------------------ G31–G38 (5c-3a: Auswahl und Vorschau)
+
+    @staticmethod
+    def diff_soll(u):
+        """Erwartete Zeilen und Zusammenfassung der Unterschiede (wie vergleichTabelle/vergleichZusammenfassung)."""
+        zeilen = [["geaendert", "≠", g["bezeichnung"], FELD_TEXT[f["feld"]], feld_text(f["feld"], f["bisher"]),
+                   feld_text(f["feld"], f["neu"])] for g in u["geaendert"] for f in g["felder"]]
+        zeilen += [["nur_bisher", "−", b, "", "vorhanden", "fehlt"] for b in u["nur_bisher"]]
+        zeilen += [["nur_neu", "+", b, "", "fehlt", "vorhanden"] for b in u["nur_neu"]]
+        text = (f"{u['gleich']} gleich · {len(u['geaendert'])} geändert · {len(u['nur_bisher'])} nur in der Teamkopie"
+                f" · {len(u['nur_neu'])} nur in der Vorlage" + (" · Reihenfolge geändert" if u["reihenfolge_geaendert"] else ""))
+        return zeilen, text
+
+    def zw_schritt(self):
+        return self.js("[document.getElementById('hauptbereich').dataset.zustand, "
+                       "document.getElementById('hauptbereich').dataset.schritt || null]")
+
+    def zw_teams_waehlen(self, nummern):
+        self.js(f"(() => {{ for (const c of document.querySelectorAll('#zw-teams input[data-team]')) "
+                f"c.checked = {json.dumps(list(nummern))}.includes(Number(c.dataset.team)); "
+                "document.getElementById('zw-teams').dispatchEvent(new Event('change', {bubbles: true})); })()")
+
+    def zw_bestaetigen(self, team, bestaetigung, wert=True):
+        self.js(f"(() => {{ const c = document.querySelector('.zw-team[data-team=\"{team}\"] "
+                f"[data-bestaetigung=\"{bestaetigung}\"]'); c.checked = {json.dumps(wert)}; "
+                "c.dispatchEvent(new Event('change', {bubbles: true})); })()")
+
+    def zw_vorschau_knopf_frei(self):
+        return self.js("!document.getElementById('btn-zw-vorschau').disabled")
+
+    def zw_ziele(self):
+        return json.loads(self.js("JSON.stringify(zuweisenZiele())"))
+
+    def zw_bloecke(self):
+        return json.loads(self.js(
+            "JSON.stringify([...document.querySelectorAll('.zw-team')].map(b => { "
+            "const t = (s) => b.querySelector(s) ? b.querySelector(s).textContent : null; "
+            "const st = b.querySelector('p.status'); return {team: Number(b.dataset.team), "
+            "aktion: b.dataset.vorschauAktion, senden: b.dataset.senden, titel: t('h3'), aktion_text: t('.zw-aktion'), "
+            "status: st ? [st.className, st.textContent] : null, warnung: !!b.querySelector('.zw-warnung'), "
+            "gleich: !!b.querySelector('.zw-inhalt-gleich'), zusammenfassung: t('.vergleich-zusammenfassung'), "
+            "bestaetigungen: [...b.querySelectorAll('[data-bestaetigung]')].map(c => c.dataset.bestaetigung), "
+            "senden_text: t('.zw-senden')}; }))"))
+
+    def vorschau_pruefen(self, name, teams):
+        """Vorschau in der GUI vollständig gegen zuweisen_vorschau() (Python) prüfen; gibt die Vorschau zurück."""
+        soll = self.v.zuweisen_vorschau(name, teams)
+        namen = {t["team"]: t["teamname"] for t in self.v.teams_uebersicht()}
+        self.pruefe(self.zw_schritt() == ["zuweisen", "vorschau"], f"nicht in der Vorschau: {self.zw_schritt()}")
+        kopf = self.js("document.querySelector('#hauptbereich .zw-vorlage-text').textContent")
+        self.pruefe(kopf == f"Vorlage «{name}», Version {soll['vorlagenversion']} (Stand der Vorschau).", f"Kopf {kopf!r}")
+        bloecke = self.zw_bloecke()
+        self.pruefe([b["team"] for b in bloecke] == [t["team"] for t in soll["teams"]], f"Teams {bloecke}")
+        for b, t in zip(bloecke, soll["teams"]):
+            n = t["team"]
+            standard = f"Team {n}"
+            titel = standard if not namen[n] or namen[n] == standard else f"{standard} – {namen[n]}"
+            self.pruefe(b["titel"] == titel and b["aktion"] == t["aktion"] and
+                        b["bestaetigungen"] == t["bestaetigungen"], f"Team {n}: {b} ≠ {t}")
+            if t["aktion"] == "neu":
+                self.pruefe(b["aktion_text"] == f"Neue Teamkopie – Team {n} hat noch kein Mapping." and
+                            b["status"] is None and b["zusammenfassung"] is None, f"Team {n} neu: {b}")
+                continue
+            h = t["bestehend"]["herkunft"]
+            herkunft = f"Vorlage «{h['vorlage']}», Version {h['vorlage_version']}" if h else "ohne Vorlage"
+            s = t["bestehend"]["status"]
+            self.pruefe(b["aktion_text"] == f"Ersetzt die bestehende Teamkopie (Version {t['bestehend']['version']}, "
+                                          f"Herkunft: {herkunft}).", f"Team {n}: {b['aktion_text']!r}")
+            self.pruefe(b["status"] == ["status status-" + s["status"], STATUS_SYMBOL[s["status"]] + s["text"]],
+                        f"Team {n}: Status {b['status']}")
+            u = t["unterschiede"]
+            if u["inhalt_gleich"]:
+                self.pruefe(b["gleich"] and not b["warnung"] and b["zusammenfassung"] is None, f"Team {n} gleich: {b}")
+            else:
+                zeilen, text = self.diff_soll(u)
+                ist = self.tabelle(f".zw-team[data-team=\"{n}\"] .vergleich-tabelle tbody tr")
+                self.pruefe(b["warnung"] and b["zusammenfassung"] == text and ist == zeilen,
+                            f"Team {n}: Unterschiede {ist} / {b['zusammenfassung']!r} statt {zeilen} / {text!r}")
+        # frisch erstellte Vorschau: keine Häkchen → «Zuweisen» nur frei, wenn ein Team keine Bestätigung braucht
+        frei = any(not t["bestaetigungen"] for t in soll["teams"])
+        zuweisen = self.js("[document.getElementById('btn-zw-zuweisen').disabled, "
+                           "document.getElementById('btn-zw-zuweisen').dataset.gesperrt]")
+        self.pruefe(zuweisen == [not frei, "nein" if frei else "ja"], f"«Zuweisen» {zuweisen}, erwartet frei={frei}")
+        return soll
+
+    def g31_zw_neu(self):
+        self.zuweisen("Temp2", 5)                    # Testdaten für G33: Kopie mit gleichem Inhalt wie die Vorlage
+        self.aktion(self.knopf("btn-aktualisieren"))
+        self.zw_vorher = self.db_tabellen()
+        self.schreibschutz_setzen()                  # ab hier bis G38e: jeder schreibende API-Aufruf wird erfasst
+        # Einstieg 1: Vorlagen-Editor
+        self.waehlen("Licht EG")
+        self.aktion(self.knopf("btn-zuweisen"))
+        self.pruefe(self.zw_schritt() == ["zuweisen", "auswahl"], f"Schritt {self.zw_schritt()}")
+        wahl = json.loads(self.js("JSON.stringify([...document.querySelectorAll('.zw-team-wahl')].map(l => [Number("
+                                  "l.querySelector('input').dataset.team), l.querySelector('input').checked, "
+                                  "l.querySelector('.status').className, l.querySelector('.status').textContent]))"))
+        uebersicht = {t["team"]: t["status"] for t in self.v.teams_uebersicht()}
+        self.pruefe([w[0] for w in wahl] == list(range(1, 11)) and not any(w[1] for w in wahl), f"Auswahl {wahl}")
+        for team, _, klasse, text in wahl:
+            s = uebersicht[team]
+            self.pruefe(klasse == "status status-" + s["status"] and text == STATUS_SYMBOL[s["status"]] + s["text"],
+                        f"Team {team}: Status {klasse} {text!r}")
+        self.pruefe(not self.zw_vorschau_knopf_frei(), "Vorschau ohne Auswahl möglich")
+        self.zw_teams_waehlen([3, 7])
+        self.pruefe(self.zw_vorschau_knopf_frei(), "Vorschau trotz Auswahl gesperrt")
+        self.aktion(self.knopf("btn-zw-vorschau"))
+        self.vorschau_pruefen("Licht EG", [3, 7])
+        self.pruefe([b["senden"] for b in self.zw_bloecke()] == ["ja", "ja"], "neue Kopien nicht «würde gesendet»")
+        vv = self.v.zuweisen_vorschau("Licht EG", [3, 7])["vorlagenversion"]
+        self.pruefe(self.zw_ziele()["ziele"] == [
+            {"team": t, "erwartete_version": 0, "erwartete_vorlagenversion": vv, "ersetzen": False,
+             "unterschiede_verwerfen": False} for t in (3, 7)], f"Ziele {self.zw_ziele()}")
+        self.pruefe(self.js("document.getElementById('btn-zw-zuweisen').textContent") == "Zuweisen (2 Teams)" and
+                    self.js("document.getElementById('zw-zusammenfassung').textContent") == "Würde gesendet: Teams 3, 7",
+                    "Zusammenfassung")
+        # Einstieg 2: Team ohne Kopie (Team 9 vorausgewählt, Vorlage wählen)
+        self.team_waehlen(9)
+        self.aktion(self.knopf("btn-team-zuweisen"))
+        gewaehlt = self.js("[...document.querySelectorAll('#zw-teams input:checked')].map(c => Number(c.dataset.team))")
+        self.pruefe(gewaehlt == [9] and self.js("document.getElementById('zw-vorlage').value") == "" and
+                    not self.zw_vorschau_knopf_frei(), f"Team-Einstieg {gewaehlt}")
+        self.setze("document.getElementById('zw-vorlage')", "Licht EG")
+        self.pruefe(self.zw_vorschau_knopf_frei(), "Vorschau nach Vorlagenwahl gesperrt")
+        self.aktion(self.knopf("btn-zw-vorschau"))
+        self.vorschau_pruefen("Licht EG", [9])
+        return "Einstieg Vorlage (Teams 3, 7) und Team 9 (vorausgewählt): «neu», ohne Häkchen, würde gesendet; " \
+               "Ziele mit Version 0 und Vorlagenversion aus der Vorschau; nichts gesendet"
+
+    def g34_zw_unterschiede(self):
+        self.waehlen("Licht EG")
+        self.aktion(self.knopf("btn-zuweisen"))
+        self.zw_teams_waehlen([1, 2])
+        self.aktion(self.knopf("btn-zw-vorschau"))
+        soll = self.vorschau_pruefen("Licht EG", [1, 2])
+        self.pruefe(all(t["bestaetigungen"] == ["ersetzen", "unterschiede_verwerfen"] for t in soll["teams"]),
+                    f"Testdaten {[t['bestaetigungen'] for t in soll['teams']]}")
+        self.pruefe([b["senden"] for b in self.zw_bloecke()] == ["nein", "nein"] and self.zw_ziele()["ziele"] == [],
+                    "ohne Häkchen gesendet")
+        self.zw_bestaetigen(1, "ersetzen")                    # G32: nur «Ersetzen» → weiterhin nicht gesendet
+        self.pruefe(self.zw_bloecke()[0]["senden"] == "nein" and self.zw_ziele()["nichtGesendet"] == [1, 2],
+                    "nur «Ersetzen» genügt nicht")
+        self.zw_bestaetigen(1, "unterschiede_verwerfen")
+        t1 = soll["teams"][0]
+        self.pruefe(self.zw_ziele() == {"ziele": [{"team": 1, "erwartete_version": t1["erwartete_version"],
+                                                   "erwartete_vorlagenversion": soll["vorlagenversion"],
+                                                   "ersetzen": True, "unterschiede_verwerfen": True}],
+                                        "nichtGesendet": [2]}, f"Ziele {self.zw_ziele()}")
+        b = self.zw_bloecke()
+        self.pruefe(b[0]["senden"] == "ja" and b[0]["senden_text"] == "✓ würde gesendet" and
+                    b[1]["senden_text"] == "✗ würde nicht gesendet – Bestätigung fehlt", f"Anzeige {b}")
+        self.pruefe(self.js("document.getElementById('zw-zusammenfassung').textContent") ==
+                    "Würde gesendet: Team 1 · nicht gesendet (Bestätigung fehlt): Team 2", "Zusammenfassung")
+        self.zw_bestaetigen(1, "ersetzen", False)             # Häkchen wieder entfernt → nicht gesendet
+        self.pruefe(self.zw_bloecke()[0]["senden"] == "nein" and
+                    self.js("document.getElementById('btn-zw-zuweisen').textContent") == "Zuweisen (0 Teams)" and
+                    self.js("document.getElementById('btn-zw-zuweisen').disabled") is True,
+                    "nach Entfernen weiterhin gesendet oder «Zuweisen» frei")
+        return "Teams 1, 2: Unterschiede zeichengleich mit zuweisen_vorschau(); zwei Häkchen nötig (nur «Ersetzen» → " \
+               "nicht gesendet, G32); Ziele mit Versionen aus der Vorschau"
+
+    def g33_zw_inhalt_gleich(self):
+        self.waehlen("Temp2")
+        self.aktion(self.knopf("btn-zuweisen"))
+        self.zw_teams_waehlen([5])
+        self.aktion(self.knopf("btn-zw-vorschau"))
+        soll = self.vorschau_pruefen("Temp2", [5])
+        self.pruefe(soll["teams"][0]["bestaetigungen"] == ["ersetzen"], f"Testdaten {soll['teams'][0]}")
+        self.pruefe(self.zw_bloecke()[0]["senden"] == "nein", "ohne Häkchen gesendet")
+        self.zw_bestaetigen(5, "ersetzen")
+        self.pruefe(self.zw_ziele()["ziele"] == [{"team": 5, "erwartete_version": soll["teams"][0]["erwartete_version"],
+                                                  "erwartete_vorlagenversion": soll["vorlagenversion"],
+                                                  "ersetzen": True, "unterschiede_verwerfen": False}],
+                    f"Ziele {self.zw_ziele()}")
+        return "Team 5 (Inhalt gleich): nur «Ersetzen bestätigen», Hinweis «keine Zuordnungen verloren»; " \
+               "mit Häkchen würde gesendet (unterschiede_verwerfen false)"
+
+    def g35_zw_abbrechen(self):
+        self.waehlen("Licht EG")
+        self.aktion(self.knopf("btn-zuweisen"))
+        self.aktion(self.knopf("btn-zw-abbrechen"))                         # Schritt 1
+        self.pruefe(self.js("document.getElementById('hauptbereich').dataset.vorlage") == "Licht EG" and
+                    "abgebrochen" in self.meldung()[1], "Abbrechen in Schritt 1")
+        self.aktion(self.knopf("btn-zuweisen"))
+        self.zw_teams_waehlen([1, 4, 7])
+        self.aktion(self.knopf("btn-zw-vorschau"))
+        self.zw_bestaetigen(1, "ersetzen")
+        self.aktion(self.knopf("btn-zw-zurueck"))                           # Zurück: Auswahl bleibt
+        gewaehlt = self.js("[...document.querySelectorAll('#zw-teams input:checked')].map(c => Number(c.dataset.team))")
+        self.pruefe(self.zw_schritt() == ["zuweisen", "auswahl"] and gewaehlt == [1, 4, 7], f"Zurück {gewaehlt}")
+        self.aktion(self.knopf("btn-zw-vorschau"))
+        self.pruefe(self.zw_bloecke()[0]["senden"] == "nein", "Häkchen nach neuer Vorschau noch gesetzt")
+        self.aktion(self.knopf("btn-zw-abbrechen"))                         # Schritt 2
+        self.pruefe(self.js("document.getElementById('hauptbereich').dataset.vorlage") == "Licht EG", "Abbrechen Schritt 2")
+        self.team_waehlen(9)                                               # Einstieg Team: zurück zum Team
+        self.aktion(self.knopf("btn-team-zuweisen"))
+        self.aktion(self.knopf("btn-zw-abbrechen"))
+        self.pruefe(self.js("[document.getElementById('hauptbereich').dataset.zustand, "
+                            "document.getElementById('hauptbereich').dataset.team]") == ["team_leer", "9"], "Team-Einstieg")
+        return "Abbrechen in Schritt 1 und 2 (Vorlage und Team); «Zurück» behält die Auswahl, neue Vorschau ohne Häkchen"
+
+    def g38d_zw_ungespeichert(self):
+        self.waehlen("Neu A")
+        self.setze("document.getElementById('ed-beschreibung')", "ungespeichert vor dem Zuweisen")
+        self.aktion(self.knopf("btn-zuweisen"))
+        self.pruefe(self.dialog_antwort(False) == "Ungespeicherte Änderungen verwerfen?", "keine Rückfrage")
+        self.pruefe(self.js("document.getElementById('ed-beschreibung').value") == "ungespeichert vor dem Zuweisen" and
+                    self.zw_schritt()[0] == "vorlage", "nach Abbrechen verändert")
+        self.aktion(self.knopf("btn-zuweisen"))
+        self.dialog_antwort(True)
+        self.pruefe(self.zw_schritt() == ["zuweisen", "auswahl"] and
+                    "Vorlage «Neu A», Version" in self.js("document.querySelector('.zw-vorlage-text').textContent"),
+                    "nach Bestätigen nicht im Zuweisen-Ablauf")
+        self.pruefe(self.v.vorlage_laden("Neu A")["beschreibung"] != "ungespeichert vor dem Zuweisen", "gespeichert")
+        return "Rückfrage vor «Zuweisen an Teams …»: Abbrechen behält den Editor, Bestätigen startet mit dem " \
+               "gespeicherten Stand"
+
+    def g38e_zw_html(self):
+        titel = self.js("document.title")
+        self.waehlen(XSS_NAME)
+        self.aktion(self.knopf("btn-zuweisen"))
+        namen = self.js("[...document.querySelectorAll('.zw-teamname')].map(s => s.textContent)")
+        self.pruefe(f"Team 6 – {XSS_TEAMNAME}" in namen and f"Team 10 – {XSS_TEAMNAME_10}" in namen, f"Namen {namen}")
+        self.zw_teams_waehlen([6, 10])
+        self.aktion(self.knopf("btn-zw-vorschau"))
+        self.vorschau_pruefen(XSS_NAME, [6, 10])
+        time.sleep(0.5)
+        self.pruefe(self.js("window.__xss === undefined") and self.js("document.title") == titel, "Skript ausgeführt")
+        elemente = self.js("document.querySelectorAll('img, b, i, u, script:not([src])').length")
+        self.pruefe(elemente == 0, f"{elemente} Elemente aus Daten erzeugt")
+        self.aktion(self.knopf("btn-zw-abbrechen"))
+        aufrufe = self.schreibschutz_beenden()
+        self.pruefe(aufrufe == [], f"schreibende Aufrufe in 5c-3a: {aufrufe}")
+        self.pruefe(self.db_tabellen() == self.zw_vorher, "Datenbank in G31–G38e verändert")
+        return "Vorlagenname, Teamnamen und Unterschiede nur als Text, 0 Elemente; G31–G38e: 0 schreibende Aufrufe " \
+               "(auch kein vorlage_zuweisen), Datenbank zeilengleich"
+
+    def g38_zw_vorschau_geloescht(self):
+        self.v.vorlage_speichern({"name": "Weg", "zuordnungen": [zuordnung(1, "Weg")]}, None, 0)
+        self.aktion(self.knopf("btn-aktualisieren"))
+        self.waehlen("Weg")
+        self.aktion(self.knopf("btn-zuweisen"))
+        self.zw_teams_waehlen([7])
+        self.v.vorlage_loeschen("Weg", 1)                                  # gelöscht vor der Vorschau
+        vorher = self.db_tabellen()
+        self.aktion(self.knopf("btn-zw-vorschau"))
+        m = self.meldung()
+        b = self.js("[document.getElementById('hauptbereich').dataset.zustand, "
+                    "document.getElementById('hauptbereich').textContent]")
+        self.pruefe("fehler" in m[0] and "Weg" in m[1], f"Meldung {m}")
+        self.pruefe(b[0] == "fehler" and "existiert nicht mehr" in b[1], f"Ansicht {b}")
+        self.pruefe("Weg" not in self.js("[...document.querySelectorAll('.vorlage-knopf')].map(k => k.dataset.name)"),
+                    "Liste nicht aktualisiert")
+        self.pruefe(self.db_tabellen() == vorher, "Datenbank verändert")
+        return "Vorlage vor der Vorschau gelöscht: Meldung aus Python, Liste aktualisiert, keine Vorschau, nichts gespeichert"
+
+    # ------------------------------------------------------------------ G31–G38f (5c-3b: Senden und Ergebnis)
+
+    def zw_starten(self, vorlage, teams):
+        self.waehlen(vorlage)
+        self.aktion(self.knopf("btn-zuweisen"))
+        self.zw_teams_waehlen(teams)
+        self.aktion(self.knopf("btn-zw-vorschau"))
+        return self.vorschau_pruefen(vorlage, teams)
+
+    def zw_senden(self, ok=True):
+        """«Zuweisen» klicken, Abschlussrückfrage lesen und beantworten. Gibt (Text, Zusatz, Vorauswahl) zurück."""
+        self.aktion(self.knopf("btn-zw-zuweisen"))
+        self.pruefe(self.dialog_offen(), "keine Abschlussrückfrage")
+        vorauswahl = self.js("document.activeElement && document.activeElement.id")
+        zusatz = self.zusatz()
+        text = self.dialog_antwort(ok)
+        return text, zusatz, vorauswahl
+
+    def zw_ergebnis(self):
+        return json.loads(self.js(
+            "JSON.stringify({gesamt: [document.getElementById('zw-gesamt').className, "
+            "document.getElementById('zw-gesamt').textContent], zeilen: [...document.querySelectorAll('.zw-ergebnis')]"
+            ".map(b => [Number(b.dataset.team), b.dataset.art, b.querySelector('.zw-ergebnis-art').textContent, "
+            "b.querySelector('.zw-ergebnis-text').textContent]), erneut: document.getElementById('btn-zw-erneut') ? "
+            "document.getElementById('btn-zw-erneut').textContent : null})"))
+
+    def zw_isoliert(self, teams, text, ablauf, vorlagen=True):
+        """G38f: Ablauf ausführen; alle nicht ausgewählten Teams (und optional alle Vorlagen) bleiben zeilengleich."""
+        vorher_teams, vorher_vorlagen = self.team_schnappschuss()
+        ablauf()
+        nachher_teams, nachher_vorlagen = self.team_schnappschuss()
+        for t in range(1, 11):
+            if t not in teams:
+                self.pruefe(vorher_teams[t] == nachher_teams[t], f"{text}: nicht ausgewähltes Team {t} verändert")
+        if vorlagen:
+            self.pruefe(vorher_vorlagen == nachher_vorlagen, f"{text}: Vorlagen verändert")
+        self.zw_isolationen.append(text)
+
+    def vorlage_inhalt(self, name):
+        """Eigener Inhalt einer Vorlage ohne die Liste der verwendenden Teams (die sich beim Zuweisen ändert)."""
+        v = self.v.vorlage_laden(name)
+        return {k: v[k] for k in ("name", "beschreibung", "version", "geaendert", "zuordnungen")}
+
+    def zw_aufzeichnen(self):
+        """Echte Zuweisung, aber jeder Aufruf von vorlage_zuweisen wird mit seinen Argumenten aufgezeichnet."""
+        self.zw_gesendet = []
+        original = self.api.vorlage_zuweisen
+
+        def aufzeichnen(*a):
+            self.zw_gesendet.append(json.loads(json.dumps(a)))
+            return original(*a)
+        self.api.vorlage_zuweisen = aufzeichnen
+
+    def g31b_zw_neu_senden(self):
+        self.zw_isolationen = []
+        self.zw_start_teams, _ = self.team_schnappschuss()
+        self.zw_start_vorlagen = {n: self.vorlage_inhalt(n) for n in ("Licht EG", XSS_NAME, "Neu A")}
+        self.zw_aufzeichnen()
+        soll = self.zw_starten("Licht EG", [3])
+
+        def senden():
+            text, zusatz, vorauswahl = self.zw_senden()
+            self.pruefe(text == f"Vorlage «Licht EG» (Version {soll['vorlagenversion']}) an Team 3 zuweisen?",
+                        f"Dialogtext {text!r}")
+            self.pruefe(zusatz.startswith("Neue Teamkopie: Team 3.") and vorauswahl == "dialog-abbrechen",
+                        f"Zusatz {zusatz!r}, Vorauswahl {vorauswahl}")
+        self.zw_isoliert({3}, "G31 neue Kopie", senden)
+        self.pruefe(self.zw_gesendet == [["Licht EG", [{"team": 3, "erwartete_version": 0,
+                                                         "erwartete_vorlagenversion": soll["vorlagenversion"],
+                                                         "ersetzen": False, "unterschiede_verwerfen": False}]]],
+                    f"gesendet {self.zw_gesendet}")
+        k = self.v.team_mapping_laden(3)
+        self.pruefe(k["version"] == 1 and k["herkunft"] == {"vorlage": "Licht EG",
+                                                           "vorlage_version": soll["vorlagenversion"]} and
+                    k["status"]["status"] == "entspricht_vorlage", f"Team 3 {k['version']} {k['herkunft']} {k['status']}")
+        e = self.zw_ergebnis()
+        self.pruefe(e["zeilen"] == [[3, "erfolgreich", "erfolgreich",
+                                     f"Zugewiesen: Teamkopie Version 1, Vorlage Version {soll['vorlagenversion']}."]],
+                    f"Ergebnis {e}")
+        self.pruefe(e["gesamt"] == ["zw-gesamt zw-gesamt-ok", "Zuweisung abgeschlossen – Vorlage «Licht EG»: 1 erfolgreich."]
+                    and e["erneut"] is None and "ok" in self.meldung()[0], f"Gesamt {e['gesamt']}")
+        self.pruefe(self.js("document.querySelector('#teams tr[data-team=\"3\"] td.status').className") ==
+                    "status status-entspricht_vorlage", "Teamliste nicht aktualisiert")
+        self.aktion(self.knopf("btn-zw-fertig"))
+        self.pruefe(self.js("document.getElementById('hauptbereich').dataset.vorlage") == "Licht EG" and
+                    "3" in self.js("document.getElementById('ed-loesch-hinweis').textContent"), "Fertig / Löschsperre")
+        # Einstieg «Team ohne Kopie»
+        self.team_waehlen(9)
+        self.aktion(self.knopf("btn-team-zuweisen"))
+        self.setze("document.getElementById('zw-vorlage')", "Neu A")
+        self.aktion(self.knopf("btn-zw-vorschau"))
+        self.vorschau_pruefen("Neu A", [9])
+        self.zw_isoliert({9}, "G31 Team-Einstieg", lambda: self.zw_senden())
+        self.pruefe(self.v.team_mapping_laden(9)["herkunft"]["vorlage"] == "Neu A", "Team 9 nicht zugewiesen")
+        self.aktion(self.knopf("btn-zw-fertig"))
+        self.pruefe(self.js("[document.getElementById('hauptbereich').dataset.zustand, "
+                            "document.getElementById('hauptbereich').dataset.team]") == ["team", "9"], "Fertig → Team 9")
+        return "Team 3 (Vorlage) und Team 9 (Team-Einstieg): Rückfrage mit Abbrechen vorausgewählt; gesendet genau " \
+               "{team, erwartete_version 0, Vorlagenversion der Vorschau}; Kopie v1, Herkunft, Liste und Löschsperre aktuell"
+
+    def g32b_zw_ohne_bestaetigung(self):
+        self.zw_starten("Licht EG", [1, 7])
+        self.zw_bestaetigen(1, "ersetzen")                     # «Unterschiede verwerfen» fehlt
+        n = len(self.zw_gesendet)
+
+        def senden():
+            _, zusatz, _ = self.zw_senden()
+            self.pruefe("Nicht gesendet (Bestätigung fehlt): Team 1." in zusatz, f"Zusatz {zusatz!r}")
+        self.zw_isoliert({7}, "G32 ohne Bestätigung", senden)
+        self.pruefe([z["team"] for z in self.zw_gesendet[n][1]] == [7], f"gesendet {self.zw_gesendet[n:]}")
+        e = self.zw_ergebnis()
+        self.pruefe([z[:2] for z in e["zeilen"]] == [[1, "nicht_gesendet"], [7, "erfolgreich"]], f"Ergebnis {e}")
+        self.pruefe(e["gesamt"] == ["zw-gesamt zw-gesamt-hinweis",
+                                    "Zuweisung nicht vollständig – Vorlage «Licht EG»: 1 erfolgreich · 1 nicht zugewiesen."]
+                    and e["erneut"] is None, f"Gesamt {e}")
+        return "Team 1 nur mit «Ersetzen» → nicht gesendet, Kopie unverändert; Team 7 zugewiesen; Gesamt nicht grün"
+
+    def g33b_zw_gleich_senden(self):
+        soll = self.zw_starten("Temp2", [5])
+        vorher = self.v.team_mapping_laden(5)
+        self.zw_bestaetigen(5, "ersetzen")
+        n = len(self.zw_gesendet)
+        self.zw_isoliert({5}, "G33 Inhalt gleich", lambda: self.zw_senden())
+        self.pruefe(self.zw_gesendet[n] == ["Temp2", [{"team": 5, "erwartete_version": vorher["version"],
+                                                        "erwartete_vorlagenversion": soll["vorlagenversion"],
+                                                        "ersetzen": True, "unterschiede_verwerfen": False}]],
+                    f"gesendet {self.zw_gesendet[n:]}")
+        k = self.v.team_mapping_laden(5)
+        self.pruefe(k["version"] == vorher["version"] + 1 and k["status"]["status"] == "entspricht_vorlage" and
+                    self.zw_ergebnis()["zeilen"][0][1] == "erfolgreich", f"Team 5 {k['version']} {k['status']}")
+        return f"Team 5: eine Bestätigung genügt; ersetzt v{vorher['version']} → v{k['version']}, entspricht Vorlage"
+
+    def g34b_zw_unterschiede_senden(self):
+        soll = self.zw_starten("Licht EG", [1])
+        vorher = self.v.team_mapping_laden(1)
+        self.zw_bestaetigen(1, "ersetzen")
+        self.zw_bestaetigen(1, "unterschiede_verwerfen")
+        n = len(self.zw_gesendet)
+        self.zw_isoliert({1}, "G34 Unterschiede", lambda: self.zw_senden())
+        self.pruefe(self.zw_gesendet[n][1] == [{"team": 1, "erwartete_version": vorher["version"],
+                                                "erwartete_vorlagenversion": soll["vorlagenversion"],
+                                                "ersetzen": True, "unterschiede_verwerfen": True}], "gesendet")
+        k = self.v.team_mapping_laden(1)
+        self.pruefe(k["zuordnungen"] == self.v.vorlage_laden("Licht EG")["zuordnungen"] and
+                    k["status"]["status"] == "entspricht_vorlage" and
+                    k["herkunft"]["vorlage_version"] == soll["vorlagenversion"], f"Team 1 {k['status']}")
+        return f"Team 1: beide Bestätigungen; Kopie v{vorher['version']} (alt) durch Vorlage v{soll['vorlagenversion']} ersetzt"
+
+    def g35b_zw_abbrechen_rueckfrage(self):
+        self.zw_starten("Licht EG", [2])
+        self.zw_bestaetigen(2, "ersetzen")
+        self.zw_bestaetigen(2, "unterschiede_verwerfen")
+        vorher = self.db_tabellen()
+        n = len(self.zw_gesendet)
+        self.zw_senden(ok=False)
+        self.pruefe(len(self.zw_gesendet) == n and self.db_tabellen() == vorher, "trotz Abbrechen gesendet")
+        self.pruefe(self.zw_schritt() == ["zuweisen", "vorschau"] and self.zw_bloecke()[0]["senden"] == "ja" and
+                    "abgebrochen" in self.meldung()[1], "Vorschau nach Abbrechen verändert")
+        self.aktion(self.knopf("btn-zw-zurueck"))
+        self.aktion(self.knopf("btn-zw-abbrechen"))
+        self.pruefe(len(self.zw_gesendet) == n and self.db_tabellen() == vorher, "Zurück/Abbrechen hat gesendet")
+        return "Abschlussrückfrage abgebrochen: kein Aufruf, Datenbank gleich, Vorschau mit Häkchen bleibt; " \
+               "Zurück und Abbrechen ohne Aufruf"
+
+    def g36_zw_teilkonflikt(self):
+        soll = self.zw_starten("Licht EG", [2, 4, 6])
+        for t in (2, 4):
+            self.zw_bestaetigen(t, "ersetzen")
+            self.zw_bestaetigen(t, "unterschiede_verwerfen")
+        k4 = self.v.team_mapping_laden(4)                     # Fremdänderung an Team 4 nach der Vorschau
+        z = [dict(x) for x in k4["zuordnungen"]]
+        z[0]["topic"] = "Fremd/G36"
+        self.v.team_mapping_speichern(4, {"name": k4["name"], "zuordnungen": z}, k4["version"])
+        fremd = self.v.team_mapping_laden(4)
+        self.zw_isoliert({2, 4, 6}, "G36 drei Teams", lambda: self.zw_senden())
+        e = self.zw_ergebnis()
+        self.pruefe([z[:2] for z in e["zeilen"]] == [[2, "erfolgreich"], [4, "fehlgeschlagen"], [6, "erfolgreich"]],
+                    f"Ergebnis {e}")
+        self.pruefe("Team 4" in e["zeilen"][1][3], f"Fehlertext {e['zeilen'][1][3]!r}")
+        self.pruefe(e["gesamt"] == ["zw-gesamt zw-gesamt-fehler",
+                                    "Zuweisung nicht vollständig – Vorlage «Licht EG»: 2 erfolgreich · 1 fehlgeschlagen."]
+                    and "fehler" in self.meldung()[0], f"Gesamt {e['gesamt']}")
+        self.pruefe(self.v.team_mapping_laden(4) == fremd, "Fremdänderung an Team 4 überschrieben")
+        for t in (2, 6):
+            self.pruefe(self.v.team_mapping_laden(t)["herkunft"]["vorlage"] == "Licht EG", f"Team {t} nicht zugewiesen")
+        # Neue Vorschau nur für Team 4: frische Daten, alle Bestätigungen erneut nötig
+        self.pruefe(e["erneut"] == "Neue Vorschau für nicht erfolgreiche Teams (Team 4)", f"Knopf {e['erneut']!r}")
+        stand_2_6 = {t: self.v.team_mapping_laden(t) for t in (2, 6)}
+        self.aktion(self.knopf("btn-zw-erneut"))
+        neu = self.vorschau_pruefen("Licht EG", [4])
+        self.pruefe(neu["teams"][0]["erwartete_version"] == fremd["version"] and
+                    self.zw_bloecke()[0]["senden"] == "nein", "neue Vorschau nicht aktuell oder mit Häkchen")
+        self.zw_bestaetigen(4, "ersetzen")
+        self.zw_bestaetigen(4, "unterschiede_verwerfen")
+        self.zw_isoliert({4}, "G36 erneuter Versuch", lambda: self.zw_senden())
+        self.pruefe(self.zw_ergebnis()["zeilen"][0][:2] == [4, "erfolgreich"], "erneuter Versuch")
+        self.pruefe({t: self.v.team_mapping_laden(t) for t in (2, 6)} == stand_2_6, "erfolgreiche Teams erneut geändert")
+        return f"Teams 2, 6 erfolgreich, Team 4 Konflikt (Fremdänderung v{fremd['version']} bleibt); Gesamt rot; " \
+               "neue Vorschau nur für Team 4 mit aktueller Version, danach erfolgreich; Teams 2, 6 unberührt"
+
+    def g37_zw_f3(self):
+        soll = self.zw_starten("Temp2", [8])
+        self.zw_bestaetigen(8, "ersetzen")
+        self.zw_bestaetigen(8, "unterschiede_verwerfen")
+        t2 = self.v.vorlage_laden("Temp2")                    # Vorlage nach der Vorschau geändert (F3)
+        self.v.vorlage_speichern({"name": "Temp2", "zuordnungen": t2["zuordnungen"]}, "nach der Vorschau geändert",
+                                 t2["version"])
+        vorher8 = self.v.team_mapping_laden(8)
+        self.zw_isoliert({8}, "G37 F3", lambda: self.zw_senden(), vorlagen=False)
+        e = self.zw_ergebnis()
+        self.pruefe(e["zeilen"][0][:2] == [8, "fehlgeschlagen"] and e["zeilen"][0][3].strip() != "" and
+                    e["gesamt"][0] == "zw-gesamt zw-gesamt-fehler", f"Ergebnis {e}")
+        self.pruefe(self.v.team_mapping_laden(8) == vorher8, "Team 8 trotz F3 verändert")
+        self.aktion(self.knopf("btn-zw-erneut"))
+        neu = self.vorschau_pruefen("Temp2", [8])
+        self.pruefe(neu["vorlagenversion"] == soll["vorlagenversion"] + 1, f"Version {neu['vorlagenversion']}")
+        self.aktion(self.knopf("btn-zw-abbrechen"))
+        return f"Vorlage nach der Vorschau v{soll['vorlagenversion']} → v{neu['vorlagenversion']}: Team 8 abgelehnt, " \
+               "nichts gespeichert; neue Vorschau zeigt die neue Version"
+
+    def g38_zw_f0(self):
+        self.v.vorlage_speichern({"name": "Weg2", "zuordnungen": [zuordnung(1, "Weg")]}, None, 0)
+        self.aktion(self.knopf("btn-aktualisieren"))
+        self.zw_starten("Weg2", [10])
+        self.zw_bestaetigen(10, "ersetzen")
+        self.zw_bestaetigen(10, "unterschiede_verwerfen")
+        self.v.vorlage_loeschen("Weg2", 1)                     # nach der Vorschau gelöscht (F0)
+        vorher10 = self.v.team_mapping_laden(10)
+        self.zw_isoliert({10}, "G38 F0", lambda: self.zw_senden(), vorlagen=False)
+        e = self.zw_ergebnis()
+        self.pruefe(e["zeilen"][0][:2] == [10, "fehlgeschlagen"] and e["erneut"] is None and
+                    e["gesamt"][0] == "zw-gesamt zw-gesamt-fehler", f"Ergebnis {e}")
+        self.pruefe("existiert nicht mehr – keine neue Vorschau möglich" in
+                    self.js("document.getElementById('hauptbereich').textContent"), "Hinweis F0 fehlt")
+        self.pruefe("Weg2" not in self.js("[...document.querySelectorAll('.vorlage-knopf')].map(k => k.dataset.name)"),
+                    "Liste nicht aktualisiert")
+        self.pruefe(self.v.team_mapping_laden(10) == vorher10, "Kopie trotz gelöschter Vorlage verändert")
+        self.aktion(self.knopf("btn-zw-fertig"))
+        self.pruefe(self.js("document.getElementById('hauptbereich').dataset.zustand") == "keine_auswahl", "Fertig nach F0")
+        return f"Vorlage nach der Vorschau gelöscht: Team 10 fehlgeschlagen ({e['zeilen'][0][3]!r}), keine Kopie " \
+               "verändert, Listen aktualisiert, keine neue Vorschau"
+
+    def g38a_zw_gemischt(self):
+        soll = self.zw_starten("Licht EG", [1, 2, 3, 4, 8])
+        for t in (1, 2, 3, 4):
+            for b in next(x for x in soll["teams"] if x["team"] == t)["bestaetigungen"]:
+                self.zw_bestaetigen(t, b)
+        vorher = self.db_tabellen()
+        vv = soll["vorlagenversion"]
+        fehlertext = "<b>Fehler</b> für Team 2 – nichts gespeichert"
+        varianten = [
+            ({"ergebnisse": [{"team": 1, "ok": True, "version": 41, "vorlagenversion": vv},
+                             {"team": 2, "ok": False, "fehler": fehlertext},
+                             {"team": 3, "ok": False, "unerwartet": True,
+                              "fehler": "Unerwarteter Fehler – Details im Log; für dieses Team nichts gespeichert."},
+                             {"team": 99, "ok": True, "version": 1}]},          # Team 4 fehlt; Team 99 nicht gefragt
+             [[1, "erfolgreich", f"Zugewiesen: Teamkopie Version 41, Vorlage Version {vv}."],
+              [2, "fehlgeschlagen", fehlertext],
+              [3, "unerwartet", "Unerwarteter Fehler – Details im Log; für dieses Team nichts gespeichert."],
+              [4, "keine_antwort", None], [8, "nicht_gesendet", None]],
+             "Zuweisung nicht vollständig – Vorlage «Licht EG»: 1 erfolgreich · 1 fehlgeschlagen · 1 unerwarteter "
+             "Fehler · 1 keine verwertbare Antwort · 1 nicht zugewiesen.", "Teams 2, 3, 4"),
+            ({"ergebnisse": "kaputt"}, [[1, "keine_antwort", None], [2, "keine_antwort", None],
+                                        [3, "keine_antwort", None], [4, "keine_antwort", None],
+                                        [8, "nicht_gesendet", None]],
+             "Zuweisung nicht vollständig – Vorlage «Licht EG»: 4 keine verwertbare Antwort · 1 nicht zugewiesen.",
+             "Teams 1, 2, 3, 4"),
+            ({"ergebnisse": [{"team": 1, "ok": True, "version": 7, "vorlagenversion": vv + 1},
+                             {"team": 2, "ok": "true", "version": 3}, {"team": 3, "ok": False, "fehler": ""},
+                             {"team": 4, "ok": True, "version": 2}, {"team": 4, "ok": True, "version": 2}]},
+             [[1, "erfolgreich", f"Zugewiesen: Teamkopie Version 7, Vorlage Version {vv + 1}. Achtung: abweichend "
+                                 f"von der Vorschau (Version {vv})."],
+              [2, "keine_antwort", None], [3, "keine_antwort", None], [4, "keine_antwort", None],
+              [8, "nicht_gesendet", None]],
+             "Zuweisung nicht vollständig – Vorlage «Licht EG»: 1 erfolgreich · 3 keine verwertbare Antwort · "
+             "1 nicht zugewiesen.", "Teams 2, 3, 4"),
+        ]
+        geprueft = 0
+        try:
+            for daten, zeilen, gesamt, erneut in varianten:
+                self.api.vorlage_zuweisen = lambda *a, d=daten: {"ok": True, "daten": d, "fehler": None}
+                self.zw_senden()
+                e = self.zw_ergebnis()
+                ist = [[z[0], z[1], z[3]] if soll_z[2] is not None else [z[0], z[1], None]
+                       for z, soll_z in zip(e["zeilen"], zeilen)]
+                self.pruefe(ist == zeilen and len(e["zeilen"]) == len(zeilen), f"Zeilen {e['zeilen']}")
+                self.pruefe(e["gesamt"] == ["zw-gesamt zw-gesamt-fehler", gesamt], f"Gesamt {e['gesamt']}")
+                self.pruefe(e["erneut"] == f"Neue Vorschau für nicht erfolgreiche Teams ({erneut})", f"{e['erneut']!r}")
+                self.pruefe(self.js("document.querySelectorAll('#zw-ergebnisse b').length") == 0, "HTML aus Fehlertext")
+                geprueft += 1
+                self.aktion(self.knopf("btn-zw-fertig"))            # zurück und neue Vorschau mit Häkchen
+                self.zw_starten("Licht EG", [1, 2, 3, 4, 8])
+                for t in (1, 2, 3, 4):
+                    for b in next(x for x in soll["teams"] if x["team"] == t)["bestaetigungen"]:
+                        self.zw_bestaetigen(t, b)
+        finally:
+            self.api.__dict__.pop("vorlage_zuweisen", None)
+            self.zw_aufzeichnen()                                  # Aufzeichnung für die folgenden Fälle
+        self.aktion(self.knopf("btn-zw-abbrechen"))
+        self.pruefe(self.db_tabellen() == vorher, "Datenbank verändert (simulierte Antworten)")
+        return f"{geprueft} simulierte Antworten (gemischt, kaputt, abweichend/doppelt/ungültig): jede Zeile richtig, " \
+               "Gesamt nie grün, erneuter Versuch nur für nicht erfolgreiche Teams, Fehlertext als Text"
+
+    def g38b_zw_abgelehnt(self):
+        self.zw_starten("Licht EG", [7])
+        self.zw_bestaetigen(7, "ersetzen")
+        self.zw_bestaetigen(7, "unterschiede_verwerfen") if self.js(
+            "!!document.querySelector('.zw-team[data-team=\"7\"] [data-bestaetigung=\"unterschiede_verwerfen\"]')") else None
+        vorher = self.db_tabellen()
+        try:
+            self.api.vorlage_zuweisen = lambda *a: {"ok": False, "daten": {"art": "eingabe"},
+                                                    "fehler": "Ziel ungültig: Feld «team» fehlt."}
+            self.zw_senden()
+        finally:
+            self.api.__dict__.pop("vorlage_zuweisen", None)
+            self.zw_aufzeichnen()
+        m = self.meldung()
+        self.pruefe("fehler" in m[0] and m[1] == "Ziel ungültig: Feld «team» fehlt.", f"Meldung {m}")
+        self.pruefe(self.zw_schritt() == ["zuweisen", "vorschau"] and
+                    self.js("document.getElementById('zw-ergebnisse')") is None and
+                    self.zw_bloecke()[0]["senden"] == "ja", "Ergebnisansicht oder Häkchen verloren")
+        self.pruefe(self.db_tabellen() == vorher, "Datenbank verändert")
+        self.aktion(self.knopf("btn-zw-abbrechen"))
+        return "Aufruf als Ganzes abgelehnt (ok:false): Meldung aus Python, keine Ergebnis- oder Erfolgsanzeige, " \
+               "Vorschau mit Häkchen bleibt, nichts gespeichert"
+
+    def g38c_zw_doppelklick(self):
+        soll = self.zw_starten("Licht EG", [6])
+        for b in soll["teams"][0]["bestaetigungen"]:
+            self.zw_bestaetigen(6, b)
+        version = self.v.team_mapping_laden(6)["version"]
+        original = self.api.vorlage_zuweisen
+        aufrufe = []
+
+        def gezaehlt(*a):
+            aufrufe.append(1)
+            time.sleep(0.6)
+            return original(*a)
+        self.api.vorlage_zuweisen = gezaehlt
+        try:
+            self.js("for (let i = 0; i < 10; i++) document.getElementById('btn-zw-zuweisen').click()")
+            self.warte("document.getElementById('dialog').open", text="Abschlussrückfrage")
+            self.js("for (let i = 0; i < 10; i++) document.getElementById('btn-zw-zuweisen').click()")
+            self.js("document.getElementById('dialog-ok').click()")
+            self.js("for (let i = 0; i < 10; i++) { const b = document.getElementById('btn-zw-zuweisen'); "
+                    "if (b) b.click(); }")
+            self.ruhig()
+        finally:
+            self.api.__dict__.pop("vorlage_zuweisen", None)
+            self.zw_aufzeichnen()
+        self.pruefe(len(aufrufe) == 1, f"{len(aufrufe)} Aufrufe")
+        self.pruefe(self.v.team_mapping_laden(6)["version"] == version + 1, "nicht genau einmal zugewiesen")
+        return "30 Klicks vor, während und nach der Rückfrage → genau 1 Aufruf von vorlage_zuweisen, Version +1"
+
+    def g38f_zw_isolation(self):
+        jetzt, _ = self.team_schnappschuss()
+        for t in (8, 10):                                          # nur fehlgeschlagene/abgelehnte Ziele
+            self.pruefe(jetzt[t] == self.zw_start_teams[t], f"Team {t} trotz Fehlschlag verändert")
+        for name, stand in self.zw_start_vorlagen.items():
+            self.pruefe(self.vorlage_inhalt(name) == stand, f"Vorlage «{name}» verändert")
+        anzahl = len(self.zw_isolationen)
+        self.pruefe(anzahl == 9, f"{anzahl} statt 9 Isolationsprüfungen (G31 ×2, G32, G33, G34, G36 ×2, G37, G38)")
+        self.schreibschutz_beenden()                               # Aufzeichnung entfernen
+        return f"{anzahl} Zuweisungen je mit Schnappschuss: nicht ausgewählte Teams zeilengleich; Teams 8, 10 " \
+               "(abgelehnt) unverändert; Vorlagen Licht EG, Neu A und HTML-Vorlage unverändert"
+
     def g17_schliessschutz(self):
         self.waehlen("Neu A")
         self.zeile_fuellen(0, bezeichnung="vor dem Schliessen")
@@ -1275,6 +1910,25 @@ class Selbsttest:
                 ("G28", "Team-Isolation", self.g28_isolation),
                 ("G29", "Ungespeicherte Änderungen Team ↔ Team / Vorlage", self.g29_team_ungespeichert),
                 ("G30", "Doppelklickschutz Teamkopie", self.g30_team_doppelklick),
+                ("G31", "Zuweisen-Vorschau: neue Teamkopien, beide Einstiege (5c-3a)", self.g31_zw_neu),
+                ("G32/G34", "Zuweisen-Vorschau: Unterschiede, zwei Bestätigungen (5c-3a)", self.g34_zw_unterschiede),
+                ("G33", "Zuweisen-Vorschau: Inhalt gleich, eine Bestätigung (5c-3a)", self.g33_zw_inhalt_gleich),
+                ("G35", "Zuweisen: Abbrechen in Schritt 1 und 2 (5c-3a)", self.g35_zw_abbrechen),
+                ("G38d", "Zuweisen: Rückfrage bei ungespeicherten Änderungen (5c-3a)", self.g38d_zw_ungespeichert),
+                ("G38e", "Zuweisen: HTML-artige Werte; keine Schreibaufrufe (5c-3a)", self.g38e_zw_html),
+                ("G38", "Zuweisen-Vorschau: Vorlage inzwischen gelöscht (5c-3a)", self.g38_zw_vorschau_geloescht),
+                ("G31", "Zuweisen: neue Teamkopie, beide Einstiege (5c-3b)", self.g31b_zw_neu_senden),
+                ("G32", "Zuweisen: ohne Bestätigung nicht gesendet (5c-3b)", self.g32b_zw_ohne_bestaetigung),
+                ("G33", "Zuweisen: Ersetzen bei gleichem Inhalt (5c-3b)", self.g33b_zw_gleich_senden),
+                ("G34", "Zuweisen: Ersetzen mit Unterschieden (5c-3b)", self.g34b_zw_unterschiede_senden),
+                ("G35", "Zuweisen: Abbruch in der Abschlussrückfrage (5c-3b)", self.g35b_zw_abbrechen_rueckfrage),
+                ("G36", "Zuweisen: drei Teams, eines mit Versionskonflikt (5c-3b)", self.g36_zw_teilkonflikt),
+                ("G37", "Zuweisen: Vorlage nach der Vorschau geändert, F3 (5c-3b)", self.g37_zw_f3),
+                ("G38", "Zuweisen: Vorlage nach der Vorschau gelöscht, F0 (5c-3b)", self.g38_zw_f0),
+                ("G38a", "Zuweisen: gemischte und fehlerhafte Ergebnisse (5c-3b)", self.g38a_zw_gemischt),
+                ("G38b", "Zuweisen: Aufruf insgesamt abgelehnt (5c-3b)", self.g38b_zw_abgelehnt),
+                ("G38c", "Zuweisen: Doppelklick (5c-3b)", self.g38c_zw_doppelklick),
+                ("G38f", "Zuweisen: Isolation (5c-3b)", self.g38f_zw_isolation),
                 ("G16", "Trennlinien der Teamtabelle bündig", self.g16_trennlinien),
                 ("G17", "Schliessschutz", self.g17_schliessschutz),
             ]

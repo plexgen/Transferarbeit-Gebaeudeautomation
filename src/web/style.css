@@ -234,6 +234,50 @@ button.gefahr:disabled, button.neben-knopf:disabled, .uebersetzung-schalter:disa
 .vergleich-tabelle .diff-nur_bisher .diff-symbol { color: var(--fehler); }
 .vergleich-tabelle .diff-nur_neu .diff-symbol { color: var(--ok); }
 
+/* Vorlage zuweisen (5c-3a): Auswahl der Teams und Vorschau pro Team */
+.zw-vorlage-text { font-weight: 600; margin: 0.4rem 0; overflow-wrap: anywhere; }
+.zw-teams { border: 1px solid var(--rand); border-radius: 3px; padding: 0.4rem 0.8rem; margin: 0.6rem 0; max-width: 60rem; }
+.zw-teams legend { font-weight: 600; padding: 0 0.3rem; }
+.zw-team-wahl { display: grid; grid-template-columns: auto minmax(7rem, 14rem) minmax(6rem, 12rem) 1fr; gap: 0.6rem;
+                align-items: start; padding: 0.3rem 0; border-bottom: 1px solid var(--flaeche); cursor: pointer; }
+.zw-team-wahl:last-child { border-bottom: 0; }
+.zw-teamname, .zw-kopie { overflow-wrap: anywhere; }
+.zw-kopie { color: var(--hinweis); }
+.zw-team { border: 1px solid var(--rand); border-left: 4px solid var(--rand); border-radius: 3px;
+           padding: 0.5rem 0.9rem; margin: 0.7rem 0; }
+.zw-team[data-senden="ja"] { border-left-color: var(--ok); }
+.zw-team[data-senden="nein"] { border-left-color: var(--warnung); }
+.zw-team h3 { margin: 0 0 0.3rem; overflow-wrap: anywhere; }
+.zw-team p { margin: 0.3rem 0; overflow-wrap: anywhere; }
+.zw-warnung { color: var(--warnung); font-weight: 600; }
+.zw-bestaetigung { display: flex; gap: 0.5rem; align-items: center; margin: 0.35rem 0; cursor: pointer; }
+.zw-senden { font-weight: 600; }
+.zw-team[data-senden="ja"] .zw-senden { color: var(--ok); }
+.zw-team[data-senden="nein"] .zw-senden { color: var(--warnung); }
+.zw-zusammenfassung { font-weight: 600; margin: 0.8rem 0 0.3rem; overflow-wrap: anywhere; }
+input[type="checkbox"]:focus-visible { outline: 3px solid #f1c232; outline-offset: 2px; }
+
+/* Ergebnis der Zuweisung (5c-3b): eine Zeile pro Team; Gesamtmeldung nur grün, wenn alle Teams erfolgreich */
+.zw-gesamt { font-weight: 600; padding: 0.5rem 0.8rem; border-left: 4px solid var(--rand); background: var(--flaeche);
+             margin: 0.6rem 0; overflow-wrap: anywhere; }
+.zw-gesamt-ok { border-left-color: var(--ok); color: var(--ok); }
+.zw-gesamt-fehler { border-left-color: var(--fehler); color: var(--fehler); }
+.zw-gesamt-hinweis { border-left-color: var(--warnung); color: var(--warnung); }
+.zw-ergebnis { border: 1px solid var(--rand); border-left: 4px solid var(--rand); border-radius: 3px;
+               padding: 0.4rem 0.9rem; margin: 0.5rem 0; }
+.zw-ergebnis-kopf { display: flex; gap: 1rem; align-items: baseline; flex-wrap: wrap; }
+.zw-ergebnis h3 { margin: 0; overflow-wrap: anywhere; }
+.zw-ergebnis-art { font-weight: 700; }
+.zw-ergebnis-text { margin: 0.3rem 0; overflow-wrap: anywhere; }
+.zw-ergebnis[data-art="erfolgreich"] { border-left-color: var(--ok); }
+.zw-ergebnis[data-art="erfolgreich"] .zw-ergebnis-art { color: var(--ok); }
+.zw-ergebnis[data-art="fehlgeschlagen"], .zw-ergebnis[data-art="unerwartet"],
+.zw-ergebnis[data-art="keine_antwort"] { border-left-color: var(--fehler); }
+.zw-ergebnis[data-art="fehlgeschlagen"] .zw-ergebnis-art, .zw-ergebnis[data-art="unerwartet"] .zw-ergebnis-art,
+.zw-ergebnis[data-art="keine_antwort"] .zw-ergebnis-art { color: var(--fehler); }
+.zw-ergebnis[data-art="nicht_gesendet"] { border-left-color: var(--warnung); }
+.zw-ergebnis[data-art="nicht_gesendet"] .zw-ergebnis-art { color: var(--warnung); }
+
 /* Rückfrage-Dialog (HTML-<dialog>) */
 dialog { border: 2px solid var(--akzent); border-radius: 4px; padding: 1rem 1.2rem; max-width: 36rem; }
 dialog::backdrop { background: rgba(0, 0, 0, 0.35); }

@@ -1,5 +1,5 @@
 """
-AP6, Etappe 5a: Start der Dozenten-Anwendung und statische Prüfung der Weboberfläche (S1–S15, 5c-1, 5c-2).
+AP6, Etappe 5a: Start der Dozenten-Anwendung und statische Prüfung der Weboberfläche (S1–S15, 5c-1, 5c-2, 5c-3).
 
 Ohne echtes Fenster: webview.create_window und webview.start werden ersetzt. Ein zusätzlicher Test
 startet app.py als echtes Skript (Prozess) für --help und für einen Startfehler ohne Fenster.
@@ -309,10 +309,54 @@ class TestWeboberflaeche(unittest.TestCase):
         self.assertEqual(namen, {"stammdaten", "vorlagen_liste", "teams_uebersicht", "vorlage_laden",    # 5b-1
                                  "pruefen", "vorlage_speichern", "vorlage_loeschen",                     # 5b-2
                                  "team_mapping_laden", "vergleich",                                      # 5c-1
-                                 "team_mapping_speichern", "team_mapping_loeschen"})                     # 5c-2
+                                 "team_mapping_speichern", "team_mapping_loeschen",                      # 5c-2
+                                 "zuweisen_vorschau",                                                    # 5c-3a
+                                 "vorlage_zuweisen"})                                                    # 5c-3b
         oeffentlich = {n for n in dir(DozentenApi) if not n.startswith("_")}
         self.assertLessEqual(namen, oeffentlich)
         self.assertEqual(set(re.findall(r"pywebview\.api\.([a-z_]+)", self.js)), {"stammdaten"})
+
+    def test_5c3_zuweisen_vorschau_und_senden(self):
+        def rumpf(name):
+            return re.search(r"(?:async )?function " + name + r"\([^)]*\) \{(.*?)\n\}", self.js, re.S).group(1)
+        self.assertIn('aufrufen("zuweisen_vorschau", name, teams)', rumpf("zuweisenVorschauAktion"))
+        # 5c-3b: genau ein Aufruf von vorlage_zuweisen – nur nach der Abschlussrückfrage, nur mit zuweisenZiele()
+        self.assertEqual(self.js.count('aufrufen("vorlage_zuweisen"'), 1)
+        senden = rumpf("zuweisenAusfuehrenAktion")
+        self.assertIn("const { ziele, nichtGesendet } = zuweisenZiele();", senden)
+        self.assertIn('aufrufen("vorlage_zuweisen", vorschau.vorlage, ziele)', senden)
+        self.assertLess(senden.index("frage("), senden.index('aufrufen("vorlage_zuweisen"'))
+        self.assertIn("if (ziele.length === 0) return;", senden)
+        # «Zuweisen» nur mit bestätigten Teams frei; Klick über die Belegt-Sperre
+        self.assertIn('zuweisen.dataset.gesperrt = ziele.length > 0 ? "nein" : "ja";', rumpf("zuweisenSendenAktualisieren"))
+        self.assertIn("mitSperre(zuweisenAusfuehrenAktion)", rumpf("zuweisenVorschauAnzeigen"))
+        # Erfolg nur pro Team aus daten.ergebnisse – nie aus antwort.ok allein; Fehlertexte nicht ausgewertet
+        auswerten = rumpf("zuweisenErgebnisAuswerten")
+        self.assertIn("e.ok === true && Number.isInteger(e.version)", auswerten)
+        self.assertIn('art: "keine_antwort"', auswerten)
+        self.assertIn("treffer.length === 1", auswerten)
+        self.assertNotRegex(auswerten + rumpf("zuweisenGesamt") + rumpf("zuweisenErgebnisAnzeigen"),
+                            r"fehler\.(includes|indexOf|match|startsWith|search)|RegExp|/\^")
+        self.assertIn('zeilen.length > 0 && zahl("erfolgreich") === zeilen.length', rumpf("zuweisenGesamt"))
+        # Erneuter Versuch nur für nicht erfolgreiche Teams; keiner bei gelöschter Vorlage (F0)
+        anzeigen = rumpf("zuweisenErgebnisAnzeigen")
+        self.assertIn('["fehlgeschlagen", "unerwartet", "keine_antwort"].includes(z.art)', anzeigen)
+        self.assertLess(anzeigen.index("if (!vorlageVorhanden)"), anzeigen.index("knopfErneut"))
+        # Ziele: Versionen nur aus der Vorschau; Bestätigungen nur über die Häkchen, alle verlangten nötig
+        ziele = rumpf("zuweisenZiele")
+        self.assertIn("erwartete_version: t.erwartete_version", ziele)
+        self.assertIn("erwartete_vorlagenversion: vorschau.vorlagenversion", ziele)
+        self.assertIn('ersetzen: bestaetigt("ersetzen"), unterschiede_verwerfen: bestaetigt("unterschiede_verwerfen")',
+                      ziele)
+        self.assertIn("!t.bestaetigungen.every(bestaetigt)", ziele)
+        self.assertIn("box.checked === true", ziele)
+        # Häkchen genau nach den von Python verlangten Bestätigungen
+        self.assertIn("for (const bestaetigung of t.bestaetigungen)", rumpf("zuweisenTeamBlock"))
+        # Einstieg aus dem Vorlagen-Editor nur nach Rückfrage bei ungespeicherten Änderungen
+        self.assertIn("verwerfenErlaubt()", rumpf("zuweisenAusVorlageAktion"))
+        # gemeinsame Vergleichstabelle
+        self.assertIn("const tabelle = vergleichTabelle(u);", rumpf("vergleichAnzeigen"))
+        self.assertIn("const tabelle = vergleichTabelle(u);", rumpf("zuweisenTeamBlock"))
 
     def test_5c2_teamkopie_schreiben_geschuetzt(self):
         def rumpf(name):
@@ -349,9 +393,8 @@ class TestWeboberflaeche(unittest.TestCase):
         self.assertIn("mitSperre(() => teamWaehlen(eintrag.team))", self.js)
         rumpf = re.search(r"async function teamWaehlen\([^)]*\) \{(.*?)\n\}", self.js, re.S).group(1)
         self.assertIn("verwerfenErlaubt()", rumpf)
-        # Aufrufe späterer Etappen (5c-3 ff., 5d) kommen noch nicht vor
-        for name in ("vorlage_zuweisen", "vorlage_uebernehmen",
-                     "auf_vorlage_zuruecksetzen", "zuweisen_vorschau", "export_", "import_"):
+        # Aufrufe späterer Etappen (5c-4 ff., 5d) kommen noch nicht vor
+        for name in ("vorlage_uebernehmen", "auf_vorlage_zuruecksetzen", "export_", "import_"):
             self.assertNotIn(name, self.js, name)
         # Vorlage und Teamkopie klar gekennzeichnet; Vergleich als aufklappbarer Bereich (O-5c-7)
         self.assertIn('kennzeichen("vorlage")', self.js)
