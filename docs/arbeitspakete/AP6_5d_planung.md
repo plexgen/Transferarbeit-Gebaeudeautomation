@@ -648,6 +648,10 @@ Planung entschieden (12.12).
 **Status:** Detailplanung freigegeben, Entscheide O-5d3-1 bis O-5d3-9 getroffen (12.12). Umsetzung erst nach
 separater Freigabe von 5d-3a.
 
+**Status (Nachtrag nach Umsetzung):** 5d-3a und 5d-3b umgesetzt, manuell abgenommen und mit Commit `aecf3fb`
+auf `origin/main` gesichert; 5d-3c (Konflikt- und Grenzfälle, nur Tests und Dokumentation) umgesetzt, automatisierte
+Tests in zwei Läufen bestanden, noch nicht committet. Ergebnisse und verbleibende Restrisiken in **Kapitel 12.16**.
+
 ### 12.1 Ziel und Umfang
 
 Eine JSON-Datei (Format 1, `art: "vorlage"`) wird über die Dozenten-GUI als **neue Vorlage** angelegt oder ersetzt
@@ -965,3 +969,81 @@ und L5; Ergebnisansicht nach Erfolg gemäss Kapitel 3.C (Vorlagen-Editor der imp
 | `docs/arbeitspakete/AP6_5d_planung.md` | dieses Kapitel; Nachtrag nach 5d-3c |
 
 Unverändert: `src/web/index.html`, `src/dozent/*`, `src/common/*`, Schema 1, `original/*`.
+
+### 12.16 Umsetzung und Ergebnisse (Nachtrag)
+
+**Unteretappen**
+
+| Unteretappe | Inhalt | Ergebnis |
+|---|---|---|
+| 5d-3a – Einstieg und Vorschau | Schaltfläche «Importieren …» einmalig neben «Neu»; Rückfrage bei ungespeicherten Änderungen in allen drei Editoren; `import_lesen("vorlage")`; Vorschau für die Fälle N, E und K; «Abbrechen» zur vorherigen Auswahl | umgesetzt, automatisiert geprüft (G53, G53a, G53b, G53c, G54, G55, G56, G58, G58a, G59), manuell abgenommen |
+| 5d-3b – Übernahme und Ergebnis | Abschlussrückfrage; genau ein `import_uebernehmen` mit `vorschau.daten` unverändert, Version aus der Vorschau (neu 0), «ersetzen» nur aus dem Häkchen; Erfolg → Vorlagen-Editor; Fehler → Vorschau verbraucht, «Datei erneut wählen …» | umgesetzt, automatisiert geprüft (G53, G54, G54a, G54b, G57, G58, G58a, G59), manuell abgenommen; Commit `aecf3fb` (5d-3a und 5d-3b) |
+| 5d-3c – Konflikt- und Grenzfälle | nur `tests/dozent/gui_selbsttest.py`, `tests/dozent/test_app.py` und diese Datei; kein Produktivcode geändert | G57a, G57b, G59a (statisch und dynamisch), G56a (500/501), G59; alle bestanden |
+
+**Ergebnisse 5d-3c**
+
+| Fall | Ergebnis |
+|---|---|
+| G57a – nach der Vorschau angelegt | Vorschau Fall N; danach legt ein zweites Fenster eine Vorlage mit demselben Namen an (Version 1, anderer Inhalt, mit Beschreibung). Übernahme mit `["vorlage", Dateiinhalt, null, 0, false]` → Python antwortet `bestaetigung` mit `grund: ersetzen` («… existiert bereits …»); die angelegte Vorlage bleibt unverändert; Vorschau verbraucht (gesperrt, auch nach neuem Häkchen und bei direktem Aufruf kein zweiter Aufruf). Die Fehleranzeige wurde künstlich um 1 s verlängert: 10 Messungen mit aktiver Belegt-Sperre vor der Anzeige, 0 Messungen frei vor der Anzeige (beide Läufe). «Datei erneut wählen …» → neue Vorschau Fall E mit Version 1 |
+| G57b – nach der Vorschau gelöscht | Vorschau Fall E einer Vorlage ohne Teams; danach löscht ein zweites Fenster die Vorlage. Übernahme mit Version aus der Vorschau und «ersetzen» → Python antwortet `datenbank` («existiert nicht (mehr)»); nichts gespeichert, die Vorlage wurde **nicht** wieder angelegt; Vorschau verbraucht; «Datei erneut wählen …» → neue Vorschau Fall N. Das Zeitfenster A6 (Löschen zwischen Schreibweise-Prüfung und Transaktion) wurde ausdrücklich **nicht** nachgestellt |
+| G59a – statisch (`test_app.py`) | in allen Funktionen des Vorlagen-Imports genau ein `vorschau.daten`, als Argument von `import_uebernehmen`; kein Lesen von Feldern oder Indizes des Dateiinhalts, keine Zuweisung, kein Aliasieren, Entpacken, Kopieren oder Serialisieren; die Vorschau-Antwort wird nur als Ganzes gespeichert; keine neuen API-Namen |
+| G59a – dynamisch, direkter API-Aufruf (nicht über die GUI) | Vorschau von «Quelle G59a» (Version 1), Name in den Daten verändert: a) wie die GUI im Fall E (Version 1, «ersetzen») mit unbekanntem Namen → abgelehnt (`datenbank`); b) mit Version 0 → Python legt «Anders G59a» als **neue** Vorlage an (Inhalt der Quelle); c) mit dem Namen der bestehenden Vorlage «Ziel G59a», die zufällig dieselbe Version hat, und «ersetzen» → Python **ersetzt** «Ziel G59a» (Version 2, Inhalt der Quelle, Beschreibung bleibt). «Quelle G59a» bleibt jeweils unverändert. **Restrisiko A5 damit bestätigt**, nicht behoben |
+| G56a – 500/501 bei bestehender Vorlage | Lücke geschlossen: bisher war die Ablehnung von 501 Zuordnungen nur ohne bestehende Vorlage geprüft (`test_mappings`, `test_api`). Ergebnis: 501 beim Lesen abgelehnt («Zu viele Zuordnungen (501, höchstens 500).», keine Vorschau, ohne Pfad); 501 beim Übernehmen über die API (Ersatz mit Version und «ersetzen») abgelehnt (`validierung`); die bestehende Vorlage bleibt jeweils unverändert; 500: Vorschau «500 Zuordnungen», Übernahme ersetzt die Vorlage (Version 2 → 3) |
+| G59 – Isolation 5d-3c | 8 Versuche bzw. Übernahmen (G57a, G57b, G59a a–c, G56a 501 beim Lesen, 501 beim Übernehmen, 500) je mit Schnappschuss: alle zehn Teamkopien zeilengleich, alle übrigen Vorlagen zeilengleich, Status aller Teams unverändert (in diesen Fällen ist kein Team betroffen) |
+
+**Isolation 5d-3a bis 5d-3c**
+
+| Unteretappe | Nachweis |
+|---|---|
+| 5d-3a | Schreibschutz auf allen schreibenden API-Methoden: 0 schreibende Aufrufe; Datenbank, alle Teams und alle Vorlagen zeilengleich |
+| 5d-3b | 6 Übernahmen bzw. Versuche (G53, G54b, G54, G54a, G57, G58a) je mit Schnappschuss: Teamkopien und übrige Vorlagen zeilengleich. Mit 5d-3c ergänzt: Statusvergleich aller Teams in jeder Isolationsprüfung – betroffene Teams zeigen danach «neue Vorlagenversion» der neuen Version, nicht betroffene Teams unveränderten Status |
+| 5d-3c | siehe G59 oben |
+
+**Automatisierte Tests (je zwei Läufe, temporäre Datenbanken und Dateien)**
+
+| Prüfung | Ergebnis |
+|---|---|
+| GUI-Selbsttest (alle Fälle bis 5d-3c) | 96/96 |
+| `tests/dozent` gesamt | 169 OK |
+| `test_app.py` | 33 OK |
+| `test_api.py` | 44 OK |
+| Grundlagen | 201 OK |
+| Simulator | 38 OK |
+| `pip check` | ohne Fehler |
+
+Nebenbedingungen: Originaldateien (SHA-256), `src/web/*`, `src/dozent/*`, `src/common/*` und Schema 1 in 5d-3c
+unverändert; keine produktive Datenbank.
+
+**Ergänzung nach der Abnahmeprüfung von G59 (betroffene Teams)**
+
+Die Nachprüfung ergab: In den acht G59-Versuchen von 5d-3c ist kein Team der jeweiligen Vorlage zugeordnet; betroffene
+Teams werden in G54b und G54 (5d-3b) geprüft. Zwei Lücken wurden geschlossen (nur `tests/dozent/gui_selbsttest.py`):
+
+| Ergänzung | Umsetzung | Ergebnis |
+|---|---|---|
+| A – Teamtabelle in der GUI | in `vu_ersetzen` nach jeder erfolgreichen Übernahme mit betroffenen Teams (G54b, G54): für jedes betroffene Team die gerenderte Zeile `#teams tr[data-team=n]` aus dem DOM gelesen – Statusklasse, Symbol und Statustext; Sollwert des Texts fest aus dem erwarteten Wortlaut mit der neuen Version, zusätzlich gleich dem Text aus `teams_uebersicht` | G54b: Team 1 «▲ neue Vorlagenversion v3 (Inhalt gleich)», Klasse `status-neue_version_inhalt_gleich`; G54: Teams 1 und 7 je «▲ neue Vorlagenversion v4 – Unterschiede können eigene Änderungen enthalten», Klasse `status-neue_version` |
+| B – zwei betroffene Teams in G54 | Testdaten vor dem Schnappschuss über den vorgesehenen Weg (`team_mapping_loeschen`, `zuweisen`, `kopie_aendern` wie in `teamdaten_anlegen`): Team 1 erhält eine neu zugewiesene, unveränderte Kopie von «Licht EG» v3; Team 7 (ohne Kopie) erhält eine Kopie mit eigener Änderung (Topic der ersten Zuordnung). Danach Ersatz von «Licht EG» über den Vorlagen-Import (Version 3 → 4) | siehe Tabelle unten; beide Teamkopien zeilengleich zu ihrem Schnappschuss; die übrigen acht Teams mit unverändertem Status |
+
+| Fall | Team | Status vorher | Status nachher | Vorlagenversion (Kopie / aktuell) |
+|---|---|---|---|---|
+| G54b (gleicher Inhalt, v2 → v3) | 1 | `entspricht_vorlage` – «entspricht Vorlage v2» | `neue_version_inhalt_gleich` – «neue Vorlagenversion v3 (Inhalt gleich)» | 2 / 2 → 2 / 3 |
+| G54 (Unterschiede, v3 → v4) | 1 (unveränderte Kopie) | `entspricht_vorlage` – «entspricht Vorlage v3» | `neue_version` – «neue Vorlagenversion v4 – Unterschiede können eigene Änderungen enthalten» | 3 / 3 → 3 / 4 |
+| G54 (Unterschiede, v3 → v4) | 7 (eigene Änderungen) | `eigene_aenderungen` – «eigene Änderungen (Vorlage v3)» | `neue_version` – «neue Vorlagenversion v4 – Unterschiede können eigene Änderungen enthalten» | 3 / 3 → 3 / 4 |
+
+Die Werte für G54b stammen zusätzlich aus einem Diagnose-Lauf, der den Status bei jeder Isolationsprüfung protokolliert
+hat (ohne Änderung an Projektdateien); die Werte für G54 aus der Ausgabe des Testfalls in beiden Läufen.
+
+Testläufe nach der Ergänzung (temporäre Datenbanken und Dateien): GUI-Selbsttest **96/96** in zwei vollständigen Läufen;
+`tests/dozent` 169 OK; Grundlagen 201 OK; Simulator 38 OK; `pip check` ohne Fehler; `src/` und Originaldateien
+unverändert.
+
+**Verbleibende Restrisiken (nicht behoben)**
+
+| Nr. | Stand |
+|---|---|
+| A5 | **bestätigt** (G59a): Python bestimmt Name und Ziel aus den übergebenen Daten. Wird `daten.name` ausserhalb der GUI verändert (manipuliertes JavaScript oder direkter API-Aufruf), kann eine andere Vorlage angelegt oder – bei zufällig gleicher Version und «ersetzen» – eine andere bestehende Vorlage ersetzt werden. Die GUI liest und verändert die Daten nachweislich nicht (statischer Test). Keine API-Änderung in 5d-3 |
+| A6 | **unverändert offen**: Wird eine Vorlage im sehr kleinen Zeitfenster zwischen Schreibweise-Prüfung und Transaktion gelöscht, legt `Datenbank.vorlage_speichern` sie neu an (Version 1, mit der zuvor gelesenen Beschreibung), statt einen Konflikt zu melden. Nicht nachgestellt, keine Backend-Korrektur |
+| A7 | **unverändert offen**: Löschen und Neuanlegen beginnt wieder bei Version 1; eine Vorschau mit Version 1 könnte nach gesetztem Häkchen eine inzwischen neu angelegte Vorlage gleichen Namens ersetzen. Nicht getestet, keine Backend-Korrektur |
+
+**Offen:** manuelle Prüfung von 5d-3c entfällt (nur Tests und Dokumentation); Commit von 5d-3c und Abschluss 5d-4
+benötigen eine separate Freigabe.

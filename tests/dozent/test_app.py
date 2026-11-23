@@ -572,6 +572,28 @@ class TestWeboberflaeche(unittest.TestCase):
                   for n in TEAM_IMPORT_TEILE]
         self.assertEqual(hashlib.sha256("".join(teile).encode("utf-8")).hexdigest(), TEAM_IMPORT_SHA256)
 
+    def test_g59a_vorlagen_import_daten_statisch(self):
+        """G59a (statisch, 5d-3c): Die GUI liest und verändert die Vorschau-Daten beim Vorlagen-Import nie (A5)."""
+        def rumpf(name):
+            return re.search(r"(?:async )?function " + name + r"\([^)]*\) \{(.*?)\n\}", self.js, re.S).group(1)
+        neu_code = re.sub(r"//[^\n]*", "", "".join(rumpf(f) for f in VORLAGE_IMPORT_FUNKTIONEN))
+        # vorschau.daten genau einmal – als unverändertes Argument des einzigen Übernahme-Aufrufs
+        self.assertEqual(re.findall(r"\bvorschau\.daten\b", neu_code), ["vorschau.daten"])
+        self.assertIn('aufrufen("import_uebernehmen", "vorlage", vorschau.daten, null, erwarteteVersion, ersetzen)',
+                      neu_code)
+        # Dateiinhalt (vorschau.daten bzw. antwort.daten.daten): kein Lesen von Feldern oder Indizes, kein Zuweisen,
+        # kein Aliasieren oder Entpacken, keine Kopie. (antwort.daten selbst ist die Vorschau-Antwort von Python.)
+        self.assertNotRegex(neu_code, r"vorschau\.daten\s*[.\[]|\.daten\.daten\b|\bvorschau\s*\[")
+        self.assertNotRegex(neu_code, r"\bdaten\s*=(?!=)|=\s*vorschau\.daten\b|\[\s*[\"']daten[\"']\s*\]")
+        self.assertNotRegex(neu_code, r"\{[^{}]*\bdaten\b[^{}]*\}\s*=")
+        self.assertNotRegex(neu_code, r"\bantwort\.daten(\.[\w.]+)?\s*=(?!=)|\bvorschau\.[\w.]+\s*=(?!=)")
+        self.assertNotRegex(neu_code, r"JSON\.(parse|stringify)|structuredClone|Object\.(assign|entries|keys|values)\(")
+        # die Vorschau-Antwort wird nur als Ganzes gespeichert, nie zusammengesetzt
+        self.assertIn("zustand.vorlageImport = { vorschau: vorschau, verbraucht: false, zurueck: zurueck, fall: fall };",
+                      neu_code)
+        # keine API-Änderung: nur die bekannten öffentlichen Methoden (S12)
+        self.assertLessEqual(set(re.findall(r'aufrufen\("([a-z_]+)"', neu_code)), {"import_lesen", "import_uebernehmen"})
+
     def test_5d1_export(self):
         def rumpf(name):
             return re.search(r"(?:async )?function " + name + r"\([^)]*\) \{(.*?)\n\}", self.js, re.S).group(1)

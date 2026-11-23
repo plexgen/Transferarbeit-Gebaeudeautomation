@@ -44,6 +44,9 @@ Fälle:  G1  Vorlagen laden, auswählen, Details; leere Liste; Fehlerzustand    
         5d-3b (Vorlagen-Import, Übernahme; jede Übernahme mit Schnappschuss aller Teams und übrigen Vorlagen):
         G53 neue Vorlage   G54b gleicher Inhalt   G54 Unterschiede   G54a ohne Teams   G57 Versionskonflikt
         G58 Abbruch der Rückfrage   G58a Mehrfachklicks   G59 Isolation
+        5d-3c (Konflikt- und Grenzfälle; jeder Versuch mit Schnappschuss und Statusvergleich aller Teams):
+        G57a nach der Vorschau angelegt   G57b nach der Vorschau gelöscht   G59a Restrisiko A5 (direkte API)
+        G56a 500/501 bei bestehender Vorlage   G59 Isolation
 
 Exit-Code: 0 = alle Fälle bestanden, 1 = mindestens ein Fall fehlgeschlagen, 2 = Abbruch.
 """
@@ -3235,6 +3238,7 @@ class Selbsttest:
     def vu_aufzeichnen(self):
         """Echte Übernahme; jeder Aufruf von import_uebernehmen wird mit allen Argumenten aufgezeichnet."""
         self.vu_aufrufe = []
+        self.vu_antworten = []
         self.vu_verzoegerung = 0.0
         original = self.api.import_uebernehmen
 
@@ -3242,7 +3246,9 @@ class Selbsttest:
             self.vu_aufrufe.append(json.loads(json.dumps(a)))
             if self.vu_verzoegerung:
                 time.sleep(self.vu_verzoegerung)
-            return original(*a)
+            antwort = original(*a)
+            self.vu_antworten.append(antwort)
+            return antwort
         self.api.import_uebernehmen = aufzeichnen
 
     def vu_andere_vorlagen(self, name):
@@ -3254,10 +3260,15 @@ class Selbsttest:
                     [tuple(r) for r in con.execute("SELECT * FROM vorlage_eintraege WHERE vorlage_id != ? ORDER BY id",
                                                    (vid,))])
 
-    def vu_isoliert(self, name, text, ablauf):
-        """Ablauf ausführen; alle zehn Teamkopien zeilengleich; alle übrigen Vorlagen zeilengleich (name=None: alle)."""
+    def vu_isoliert(self, name, text, ablauf, betroffen=()):
+        """
+        Ablauf ausführen; alle zehn Teamkopien zeilengleich; alle übrigen Vorlagen zeilengleich (name=None: alle).
+        Status: Teams in «betroffen» zeigen danach «neue Vorlagenversion» der aktuellen Version von «name»;
+        alle übrigen Teams haben unveränderten Status.
+        """
         teams_vorher, vorlagen_vorher = self.team_schnappschuss()
         andere_vorher = self.vu_andere_vorlagen(name) if name else None
+        status_vorher = self.vu_status()
         ablauf()
         teams_nachher, vorlagen_nachher = self.team_schnappschuss()
         self.pruefe(teams_vorher == teams_nachher, f"{text}: Teamkopien verändert")
@@ -3265,6 +3276,13 @@ class Selbsttest:
             self.pruefe(self.vu_andere_vorlagen(name) == andere_vorher, f"{text}: andere Vorlagen verändert")
         else:
             self.pruefe(vorlagen_vorher == vorlagen_nachher, f"{text}: Vorlagen verändert")
+        aktuell = self.v.vorlage_laden(name)["version"] if betroffen else None
+        for t, s in self.vu_status().items():
+            if t in betroffen:
+                self.pruefe(s["status"] in ("neue_version", "neue_version_inhalt_gleich") and
+                            s["vorlage_version_aktuell"] == aktuell, f"{text}: Status des betroffenen Teams {t} {s}")
+            else:
+                self.pruefe(s == status_vorher[t], f"{text}: Status des nicht betroffenen Teams {t} verändert")
         self.vu_isolationen.append(text)
 
     @staticmethod
@@ -3277,13 +3295,12 @@ class Selbsttest:
     def vu_ersetzen(self, name, datei, text):
         """Fall E vollständig: Vorschau, Häkchen, Rückfrage OK; prüft Version, Beschreibung, Teams, Aufruf und Meldung."""
         vorher = self.v.vorlage_laden(name)
-        status_vorher = self.vu_status()
         self.vi_starten(datei)
         soll, fall = self.vi_vorschau_pruefen(datei)
         self.pruefe(fall == "E" and soll["bestehend"]["version"] == vorher["version"], f"{text}: Fall {fall}")
         self.vi_haken(True)
         anzahl = len(self.vu_aufrufe)
-        self.vu_isoliert(name, text, lambda: self.vi_importieren(ok=True))
+        self.vu_isoliert(name, text, lambda: self.vi_importieren(ok=True), betroffen=vorher["teams"])
         nachher = self.v.vorlage_laden(name)
         inhalt = json.loads(Path(datei).read_text(encoding="utf-8"))
         self.pruefe(self.vu_aufrufe[anzahl:] == [["vorlage", inhalt, None, vorher["version"], True]],
@@ -3291,13 +3308,18 @@ class Selbsttest:
         self.pruefe(nachher["version"] == vorher["version"] + 1 and nachher["beschreibung"] == vorher["beschreibung"]
                     and self.v.export_daten_vorlage(name)[0]["zuordnungen"] == inhalt["zuordnungen"],
                     f"{text}: Version/Beschreibung/Inhalt")
-        status = self.vu_status()
-        for t, s in status.items():                      # betroffene Teams «neue Vorlagenversion», übrige unverändert
-            if t in vorher["teams"]:
-                self.pruefe(s["status"] in ("neue_version", "neue_version_inhalt_gleich") and
-                            s["vorlage_version_aktuell"] == nachher["version"], f"{text}: Status Team {t} {s}")
-            else:
-                self.pruefe(s == status_vorher[t], f"{text}: Status des nicht betroffenen Teams {t} verändert")
+        status = self.vu_status()                        # Statusprüfung der Teams in vu_isoliert (betroffen/übrige)
+        # Gerenderte Teamtabelle (Seitenleiste): Zeile, Symbol «▲», Statustext mit neuer Version und Statusklasse
+        soll_text = {"neue_version_inhalt_gleich": f"neue Vorlagenversion v{nachher['version']} (Inhalt gleich)",
+                     "neue_version": f"neue Vorlagenversion v{nachher['version']} – Unterschiede können eigene "
+                                     "Änderungen enthalten"}
+        for t in vorher["teams"]:
+            zeile = self.js(f"(() => {{ const tr = document.querySelector('#teams tr[data-team=\"{t}\"]'); if (!tr) "
+                            "return null; const z = tr.querySelector('td.status'); return [z.className, "
+                            "z.querySelector('.symbol').textContent, z.querySelector('.text').textContent]; })()")
+            art = status[t]["status"]
+            self.pruefe(zeile == [f"status status-{art}", "▲", soll_text.get(art)] and zeile[2] == status[t]["text"],
+                        f"{text}: Teamtabelle Team {t} {zeile} (Status {art})")
         m = self.meldung()
         soll_m = (f"Vorlage «{name}» aus «{Path(datei).name}» ersetzt (Version {nachher['version']}); die Beschreibung "
                   "bleibt erhalten.")
@@ -3368,16 +3390,46 @@ class Selbsttest:
                ", ".join(status[t]["text"] for t in vorher["teams"])
 
     def g54_vu_ersetzen(self):
-        export = self.v.export_daten_vorlage(self.vi_verwendet)[0]
+        name = self.vi_verwendet
+        # Testdaten (Backend, vor dem Schnappschuss; vorgesehener Weg wie teamdaten_anlegen): genau zwei Teams
+        # verwenden die Vorlage – eines mit unveränderter Kopie, eines mit eigenen Änderungen
+        bisher = self.v.vorlage_laden(name)["teams"]
+        self.pruefe(len(bisher) == 1, f"Testdaten: Teams {bisher}")
+        unveraendert = bisher[0]
+        k = self.v.team_mapping_laden(unveraendert)
+        self.v.team_mapping_loeschen(unveraendert, k["version"])
+        self.zuweisen(name, unveraendert)
+        frei = [t["team"] for t in self.v.teams_uebersicht() if not t["mapping"]]
+        if not frei:                                       # wie in G53: ein Team ohne Kopie bereitstellen
+            k7 = self.v.team_mapping_laden(7)
+            self.v.team_mapping_loeschen(7, k7["version"])
+            frei = [7]
+        eigen = frei[0]
+        self.zuweisen(name, eigen)
+        z = self.v.team_mapping_laden(eigen)["zuordnungen"]
+        self.kopie_aendern(eigen, [dict(z[0], topic="G54/eigen")] + z[1:])
+        self.aktion(self.knopf("btn-aktualisieren"))
+        status_vorher = self.vu_status()
+        self.pruefe(sorted(self.v.vorlage_laden(name)["teams"]) == sorted([unveraendert, eigen]) and
+                    status_vorher[unveraendert]["status"] == "entspricht_vorlage" and
+                    status_vorher[eigen]["status"] == "eigene_aenderungen", f"Testdaten Status {status_vorher}")
+        export = self.v.export_daten_vorlage(name)[0]
         export["zuordnungen"][0]["gruppenadresse"] = "7/7/202"
         datei = self.im_datei("vu_geaendert.json", export)
         try:
-            vorher, nachher, status = self.vu_ersetzen(self.vi_verwendet, datei, "G54 Ersetzen mit Unterschieden")
-            self.pruefe(vorher["teams"], "Testdaten: keine Teams")
+            vorher, nachher, status = self.vu_ersetzen(name, datei, "G54 Ersetzen mit Unterschieden, zwei Teams")
+            self.pruefe(sorted(vorher["teams"]) == sorted([unveraendert, eigen]), f"Teams {vorher['teams']}")
+            for t in (unveraendert, eigen):
+                self.pruefe(status[t]["status"] == "neue_version" and status[t]["vorlage_version_aktuell"] ==
+                            nachher["version"], f"Team {t}: {status[t]}")
+            uebrige = [t for t in status if t not in (unveraendert, eigen)]
+            self.pruefe(len(uebrige) == 8 and all(status[t] == status_vorher[t] for t in uebrige), "übrige Teams")
         finally:
             self.export_dialog_entfernen()
-        return f"«{self.vi_verwendet}» mit Unterschieden: Version {vorher['version']} → {nachher['version']}, Inhalt = " \
-               f"Datei, Beschreibung bleibt, Teamkopien zeilengleich, Teams {vorher['teams']} «neue Vorlagenversion»"
+        werte = "; ".join(f"Team {t}: {status_vorher[t]['text']} → {status[t]['text']}" for t in (unveraendert, eigen))
+        return f"«{name}» mit Unterschieden: Version {vorher['version']} → {nachher['version']}, Inhalt = Datei, " \
+               f"Beschreibung bleibt; zwei betroffene Teams ({werte}); beide Teamkopien zeilengleich; Teamtabelle zeigt " \
+               "je «▲» und den Statustext mit der neuen Version; übrige acht Teams mit unverändertem Status"
 
     def g54a_vu_ohne_teams(self):
         datei = self.im_datei("vu_ohne_teams.json", self.v.export_daten_vorlage(self.vi_unbenutzt)[0])
@@ -3493,6 +3545,220 @@ class Selbsttest:
         return f"{len(self.vu_isolationen)} Übernahmen bzw. Versuche je mit Schnappschuss: alle zehn Teamkopien " \
                "zeilengleich, übrige Vorlagen zeilengleich (" + ", ".join(self.vu_isolationen) + ")"
 
+    # ------------------------------------------------------------------ 5d-3c: Konflikt- und Grenzfälle
+
+    VC_VERBRAUCHT = "✗ Diese Vorschau ist nach dem Fehler nicht mehr verwendbar – bitte die Datei erneut wählen."
+
+    def vc_fehler_abwarten(self, text):
+        """
+        «Importieren» → Abschlussrückfrage OK. Die Fehleranzeige wird künstlich verlängert (teams_uebersicht beim
+        Neuladen der Listen um 1 s verzögert); während dieser Zeit darf die Belegt-Sperre nie aufgehoben sein, solange
+        der Fehlerkasten noch nicht angezeigt ist (E-5d2-3).
+        """
+        original = self.api.teams_uebersicht
+        verzoegern = {"an": True}
+
+        def langsam(*a):
+            if verzoegern["an"]:
+                verzoegern["an"] = False
+                time.sleep(1.0)
+            return original(*a)
+        self.aktion(self.knopf("btn-vi-importieren"))
+        self.pruefe(self.dialog_offen(), f"{text}: keine Abschlussrückfrage")
+        self.api.teams_uebersicht = langsam
+        verlauf = []
+        try:
+            self.js("document.getElementById('dialog-ok').click()")
+            ende = time.time() + 2.5
+            while time.time() < ende:
+                verlauf.append(tuple(self.js("[document.body.dataset.beschaeftigt, "
+                                             "document.getElementById('vi-fehler').hidden]")))
+                time.sleep(0.1)
+            self.ruhig()
+        finally:
+            self.api.__dict__.pop("teams_uebersicht", None)
+        frei_vorher = sum(1 for belegt, verborgen in verlauf if belegt == "nein" and verborgen)
+        gesperrt = sum(1 for belegt, verborgen in verlauf if belegt == "ja" and verborgen)
+        self.pruefe(frei_vorher == 0 and gesperrt > 0 and verlauf[-1] == ("nein", False),
+                    f"{text}: Belegt-Sperre vor Abschluss der Fehleranzeige aufgehoben: {verlauf}")
+        return gesperrt
+
+    def vc_verbraucht_pruefen(self, text, hinweis):
+        """Nach einem Fehler: Meldung, Fehlerkasten, Vorschau verbraucht, kein zweiter Versuch mit denselben Daten."""
+        m = self.meldung()
+        fehler = self.js("document.getElementById('vi-fehler').hidden ? null : "
+                         "document.getElementById('vi-fehler').textContent")
+        self.pruefe("fehler" in m[0] and fehler is not None and fehler.startswith("Import fehlgeschlagen: ") and
+                    hinweis in fehler, f"{text}: Meldung {m} / Fehlerkasten {fehler!r}")
+        self.pruefe(self.vi_knopf() == [True, "ja", self.VC_VERBRAUCHT] and self.vi_ansicht()[0] == "vorlage_import" and
+                    self.js("document.getElementById('btn-vi-erneut').hidden") is False, f"{text}: {self.vi_knopf()}")
+        anzahl = len(self.vu_aufrufe)
+        if self.js("document.querySelector('#vi-bestaetigungen [data-bestaetigung]') !== null"):
+            self.vi_haken(False)
+            self.vi_haken(True)
+        self.js("document.getElementById('btn-vi-importieren').click(); vorlageImportUebernehmenAktion()")
+        self.ruhig()
+        self.pruefe(len(self.vu_aufrufe) == anzahl and not self.dialog_offen() and self.vi_knopf()[:2] == [True, "ja"],
+                    f"{text}: zweiter Versuch mit derselben Vorschau möglich")
+
+    def g57a_vc_angelegt(self):
+        self.vc_tmp = tempfile.TemporaryDirectory(prefix="ap6_vimport3_")
+        self.im_ordner = self.vc_tmp.name
+        self.vu_isolationen = []
+        self.vu_aufzeichnen()
+        name = "Angelegt G57a"
+        datei = self.im_datei("vc_angelegt.json", dict(self.v.export_daten_vorlage(self.vi_verwendet)[0], name=name))
+        ergebnis = {}
+        try:
+            self.waehlen(self.vi_verwendet)
+            self.vi_starten(datei)
+            soll, fall = self.vi_vorschau_pruefen(datei)
+            self.pruefe(fall == "N", f"Fall {fall}")
+            # nach der Vorschau in einem zweiten Fenster angelegt (anderer Inhalt, mit Beschreibung)
+            self.v.vorlage_speichern({"name": name, "zuordnungen": [zuordnung(1, "G57a")]}, "zweites Fenster", 0)
+            fremdstand = self.vorlage_inhalt(name)
+            anzahl = len(self.vu_aufrufe)
+            self.vu_isoliert(None, "G57a nach der Vorschau angelegt",
+                             lambda: ergebnis.update(gesperrt=self.vc_fehler_abwarten("G57a")))
+            inhalt = json.loads(Path(datei).read_text(encoding="utf-8"))
+            a = self.vu_antworten[anzahl:]
+            self.pruefe(self.vu_aufrufe[anzahl:] == [["vorlage", inhalt, None, 0, False]] and len(a) == 1 and
+                        a[0]["ok"] is False and a[0]["daten"]["art"] == "bestaetigung" and
+                        a[0]["daten"]["grund"] == "ersetzen" and "existiert bereits" in a[0]["fehler"], f"Antwort {a}")
+            self.pruefe(self.vorlage_inhalt(name) == fremdstand, "zwischenzeitlich angelegte Vorlage verändert")
+            self.vc_verbraucht_pruefen("G57a", "Inzwischen gibt es eine Vorlage mit diesem Namen")
+            self.export_dialog(datei)                            # «Datei erneut wählen …» → Fall E, aktuelle Version
+            self.aktion(self.knopf("btn-vi-erneut"))
+            soll, fall = self.vi_vorschau_pruefen(datei)
+            self.pruefe(fall == "E" and soll["bestehend"]["version"] == fremdstand["version"] and
+                        self.js("document.getElementById('vi-fehler').hidden") is True, f"neue Vorschau {fall}")
+            self.aktion(self.knopf("btn-vi-abbrechen"))
+            self.pruefe(self.vorlage_inhalt(name) == fremdstand, "Vorlage nach neuer Vorschau verändert")
+        finally:
+            self.export_dialog_entfernen()
+        return f"Fall N, danach «{name}» in einem zweiten Fenster angelegt → bestaetigung (grund ersetzen), nichts " \
+               f"überschrieben; Fehleranzeige abgewartet ({ergebnis.get('gesperrt')} Messungen gesperrt, 0 frei vor der " \
+               "Anzeige); Vorschau verbraucht, kein zweiter Aufruf; «Datei erneut wählen …» → Fall E mit Version " \
+               f"{fremdstand['version']}; Teams und Vorlagen zeilengleich"
+
+    def g57b_vc_geloescht(self):
+        name = "Geloescht G57b"
+        self.v.vorlage_speichern({"name": name, "zuordnungen": [zuordnung(1, "G57b")]}, "wird gelöscht", 0)  # Testdaten
+        datei = self.im_datei("vc_geloescht.json", self.v.export_daten_vorlage(name)[0])
+        self.aktion(self.knopf("btn-aktualisieren"))
+        try:
+            self.vi_starten(datei)
+            soll, fall = self.vi_vorschau_pruefen(datei)
+            self.pruefe(fall == "E" and soll["bestehend"]["teams"] == [], f"Fall {fall}")
+            stand = self.v.vorlage_laden(name)                   # nach der Vorschau in einem zweiten Fenster gelöscht
+            self.v.vorlage_loeschen(name, stand["version"])
+            self.vi_haken(True)
+            anzahl = len(self.vu_aufrufe)
+            self.vu_isoliert(None, "G57b nach der Vorschau gelöscht", lambda: self.vi_importieren(ok=True))
+            inhalt = json.loads(Path(datei).read_text(encoding="utf-8"))
+            a = self.vu_antworten[anzahl:]
+            self.pruefe(self.vu_aufrufe[anzahl:] == [["vorlage", inhalt, None, stand["version"], True]] and len(a) == 1 and
+                        a[0]["ok"] is False and a[0]["daten"]["art"] == "datenbank" and
+                        "existiert nicht (mehr)" in a[0]["fehler"], f"Antwort {a}")
+            self.pruefe(name not in [v["name"] for v in self.v.vorlagen_liste()], "gelöschte Vorlage wieder angelegt")
+            self.vc_verbraucht_pruefen("G57b", "Die Vorlage konnte nicht gespeichert werden")
+            self.export_dialog(datei)                            # «Datei erneut wählen …» → Fall N
+            self.aktion(self.knopf("btn-vi-erneut"))
+            soll, fall = self.vi_vorschau_pruefen(datei)
+            self.pruefe(fall == "N" and soll["bestehend"] is None, f"neue Vorschau {fall}")
+            self.aktion(self.knopf("btn-vi-abbrechen"))
+        finally:
+            self.export_dialog_entfernen()
+        return f"Fall E, danach «{name}» in einem zweiten Fenster gelöscht → datenbank («existiert nicht (mehr)»), " \
+               "nichts gespeichert (Vorlage nicht wieder angelegt); Vorschau verbraucht, kein zweiter Aufruf; «Datei " \
+               "erneut wählen …» → Fall N; Teams und Vorlagen zeilengleich (Zeitfenster A6 nicht nachgestellt)"
+
+    def g59a_vc_restrisiko_a5(self):
+        """
+        G59a (Dokumentation, direkter API-Aufruf AUSSERHALB der GUI): Python bestimmt den Namen aus den übergebenen
+        Daten. Restrisiko A5 wird hier ausdrücklich gezeigt, nicht verhindert (keine API-Änderung).
+        """
+        quelle, ziel, anders = "Quelle G59a", "Ziel G59a", "Anders G59a"
+        self.v.vorlage_speichern({"name": quelle, "zuordnungen": [zuordnung(1, "Quelle")]}, "Quelle", 0)   # Testdaten
+        self.v.vorlage_speichern({"name": ziel, "zuordnungen": [zuordnung(1, "Ziel")]}, "Ziel", 0)
+        vorschau = self.v.import_lesen(self.im_datei("vc_quelle.json", self.v.export_daten_vorlage(quelle)[0]), "vorlage")
+        version = vorschau["bestehend"]["version"]
+        self.pruefe(vorschau["bestaetigungen"] == ["ersetzen"] and version == self.v.vorlage_laden(ziel)["version"],
+                    "Testdaten")
+        quelle_vorher = self.vorlage_inhalt(quelle)
+        ergebnis = {}
+
+        def mit_name(neuer_name):
+            d = json.loads(json.dumps(vorschau["daten"]))
+            d["name"] = neuer_name
+            return d
+        # a) wie die GUI im Fall E (Version aus der Vorschau, «ersetzen»), aber mit unbekanntem Namen → abgelehnt
+        self.vu_isoliert(None, "G59a a) unbekannter Name, Version aus der Vorschau", lambda: ergebnis.update(
+            a=self.api.import_uebernehmen("vorlage", mit_name(anders), None, version, True)))
+        self.pruefe(ergebnis["a"]["ok"] is False and ergebnis["a"]["daten"]["art"] == "datenbank" and
+                    "existiert nicht (mehr)" in ergebnis["a"]["fehler"], f"a) {ergebnis['a']}")
+        # b) direkter Aufruf mit Version 0 → Python legt eine ANDERE Vorlage mit dem veränderten Namen an
+        self.vu_isoliert(anders, "G59a b) veränderter Name als neue Vorlage", lambda: ergebnis.update(
+            b=self.api.import_uebernehmen("vorlage", mit_name(anders), None, 0, False)))
+        b = self.v.vorlage_laden(anders)
+        self.pruefe(ergebnis["b"]["ok"] is True and ergebnis["b"]["daten"]["name"] == anders and b["version"] == 1 and
+                    b["zuordnungen"] == quelle_vorher["zuordnungen"], f"b) {ergebnis['b']}")
+        # c) Name einer anderen bestehenden Vorlage mit zufällig gleicher Version und «ersetzen» → diese wird ersetzt
+        ziel_vorher = self.vorlage_inhalt(ziel)
+        self.vu_isoliert(ziel, "G59a c) Name einer anderen Vorlage", lambda: ergebnis.update(
+            c=self.api.import_uebernehmen("vorlage", mit_name(ziel), None, version, True)))
+        z = self.vorlage_inhalt(ziel)
+        self.pruefe(ergebnis["c"]["ok"] is True and z["version"] == ziel_vorher["version"] + 1 and
+                    z["zuordnungen"] == quelle_vorher["zuordnungen"] and z["beschreibung"] == "Ziel", f"c) {ergebnis['c']}")
+        self.pruefe(self.vorlage_inhalt(quelle) == quelle_vorher, "Ausgangsvorlage verändert")
+        return f"direkt über die API (nicht über die GUI), Vorschau von «{quelle}» v{version}: a) veränderter, " \
+               "unbekannter Name mit Version und «ersetzen» aus der Vorschau → abgelehnt (datenbank); RESTRISIKO A5 " \
+               f"bestätigt: b) mit Version 0 legt Python «{anders}» neu an; c) mit dem Namen «{ziel}» (zufällig gleiche " \
+               f"Version) wird diese Vorlage ersetzt (v{z['version']}, Beschreibung bleibt); «{quelle}» unverändert; " \
+               "Teams und übrige Vorlagen zeilengleich"
+
+    def g56a_vc_grenzen(self):
+        """500/501 beim Vorlagen-Import mit einer BESTEHENDEN Vorlage (Lücke: bisher nur ohne bestehende Vorlage)."""
+        name = "Neu Import 5d3b"
+        basis = self.v.export_daten_vorlage(name)[0]
+        f500 = self.im_datei("vc_500.json", dict(basis, zuordnungen=self.gg_zuordnungen(500)))
+        f501 = self.im_datei("vc_501.json", dict(basis, zuordnungen=self.gg_zuordnungen(501)))
+        try:
+            self.waehlen(name)
+            vorher = self.vorlage_inhalt(name)
+            self.vu_isoliert(None, "G56a 501 beim Lesen", lambda: self.vi_starten(f501))   # keine Vorschau
+            m = self.meldung()
+            self.pruefe("fehler" in m[0] and "Zu viele Zuordnungen (501, höchstens 500)." in [m[1]] + list(m[2]) and
+                        self.js("document.getElementById('hauptbereich').dataset.vorlage") == name, f"501: {m}")
+            self.gg_ohne_pfad([m[1]] + list(m[2]))
+            d501 = json.loads(Path(f501).read_text(encoding="utf-8"))
+            ergebnis = {}
+            self.vu_isoliert(None, "G56a 501 beim Übernehmen", lambda: ergebnis.update(
+                r=self.api.import_uebernehmen("vorlage", d501, None, vorher["version"], True)))
+            r = ergebnis["r"]
+            self.pruefe(r["ok"] is False and r["daten"]["art"] == "validierung" and
+                        r["daten"]["fehlerliste"] == ["Zu viele Zuordnungen (501, höchstens 500)."], f"501 Übernahme {r}")
+            self.pruefe(self.vorlage_inhalt(name) == vorher, "bestehende Vorlage nach Ablehnung verändert")
+            _, nachher, _ = self.vu_ersetzen(name, f500, "G56a 500 ersetzt")
+            self.pruefe(nachher["version"] == vorher["version"] + 1 and len(nachher["zuordnungen"]) == 500,
+                        f"500: v{nachher['version']}, {len(nachher['zuordnungen'])} Zuordnungen")
+        finally:
+            self.export_dialog_entfernen()
+        return f"«{name}» (bestehend): 501 beim Lesen abgelehnt (keine Vorschau, ohne Pfad) und beim Übernehmen über " \
+               "die API abgelehnt (validierung) – Vorlage jeweils unverändert; 500: Vorschau «500 Zuordnungen», " \
+               f"ersetzt v{vorher['version']} → v{nachher['version']}"
+
+    def g59c_vc_isolation(self):
+        try:
+            self.pruefe(len(self.vu_isolationen) == 8, f"{len(self.vu_isolationen)} Isolationsprüfungen")
+            self.pruefe(self.index_hash() == self.vi_index, "index.html verändert")
+        finally:
+            self.api.__dict__.pop("import_uebernehmen", None)
+            self.vc_tmp.cleanup()
+        return f"{len(self.vu_isolationen)} Versuche bzw. Übernahmen je mit Schnappschuss und Statusvergleich: alle " \
+               "zehn Teamkopien zeilengleich, übrige Vorlagen zeilengleich, Status aller Teams unverändert (" + \
+               ", ".join(self.vu_isolationen) + ")"
+
     def g17_schliessschutz(self):
         self.waehlen("Neu A")
         self.zeile_fuellen(0, bezeichnung="vor dem Schliessen")
@@ -3599,6 +3865,11 @@ class Selbsttest:
                 ("G58", "Vorlagen-Import: Abbruch der Abschlussrückfrage (5d-3b)", self.g58_vu_abbruch),
                 ("G58a", "Vorlagen-Import: Mehrfachklicks (5d-3b)", self.g58a_vu_mehrfach),
                 ("G59", "Vorlagen-Import: Isolation (5d-3b)", self.g59b_vu_isolation),
+                ("G57a", "Vorlagen-Import: nach der Vorschau angelegt (5d-3c)", self.g57a_vc_angelegt),
+                ("G57b", "Vorlagen-Import: nach der Vorschau gelöscht (5d-3c)", self.g57b_vc_geloescht),
+                ("G59a", "Vorlagen-Import: Restrisiko A5, direkte API (5d-3c)", self.g59a_vc_restrisiko_a5),
+                ("G56a", "Vorlagen-Import: 500 / 501 Zuordnungen bei bestehender Vorlage (5d-3c)", self.g56a_vc_grenzen),
+                ("G59", "Vorlagen-Import: Isolation (5d-3c)", self.g59c_vc_isolation),
                 ("G16", "Trennlinien der Teamtabelle bündig", self.g16_trennlinien),
                 ("G17", "Schliessschutz", self.g17_schliessschutz),
             ]
