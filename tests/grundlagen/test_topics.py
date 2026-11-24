@@ -1,3 +1,4 @@
+import hashlib
 import re
 import unittest
 
@@ -138,6 +139,87 @@ class TestClientIds(unittest.TestCase):
                 topics.client_id(*args)
         with self.assertRaises(TopicFehler):
             topics.client_id("sim", 1, zusatz="a b")
+
+
+# Sehr lange, noch gültige Basis: Zusammen mit dem kürzesten relativen Topic ergibt sie
+# ein Statustopic von genau MAX_TOPIC_BYTES Bytes (Grenze laut MQTT-Spezifikation).
+_LANGER_ZUSATZ = len("/team10/x/status")
+LANGE_BASIS = "B" * (topics.MAX_TOPIC_BYTES - _LANGER_ZUSATZ)
+
+# Kurze, mittlere und sehr lange gültige Basen (inkl. Umlaut: Hash über UTF-8).
+BASEN = ("K", "B-TGA-23-T-a", "Schulhaus-Zürich-Gebäudetechnik-Klasse-2026-Kurs-A", LANGE_BASIS)
+
+FORMAT = re.compile(r"^ga-t(10|[1-9])-br-[0-9a-f]{8}$")
+
+
+class TestBridgeClientId(unittest.TestCase):
+    """AP7.1 C3: bridge_client_id nach F2/F-F (AP7.0c, Kapitel 3.4)."""
+
+    def test_lange_basis_ist_gueltig(self):
+        # Voraussetzung des Längentests: die Basis ist gültig und das Topic genau an der Grenze.
+        self.assertEqual(topics.pruefe_basis(LANGE_BASIS), LANGE_BASIS)
+        self.assertEqual(len(topics.status_topic(10, "x", LANGE_BASIS).encode("utf-8")), topics.MAX_TOPIC_BYTES)
+
+    def test_beispielwerte(self):
+        # Sollwerte unabhängig berechnet: SHA-256("B-TGA-23-T-a") beginnt mit 53475435,
+        # SHA-256("Kurs") mit 034ea08a.
+        self.assertEqual(topics.bridge_client_id(3, "B-TGA-23-T-a"), "ga-t3-br-53475435")
+        self.assertEqual(topics.bridge_client_id(10, "B-TGA-23-T-a"), "ga-t10-br-53475435")
+        self.assertEqual(topics.bridge_client_id(1, "Kurs"), "ga-t1-br-034ea08a")
+
+    def test_format_und_laenge(self):
+        for basis in BASEN:
+            for nr in range(1, 11):
+                with self.subTest(basis=basis[:20], laenge=len(basis), team=nr):
+                    cid = topics.bridge_client_id(nr, basis)
+                    self.assertRegex(cid, FORMAT)
+                    self.assertTrue(cid.startswith(f"ga-t{nr}-br-"))
+                    # 17 Zeichen (Teams 1–9) bzw. 18 (Team 10), unabhängig von der Basislänge
+                    self.assertEqual(len(cid), 18 if nr == 10 else 17)
+                    self.assertLessEqual(len(cid), 23)
+                    self.assertTrue(cid.isascii())
+
+    def test_hash_anteil_aus_sha256_der_basis(self):
+        for basis in BASEN:
+            with self.subTest(laenge=len(basis)):
+                erwartet = hashlib.sha256(basis.encode("utf-8")).hexdigest()[:8]
+                self.assertEqual(topics.bridge_client_id(5, basis).rsplit("-", 1)[1], erwartet)
+
+    def test_verschiedene_teams_verschiedene_ids(self):
+        for basis in BASEN:
+            with self.subTest(laenge=len(basis)):
+                ids = {topics.bridge_client_id(nr, basis) for nr in range(1, 11)}
+                self.assertEqual(len(ids), 10)
+
+    def test_verschiedene_basen_verschiedene_hash_anteile(self):
+        anteile = {topics.bridge_client_id(1, b).rsplit("-", 1)[1] for b in BASEN}
+        self.assertEqual(len(anteile), len(BASEN))
+        # alle 40 IDs (4 Basen × 10 Teams) verschieden
+        alle = {topics.bridge_client_id(nr, b) for b in BASEN for nr in range(1, 11)}
+        self.assertEqual(len(alle), 40)
+
+    def test_deterministisch(self):
+        self.assertEqual(topics.bridge_client_id(7, LANGE_BASIS), topics.bridge_client_id(7, LANGE_BASIS))
+
+    def test_ungueltige_eingaben(self):
+        for team in (0, 11, -1, "3", 3.0, True, None):
+            with self.subTest(team=team), self.assertRaises(TopicFehler):
+                topics.bridge_client_id(team, "B-TGA-23-T-a")
+        for basis in ("", " ", "a/b", "a+", "#", " B", "$SYS", None):
+            with self.subTest(basis=basis), self.assertRaises(TopicFehler):
+                topics.bridge_client_id(1, basis)
+
+    def test_basis_ist_pflicht(self):
+        # Schnittstelle laut AP7.0c, Kapitel 3.3: bridge_client_id(team, basis) ohne Standardwert
+        with self.assertRaises(TypeError):
+            topics.bridge_client_id(1)
+
+    def test_client_id_unveraendert(self):
+        # F-C: bestehende Client-IDs von Simulator, Bridge-Rolle und Dozenten-Anwendung unverändert
+        self.assertEqual(topics.client_id("sim", 10), "B-TGA-23-T-a-team10-sim")
+        self.assertEqual(topics.client_id("bridge", 10), "B-TGA-23-T-a-team10-bridge")
+        self.assertEqual(topics.client_id("dozent"), "B-TGA-23-T-a-dozent")
+        self.assertEqual(topics.client_id("sim", 2, "Kurs", zusatz="test"), "Kurs-team2-sim-test")
 
 
 if __name__ == "__main__":

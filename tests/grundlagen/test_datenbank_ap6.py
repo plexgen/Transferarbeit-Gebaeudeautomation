@@ -503,5 +503,94 @@ class TestTeamMappingStand(Basis):
         self.assertEqual(len(self.db.team_mapping_laden(1)), 3)    # (konfig, version, herkunft) wie in AP3
 
 
+# ======================================================================
+# AP7.1 C2: Nachweise A2 und A3 auf Datenbankebene (AP7.0c, 3.5, 3.6)
+# ======================================================================
+
+class TestA2Altbestand(Basis):
+    """Datenbank mit Altbestand: erneut öffnen, alles laden und validieren; Versionen und Schema 1 unverändert."""
+
+    def setUp(self):
+        super().setUp()
+        from test_import_export import altbestand, gross
+        self.db.teams_sicherstellen()
+        self.db.vorlage_speichern(altbestand(), "Altbestand")
+        self.db.vorlage_speichern(altbestand(), "Altbestand v2", erwartete_version=1)   # Version 2
+        self.db.vorlage_speichern(gross())
+        self.db.vorlage_zuweisen("Altbestand", 1)
+        self.db.vorlage_zuweisen("Gross", 2)
+        kopie, version, _ = self.db.team_mapping_laden(1)
+        kopie.zuordnungen[0].gruppenadresse = "1/0/77"                                 # eigene Änderung
+        self.db.team_mapping_speichern(kopie, erwartete_version=version)
+        self.db.team_mapping_speichern(altbestand(team=3, name="Eigen"), erwartete_version=0)   # ohne Vorlage
+
+    def stand(self, db):
+        vorlagen = {v["name"]: v["version"] for v in db.vorlagen_liste()}
+        teams = {}
+        for t in db.teams_liste():
+            try:
+                k, version, herkunft = db.team_mapping_laden(t["nummer"])
+            except DatenbankFehler:
+                continue
+            teams[t["nummer"]] = (version, herkunft, k)
+        return vorlagen, teams
+
+    def test_a2_erneut_oeffnen_laden_validieren(self):
+        from common import mapping
+        vorlagen_vorher, teams_vorher = self.stand(self.db)
+        db2 = Datenbank(self.db.pfad).initialisieren()
+        vorlagen, teams = self.stand(db2)
+        self.assertEqual(vorlagen, vorlagen_vorher)
+        self.assertEqual(vorlagen, {"Altbestand": 2, "Gross": 1})
+        self.assertEqual({t: (v, h) for t, (v, h, _) in teams.items()},
+                         {t: (v, h) for t, (v, h, _) in teams_vorher.items()})
+        self.assertEqual(sorted(teams), [1, 2, 3])
+        for name in vorlagen:
+            with self.subTest(vorlage=name):
+                k, _ = db2.vorlage_laden(name)
+                self.assertIs(mapping.validiere(k), k)
+        for t, (_, _, k) in teams.items():
+            with self.subTest(team=t):
+                self.assertIs(mapping.validiere(k), k)
+                self.assertEqual(k.als_dict(), teams_vorher[t][2].als_dict())
+        with db2.verbindung() as con:
+            self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 1)
+            for tabelle, spalten in SCHEMA_V1_SPALTEN.items():
+                self.assertEqual([r["name"] for r in con.execute(f"PRAGMA table_info({tabelle})")], spalten)
+        self.assertEqual(datenbank.SCHEMA_VERSION, 1)
+
+
+class TestA3F3PaarDatenbank(Basis):
+    def setUp(self):
+        super().setUp()
+        self.db.teams_sicherstellen()
+
+    def test_a3_speichern_zuweisen_bearbeiten(self):
+        from test_import_export import f3_konfig
+        self.assertEqual(self.db.vorlage_speichern(f3_konfig()), 1)
+        k, version = self.db.vorlage_laden("F3")
+        self.assertEqual((k.als_dict(), version), (f3_konfig().als_dict(), 1))
+        self.assertEqual(self.db.vorlage_zuweisen("F3", 4), 1)
+        kopie, version, herkunft = self.db.team_mapping_laden(4)
+        self.assertEqual((kopie.als_dict(), herkunft), (f3_konfig(4).als_dict(), ("F3", 1)))
+        kopie.zuordnungen[1].gruppenadresse = "1/1/9"                       # Status-GA der Teamkopie ändern
+        self.assertEqual(self.db.team_mapping_speichern(kopie, erwartete_version=1), 2)
+        gespeichert, version, herkunft = self.db.team_mapping_laden(4)
+        self.assertEqual((gespeichert.zuordnungen[1].gruppenadresse, version, herkunft), ("1/1/9", 2, ("F3", 1)))
+        self.assertEqual(self.db.vorlage_laden("F3")[0].als_dict(), f3_konfig().als_dict())   # Vorlage unberührt
+
+    def test_a4_ungueltige_f3_faelle_nicht_gespeichert(self):
+        from common.mapping import ValidierungsFehler
+        from test_mapping import A4_FAELLE
+        for name, zuordnungen, _ in A4_FAELLE:
+            with self.subTest(fall=name):
+                with self.assertRaises(ValidierungsFehler):
+                    self.db.vorlage_speichern(MappingKonfiguration("Kaputt", None, list(zuordnungen)))
+                with self.assertRaises(ValidierungsFehler):
+                    self.db.team_mapping_speichern(MappingKonfiguration("Kaputt", 5, list(zuordnungen)),
+                                                   erwartete_version=0)
+        self.assertEqual((self.anzahl("mapping_vorlagen"), self.anzahl("team_mappings")), (0, 0))
+
+
 if __name__ == "__main__":
     unittest.main()

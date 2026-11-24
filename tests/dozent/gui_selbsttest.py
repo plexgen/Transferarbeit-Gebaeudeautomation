@@ -47,8 +47,15 @@ Fälle:  G1  Vorlagen laden, auswählen, Details; leere Liste; Fehlerzustand    
         5d-3c (Konflikt- und Grenzfälle; jeder Versuch mit Schnappschuss und Statusvergleich aller Teams):
         G57a nach der Vorschau angelegt   G57b nach der Vorschau gelöscht   G59a Restrisiko A5 (direkte API)
         G56a 500/501 bei bestehender Vorlage   G59 Isolation
+        AP7.1 C2: G60 F3-Paar (Schalt-GA und Status-GA auf demselben Topic) im Vorlagen-Editor speichern (A3)
 
-Exit-Code: 0 = alle Fälle bestanden, 1 = mindestens ein Fall fehlgeschlagen, 2 = Abbruch.
+Exit-Code: 0 = alle Fälle bestanden, 1 = mindestens ein Fall fehlgeschlagen, 2 = Abbruch,
+           3 = kontrollierter Abbruch nach der ersten Zeitüberschreitung beim Warten auf «Oberfläche frei».
+
+Diagnose (AP7.1, nur Ausgaben, Ablauf und Wartebedingungen unverändert): Zeilen «[DIAG hh:mm:ss.mmm]» mit
+Beginn/Ende jedes Falls, Verwerfen-Klick, Rückfrage (Z1 nicht geöffnet, Z2 geöffnet, Z3 Knopf geklickt,
+Z4 geschlossen, Z5 Python-Aufruf zurückgekehrt = Antwortzähler gestiegen, Z6 Oberfläche frei) und einem
+vollständigen Zustandsbericht bei jeder Zeitüberschreitung in warte(). Nicht auslesbare Werte: «unbekannt».
 """
 
 import sys
@@ -65,6 +72,7 @@ import tempfile  # noqa: E402
 import threading  # noqa: E402
 import time  # noqa: E402
 import traceback  # noqa: E402
+from datetime import datetime  # noqa: E402
 from pathlib import Path  # noqa: E402
 
 HIER = Path(__file__).resolve().parent
@@ -191,6 +199,65 @@ class Selbsttest:
         self.api = api                          # API-Instanz des Fensters (für G12/G13 vorübergehend ersetzt)
         self.ergebnisse = []
         self.geschlossen = False
+        # --- nur Diagnose (AP7.1) ---
+        self.fall_aktuell = None                # (Nr, Name) des laufenden Falls
+        self.letzter_wechsel = None             # (Zeit, Beschreibung) der letzten erfüllten Wartebedingung
+        self.antworten_vor_klick = None         # Antwortzähler unmittelbar vor dem letzten Rückfrage-Klick
+        self.abbruch = None                     # gesetzt bei der ersten Zeitüberschreitung «Oberfläche frei»
+
+    # --- Diagnose (nur Ausgaben; verändert keinen Ablauf) ---
+
+    @staticmethod
+    def uhrzeit():
+        return datetime.now().strftime("%H:%M:%S.%f")[:-3]
+
+    def diag(self, text):
+        fall = f"{self.fall_aktuell[0]} " if self.fall_aktuell else ""
+        print(f"[DIAG {self.uhrzeit()}] {fall}{text}", flush=True)
+
+    def zustand_lesen(self):
+        """Liest den Zustand der Oberfläche einmal aus (ohne Warten); nicht lesbare Werte → «unbekannt»."""
+        unbekannt = {"beschaeftigt": "unbekannt", "dialog_offen": "unbekannt", "dialog_text": "unbekannt",
+                     "antworten": "unbekannt", "geaendert": "unbekannt"}
+        try:
+            roh = self.js("JSON.stringify((() => { const d = document.getElementById('dialog'); "
+                          "const t = document.getElementById('dialog-text'); return {"
+                          "beschaeftigt: document.body.dataset.beschaeftigt ?? null, "
+                          "dialog_offen: d ? d.open : null, dialog_text: t ? t.textContent : null, "
+                          "antworten: document.body.dataset.antworten ?? null, "
+                          "geaendert: document.body.dataset.geaendert ?? null}; })())")
+            werte = json.loads(roh)
+        except Exception as e:
+            unbekannt["fehler"] = f"{type(e).__name__}: {e}"
+            return unbekannt
+        return {k: ("unbekannt" if v is None else v) for k, v in werte.items()}
+
+    def zeitueberschreitung_melden(self, bedingung, sekunden, beginn):
+        z = self.zustand_lesen()
+        fall = f"{self.fall_aktuell[0]} «{self.fall_aktuell[1]}»" if self.fall_aktuell else "unbekannt"
+        print(f"[DIAG {self.uhrzeit()}] ZEITÜBERSCHREITUNG", flush=True)
+        print(f"    Fall: {fall}", flush=True)
+        print(f"    Wartebedingung: {bedingung}", flush=True)
+        print(f"    verstrichene Wartezeit: {time.time() - beginn:.3f} s (Grenze {sekunden} s)", flush=True)
+        print(f"    beschaeftigt: {z['beschaeftigt']}", flush=True)
+        print(f"    dialog.open: {z['dialog_offen']}", flush=True)
+        offen = z["dialog_offen"] is True
+        print(f"    Text der Rückfrage: {z['dialog_text'] if offen else '(keine Rückfrage offen)' if z['dialog_offen'] is False else 'unbekannt'}",
+              flush=True)
+        print(f"    Antwortzähler: {z['antworten']}; vor dem letzten Rückfrage-Klick: "
+              f"{'unbekannt' if self.antworten_vor_klick is None else self.antworten_vor_klick}", flush=True)
+        if self.antworten_vor_klick is not None and str(z["antworten"]).isdigit():
+            zurueck = int(z["antworten"]) > self.antworten_vor_klick
+            print(f"    Python-Aufruf seit dem Klick zurückgekehrt: {'ja' if zurueck else 'nein'}", flush=True)
+        else:
+            print("    Python-Aufruf seit dem Klick zurückgekehrt: unbekannt", flush=True)
+        print(f"    Änderungsmerker: {z['geaendert']}", flush=True)
+        if "fehler" in z:
+            print(f"    Zustand nicht lesbar: {z['fehler']}", flush=True)
+        if self.letzter_wechsel:
+            print(f"    letzte erfüllte Wartebedingung: {self.letzter_wechsel[0]} – {self.letzter_wechsel[1]}", flush=True)
+        else:
+            print("    letzte erfüllte Wartebedingung: unbekannt", flush=True)
 
     # --- Werkzeuge ---
 
@@ -198,14 +265,17 @@ class Selbsttest:
         return self.f.evaluate_js(ausdruck)
 
     def warte(self, ausdruck, sekunden=30, text=""):
+        beginn = time.time()                     # Diagnose
         ende = time.time() + sekunden
         while time.time() < ende:
             try:
                 if self.js(ausdruck):
+                    self.letzter_wechsel = (self.uhrzeit(), text or ausdruck[:80])     # Diagnose
                     return True
             except Exception:
                 pass
             time.sleep(0.1)
+        self.zeitueberschreitung_melden(text or ausdruck, sekunden, beginn)          # Diagnose
         raise AssertionError(f"Zeitüberschreitung ({sekunden} s): {text or ausdruck}")
 
     @staticmethod
@@ -217,8 +287,14 @@ class Selbsttest:
         return int(self.js("document.body.dataset.antworten") or 0)
 
     def ruhig(self):
-        self.warte("document.body.dataset.beschaeftigt === 'nein' && !document.getElementById('dialog').open",
-                   text="Oberfläche frei")
+        try:
+            self.warte("document.body.dataset.beschaeftigt === 'nein' && !document.getElementById('dialog').open",
+                       text="Oberfläche frei")
+        except AssertionError as e:
+            # Kontrollierter Abbruch (AP7.1): Merkmal setzen; nach diesem Fall werden keine weiteren Fälle gestartet.
+            if self.abbruch is None:
+                self.abbruch = {"fall": self.fall_aktuell, "zeit": self.uhrzeit(), "meldung": str(e)}
+            raise
 
     def aktion(self, element_js):
         """Klickt ein Element und wartet, bis die Aktion beendet ist oder eine Rückfrage offen ist."""
@@ -232,8 +308,24 @@ class Selbsttest:
     def dialog_antwort(self, ok):
         self.pruefe(self.dialog_offen(), "keine Rückfrage offen")
         text = self.js("document.getElementById('dialog-text').textContent")
+        self.diag(f"Z2 Rückfrage geöffnet erkannt: «{text}»")                                     # Diagnose
+        z = self.zustand_lesen()                                                                # Diagnose
+        self.antworten_vor_klick = int(z["antworten"]) if str(z["antworten"]).isdigit() else None
         self.js(f"document.getElementById('{'dialog-ok' if ok else 'dialog-abbrechen'}').click()")
+        z = self.zustand_lesen()                                                                # Diagnose, einmalig
+        self.diag(f"Z3 «{'OK' if ok else 'Abbrechen'}» geklickt; unmittelbar danach: dialog.open={z['dialog_offen']}, "
+                  f"beschaeftigt={z['beschaeftigt']}, Antwortzähler={z['antworten']} "
+                  f"(vor dem Klick {self.antworten_vor_klick if self.antworten_vor_klick is not None else 'unbekannt'})")
         self.ruhig()
+        z = self.zustand_lesen()                                                                # Diagnose
+        self.diag("Z4 Rückfrage geschlossen (Wartebedingung erfüllt)")
+        if self.antworten_vor_klick is not None and str(z["antworten"]).isdigit():
+            neu = int(z["antworten"]) - self.antworten_vor_klick
+            self.diag(f"Z5 Python-Aufruf zurückgekehrt: {neu} Antwort(en) seit dem Klick" if neu > 0
+                      else "Z5 seit dem Klick keine Antwort von Python (kein Aufruf nötig oder keiner erfolgt)")
+        else:
+            self.diag("Z5 Python-Aufruf zurückgekehrt: unbekannt")
+        self.diag("Z6 Oberfläche frei; Rückkehr aus dialog_antwort")
         return text
 
     def knopf(self, id_):
@@ -290,20 +382,31 @@ class Selbsttest:
 
     def verwerfen(self):
         """Editor verwerfen (mit Rückfrage, falls geändert)."""
+        self.diag("Klick auf «Verwerfen»")                                                    # Diagnose
         self.aktion(self.knopf("btn-verwerfen"))
-        if self.dialog_offen():
+        offen = self.dialog_offen()
+        self.diag("Verwerfen: Rückfrage geöffnet" if offen else "Z1 Verwerfen: keine Rückfrage geöffnet")   # Diagnose
+        if offen:
             self.dialog_antwort(True)
 
     def fall(self, nr, name, funktion):
+        self.fall_aktuell = (nr, name)                                                          # Diagnose
+        self.diag("Beginn")
         try:
             self.ruhig()
             info = funktion()
             self.ergebnisse.append({"nr": nr, "name": name, "ok": True, "info": info})
             print(f"[OK]     {nr} {name}: {info}", flush=True)
+            self.diag("Ende (bestanden)")
         except Exception as e:
             self.ergebnisse.append({"nr": nr, "name": name, "ok": False, "info": f"{type(e).__name__}: {e}"})
             print(f"[FEHLER] {nr} {name}: {type(e).__name__}: {e}", flush=True)
             traceback.print_exc()
+            self.diag("Ende (fehlgeschlagen)")
+            if self.abbruch is not None:
+                # Kontrollierter Abbruch: keine Bereinigung (kein weiterer Klick, keine weitere Wartezeit),
+                # der Zustand der Oberfläche bleibt für die Diagnose so, wie er beim Fehler war.
+                return
             try:                                     # Zustand für die folgenden Fälle bereinigen
                 if self.dialog_offen():
                     self.dialog_antwort(True)
@@ -439,6 +542,30 @@ class Selbsttest:
         self.pruefe("Neu A" in self.js("[...document.querySelectorAll('.vorlage-knopf')].map(b => b.dataset.name)"),
                     "nicht in der Liste")
         return "«Neu A» mit 2 Zuordnungen als Version 1 gespeichert, ausgewählt, Liste aktualisiert"
+
+    def g60_f3_paar(self):
+        """AP7.1 C2, Nachweis A3: F3-Paar (Schalt-GA und Status-GA auf demselben Topic) im Vorlagen-Editor."""
+        topic = "Licht/Buero/EIN_AUS"
+        self.aktion(self.knopf("btn-neu"))
+        if self.dialog_offen():                      # ungespeicherte Änderungen eines vorherigen Falls verwerfen
+            self.dialog_antwort(True)
+        self.pruefe(self.js("document.getElementById('hauptbereich').dataset.zustand") == "neu", "Editor nicht «neu»")
+        self.setze("document.getElementById('ed-name')", "F3 Paar")
+        self.zeile_plus()
+        self.zeile_plus()
+        self.zeile_fuellen(0, bezeichnung="Büro schalten", topic=topic, gruppenadresse="1/0/1", dpt="1.001",
+                           richtung="mqtt_zu_knx")
+        self.zeile_fuellen(1, bezeichnung="Büro Status", topic=topic, gruppenadresse="1/1/1", dpt="1.001",
+                           richtung="knx_zu_mqtt")
+        self.aktion(self.knopf("btn-speichern"))
+        m = self.meldung()
+        self.pruefe("ok" in m[0] and "gespeichert (Version 1)" in m[1], f"Meldung {m}")
+        v = self.v.vorlage_laden("F3 Paar")
+        self.pruefe([(z["bezeichnung"], z["topic"], z["gruppenadresse"], z["richtung"]) for z in v["zuordnungen"]]
+                    == [("Büro schalten", topic, "1/0/1", "mqtt_zu_knx"), ("Büro Status", topic, "1/1/1", "knx_zu_mqtt")],
+                    f"DB {v}")
+        self.pruefe(self.js("document.body.dataset.geaendert") == "nein", "Merker nach Speichern")
+        return "F3-Paar «F3 Paar» (Schalt-GA 1/0/1, Status-GA 1/1/1, gleiches Topic) als Version 1 gespeichert"
 
     def g3_name_ungueltig(self):
         vorher = self.db_tabellen()
@@ -3772,6 +3899,16 @@ class Selbsttest:
 
     # ------------------------------------------------------------------ Ablauf
 
+    def abbruch_melden(self, anzahl):
+        a = self.abbruch
+        fall = f"{a['fall'][0]} «{a['fall'][1]}»" if a["fall"] else "unbekannt"
+        print(f"\nKONTROLLIERTER ABBRUCH ({a['zeit']}): erste Zeitüberschreitung beim Warten auf «Oberfläche frei»",
+              flush=True)
+        print(f"    betroffener Fall: {fall}", flush=True)
+        print(f"    ursprüngliche Meldung: {a['meldung']}", flush=True)
+        print(f"    ausgeführt: {len(self.ergebnisse)} von {anzahl} Fällen; nicht ausgeführt: "
+              f"{len(a['nicht_ausgefuehrt'])} ({', '.join(a['nicht_ausgefuehrt'])})", flush=True)
+
     def ausfuehren(self):
         try:
             faelle = [
@@ -3870,11 +4007,16 @@ class Selbsttest:
                 ("G59a", "Vorlagen-Import: Restrisiko A5, direkte API (5d-3c)", self.g59a_vc_restrisiko_a5),
                 ("G56a", "Vorlagen-Import: 500 / 501 Zuordnungen bei bestehender Vorlage (5d-3c)", self.g56a_vc_grenzen),
                 ("G59", "Vorlagen-Import: Isolation (5d-3c)", self.g59c_vc_isolation),
+                ("G60", "F3-Paar im Vorlagen-Editor anlegen und speichern (AP7.1 C2, A3)", self.g60_f3_paar),
                 ("G16", "Trennlinien der Teamtabelle bündig", self.g16_trennlinien),
                 ("G17", "Schliessschutz", self.g17_schliessschutz),
             ]
-            for nr, name, funktion in faelle:
+            for i, (nr, name, funktion) in enumerate(faelle):
                 self.fall(nr, name, funktion)
+                if self.abbruch is not None:
+                    self.abbruch["nicht_ausgefuehrt"] = [f[0] for f in faelle[i + 1:]]
+                    self.abbruch_melden(len(faelle))
+                    break
         except Exception:
             self.ergebnisse.append({"nr": "ABBRUCH", "name": "Ablauf", "ok": False, "info": traceback.format_exc()})
         finally:
@@ -3915,6 +4057,10 @@ def main():
         dauer = time.time() - start
     ok = [e for e in test.ergebnisse if e["ok"]]
     print(f"\nGUI-Selbsttest: {len(ok)}/{len(test.ergebnisse)} Fälle bestanden ({dauer:.1f} s)")
+    if test.abbruch is not None:
+        print(f"Kontrollierter Abbruch in Fall {test.abbruch['fall'][0] if test.abbruch['fall'] else 'unbekannt'}: "
+              f"{test.abbruch['meldung']} – Exit-Code 3", flush=True)
+        return 3
     if not test.ergebnisse or not test.geschlossen:
         return 2
     return 0 if len(ok) == len(test.ergebnisse) else 1

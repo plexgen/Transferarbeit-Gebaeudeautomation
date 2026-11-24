@@ -3,7 +3,8 @@ Konfigurationen laden, prüfen und speichern.
 
 - JSON atomar speichern: temporäre Datei im selben Ordner → flush/fsync → os.replace (E15)
 - KonfigurationsSpeicher: neustartfeste aktive Konfiguration nach E15
-- BridgeKonfiguration: Einstellungen der Bridge auf dem Team-PC (E1, E3)
+- BridgeKonfiguration: Einstellungen der Bridge auf dem Team-PC (E1, E3); ab AP7.1 zusätzlich
+  startabfrage, telegrammrate, warteschlange_max, gueltigkeit_s (optional, mit Standardwerten)
 - Lokale Ablage: %LOCALAPPDATA%\\Transferarbeit-GA, nie OneDrive oder Netzwerkfreigaben (E5)
 
 Änderungen an Broker, Port oder KNX-Gateway werden erst nach einem Neustart der
@@ -13,6 +14,7 @@ Anwendung wirksam (Leitplanke 4); dieses Modul lädt sie nur beim Start.
 import ctypes
 import json
 import logging
+import math
 import os
 import tempfile
 import threading
@@ -195,9 +197,32 @@ class BridgeKonfiguration:
     knx_host: str = "127.0.0.1"
     knx_port: int = 3671
     basis: str = topics.BASIS_STANDARD
+    # AP7.0c, Kapitel 7.1/7.3 (F6, F-G, O-2, O-3): optional, Standardwerte für bestehende Dateien
+    startabfrage: bool = False      # KNX-Leseabfragen beim Start (F6)
+    telegrammrate: int = 20         # Telegramme/s, 1–50
+    warteschlange_max: int = 100    # ausstehende Befehle, 1–1000
+    gueltigkeit_s: float = 2.0      # Gültigkeitsdauer angenommener Befehle in s, 0,5–30
 
     def als_dict(self):
         return asdict(self)
+
+
+# Wertebereiche der Sendewerk-Felder (AP7.0c, 7.3, O-3), jeweils einschliesslich der Grenzen
+TELEGRAMMRATE_BEREICH = (1, 50)
+WARTESCHLANGE_BEREICH = (1, 1000)
+GUELTIGKEIT_BEREICH = (0.5, 30.0)
+
+
+def _ist_ganzzahl(w):
+    return isinstance(w, int) and not isinstance(w, bool)
+
+
+def _ist_endliche_zahl(w):
+    # Ganzzahlen sind immer endlich (math.isfinite würde bei sehr grossen int überlaufen);
+    # Dezimalzahlen ohne NaN und ±unendlich; bool ist ausgeschlossen.
+    if _ist_ganzzahl(w):
+        return True
+    return isinstance(w, float) and math.isfinite(w)
 
 
 def pruefe_bridge_konfiguration(daten):
@@ -226,9 +251,25 @@ def pruefe_bridge_konfiguration(daten):
             topics.pruefe_basis(daten["basis"])
         except topics.TopicFehler as e:
             fehler.append(str(e))
+    if "startabfrage" in daten and not isinstance(daten["startabfrage"], bool):
+        fehler.append("«startabfrage» muss true oder false sein")
+    for feld, (unten, oben) in (("telegrammrate", TELEGRAMMRATE_BEREICH),
+                                ("warteschlange_max", WARTESCHLANGE_BEREICH)):
+        if feld in daten:
+            w = daten[feld]
+            if not _ist_ganzzahl(w) or not unten <= w <= oben:
+                fehler.append(f"«{feld}» muss eine ganze Zahl zwischen {unten} und {oben} sein")
+    if "gueltigkeit_s" in daten:
+        w = daten["gueltigkeit_s"]
+        unten, oben = GUELTIGKEIT_BEREICH
+        if not _ist_endliche_zahl(w) or not unten <= w <= oben:
+            fehler.append("«gueltigkeit_s» muss eine Zahl zwischen 0,5 und 30 (Sekunden) sein")
     if fehler:
         raise KonfigurationsFehler("Bridge-Konfiguration ungültig: " + "; ".join(fehler) + ".")
-    return BridgeKonfiguration(**daten)
+    werte = dict(daten)
+    if "gueltigkeit_s" in werte:
+        werte["gueltigkeit_s"] = float(werte["gueltigkeit_s"])  # Ganzzahl 2 → 2.0
+    return BridgeKonfiguration(**werte)
 
 
 def lade_bridge_konfiguration(pfad):

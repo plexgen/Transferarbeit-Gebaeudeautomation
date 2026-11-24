@@ -6,8 +6,10 @@ Grundlagen (Architektur, Kapitel 3):
 - Bridge und neue Topics: getrennte .../set und .../status    (E7)
 - Bestehende Simulator-Topics bleiben unverändert              (E7.1)
 - Online-Status: <basis>/team<n>/simulator/status bzw. .../bridge/status
+- Bridge-Client-ID: ga-t<n>-br-<8 Hex> (AP7.0c, F2/F-F), höchstens 23 Zeichen
 """
 
+import hashlib
 from dataclasses import dataclass
 
 BASIS_STANDARD = "B-TGA-23-T-a"
@@ -249,3 +251,25 @@ def client_id(rolle, team=None, basis=BASIS_STANDARD, zusatz=""):
     else:
         raise TopicFehler(f"Unbekannte Rolle {rolle!r} (erlaubt: sim, bridge, dozent).")
     return f"{cid}-{zusatz}" if zusatz else cid
+
+
+BRIDGE_CLIENT_ID_HEX = 8  # Länge des Hash-Anteils (F-F)
+
+
+def bridge_client_id(team, basis):
+    """
+    Standardkonforme MQTT-Client-ID der Bridge (AP7.0c, F2/F-F):
+
+        ga-t<n>-br-<h>
+
+    <h> sind die ersten 8 Hex-Zeichen (klein) von SHA-256 über die Basis (UTF-8).
+    Die Länge beträgt 17 bzw. 18 Zeichen, unabhängig von der Länge der Basis, also
+    immer höchstens 23 (MQTT 3.1.1). Innerhalb einer Basis eindeutig über die
+    Teamnummer; verschiedene Basen werden über den Hash-Anteil unterschieden.
+    Die bestehende Funktion client_id() bleibt für Simulator und Dozenten-Anwendung
+    unverändert (F-C).
+    """
+    nr = pruefe_team(team)
+    pruefe_basis(basis)
+    h = hashlib.sha256(basis.encode("utf-8")).hexdigest()[:BRIDGE_CLIENT_ID_HEX]
+    return f"ga-t{nr}-br-{h}"

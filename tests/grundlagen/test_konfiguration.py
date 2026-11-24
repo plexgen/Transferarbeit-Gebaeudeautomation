@@ -208,5 +208,120 @@ class TestBridgeKonfiguration(Basis):
         self.assertEqual(konf.lade_bridge_konfiguration(self.pfad).team, 7)
 
 
+class TestBridgeKonfigurationSendewerk(Basis):
+    """AP7.1 C4: neue Felder nach AP7.0c, Kapitel 3.6, 7.1, 7.3 (O-2, O-3) und T-LAST-8."""
+
+    ALT = {"team": 4, "broker": "localhost", "port": 1884, "knx_host": "192.168.1.10",
+           "knx_port": 3671, "basis": "Kurs"}
+
+    def pruefe_gueltig(self, **felder):
+        return konf.pruefe_bridge_konfiguration({"team": 1, **felder})
+
+    def pruefe_ungueltig(self, feld, wert, teil):
+        with self.subTest(feld=feld, wert=wert), self.assertRaises(KonfigurationsFehler) as cm:
+            konf.pruefe_bridge_konfiguration({"team": 1, feld: wert})
+        self.assertIn(teil, str(cm.exception))
+        self.assertIn(f"«{feld}»", str(cm.exception))
+
+    def test_alte_bridge_json_ohne_neue_felder(self):
+        # bestehende Datei mit allen bisherigen Feldern, gespeichert und geladen wie bisher
+        konf.speichere_json_atomar(self.pfad, self.ALT)
+        k = konf.lade_bridge_konfiguration(self.pfad)
+        self.assertEqual((k.team, k.broker, k.port, k.knx_host, k.knx_port, k.basis),
+                         (4, "localhost", 1884, "192.168.1.10", 3671, "Kurs"))
+        self.assertEqual((k.startabfrage, k.telegrammrate, k.warteschlange_max, k.gueltigkeit_s),
+                         (False, 20, 100, 2.0))
+
+    def test_standardwerte(self):
+        k = konf.pruefe_bridge_konfiguration({"team": 2})
+        self.assertIs(k.startabfrage, False)
+        self.assertEqual(k.telegrammrate, 20)
+        self.assertEqual(k.warteschlange_max, 100)
+        self.assertEqual(k.gueltigkeit_s, 2.0)
+        self.assertIsInstance(k.gueltigkeit_s, float)
+        self.assertEqual(k.als_dict(), {"team": 2, "broker": "test.mosquitto.org", "port": 1883,
+                                        "knx_host": "127.0.0.1", "knx_port": 3671, "basis": "B-TGA-23-T-a",
+                                        "startabfrage": False, "telegrammrate": 20,
+                                        "warteschlange_max": 100, "gueltigkeit_s": 2.0})
+
+    def test_t_last_8_telegrammrate(self):
+        for w in (1, 50):
+            self.assertEqual(self.pruefe_gueltig(telegrammrate=w).telegrammrate, w)
+        for w in (0, 51):
+            self.pruefe_ungueltig("telegrammrate", w, "ganze Zahl zwischen 1 und 50")
+
+    def test_t_last_8_warteschlange(self):
+        for w in (1, 1000):
+            self.assertEqual(self.pruefe_gueltig(warteschlange_max=w).warteschlange_max, w)
+        for w in (0, 1001):
+            self.pruefe_ungueltig("warteschlange_max", w, "ganze Zahl zwischen 1 und 1000")
+
+    def test_t_last_8_gueltigkeit(self):
+        for w in (0.5, 30):
+            self.assertEqual(self.pruefe_gueltig(gueltigkeit_s=w).gueltigkeit_s, w)
+        for w in (0.4, 30.1):
+            self.pruefe_ungueltig("gueltigkeit_s", w, "Zahl zwischen 0,5 und 30")
+
+    def test_ganzzahlfelder_nur_echte_ganzzahlen(self):
+        for feld in ("telegrammrate", "warteschlange_max"):
+            for w in (True, False, 20.0, "20", None, [20], -5, 10 ** 400):
+                self.pruefe_ungueltig(feld, w, "ganze Zahl")
+
+    def test_gueltigkeit_ganz_und_dezimalzahl(self):
+        k = self.pruefe_gueltig(gueltigkeit_s=2)
+        self.assertEqual(k.gueltigkeit_s, 2.0)
+        self.assertIsInstance(k.gueltigkeit_s, float)
+        self.assertEqual(self.pruefe_gueltig(gueltigkeit_s=1.25).gueltigkeit_s, 1.25)
+        self.assertEqual(self.pruefe_gueltig(gueltigkeit_s=30.0).gueltigkeit_s, 30.0)
+
+    def test_gueltigkeit_ungueltige_typen_und_werte(self):
+        for w in (True, False, float("nan"), float("inf"), float("-inf"), "2.0", None, [2.0], 10 ** 400):
+            self.pruefe_ungueltig("gueltigkeit_s", w, "Zahl zwischen 0,5 und 30")
+
+    def test_gueltigkeit_nan_und_unendlich_aus_json(self):
+        # Pythons json-Modul liest NaN/Infinity als Zahl; die Prüfung muss sie trotzdem ablehnen.
+        for text in ("NaN", "Infinity", "-Infinity"):
+            with self.subTest(text=text):
+                self.pfad.write_text('{"team": 1, "gueltigkeit_s": ' + text + '}', encoding="utf-8")
+                with self.assertRaises(KonfigurationsFehler) as cm:
+                    konf.lade_bridge_konfiguration(self.pfad)
+                self.assertIn("«gueltigkeit_s»", str(cm.exception))
+
+    def test_startabfrage_nur_boolean(self):
+        self.assertIs(self.pruefe_gueltig(startabfrage=True).startabfrage, True)
+        self.assertIs(self.pruefe_gueltig(startabfrage=False).startabfrage, False)
+        for w in (0, 1, "true", "false", "", None, 1.0):
+            self.pruefe_ungueltig("startabfrage", w, "true oder false")
+
+    def test_startabfrage_aus_json(self):
+        self.pfad.write_text('{"team": 1, "startabfrage": true}', encoding="utf-8")
+        self.assertIs(konf.lade_bridge_konfiguration(self.pfad).startabfrage, True)
+
+    def test_alle_neuen_felder_gemeinsam(self):
+        k = self.pruefe_gueltig(startabfrage=True, telegrammrate=5, warteschlange_max=3, gueltigkeit_s=0.5)
+        self.assertEqual((k.startabfrage, k.telegrammrate, k.warteschlange_max, k.gueltigkeit_s),
+                         (True, 5, 3, 0.5))
+
+    def test_alle_fehler_auf_einmal(self):
+        with self.assertRaises(KonfigurationsFehler) as cm:
+            konf.pruefe_bridge_konfiguration({"team": 1, "startabfrage": 1, "telegrammrate": 0,
+                                              "warteschlange_max": 1001, "gueltigkeit_s": float("nan")})
+        for feld in ("startabfrage", "telegrammrate", "warteschlange_max", "gueltigkeit_s"):
+            self.assertIn(f"«{feld}»", str(cm.exception))
+
+    def test_unbekannte_felder_weiterhin_abgelehnt(self):
+        for feld in ("passwort", "Telegrammrate", "gueltigkeit", "rate_limit"):
+            with self.subTest(feld=feld), self.assertRaises(KonfigurationsFehler) as cm:
+                konf.pruefe_bridge_konfiguration({"team": 1, feld: 1})
+            self.assertIn(f"unbekanntes Feld «{feld}»", str(cm.exception))
+
+    def test_bisherige_meldungen_unveraendert(self):
+        # Wortlaut der bisherigen Meldungen bleibt bestehen (keine unbeabsichtigte Änderung)
+        with self.assertRaises(KonfigurationsFehler) as cm:
+            konf.pruefe_bridge_konfiguration({"team": 1, "port": 0, "broker": ""})
+        self.assertEqual(str(cm.exception), "Bridge-Konfiguration ungültig: «broker» darf nicht leer sein; "
+                                            "«port» muss eine ganze Zahl zwischen 1 und 65535 sein.")
+
+
 if __name__ == "__main__":
     unittest.main()

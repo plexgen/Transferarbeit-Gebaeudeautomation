@@ -4,8 +4,8 @@ Projekt: KI-gestützte Erweiterung der Gebäudeautomation-Lernumgebung
 
 | | |
 |---|---|
-| **Stand** | 20.11.2026 |
-| **Status** | verbindlich auf Basis der Entscheidungen E1–E19 (inkl. Präzisierung E7.1) |
+| **Stand** | 24.11.2026 (AP7.1 C5: Bridge nach E20–E34 nachgeführt); vorher 20.11.2026 |
+| **Status** | verbindlich auf Basis der Entscheidungen E1–E34 (inkl. Präzisierung E7.1) |
 | **Entscheidungen** | [entscheidungsprotokoll.md](entscheidungsprotokoll.md) |
 
 Verweise wie (E7) beziehen sich auf das Entscheidungsprotokoll, (P4) auf dessen offene
@@ -18,35 +18,61 @@ beschreiben die vorgesehene Umsetzung und können sich in den Arbeitspaketen im 
 |---|---|---|---|
 | **Dozenten-Anwendung** | Dozenten-PC | pywebview 6.2.1 (HTML/JS) + Python, SQLite | Teamverwaltung (max. 10), Broker-Konfiguration, Simulatoren starten/stoppen, Überwachung der MQTT-Kommunikation und Zustände, Anzeige der KNX-Aktorzustände je Team, Verwaltung der Mapping-Vorlagen und Team-Mappings, JSON-Import/-Export |
 | **Hallenbad-Simulator** | Dozenten-PC, 1 Prozess pro Team (E9) | Python, Paho MQTT | Simulation des Hallenbads gemäss Original inkl. automatischem Filterfehler; Messwerte und Zustände über MQTT; Steuerung über MQTT |
-| **KNX-MQTT-Bridge** | Team-PC, 1 pro Team (E1) | Python, Tkinter, xknx 3.20.0, Paho MQTT | Bestehende Funktionen (Licht, Dimmer, Rollladen, Jalousie); zusätzlich allgemeine MQTT↔KNX-Zuordnungen aus JSON (E3) |
-| **KNX Virtual + ETS-Projekt** | Team-PC | extern | KNX-Anlage, erreichbar unter `127.0.0.1:3671` (E1) |
+| **KNX-MQTT-Bridge** | Team-PC, 1 pro Team (E1) | Python, Tkinter, xknx 3.20.0, Paho MQTT | Generischer Bridge-Kern (E20): führt die MQTT↔KNX-Zuordnungen der aktiven Mapping-Konfiguration aus (JSON, E3, E15) – Gruppenadressen, Topics, DPT und Richtungen sind konfigurierbar; Ratenbegrenzung und Warteschlange (E28, E32). Die Funktionen der Original-Bridge (Licht, Dimmer, Rollladen, Jalousie) sind als Testprofil abbildbar, nicht fest eingebaut (E30) |
+| **KNX Virtual + ETS-Projekt** | Team-PC | extern | KNX-Anlage, erreichbar unter `127.0.0.1:3671` (E1); das aktuelle ETS-Projekt ist Testmaterial (E20, E27) |
 | **MQTT-Broker** | extern | öffentlicher Testbroker (E12) | Nachrichtenaustausch zwischen Dozenten-PC und Team-PCs |
 | **Gemeinsame Module** | in beiden Anwendungen | Python (`src/common/`) | Topics, MQTT-Hilfsfunktionen, Mapping-Modell und -Prüfung, DPT und Wertübersetzung, JSON-Import/-Export, Datenbankzugriff, Konfiguration |
 
 ### 1.1 Erhalt der bestehenden Funktionen
 
-- Simulator und Bridge werden aus `original/` nach `src/` kopiert und dort **additiv** erweitert.
-  Die Dateien in `original/` bleiben unverändert.
-- **Simulator:** Simulationslogik, Messwerte, Steuer-Topics (`steuerung/ventilator`, `heizung`,
-  `pumpe`, `reset`) und der automatische Filterfehler bleiben erhalten.
-- **Bridge:** Die bestehenden Funktionen für Büro, Flur, Hauptschalter, Dimmer, Rollladen und
-  Jalousie (GA 0/0/1–0/0/15) bleiben erhalten. Neue Funktionen werden in eigene Module ausgelagert;
-  die Hauptdatei wird nur an wenigen, klar gekennzeichneten Stellen ergänzt.
+- Die Dateien in `original/` bleiben unverändert.
+- **Simulator:** wird aus `original/` nach `src/` kopiert und dort **additiv** erweitert.
+  Simulationslogik, Messwerte, Steuer-Topics (`steuerung/ventilator`, `heizung`, `pumpe`, `reset`)
+  und der automatische Filterfehler bleiben erhalten.
+- **Bridge (E20, E30):** Der generische Bridge-Kern wird in `src/bridge/` **neu entwickelt**, nicht als
+  Kopie der Original-Bridge. Die bestehenden Funktionen der Original-Bridge (Büro, Flur, Hauptschalter,
+  Dimmer, Rollladen, Jalousie) bleiben als **konfigurierbare Fähigkeiten** erhalten: Sie werden als
+  Testprofil (Mapping-Datei) abgebildet, nicht im Kern fest eingebaut. Im Kern gibt es keine festen
+  Schüler-Gruppenadressen und keine festen Schüler-Topics; für dieselbe Funktion dürfen Teams
+  unterschiedliche Gruppenadressen, Topics und Übersetzungen verwenden. Die Bridge bleibt eine
+  Tkinter-Anwendung.
+
+**Drei Ebenen (E20):**
+
+| Ebene | Inhalt | Ort |
+|---|---|---|
+| Testkonfiguration | aktuelle ETS-Datei und Test-Mappings mit den Gruppenadressen, Topics und Befehlswörtern der Original-Bridge – ausschliesslich Testmaterial, **kein** künftiger Standard | nur Testdaten: Testprofil, Testfälle, Beispielkonfiguration (vorgesehen in `config/test/`) – nie im Bridge-Kern |
+| Künftiger Standard | verbindliche Adressen, Topics, Befehlswörter und Zuordnungen der Lernplattform; wird später ausschliesslich vom Projektverantwortlichen festgelegt | später als Mapping-Vorlagen der Dozenten-Anwendung; nicht Teil von AP7 |
+| Generische Bridge | Kern, der jede gültige Mapping-Datei ausführt: konfigurierbare KNX-Gruppenadressen, MQTT-Topics, DPT und Mapping-Richtungen | `src/bridge/`, `src/common/` |
+
+**DPT:** Unterstützt werden die sechs DPT nach E13; E13 bleibt unverändert. Technisch lassen sich weitere
+DPT nach einem separaten Entscheid ohne Änderung des Bridge-Kerns über `common.dpt` ergänzen; dafür ist eine
+Änderung des Datenbankschemas nötig (CHECK auf den DPT).
+
+Details: Detailkonzept [AP7_0c_detailkonzept.md](../arbeitspakete/AP7_0c_detailkonzept.md), Kapitel 0, 4
+und 8.1 (zum Zeitpunkt dieser Ergänzung noch nicht versioniert; Aufnahme mit dem ersten AP7-Commit, F-E).
 
 ### 1.2 Modulstruktur
 
-`src/common/` ist in AP3 **umgesetzt** (Kapitel 1.3). Die übrigen Ordner sind weiterhin
-**Umsetzungsentwurf** für AP4–AP8.
+`src/common/` ist in AP3 **umgesetzt** (Kapitel 1.3) und in AP7.1 ergänzt. `src/bridge/` ist
+**Umsetzungsentwurf** für AP7.2 ff. gemäss Detailkonzept AP7.0c, Kapitel 4.1; die übrigen Ordner wie
+bisher (Umsetzungsentwurf bzw. in AP4–AP6 umgesetzt).
 
 ```
 src/
-├── common/      ergebnis · topics · mqtt_hilfe · dpt · mapping · konfiguration · import_export · datenbank  (AP3, umgesetzt)
+├── common/      ergebnis · topics · mqtt_hilfe · dpt · mapping · konfiguration · import_export · datenbank  (AP3, umgesetzt; AP7.1 ergänzt)
 ├── simulator/   hallenbad.py (Kopie des Originals + Startparameter, Stopp, Status)
-├── bridge/      knx_mqtt_bridge.py (Kopie des Originals + Aufrufe der Erweiterungen)
-│                konfiguration · mapping_engine · tab_zuordnungen
+├── bridge/      generischer Bridge-Kern (E20), Umsetzungsentwurf AP7.2 ff.:
+│                __main__ (Start, Lebenszyklus, Vermittler) · einstellungen (bridge.json) · knx_kanal (xknx-Thread)
+│                sendewerk (Rate, Warteschlange, Gültigkeit) · mqtt_kanal · engine (Mapping-Engine ohne Ein-/Ausgabe)
+│                bausteine (Funktionsbausteine, E34) · aktive_konfig (E15) · diagnose · gui/ (Tkinter, E25)
 ├── dozent/      app (Start pywebview) · api · prozesse · monitor · teams · mappings
 └── web/         index.html · app.js · style.css (Oberfläche der Dozenten-Anwendung)
 config/          Beispielkonfigurationen ohne Zugangsdaten
+config/test/     Testmaterial der Ebene A: ETS-Projekt (unverändert, per `.gitattributes` als Binärdatei geschützt)
+                 und `LIESMICH.md` (erstellt und geprüft, AP7.1 C6); beide werden mit dem ersten AP7-Commit ins
+                 Repository aufgenommen; Testprofil (spätestens AP7.6, F-E) und Beispiel-bridge.json sind
+                 vorgesehen, noch nicht erstellt
 ```
 
 ### 1.3 Gemeinsame Module (umgesetzt in AP3)
@@ -57,11 +83,11 @@ Import mit `src` im Suchpfad (`from common import topics`). Details und Schnitts
 | Modul | Verantwortung | Nutzer |
 |---|---|---|
 | `ergebnis` | Rückgabeformat `{ok, daten}` / `{ok: false, fehler}` (E11) | alle |
-| `topics` | Topic-Aufbau, Teams 1–10, Prüfung relativer Topics, Zerlegen beider Topic-Strukturen (E7.1), Client-IDs | alle |
+| `topics` | Topic-Aufbau, Teams 1–10, Prüfung relativer Topics, Zerlegen beider Topic-Strukturen (E7.1), Client-IDs (`client_id`; Bridge: `bridge_client_id`, E22) | alle |
 | `mqtt_hilfe` | Verbinden, Abonnieren, Publizieren (QoS 1, Status retained), Last Will, Wiederanlauf, sauberes Trennen | alle |
 | `dpt` | die sechs DPT (E13): Standardwerte, Wertebereiche, Rundung, Wertübersetzung | Dozenten-Anwendung, Bridge |
-| `mapping` | Datenmodell Zuordnung/MappingKonfiguration, Validierung, Widersprüche, Überschneidung mit eingebauten Bridge-Funktionen, Kopie für Team (E8) | Dozenten-Anwendung, Bridge |
-| `konfiguration` | JSON laden, atomar speichern, neustartfeste Konfiguration (E15), Bridge-Konfiguration, lokale Pfade (E5) | alle |
+| `mapping` | Datenmodell Zuordnung/MappingKonfiguration, Validierung, Widersprüche, richtungsabhängige Topic-Regeln R-T1–R-T4 (E23, E30), Hinweise H1 (`hinweise()`), Kopie für Team (E8) | Dozenten-Anwendung, Bridge |
+| `konfiguration` | JSON laden, atomar speichern, neustartfeste Konfiguration (E15), Bridge-Konfiguration inkl. `startabfrage`, `telegrammrate`, `warteschlange_max`, `gueltigkeit_s` (E26, E28), lokale Pfade (E5) | alle |
 | `import_export` | JSON-Austauschformat Version 1, Prüfung vor Übernahme (E4), aktive Bridge-Konfiguration (E15) | Dozenten-Anwendung, Bridge |
 | `datenbank` | SQLite der Dozenten-Anwendung: Schema, Verbindung pro Aufruf, Transaktionen, Versionsprüfung | nur Dozenten-Anwendung |
 
@@ -114,8 +140,8 @@ Import mit `src` im Suchpfad (`from common import topics`). Details und Schnitts
   `…/set` und `…/status` (E7, E7.1).
 - **Simulator:** Die bestehenden Topics bleiben unverändert (`…/steuerung/…`, `…/status/…`,
   Messwert-Topics) und werden nicht zur Vereinheitlichung umbenannt (E7.1).
-- Mappings speichern Topics **relativ** zum Teampräfix (z. B. `Beleuchtung/Erdgeschoss/Buero/EIN_AUS`).
-  Eine Vorlage passt so für alle Teams.
+- Mappings speichern Topics **relativ** zum Teampräfix (z. B. `Beleuchtung/Erdgeschoss/Buero/EIN_AUS`,
+  ein Topic der Testkonfiguration). Eine Vorlage passt so für alle Teams.
 
 ### 3.2 Beispiele
 
@@ -123,9 +149,9 @@ Import mit `src` im Suchpfad (`from common import topics`). Details und Schnitts
 |---|---|---|
 | Simulator, Messwert | `B-TGA-23-T-a/team3/hallenbad/wasser/ph` | Original |
 | Simulator, Steuerung | `B-TGA-23-T-a/team3/hallenbad/steuerung/pumpe` | Original |
-| Bridge, Befehl | `B-TGA-23-T-a/team3/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set` | Original + Teamsegment (E2) |
-| Bridge, Status | `B-TGA-23-T-a/team3/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/status` | Original + Teamsegment (E2) |
-| Bridge, allgemeine Zuordnung | `B-TGA-23-T-a/team3/<relatives Topic>/set` bzw. `/status` | neu |
+| Bridge, Befehl (Testbeispiel) | `B-TGA-23-T-a/team3/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set` | Topic der Original-Bridge aus der Testkonfiguration + Teamsegment (E2); **kein** Standard-Topic (E20) |
+| Bridge, Status (Testbeispiel) | `B-TGA-23-T-a/team3/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/status` | wie oben |
+| Bridge, Zuordnung allgemein | `B-TGA-23-T-a/team3/<relatives Topic>/set` bzw. `/status` | relatives Topic aus der Mapping-Datei des Teams (E20, E21) |
 
 **Simulator-Topics (verbindlich, E7.1):** Die bestehenden Topics des Simulators bleiben
 unverändert erhalten (Leitplanke 1):
@@ -165,14 +191,24 @@ die bestehenden Simulator-Topics.
 
 ### 3.3 Client-IDs
 
-Jede Verbindung erhält eine eindeutige Client-ID (umgesetzt in `topics.client_id`):
-`<basis>-team<n>-bridge`, `<basis>-team<n>-sim`, `<basis>-dozent`, optional mit Zusatz.
-Damit wird der Konflikt der festen Client-ID der Original-Bridge behoben (E1).
+Jede Verbindung erhält eine eindeutige Client-ID. Damit wird der Konflikt der festen Client-ID der
+Original-Bridge behoben (E1).
 
-**Länge:** Mit der Standardbasis sind es bis zu **26 Zeichen** (`B-TGA-23-T-a-team10-bridge`).
-MQTT 3.1.1 garantiert Brokern nur Client-IDs bis **23 Zeichen**; längere IDs sind erlaubt, aber
-nicht von jedem Broker zu erwarten. `test.mosquitto.org` hat in AP1.4 längere IDs akzeptiert.
-Eine standardkonforme, eindeutige Client-ID wird bei der Bridge-Integration in AP7 geprüft (P10).
+| Komponente | Client-ID | Länge | Umsetzung |
+|---|---|---|---|
+| Bridge | `ga-t<n>-br-<8 Hex>`, z. B. `ga-t3-br-53475435`; `<8 Hex>` = die ersten 8 Hex-Zeichen von SHA-256 über die Basis | 17 (Teams 1–9) bzw. 18 (Team 10), unabhängig von der Basis | `topics.bridge_client_id(team, basis)` (E22, AP7.1 C3) |
+| Simulator | `<basis>-team<n>-sim` | mit Standardbasis höchstens 23 | `topics.client_id` (unverändert) |
+| Dozenten-Anwendung | `<basis>-dozent`, optional mit Zusatz | mit Standardbasis 19 | `topics.client_id` (unverändert) |
+
+MQTT 3.1.1 garantiert Brokern nur Client-IDs bis **23 Zeichen**. Die Bridge-ID hält diese Grenze immer ein;
+P10 ist damit für die Bridge entschieden (E22). Innerhalb einer Basis sind die Bridge-IDs über `t<n>`
+eindeutig, verschiedene Basen werden über den Hash-Anteil unterschieden. Zwei Bridges desselben Teams mit
+derselben Basis erhalten dieselbe ID und trennen sich gegenseitig (erkennbar, Diagnose in AP7).
+
+**Befund ohne Handlungsbedarf in AP7 (F-C):** Die Client-IDs von Simulator und Dozenten-Anwendung sind mit
+der Standardbasis höchstens 23 Zeichen lang (`B-TGA-23-T-a-team10-sim` = 23), überschreiten die Grenze aber
+bei einer längeren Basis. Das wird separat behandelt. `topics.client_id` bietet weiterhin auch die Rolle
+`bridge` (`<basis>-team<n>-bridge`, bis 26 Zeichen); die neue Bridge verwendet sie nicht (E22).
 
 ### 3.4 Abonnements
 
@@ -194,10 +230,10 @@ Eine standardkonforme, eindeutige Client-ID wird bei der Bridge-Integration in A
 | Ablage | Inhalt | Ort |
 |---|---|---|
 | **SQLite** (nur Dozenten-Anwendung) | Teams, Broker-Einstellungen, Simulator-Startwerte, Mapping-Vorlagen, Team-Mappings | `%LOCALAPPDATA%\Transferarbeit-GA\` |
-| **JSON** Bridge-Konfiguration | Team, Broker, Port, KNX-Gateway, Pfad zur Mapping-Datei | Team-PC |
-| **JSON** aktive Mapping-Konfiguration der Bridge | zuletzt gültige, übernommene Zuordnungen (E15) | Team-PC, Ablageort in AP7 festzulegen |
+| **JSON** Bridge-Konfiguration `bridge.json` | `team`, `broker`, `port`, `knx_host`, `knx_port`, `basis`; neu (optional, mit Standardwerten): `startabfrage` (`false`, E26), `telegrammrate` (20, 1–50), `warteschlange_max` (100, 1–1000), `gueltigkeit_s` (2,0, 0,5–30 s) (E28; umgesetzt in AP7.1 C4); wirksam erst nach Neustart (Leitplanke 4) | Team-PC, unter `%LOCALAPPDATA%\Transferarbeit-GA\bridge\` (Detailkonzept AP7.0c, 4.1 und 7.1; Umsetzung AP7.3) |
+| **JSON** aktive Mapping-Konfiguration der Bridge | zuletzt gültige, übernommene Zuordnungen (E15); exportierte Team-Datei im Format 1 | Team-PC, unter `%LOCALAPPDATA%\Transferarbeit-GA\bridge\` (Detailkonzept AP7.0c, 7.1; Umsetzung AP7.3) |
 | **JSON** Mapping-Austausch | Vorlagen und Team-Mappings (Import/Export) | Datei |
-| **JSON** Beispiele | Beispielkonfigurationen ohne Zugangsdaten | `config/` im Projekt |
+| **JSON** Beispiele | Beispielkonfigurationen ohne Zugangsdaten | `config/` im Projekt; Testmaterial der Testkonfiguration in `config/test/`: ETS-Projekt (unverändert, als Binärdatei geschützt) und `LIESMICH.md` (erstellt und geprüft, AP7.1 C6), Aufnahme ins Repository mit dem ersten AP7-Commit |
 
 - Nur die Dozenten-Anwendung greift auf die Datenbank zu (ein einziger Schreiber).
 - Datenbankzugriff mit einer Verbindung pro Aufruf (in AP1.3 nachgewiesen: 5 parallele Aufrufe
@@ -246,15 +282,18 @@ Team-Mappings. Pfade in OneDrive oder auf Netzwerkfreigaben werden abgelehnt.
 |---|---|---|
 | Dozenten-Anwendung | 1 | pywebview im Hauptthread; ein Thread pro API-Aufruf (von pywebview, in AP1.3 beobachtet); ein Paho-Thread für die Überwachung |
 | Hallenbad-Simulator | 1 pro Team, gestartet von der Dozenten-Anwendung (E9) | wie im Original: Simulations-Thread + Paho-Thread; zusätzlich Lesen von stdin (Kapitel 5.3) |
-| Bridge | 1 pro Team-PC (E1) | wie im Original: Tkinter (Hauptthread), Paho-Thread, KNX-Ereignisschleife (eigener Thread) |
+| Bridge | 1 pro Team-PC (E1) | Tkinter (Hauptthread), Paho-Thread, KNX-Thread mit eigener asyncio-Schleife (darin der einzige Sendeablauf des Sendewerks); ein Vermittler verbindet MQTT-Kanal, Mapping-Engine und Sendewerk (Umsetzungsentwurf, Detailkonzept AP7.0c, 4.2) |
 
 ### 5.2 Regeln für die Threads
 
 - **Dozenten-Anwendung:** Der Paho-Thread legt empfangene Werte nur in einem mit einer Sperre
   geschützten Speicher ab. Die Python-API liefert bei der Abfrage im Sekundentakt (E6) eine Kopie.
   Keine Datenbankverbindung wird zwischen Threads geteilt.
-- **Bridge:** Übergaben zwischen den Threads wie im Original: an KNX über
-  `asyncio.run_coroutine_threadsafe`, an Tkinter über `root.after`.
+- **Bridge (Umsetzungsentwurf, Detailkonzept AP7.0c, 4.2):** Übergaben an die KNX-Schleife über
+  `asyncio.run_coroutine_threadsafe` bzw. `loop.call_soon_threadsafe`, an Tkinter über `root.after`.
+  KNX-Kanal, Sendewerk und MQTT-Kanal kennen die Mapping-Engine nicht; der Vermittler verbindet sie.
+  Die Engine ist frei von Netz-, Datei-, Uhr- und GUI-Zugriffen; die aktive Engine-Tabelle ist
+  unveränderlich und wird bei einer Übernahme als Ganzes ersetzt.
 
 ### 5.3 Simulator kontrolliert beenden
 
@@ -323,8 +362,26 @@ Anwendung wirksam (Leitplanke 4). Bei laufenden Simulatoren gilt das pro Simulat
 | KNX→MQTT | KNX-Telegramm an die Gruppenadresse → Wert übersetzen → `…/status` veröffentlichen |
 | bidirektional | beides; keine Reaktion auf eigene `status`-Meldungen |
 
+**Rollen und Topic-Regeln (E23, E30; umgesetzt in AP7.1 C2):** Eine Zuordnung **sendet**, wenn ihre Richtung
+`mqtt_zu_knx` oder `bidirektional` ist (verarbeitet `…/set`), und **meldet**, wenn ihre Richtung `knx_zu_mqtt`
+oder `bidirektional` ist (veröffentlicht `…/status`). Geprüft werden nur aktive Zuordnungen:
+
+| Regel | Inhalt |
+|---|---|
+| R-T1 | höchstens eine sendende Zuordnung pro Topic |
+| R-T2 | höchstens eine meldende Zuordnung pro Topic |
+| R-T3 | **F3-Paar:** genau eine nur sendende und genau eine nur meldende Zuordnung auf demselben Topic sind erlaubt, wenn beide denselben DPT haben; die Gruppenadressen dürfen verschieden sein (Schalt-GA und Status-GA) |
+| R-T4 | eine bidirektionale Zuordnung belegt ihr Topic allein |
+
+Unverändert gilt: gleiche Gruppenadresse nur mit gleichem DPT; mehrere meldende Zuordnungen einer GA auf
+verschiedene Topics und mehrere sendende Zuordnungen verschiedener Topics auf dieselbe GA sind erlaubt.
+Unterschiedliche Übersetzungen innerhalb eines F3-Paars sind ein Hinweis (H1, `mapping.hinweise()`), kein
+Fehler (F-B). Details: Detailkonzept AP7.0c, Kapitel 3.1.
+
 Unterstützt werden ausschliesslich die DPT `1.001`, `1.007`, `1.008`, `3.007`, `5.001`, `5.003` (E13).
 Die Umwandlung dieser DPT bei allgemeinen Zuordnungen über xknx ist noch zu prüfen (P6).
+Weitere DPT sind nach einem separaten Entscheid über `common.dpt` ergänzbar, ohne den Bridge-Kern zu ändern;
+das Datenbankschema muss dafür angepasst werden (siehe 1.1).
 Wertübersetzungen sind optional (z. B. `EIN`/`AUS` ↔ `1`/`0`; der Simulator verwendet `EIN`/`AUS`,
 die Original-Bridge `ON`/`OFF`).
 
@@ -395,13 +452,16 @@ neue Mapping-Datei laden
 
 - **Neustart:** Die Bridge lädt die gespeicherte aktive Konfiguration und validiert sie erneut.
   Ist keine gespeicherte Konfiguration vorhanden oder ist sie nicht lesbar bzw. ungültig (z. B. von
-  Hand verändert), laufen nur die bestehenden Funktionen, und der Fehler wird angezeigt.
+  Hand verändert), startet die Bridge **ohne Zuordnungen**, und der Fehler bleibt sichtbar; es gibt
+  keine stillschweigende Aktivierung (E20, E30; Detailkonzept AP7.0c, 7.2).
 - **Dozenten-Anwendung:** Ein Import wird vollständig geprüft und nur als Ganzes in **einer
   SQLite-Transaktion** übernommen. Ist er ungültig oder scheitert die Transaktion, wird nichts
   gespeichert; der bisherige Stand bleibt. Die SQLite-Datenbank ist dauerhaft (E5).
-- Fehler werden im Tab «Zuordnungen» der Bridge bzw. in der Dozenten-GUI und im Log angezeigt.
-- Überschneidungen mit den eingebauten Bridge-Funktionen (gleiche Gruppenadresse oder gleiches
-  Topic) werden bei der Prüfung gemeldet (P7).
+- Fehler werden in der Zuordnungsübersicht der Bridge (E25) bzw. in der Dozenten-GUI und im Log angezeigt.
+- Zur Prüfung gehören die richtungsabhängigen Topic-Regeln R-T1–R-T4 (Kapitel 6.2). Hinweise H1
+  (`mapping.hinweise()`) machen eine Konfiguration nicht ungültig; die Bridge zeigt sie in der
+  Zuordnungsübersicht und im Protokoll, die Dozenten-Oberfläche zeigt sie nicht (O-1). Die frühere
+  Prüfung auf Überschneidungen mit eingebauten Bridge-Funktionen (P7) ist durch E30 aufgehoben.
 - Das atomare Speichern unter Windows ist in AP3 nachgewiesen, auch bei echtem Prozessabbruch
   (P9; umgesetzt in `common.konfiguration`). Die Integration in die Bridge folgt in AP7.
 
@@ -414,7 +474,7 @@ neue Mapping-Datei laden
 | Python-API der Dozenten-Anwendung | Einheitliches Rückgabeformat `{ok, daten}` / `{ok: false, fehler}` (E11); Eingaben werden in Python geprüft, auch Datentypen (AP1.3, T10c) |
 | Unerwartete Fehler | werden abgefangen und protokolliert; die Oberfläche bleibt bedienbar (AP1.3, T10d) |
 | Anzeige | Werte nur als Text (`textContent`), kein HTML aus Daten (AP1.3, T10e) |
-| Mapping-Prüfung | Gruppenadresse, DPT (E13), Richtung, relatives Topic, Doppelungen, Überschneidungen |
+| Mapping-Prüfung | Gruppenadresse, DPT (E13), Richtung, relatives Topic, Übersetzung (E16), eindeutige Bezeichnungen, gleiche GA nur mit gleichem DPT, richtungsabhängige Topic-Regeln R-T1–R-T4 (E23, E30); Hinweise H1 getrennt (`mapping.hinweise()`) |
 | MQTT | automatische Wiederverbindung; Last Will für den Online-Status |
 | Simulator-Prozesse | Doppelstart pro Team wird verhindert; Stopp kontrolliert, erzwungen nur als Rückfall (5.3) |
 
@@ -445,5 +505,6 @@ neue Mapping-Datei laden
 ## 9. Offene technische Prüfungen
 
 Siehe [entscheidungsprotokoll.md – Offene technische Prüfungen](entscheidungsprotokoll.md#offene-technische-prüfungen)
-(offen bzw. teilweise offen: P1–P3, P6, P7, P10; P5 durch E15 und P11 durch E16 entschieden;
-P9 in AP3, P4 und P8 in AP4 nachgewiesen).
+(offen bzw. teilweise offen: P1–P3, P6; P5 durch E15, P10 durch E22 (für die Bridge, umgesetzt in AP7.1 C3)
+und P11 durch E16 entschieden; P7 durch E30 aufgehoben; P9 in AP3, P4 und P8 in AP4 nachgewiesen).
+Zum K4-Nachweis siehe den Hinweis zu P1/K4 im Entscheidungsprotokoll.

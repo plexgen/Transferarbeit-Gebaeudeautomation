@@ -750,7 +750,7 @@ class TestT13T14T15UngueltigeDaten(Basis):
         z[0]["gruppenadresse"] = "1/9/1"
         z[1]["dpt"] = "9.001"
         z[2]["bezeichnung"] = "Licht 1"                  # doppelt
-        z[3]["gruppenadresse"] = "0/0/5"                 # eingebaute Bridge-Funktion
+        z[3]["richtung"] = "hin_und_zurueck"             # ungültige Richtung (AP7.1 C1: statt 0/0/5)
         daten = {"name": "Kaputt", "zuordnungen": z}
         p = self.v.pruefen(daten)
         self.assertFalse(p["gueltig"])
@@ -1059,6 +1059,194 @@ class TestHilfen(Basis):
             with self.subTest(kwargs=kwargs):
                 with self.assertRaises(EingabeFehler):
                     self.v.import_uebernehmen("vorlage", {}, **kwargs)
+
+
+# ======================================================================
+# AP7.1 C2: Nachweise A3–A6 in der Mapping-Verwaltung (AP7.0c, 3.5, 3.6)
+# ======================================================================
+
+F3_TOPIC = "Licht/Buero/EIN_AUS"
+
+
+def f3_zuordnung(vorgabe, extra):
+    z = {"topic": F3_TOPIC, "dpt": "1.001", "uebersetzung": None, "aktiv": True, **vorgabe}
+    z.update(extra)
+    return z
+
+
+def schalten(**k):
+    return f3_zuordnung({"bezeichnung": "Büro schalten", "richtung": "mqtt_zu_knx", "gruppenadresse": "1/0/1"}, k)
+
+
+def status_z(**k):
+    return f3_zuordnung({"bezeichnung": "Büro Status", "richtung": "knx_zu_mqtt", "gruppenadresse": "1/1/1"}, k)
+
+
+def bidi(**k):
+    return f3_zuordnung({"bezeichnung": "Büro bidirektional", "richtung": "bidirektional", "gruppenadresse": "1/0/2"}, k)
+
+
+def f3_daten(name="F3", team=None):
+    d = {"name": name, "zuordnungen": [schalten(), status_z(), {
+        "bezeichnung": "Flur", "topic": "Licht/Flur", "gruppenadresse": "1/0/5", "dpt": "1.001",
+        "richtung": "bidirektional", "uebersetzung": None, "aktiv": True}]}
+    if team is not None:
+        d["team"] = team
+    return d
+
+
+# A4: die sieben ungültigen F3-Fälle (AP7.0c, 3.5) mit erwartetem Teil der Fehlermeldung
+A4_FAELLE = [
+    ("verschiedener DPT", [schalten(), status_z(dpt="5.001")], "müssen denselben DPT haben"),
+    ("zwei sendende", [schalten(), schalten(bezeichnung="Büro schalten 2", gruppenadresse="1/0/3")],
+     "hat bereits eine sendende Zuordnung (Nr. 1)"),
+    ("zwei meldende", [status_z(), status_z(bezeichnung="Büro Status 2", gruppenadresse="1/1/2")],
+     "hat bereits eine meldende Zuordnung (Nr. 1)"),
+    ("bidirektional + mqtt_zu_knx", [bidi(), schalten()], "bidirektionale Zuordnung belegt ihr Topic allein"),
+    ("bidirektional + knx_zu_mqtt", [bidi(), status_z()], "bidirektionale Zuordnung belegt ihr Topic allein"),
+    ("drei Zuordnungen auf einem Topic",
+     [schalten(), status_z(), status_z(bezeichnung="Büro Status 2", gruppenadresse="1/1/2")],
+     "hat bereits eine meldende Zuordnung (Nr. 2)"),
+    ("E16-Verstoss in der meldenden Zuordnung", [schalten(), status_z(uebersetzung={"EIN": "ON", "AN": "ON"})],
+     "Rückrichtung KNX→MQTT wäre nicht eindeutig"),
+]
+
+
+class TestA3F3PaarVerwaltung(Basis):
+    """A3: F3-Paare lassen sich speichern, exportieren, importieren, zuweisen und als Teamkopie bearbeiten."""
+
+    def test_a3_vollstaendiger_ablauf(self):
+        self.assertEqual(self.v.pruefen(f3_daten()), {"gueltig": True, "fehlerliste": [], "anzahl": 3})
+        self.assertEqual(self.v.vorlage_speichern(f3_daten(), "F3-Paar", 0)["version"], 1)
+        self.assertEqual(self.v.vorlage_laden("F3")["zuordnungen"], f3_daten()["zuordnungen"])
+        # Export und Import der Vorlage (Ersatz derselben Vorlage und als neue Vorlage)
+        daten, _ = self.v.export_daten_vorlage("F3")
+        vorschau = self.v.import_lesen(self.datei("f3.json", daten), "vorlage")
+        self.assertEqual((vorschau["anzahl"], vorschau["unterschiede"]["inhalt_gleich"]), (3, True))
+        self.assertEqual(self.v.import_uebernehmen("vorlage", vorschau["daten"], None, 1, ersetzen=True)["version"], 2)
+        e = self.v.import_uebernehmen("vorlage", dict(daten, name="F3 Kopie"))
+        self.assertEqual((e["name"], e["version"]), ("F3 Kopie", 1))
+        self.assertEqual(self.v.vorlage_laden("F3 Kopie")["zuordnungen"], f3_daten()["zuordnungen"])
+        # Zuweisen an ein Team, Teamkopie bearbeiten (nur Status-GA) und exportieren
+        self.assertEqual(self.zuweisen("F3", 4)["version"], 1)
+        kopie = self.team(4)
+        self.assertEqual((kopie["zuordnungen"], kopie["status"]["status"]), (f3_daten()["zuordnungen"], "entspricht_vorlage"))
+        kopie["zuordnungen"][1]["gruppenadresse"] = "1/1/9"
+        self.assertEqual(self.v.team_mapping_speichern(4, {"name": "F3", "zuordnungen": kopie["zuordnungen"]}, 1)
+                         ["version"], 2)
+        team_daten_export, _ = self.v.export_daten_team(4)
+        self.assertEqual(team_daten_export["zuordnungen"][1]["gruppenadresse"], "1/1/9")
+        # Teamkopie als Datei in ein anderes Team importieren
+        vorschau = self.v.import_lesen(self.datei("team4.json", team_daten_export), "team", 5)
+        self.assertEqual(vorschau["bestaetigungen"], ["anderes_team"])
+        e = self.v.import_uebernehmen("team", vorschau["daten"], 5, 0, anderes_team_bestaetigt=True)
+        self.assertEqual((e["team"], e["version"]), (5, 1))
+        self.assertEqual(self.team(5)["zuordnungen"], kopie["zuordnungen"])
+
+
+class TestA4UngueltigeF3Paare(Basis):
+    """A4: die sieben ungültigen Fälle werden beim Prüfen, Speichern und Import abgelehnt; nichts geändert."""
+
+    def setUp(self):
+        super().setUp()
+        self.v.vorlage_speichern(f3_daten(), None, 0)
+        self.zuweisen("F3", 2)
+        self.vorher = self.schnappschuss()
+
+    def test_a4_pruefen_speichern_import(self):
+        export, _ = self.v.export_daten_vorlage("F3")
+        export_team, _ = self.v.export_daten_team(2)
+        for name, zuordnungen_fall, teil in A4_FAELLE:
+            with self.subTest(fall=name):
+                daten = {"name": "F3", "zuordnungen": zuordnungen_fall}
+                p = self.v.pruefen(daten)
+                self.assertFalse(p["gueltig"])
+                self.assertIn(teil, " ".join(p["fehlerliste"]))
+                for aktion in (lambda: self.v.vorlage_speichern(daten, None, 1),            # Speichern Vorlage
+                               lambda: self.v.vorlage_speichern(dict(daten, name="Neu"), None, 0),
+                               lambda: self.v.team_mapping_speichern(2, daten, 1),          # Speichern Teamkopie
+                               lambda: self.v.import_lesen(self.datei("v.json", dict(export, zuordnungen=zuordnungen_fall)),
+                                                           "vorlage"),                      # Import
+                               lambda: self.v.import_uebernehmen("vorlage", dict(export, zuordnungen=zuordnungen_fall),
+                                                                 None, 1, ersetzen=True),
+                               lambda: self.v.import_uebernehmen("team", dict(export_team, zuordnungen=zuordnungen_fall),
+                                                                 2, 1, ersetzen=True, unterschiede_verwerfen=True)):
+                    with self.assertRaises(ValidierungsFehler) as cm:
+                        aktion()
+                    self.assertIn(teil, " ".join(cm.exception.fehler))
+                self.assertEqual(self.schnappschuss(), self.vorher)
+
+
+class TestA5VergleichMitF3Paar(Basis):
+    """A5: Vergleich/Status mit F3-Paar; eine Änderung nur der Status-GA wird als Abweichung erkannt."""
+
+    def setUp(self):
+        super().setUp()
+        self.v.vorlage_speichern(f3_daten(), None, 0)
+        self.zuweisen("F3", 1)
+        self.zuweisen("F3", 2)
+
+    def test_a5_aktuell(self):
+        v = self.v.vergleich(1)
+        self.assertEqual(v["status"]["status"], "entspricht_vorlage")
+        u = v["unterschiede"]
+        self.assertEqual((u["inhalt_gleich"], u["geaendert"], u["gleich"], u["nur_bisher"], u["nur_neu"]),
+                         (True, [], 3, [], []))
+
+    def test_a5_nur_status_ga_in_der_teamkopie(self):
+        kopie = self.team(1)["zuordnungen"]
+        kopie[1]["gruppenadresse"] = "1/1/9"
+        self.v.team_mapping_speichern(1, {"name": "F3", "zuordnungen": kopie}, 1)
+        v = self.v.vergleich(1)
+        self.assertEqual(v["status"]["status"], "eigene_aenderungen")
+        self.assertEqual(v["unterschiede"]["geaendert"], [{"bezeichnung": "Büro Status", "felder": [
+            {"feld": "gruppenadresse", "bisher": "1/1/9", "neu": "1/1/1"}]}])
+        self.assertFalse(v["unterschiede"]["inhalt_gleich"])
+        status = {t["team"]: t["status"]["status"] for t in self.v.teams_uebersicht()}
+        self.assertEqual((status[1], status[2]), ("eigene_aenderungen", "entspricht_vorlage"))
+
+    def test_a5_nur_status_ga_in_der_vorlage(self):
+        daten = f3_daten()
+        daten["zuordnungen"][1]["gruppenadresse"] = "1/1/8"
+        self.v.vorlage_speichern(daten, None, 1)
+        v = self.v.vergleich(2)
+        self.assertEqual(v["status"]["status"], "neue_version")
+        self.assertEqual(v["unterschiede"]["geaendert"], [{"bezeichnung": "Büro Status", "felder": [
+            {"feld": "gruppenadresse", "bisher": "1/1/1", "neu": "1/1/8"}]}])
+
+
+class TestA6UngueltigerImportMitF3(Basis):
+    """A6: ein ungültiger Import (auch mit ungültigem F3-Paar) ersetzt nichts; Inhalt und Versionen unverändert."""
+
+    def setUp(self):
+        super().setUp()
+        self.v.vorlage_speichern(f3_daten(), None, 0)
+        self.zuweisen("F3", 3)
+        self.v.team_mapping_speichern(6, f3_daten("Eigen", team=6), 0)
+        self.vorher = self.schnappschuss()
+
+    def test_a6_vorlagen_und_teamimport(self):
+        export, _ = self.v.export_daten_vorlage("F3")
+        export_team, _ = self.v.export_daten_team(3)
+        versionen = ([(v["name"], v["version"]) for v in self.v.vorlagen_liste()],
+                     {t: self.team(t)["version"] for t in (3, 6)})
+        for name, zuordnungen_fall, _ in A4_FAELLE:
+            with self.subTest(fall=name):
+                vorlage_kaputt = dict(export, zuordnungen=zuordnungen_fall)
+                team_kaputt = dict(export_team, zuordnungen=zuordnungen_fall)
+                for aktion in (lambda: self.v.import_uebernehmen("vorlage", vorlage_kaputt, None, 1, ersetzen=True),
+                               lambda: self.v.import_uebernehmen("vorlage", dict(vorlage_kaputt, name="Neu")),
+                               lambda: self.v.import_uebernehmen("team", team_kaputt, 3, 1, ersetzen=True,
+                                                                 unterschiede_verwerfen=True),
+                               lambda: self.v.import_uebernehmen("team", team_kaputt, 6, 1, ersetzen=True,
+                                                                 unterschiede_verwerfen=True,
+                                                                 anderes_team_bestaetigt=True),
+                               lambda: self.v.import_lesen(self.datei("t.json", team_kaputt), "team", 3)):
+                    with self.assertRaises(ValidierungsFehler):
+                        aktion()
+                self.assertEqual(self.schnappschuss(), self.vorher)
+        self.assertEqual(([(v["name"], v["version"]) for v in self.v.vorlagen_liste()],
+                          {t: self.team(t)["version"] for t in (3, 6)}), versionen)
 
 
 if __name__ == "__main__":

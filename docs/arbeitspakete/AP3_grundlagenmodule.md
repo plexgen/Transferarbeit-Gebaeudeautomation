@@ -22,7 +22,7 @@ Mapping-Oberfläche, keine EXE, keine zusätzlichen DPT, keine Paketinstallation
 | `topics.py` | Topic-Aufbau, Teamnummern 1–10, Topic-Prüfung, Zerlegen empfangener Topics, Client-IDs (E2, E7, E7.1) | – |
 | `mqtt_hilfe.py` | Verbinden, Abonnieren, Publizieren, sauberes Trennen; Last Will; Wiederanlauf | paho-mqtt, `topics` |
 | `dpt.py` | Konvertierung der sechs DPT, Wertebereiche, Rundung, Wertübersetzung (E13) | xknx |
-| `mapping.py` | Mapping-Datenmodell, Validierung, Widersprüche, Überschneidung mit eingebauten Bridge-Funktionen, Kopie für Team (E8) | `topics`, `dpt` |
+| `mapping.py` | Mapping-Datenmodell, Validierung, Widersprüche, Überschneidung mit eingebauten Bridge-Funktionen *(seit AP7.1 aufgehoben, siehe «Nachtrag: AP7.1 (C1–C3)»)*, Kopie für Team (E8) | `topics`, `dpt` |
 | `konfiguration.py` | JSON laden, atomar speichern, neustartfeste Konfiguration (E15), Bridge-Konfiguration, lokale Pfade (E5) | `topics` |
 | `import_export.py` | JSON-Import/-Export von Mappings mit Prüfung vor Übernahme (E4); aktive Bridge-Konfiguration (E15) | `mapping`, `konfiguration` |
 | `datenbank.py` | SQLite der Dozenten-Anwendung: Schema, Verbindungen, Transaktionen, Vorlagen, Team-Mappings, Versionsprüfung | `mapping`, `konfiguration`, `topics`, `dpt` |
@@ -151,7 +151,8 @@ MappingKonfiguration
 
 **Konfigurationsweite Prüfungen:** eindeutige Bezeichnungen; eindeutige Topics unter den
 aktiven Zuordnungen; gleiche Gruppenadresse nur mit gleichem DPT; keine Überschneidung mit den
-eingebauten Bridge-Funktionen (GA 0/0/1–0/0/15 und deren Topics, P7). Alle Fehler werden auf
+eingebauten Bridge-Funktionen (GA 0/0/1–0/0/15 und deren Topics, P7). *(Stand AP3; Topic-Eindeutigkeit
+und P7 seit AP7.1 geändert bzw. aufgehoben, siehe «Nachtrag: AP7.1 (C1–C3)».)* Alle Fehler werden auf
 einmal gemeldet, z. B.:
 
 ```
@@ -233,7 +234,7 @@ Ausführung (Python-Standardbibliothek `unittest`, keine Installation nötig):
 |---|---|---|
 | `test_topics.py` | 19 | Teams 1–10, ungültige Nummern, gültige/ungültige Topics, set/status, Simulator-Topics = Original, Zerlegen beider Topic-Strukturen, Client-IDs eindeutig |
 | `test_dpt.py` | 22 | alle sechs DPT, Gross-/Kleinschreibung, 3.007 Schritte 1–7, Wertebereiche, Rundung aller Ganzzahlen mit Toleranz, Grenzwerte, Übersetzungen und ihre Prüfung, **Kompatibilität mit der Original-Bridge (STEP_UP/STEP_DOWN, UP/DOWN, STOP)** |
-| `test_mapping.py` | 30 | Gruppenadressen, Einzelfehler, verständliche Meldungen, Widersprüche, eingebaute Funktionen = Original, Kopie für Team, **richtungsabhängige Übersetzung (E16) in allen drei Richtungen** |
+| `test_mapping.py` | 30 | Gruppenadressen, Einzelfehler, verständliche Meldungen, Widersprüche, eingebaute Funktionen = Original *(seit AP7.1 ersetzt, siehe «Nachtrag: AP7.1 (C1–C3)»)*, Kopie für Team, **richtungsabhängige Übersetzung (E16) in allen drei Richtungen** |
 | `test_import_export.py` | 8 | Rundlauf Team/Vorlage, Kopf-Fehler, keine Teilübernahme, fremdes Team, Dateien, defektes JSON |
 | `test_konfiguration.py` | 20 | atomares Speichern, Fehler beim Schreiben/Ersetzen, **echter Prozessabbruch** während des Speicherns, E15 inkl. Neustart und ungültiger Datei beim Start, OneDrive/Netzwerk, Bridge-Konfiguration |
 | `test_datenbank.py` | 18 | Schema, Teams 1–10, Transaktionen und Rollback, Vorlagen, Team-Mappings eindeutig, Versionskonflikt, E8-Kopie, Kaskade, 10 parallele Threads |
@@ -264,13 +265,13 @@ Ordnern ausserhalb von OneDrive und werden danach gelöscht.
 | Schema: Spalte `name` in `team_mappings`, Spalte `position` in den Einträgen | Name des Team-Mappings und Reihenfolge der Zuordnungen bleiben erhalten (in Architektur 4.2 als Entwurf ohne diese Spalten) |
 | Online-Status-Topics festgelegt: `…/team<n>/simulator/status`, `…/team<n>/bridge/status` | in der Gesamtarchitektur als Umsetzungsentwurf genannt |
 | Reservierte erste Topic-Segmente `hallenbad`, `simulator`, `bridge` für Mappings | verhindert Überschneidungen mit Simulator und Online-Status |
-| Überschneidung mit eingebauten Bridge-Funktionen als Validierungsfehler (P7) | Gesamtarchitektur 2.C: Doppelsendungen verhindern |
+| ~~Überschneidung mit eingebauten Bridge-Funktionen als Validierungsfehler (P7)~~ – **aufgehoben** durch E30 (F10), siehe «Nachtrag: AP7.1 (C1–C3)» | Gesamtarchitektur 2.C: Doppelsendungen verhindern |
 
 ## Offene technische Fragen
 
 | Nr. | Frage |
 |---|---|
-| 1 | **Client-ID-Länge (P10):** Die längste Client-ID hat **26 Zeichen** (`B-TGA-23-T-a-team10-bridge`; `…-team10-sim` 23, `B-TGA-23-T-a-dozent` 19). **MQTT 3.1.1 garantiert Brokern nur Client-IDs bis 23 Zeichen** (längere sind zulässig, aber nicht von jedem Broker zu erwarten). `test.mosquitto.org` hat in AP1.4 längere IDs akzeptiert. **Bei der Bridge-Integration in AP7 wird eine standardkonforme, eindeutige Client-ID geprüft.** |
+| 1 | ~~**Client-ID-Länge (P10)**~~ – **für die Bridge entschieden durch E22** und umgesetzt (siehe «Nachtrag: AP7.1 (C1–C3)»). Ursprünglicher Befund: Die längste Client-ID hat **26 Zeichen** (`B-TGA-23-T-a-team10-bridge`; `…-team10-sim` 23, `B-TGA-23-T-a-dozent` 19). **MQTT 3.1.1 garantiert Brokern nur Client-IDs bis 23 Zeichen** (längere sind zulässig, aber nicht von jedem Broker zu erwarten). `test.mosquitto.org` hat in AP1.4 längere IDs akzeptiert. **Bei der Bridge-Integration in AP7 wird eine standardkonforme, eindeutige Client-ID geprüft.** |
 | 2 | **Verwaiste temporäre Dateien** nach einem Absturz während des Speicherns bleiben liegen (harmlos). Optionales Aufräumen beim Start wäre möglich. |
 | 3 | ~~**DPT 1.007 und STOP (P11)**~~ – **entschieden durch E16** und umgesetzt (siehe «Nachtrag: P11 / E16»). |
 | 4 | **P6 teilweise:** Umwandlung lokal mit xknx nachgewiesen; das Senden an KNX (Telegramme) ist erst mit KNX Virtual prüfbar (K4, AP7). |
@@ -393,6 +394,21 @@ OK
 ```
 
 Alle bisherigen Mapping- und DPT-Tests bestehen unverändert weiter.
+
+## Nachtrag: AP7.1 (C1–C3)
+
+**Datum:** 24.11.2026. Grundlage: Detailkonzept AP7.0c, Fassung 8 (Entscheide E20–E34 im
+Entscheidungsprotokoll); Umsetzung und Nachweise: `AP7_1_grundlagen.md`. Die Aussagen der vorhergehenden
+Abschnitte beschreiben den Stand von AP3 und bleiben als historischer Stand erhalten.
+
+| Thema | Stand AP3 | Änderung in AP7.1 |
+|---|---|---|
+| P7 / T5: Überschneidung mit eingebauten Bridge-Funktionen | Validierungsfehler bei GA 0/0/1–0/0/15 und den Topics der Original-Bridge (`EINGEBAUTE_GA`, `EINGEBAUTE_TOPICS`, Parameter `eingebaute_pruefen`) | **aufgehoben** durch E30 (F10). Konstanten, Prüfung und Parameter wurden in C1 entfernt (O-6). Adressen und Topics der Testanlage sind gewöhnliche, frei verwendbare Werte |
+| Topic-Eindeutigkeit | jedes doppelte Topic unter den aktiven Zuordnungen ist ein Fehler | **ersetzt** durch die richtungsabhängigen Topic-Regeln R-T1–R-T4 (E23, C2): höchstens eine sendende und höchstens eine meldende Zuordnung pro Topic; F3-Paar (nur sendend + nur meldend, gleicher DPT) erlaubt; eine bidirektionale Zuordnung belegt ihr Topic allein. Neu: `mapping.hinweise()` für Hinweis H1. Alles bisher Gültige bleibt gültig (Nachweis A1) |
+| P10: Client-ID der Bridge | `client_id("bridge", …)` mit bis zu 26 Zeichen | **für die Bridge umgesetzt** durch E22 (C3): `topics.bridge_client_id(team, basis)` liefert `ga-t<n>-br-<8 Hex>` mit 17 bzw. 18 Zeichen. `topics.client_id` ist unverändert und gilt weiterhin für Simulator und Dozenten-Anwendung (F-C) |
+
+Die Testzahlen dieses Protokolls (AP3-Stand) bleiben unverändert; die aktuellen Zahlen stehen in
+`AP7_1_grundlagen.md`.
 
 ## Kontrollprüfungen
 

@@ -401,5 +401,51 @@ class TestGrenzen(unittest.TestCase):
         self.assertIsInstance(ie.importiere_datei(pfad, 3), MappingKonfiguration)
 
 
+# ======================================================================
+# AP7.1 C2: Nachweise A1, A3, A4, A6 mit Herkunft (AP7.0c, 3.5, 3.6)
+# ======================================================================
+
+class TestC2MitHerkunft(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory(prefix="ap7_h_")
+        self.ordner = Path(self._tmp.name)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def test_a1_altbestand_mit_herkunft(self):
+        from test_import_export import altbestand, ohne_zeitstempel
+        for k, h in ((altbestand(), H_VORLAGE), (altbestand(team=5), H_TEAM), (altbestand(team=7), H_OHNE_VORLAGE)):
+            with self.subTest(team=k.team):
+                daten = json.loads(json.dumps(ie.exportiere(k, h), ensure_ascii=False))
+                gelesen, herkunft = ie.importiere_mit_herkunft(daten)
+                self.assertEqual((gelesen.als_dict(), herkunft), (k.als_dict(), h))
+                self.assertEqual(ohne_zeitstempel(ie.exportiere(gelesen, herkunft)), ohne_zeitstempel(daten))
+
+    def test_a3_f3_paar_mit_herkunft_rundlauf(self):
+        from test_import_export import f3_konfig
+        for k, h in ((f3_konfig(), H_VORLAGE), (f3_konfig(5), H_TEAM)):
+            with self.subTest(team=k.team):
+                pfad = self.ordner / f"f3_{k.team}.json"
+                pfad.write_text(json.dumps(ie.exportiere(k, h), ensure_ascii=False), encoding="utf-8")
+                ie.pruefe_anzahl_zuordnungen(ie.lade_importdatei(pfad))      # O8-Grenzen wie in AP6
+                gelesen, herkunft = ie.importiere_datei_mit_herkunft(pfad, k.team)
+                self.assertEqual((gelesen.als_dict(), herkunft), (k.als_dict(), h))
+
+    def test_a4_und_a6_ungueltige_f3_faelle_mit_herkunft(self):
+        from test_import_export import f3_konfig
+        from test_mapping import A4_FAELLE
+        for name, zuordnungen, teil in A4_FAELLE:
+            with self.subTest(fall=name):
+                daten = dict(ie.exportiere(f3_konfig(5), H_TEAM), zuordnungen=[x.als_dict() for x in zuordnungen])
+                with self.assertRaises(ValidierungsFehler) as cm:
+                    ie.importiere_mit_herkunft(daten)
+                self.assertIn(teil, fehlertext(cm))
+                pfad = self.ordner / "ungueltig.json"
+                pfad.write_text(json.dumps(daten, ensure_ascii=False), encoding="utf-8")
+                with self.assertRaises(ValidierungsFehler):
+                    ie.importiere_datei_mit_herkunft(pfad, 5)
+
+
 if __name__ == "__main__":
     unittest.main()

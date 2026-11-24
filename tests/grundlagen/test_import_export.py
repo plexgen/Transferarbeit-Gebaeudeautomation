@@ -88,5 +88,123 @@ class TestImportExport(unittest.TestCase):
             ie.importiere_datei(self.ordner / "fehlt.json")
 
 
+# ======================================================================
+# AP7.1 C2: Nachweise A1, A3, A4, A6 für Import/Export (AP7.0c, 3.5, 3.6)
+# ======================================================================
+
+def altbestand(team=None, name="Altbestand"):
+    """
+    Repräsentative Konfiguration, die schon im Stand ece9700 gültig war: alle sechs DPT, alle Richtungen,
+    Übersetzungen (auch mehrdeutig bei mqtt_zu_knx, E16), inaktive Zuordnungen (auch mit doppeltem Topic).
+    """
+    Z = Zuordnung
+    return MappingKonfiguration(name=name, team=team, zuordnungen=[
+        Z("Licht Büro", "Licht/Buero", "1/0/1", "1.001", "bidirektional", {"EIN": "ON", "AUS": "OFF"}),
+        Z("Licht Flur", "Licht/Flur", "1/0/2", "1.001", "mqtt_zu_knx", {"EIN": "ON", "AN": "ON", "AUS": "OFF"}),
+        Z("Licht Status", "Licht/Status", "1/1/1", "1.001", "knx_zu_mqtt"),
+        Z("Storen fahren", "Storen/Sued/Fahren", "2/0/1", "1.008", "mqtt_zu_knx", {"HOCH": "UP", "RUNTER": "DOWN"}),
+        Z("Storen Schritt", "Storen/Sued/Schritt", "2/0/2", "1.007", "mqtt_zu_knx",
+          {"STEP_UP": "DECREASE", "STEP_DOWN": "INCREASE", "STOP": "INCREASE"}),
+        Z("Dimmen relativ", "Licht/Dimmen", "3/0/1", "3.007", "mqtt_zu_knx"),
+        Z("Dimmwert", "Licht/Dimmwert", "3/1/1", "5.001", "knx_zu_mqtt"),
+        Z("Lamellen", "Storen/Sued/Winkel", "2/1/1", "5.003", "bidirektional"),
+        Z("Licht alt", "Licht/Buero", "1/0/9", "1.001", "bidirektional", None, False),   # inaktiv, gleiches Topic
+        Z("Reserve", "Reserve/Eins", "4/0/1", "5.001", "mqtt_zu_knx", None, False),
+    ])
+
+
+def gross(team=None, n=500):
+    return MappingKonfiguration(name="Gross", team=team, zuordnungen=[
+        Zuordnung(f"Licht {i}", f"Licht/Raum{i}", f"1/{i // 256}/{i % 256}", "1.001",
+                  ("mqtt_zu_knx", "knx_zu_mqtt", "bidirektional")[i % 3]) for i in range(1, n + 1)])
+
+
+def f3_konfig(team=None):
+    from test_mapping import schalten, status
+    return MappingKonfiguration(name="F3", team=team, zuordnungen=[
+        schalten(uebersetzung={"EIN": "ON", "AUS": "OFF"}), status(uebersetzung={"EIN": "ON", "AUS": "OFF"}),
+        Zuordnung("Flur", "Licht/Flur", "1/0/5", "1.001", "bidirektional")])
+
+
+def ohne_zeitstempel(daten):
+    return {k: v for k, v in daten.items() if k != "exportiert"}
+
+
+class TestA1Altbestand(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        from test_mapping import _p7_werte, alte_pruefung
+        cls.alt_gueltig = staticmethod(lambda k: alte_pruefung(k, *_p7_werte()) == [])
+
+    def test_altbestand_war_alt_gueltig(self):
+        # Voraussetzung: Die Altbestand-Dateien waren im Stand ece9700 gültig (Referenzfunktion aus A1)
+        for k in (altbestand(), altbestand(team=4), gross(), gross(team=2)):
+            with self.subTest(team=k.team, anzahl=len(k.zuordnungen)):
+                self.assertTrue(self.alt_gueltig(k))
+
+    def test_import_und_rundlauf_inhaltsgleich(self):
+        for k in (altbestand(), altbestand(team=4), gross(), gross(team=2)):
+            with self.subTest(team=k.team, anzahl=len(k.zuordnungen)):
+                daten = json.loads(json.dumps(ie.exportiere(k), ensure_ascii=False))
+                importiert = ie.importiere(daten)
+                self.assertEqual(importiert.als_dict(), k.als_dict())
+                self.assertEqual(ohne_zeitstempel(ie.exportiere(importiert)), ohne_zeitstempel(daten))
+
+    def test_dateien(self):
+        with tempfile.TemporaryDirectory(prefix="ap7_a1_") as ordner:
+            for k in (altbestand(), altbestand(team=4), gross(team=2)):
+                pfad = Path(ordner) / f"{k.name}_{k.team}.json"
+                ie.exportiere_datei(k, pfad)
+                ie.pruefe_anzahl_zuordnungen(ie.lade_importdatei(pfad))
+                self.assertEqual(ie.importiere_datei(pfad, k.team).als_dict(), k.als_dict())
+
+
+class TestA3A4A6F3Paar(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory(prefix="ap7_f3_")
+        self.ordner = Path(self._tmp.name)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def test_a3_rundlauf_vorlage_und_team(self):
+        for team in (None, 6):
+            with self.subTest(team=team):
+                k = f3_konfig(team)
+                daten = json.loads(json.dumps(ie.exportiere(k), ensure_ascii=False))
+                self.assertEqual(ie.importiere(daten).als_dict(), k.als_dict())
+                pfad = self.ordner / f"f3_{team}.json"
+                ie.exportiere_datei(k, pfad)
+                self.assertEqual(ie.importiere_datei(pfad, team).als_dict(), k.als_dict())
+
+    def test_a4_import_lehnt_ungueltige_f3_faelle_ab(self):
+        from test_mapping import A4_FAELLE
+        for name, zuordnungen, teil in A4_FAELLE:
+            with self.subTest(fall=name):
+                daten = ie.exportiere(f3_konfig(3))
+                daten["zuordnungen"] = [x.als_dict() for x in zuordnungen]
+                with self.assertRaises(ValidierungsFehler) as cm:
+                    ie.importiere(daten)
+                self.assertIn(teil, " ".join(cm.exception.fehler))
+
+    def test_a6_ungueltige_datei_ersetzt_nichts(self):
+        from test_mapping import A4_FAELLE
+        pfad = self.ordner / "aktiv.json"
+        ie.exportiere_datei(f3_konfig(3), pfad)
+        vorher = pfad.read_bytes()
+        for name, zuordnungen, teil in A4_FAELLE:
+            with self.subTest(fall=name):
+                kaputt = MappingKonfiguration(name="F3", team=3, zuordnungen=list(zuordnungen))
+                with self.assertRaises(ValidierungsFehler):
+                    ie.exportiere_datei(kaputt, pfad)       # Export prüft vor dem Schreiben
+                self.assertEqual(pfad.read_bytes(), vorher)
+                datei = self.ordner / "ungueltig.json"
+                datei.write_text(json.dumps(dict(ie.exportiere(f3_konfig(3)),
+                                                 zuordnungen=[x.als_dict() for x in zuordnungen])), encoding="utf-8")
+                with self.assertRaises(ValidierungsFehler):
+                    ie.importiere_datei(datei, 3)
+        self.assertEqual(ie.importiere_datei(pfad, 3).als_dict(), f3_konfig(3).als_dict())
+
+
 if __name__ == "__main__":
     unittest.main()

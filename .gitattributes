@@ -4,3 +4,6 @@
 
 # Originaldateien byte-genau speichern (CRLF bleibt erhalten, keine Normalisierung)
 original/** -text
+
+# ETS-Projekte sind ZIP-Archive: nie als Text behandeln
+*.knxproj binary

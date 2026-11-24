@@ -4,8 +4,8 @@ Projekt: KI-gestützte Erweiterung der Gebäudeautomation-Lernumgebung
 
 | | |
 |---|---|
-| **Stand** | 20.11.2026 |
-| **Status** | Entscheidungen E1–E19 vom Auftraggeber bestätigt und verbindlich (E7 präzisiert, E14 angepasst, E15–E19 neu – siehe «Änderungsverlauf»); technische Festlegungen T1–T8 aus AP3 umgesetzt |
+| **Stand** | 24.11.2026 (E20–E34 ergänzt, AP7.1 C5); vorher 21.11.2026 |
+| **Status** | Entscheidungen E1–E34 vom Auftraggeber bestätigt und verbindlich (E7 präzisiert, E14 angepasst, E15–E19 neu, E20–E34 neu aus dem Detailkonzept AP7.0c – siehe «Änderungsverlauf»); technische Festlegungen T1–T8 aus AP3 umgesetzt (T3 präzisiert, T5 aufgehoben) |
 | **Erarbeitet in** | AP2 (Architekturvorschlag), dokumentiert in AP2.1 |
 | **Zugehörig** | [gesamtarchitektur.md](gesamtarchitektur.md) |
 
@@ -32,6 +32,21 @@ Projekt: KI-gestützte Erweiterung der Gebäudeautomation-Lernumgebung
 | E18 | Fehlgeschlagene Erstverbindung des Simulators: Exit-Code 2 bleibt. Die Dozenten-Anwendung erkennt und meldet den Fehler und erhält begrenzte automatische Neustartversuche (keine endlose Schleife); Anzahl und Zeitabstände werden in AP5 festgelegt. | verbindlich, **neu** (AP4) |
 | E19 | Simulator-Startwerte: Standardwerte identisch mit dem Original; keine unbegründeten fachlichen Grenzwerte für `temp_aussen`, `wind`, `betriebsstunden`; technische Validierung gegen falsche Datentypen, NaN und Inf zulässig. | verbindlich, **neu** (AP4) |
 | E16 | Wertübersetzungen sind richtungsabhängig: Bei MQTT → KNX dürfen mehrere MQTT-Werte auf denselben KNX-Wert abgebildet werden; bei KNX → MQTT und bidirektional muss die Übersetzung eindeutig umkehrbar sein. Die Übersetzungen der Original-Bridge (`STEP_UP`, `STEP_DOWN`) müssen weiterhin funktionieren. | verbindlich, **neu** (klärt P11) |
+| E20 | Generischer Bridge-Kern: Neubau in `src/bridge/`, keine einfache Kopie der Original-Bridge; bestehende Funktionen werden erhalten und als konfigurierbare Fähigkeiten überführt. Grundsatz der drei Ebenen (Testkonfiguration, künftiger Standard, generische Bridge). | verbindlich, **neu** (AP7.0c F0) |
+| E21 | Bridge-Topics bleiben `<basis>/team<n>/<rel>/set\|status`, ohne `hallenbad`-Segment; `hallenbad`, `simulator` und `bridge` bleiben als erstes Segment reserviert; Simulator-Topics getrennt und unverändert. | verbindlich, **neu** (AP7.0c F1) |
+| E22 | Jede Bridge erhält eine eindeutige MQTT-Client-ID mit höchstens 23 Zeichen, je Team eindeutig; ein Hash-Anteil zur Kollisionsvermeidung ist erlaubt. | verbindlich, **neu** (AP7.0c F2; klärt P10 für die Bridge) |
+| E23 | Eine Funktion kann eine Schalt-GA und eine Status-GA verwenden, die auf dasselbe MQTT-Topic abgebildet werden (F3-Paar); bestehende Daten werden nicht stillschweigend inkompatibel. | verbindlich, **neu** (AP7.0c F3) |
+| E24 | Beschattungs-Feedback wird zunächst direkt weitergeleitet; keine Fahrzeit- oder Positionsberechnung in der ersten Umsetzung. | verbindlich, **neu** (AP7.0c F4) |
+| E25 | Erste Oberfläche der Bridge minimal: Verbindungsstatus, Zuordnungsübersicht, Telegrammmonitor. | verbindlich, **neu** (AP7.0c F5) |
+| E26 | KNX-Leseabfragen beim Start sind standardmässig deaktiviert; Status-GA müssen nicht lesbar sein. | verbindlich, **neu** (AP7.0c F6) |
+| E27 | Keine Änderung am ETS-Testprojekt; die fehlende Testmöglichkeit für DPT 5.003 bleibt dokumentiert. | verbindlich, **neu** (AP7.0c F7) |
+| E28 | Konfigurierbare Begrenzung der Telegrammrate mit Schutz gegen Telegrammfluten, ohne die normale Kommunikation zu beeinträchtigen. | verbindlich, **neu** (AP7.0c F8) |
+| E29 | Dimmschritte 1–7 gemäss `common.dpt`. | verbindlich, **neu** (AP7.0c F9) |
+| E30 | Keine pauschal reservierten Gruppenadressen oder Topics aus der Testanlage; Konflikte werden aus der geladenen Konfiguration abhängig von Richtung und Funktion abgeleitet; E16 bleibt verbindlich. | verbindlich, **neu** (AP7.0c F10; hebt T5 und P7 auf) |
+| E31 | Präzisierung P1 (AP7.0c): strikte Trennung `/set` – `/status`; ein von KNX empfangener Status wird nie erneut als Schaltbefehl an KNX gesendet, auch nicht bei F3-Paaren. | verbindlich, **neu** (AP7.0c P1) |
+| E32 | Präzisierung P2 (AP7.0c): Warteschlange mit konfigurierbarer Grösse und Gültigkeitsdauer; Verwerfen und Ablehnen mit Protokoll; Reihenfolge erhalten; keine Wiederholungen; ein STOP zu einem verworfenen Fahrbefehl wird nicht isoliert ausgeführt; keine allgemeine STOP-Priorisierung. | verbindlich, **neu** (AP7.0c P2) |
+| E33 | Präzisierung P3 (AP7.0c): Die AP6-Rückwärtskompatibilität wird mit konkreten Regressionstests und Abnahmekriterien (A1–A7) nachgewiesen. | verbindlich, **neu** (AP7.0c P3) |
+| E34 | Präzisierung P4 (AP7.0c): Schnittstelle für Funktionsbausteine wird dokumentiert; Bausteine selbst nur, falls benötigt. | verbindlich, **neu** (AP7.0c P4) |
 
 ## Änderungsverlauf
 
@@ -46,6 +61,11 @@ Projekt: KI-gestützte Erweiterung der Gebäudeautomation-Lernumgebung
 | 20.11.2026 | E16 | **neu**: richtungsabhängige Wertübersetzung; P11 damit entschieden und in AP3 umgesetzt (`mapping`, `dpt`) |
 | 21.11.2026 | E17–E19 | **neu** (Abschluss AP4): Retained beim Simulator, Erstverbindung/Neustartversuche, Startwerte |
 | 21.11.2026 | P4, P8 | **nachgewiesen** durch AP4 |
+| 24.11.2026 | E20–E34 | **neu** (AP7.1 C5): Entscheide F0–F10 und Präzisierungen P1–P4 des Detailkonzepts AP7.0c (Fassung 8, vom Auftraggeber am 23.11.2026 beschlossen, Fassung 8 fachlich freigegeben); E20 enthält die Grundsatzentscheidung der drei Ebenen. Detailentscheide F-A–F-G, O-1–O-8 und V-1–V-3 nur mit Verweis (siehe «Detailentscheide zu AP7») |
+| 24.11.2026 | T3 | **präzisiert**: Die Bridge verwendet die Client-ID nach E22 (`topics.bridge_client_id`, AP7.1 C3) |
+| 24.11.2026 | T5, P7 | **aufgehoben** durch E30 (F10); Prüfung entfernt in AP7.1 C1 |
+| 24.11.2026 | P10 | **entschieden** durch E22 und für die Bridge umgesetzt in AP7.1 C3 |
+| 24.11.2026 | Rahmenbedingungen | Aussage «Bridge wird additiv erweitert, nicht neu entwickelt» an E20 angepasst |
 
 ## Technische Festlegungen aus AP3
 
@@ -57,9 +77,9 @@ Sie gelten für die weiteren Arbeitspakete; Änderungen nur nach Freigabe.
 |---|---|---|---|
 | T1 | Online-Status: `<basis>/team<n>/simulator/status` und `<basis>/team<n>/bridge/status`, Werte `online`/`offline`, QoS 1, retained, `offline` als Last Will | E7, E7.1 | `topics.online_topic`, `mqtt_hilfe` |
 | T2 | Reservierte erste Topic-Segmente in Mappings: `hallenbad`, `simulator`, `bridge`; Mapping-Topics relativ, ohne Teamsegment und ohne `/set`/`/status` | E2, E7, E7.1 | `topics.pruefe_relatives_topic` |
-| T3 | Client-IDs `<basis>-team<n>-sim`, `<basis>-team<n>-bridge`, `<basis>-dozent` (bis 26 Zeichen, siehe P10) | E1 | `topics.client_id` |
+| T3 | Client-IDs `<basis>-team<n>-sim`, `<basis>-team<n>-bridge`, `<basis>-dozent` (bis 26 Zeichen, siehe P10). **Präzisiert (24.11.2026, AP7.1 C3):** Die Bridge verwendet `ga-t<n>-br-<8 Hex>` (17 bzw. 18 Zeichen, E22) über `topics.bridge_client_id(team, basis)`; Simulator und Dozenten-Anwendung verwenden weiterhin `topics.client_id` (unverändert) | E1, E22 | `topics.client_id`, `topics.bridge_client_id` |
 | T4 | Standardwerte der sechs DPT an der Original-Bridge ausgerichtet (`ON`/`OFF`, `INCREASE`/`DECREASE`, `UP`/`DOWN`, `UP:n`/`DOWN:n`/`STOP`, 0–100, 0–360); Werte ausserhalb des Bereichs werden abgelehnt, nicht begrenzt; Wertübersetzung `{MQTT-Wert: Standardwert}`; Eindeutigkeit der Rückrichtung richtungsabhängig gemäss E16 | E13, E16 | `dpt`, `mapping` |
-| T5 | Überschneidung mit eingebauten Bridge-Funktionen (GA 0/0/1–0/0/15 und deren Topics) ist ein Validierungsfehler | Gesamtarchitektur 2.C, P7 | `mapping.pruefe_konfiguration` |
+| ~~T5~~ | ~~Überschneidung mit eingebauten Bridge-Funktionen (GA 0/0/1–0/0/15 und deren Topics) ist ein Validierungsfehler~~ – **aufgehoben** durch E30 (F10) am 24.11.2026; Prüfung in AP7.1 C1 entfernt | Gesamtarchitektur 2.C, P7 | ~~`mapping.pruefe_konfiguration`~~ |
 | T6 | JSON-Austauschformat `transferarbeit-ga-mapping`, Formatversion 1; dasselbe Format für die aktive Bridge-Konfiguration | E4, E15 | `import_export` |
 | T7 | SQLite-Schema Version 1 (`PRAGMA user_version = 1`) gemäss Gesamtarchitektur 4.2, ergänzt um `team_mappings.name` und `position` | E3, E5, E8 | `datenbank` |
 | T8 | Eine SQLite-Verbindung pro Aufruf (nie zwischen Threads geteilt); zusammengehörige Änderungen in einer Transaktion; Versionsprüfung bei Vorlagen und Team-Mappings | E3, AP1.3 | `datenbank` |
@@ -73,7 +93,11 @@ Diese Punkte wurden vor AP2 festgelegt und gelten weiterhin:
 - Python 3.14.4, virtuelle Umgebung `%USERPROFILE%\.venvs\transferarbeit-ga` ausserhalb von OneDrive.
 - pywebview 6.2.1 (Dozenten-GUI), `xknx==3.20.0`, Paho MQTT (`paho-mqtt>=2.0`), SQLite.
 - Maximal 10 Teams.
-- Hallenbad-Simulator und KNX-MQTT-Bridge werden additiv erweitert, nicht neu entwickelt. Die Bridge bleibt eine Tkinter-Anwendung.
+- Der Hallenbad-Simulator wird additiv erweitert, nicht neu entwickelt. Für die KNX-MQTT-Bridge gilt
+  seit E20 (24.11.2026): Der generische Bridge-Kern wird neu entwickelt; die bestehenden Funktionen
+  der Original-Bridge werden übernommen und konfigurierbar gemacht. Die Bridge bleibt eine
+  Tkinter-Anwendung. (Bisheriger Wortlaut: «Hallenbad-Simulator und KNX-MQTT-Bridge werden additiv
+  erweitert, nicht neu entwickelt.»)
 - `Python_und_MQTT.py` ist reine Referenz; `sabotage_lernplattform_automatisiert_True_statt_true.py` gehört nicht zum Funktionsumfang.
 
 ## Entscheidungen im Detail
@@ -344,6 +368,182 @@ selbst neu (Paho); E18 betrifft nur die erste Verbindung nach dem Start.
 | alle | Zahl (kein `bool`), endlich als Gleitkommazahl | technisch: NaN, Inf und zu grosse Ganzzahlen würden die Berechnung stören (Überlauf) |
 | `co2`, `betriebsstunden` | ganze Zahl | Datentyp wie im Original |
 
+### Entscheide E20–E34 aus dem Detailkonzept AP7.0c (neu, 24.11.2026)
+
+Vom Auftraggeber am 23.11.2026 beschlossen und im Detailkonzept
+[AP7_0c_detailkonzept.md](../arbeitspakete/AP7_0c_detailkonzept.md) (Fassung 8, fachlich freigegeben)
+eingearbeitet; dort sind Begründung, Regeln und Tests vollständig beschrieben. Die folgenden Abschnitte
+fassen nur die Entscheidung und ihre Auswirkungen zusammen. **Hinweis:** Das Detailkonzept ist zum Zeitpunkt
+dieser Ergänzung noch nicht versioniert; es wird mit dem ersten AP7-Commit ins Repository aufgenommen (F-E).
+
+**Namenskonflikt:** Die Präzisierungen P1–P4 des Detailkonzepts (hier E31–E34) sind nicht identisch mit den
+offenen technischen Prüfungen P1–P11 dieses Protokolls.
+
+### E20 – Generischer Bridge-Kern und drei Ebenen (AP7.0c F0, Grundsatzentscheidung)
+
+**Entscheidung:** Der Bridge-Kern wird in `src/bridge/` neu entwickelt, nicht als einfache Kopie der
+Original-Bridge. Die bestehenden Funktionen der Original-Bridge werden erhalten und als konfigurierbare
+Fähigkeiten in die neue Architektur überführt.
+
+**Grundsatz der drei Ebenen** (Detailkonzept, Kapitel 0):
+
+| Ebene | Inhalt |
+|---|---|
+| Testkonfiguration | aktuelle ETS-Datei (`config/test/KNX Virtual Schalter.knxproj`) und Test-Mappings mit den Gruppenadressen, Topics und Befehlswörtern der Original-Bridge – ausschliesslich Testmaterial, **kein** künftiger Standard |
+| Künftiger Standard | verbindliche Adressen, Topics, Befehlswörter und Zuordnungen der Lernplattform; wird später ausschliesslich vom Auftraggeber festgelegt; nicht Teil von AP7 |
+| Generische Bridge | Kern, der jede gültige Mapping-Datei ausführt: konfigurierbare KNX-Gruppenadressen, MQTT-Topics, DPT und Mapping-Richtungen |
+
+**Auswirkungen:** Im Bridge-Kern werden keine festen Schüler-Gruppenadressen und keine festen Schüler-Topics
+hinterlegt. Jedes Team erhält seine Zuordnungen über die Mapping-Datei; für dieselbe Funktion dürfen Teams
+unterschiedliche Gruppenadressen, Topics und Übersetzungen verwenden. Die Original-Funktionen werden als
+Testprofil (Mapping-Datei der Ebene A) bereitgestellt, spätestens in AP7.6. Struktur des Kerns: Detailkonzept,
+Kapitel 4. Die Bridge bleibt eine Tkinter-Anwendung.
+
+### E21 – Topics der Bridge (AP7.0c F1)
+
+**Entscheidung:** Bridge-Topics bleiben `<basis>/team<n>/<rel>/set` bzw. `…/status`, ohne
+`hallenbad`-Segment. Simulator-Topics bleiben getrennt und unverändert (E7.1).
+
+**Auswirkungen:** `common.topics` bleibt für Bridge-Topics unverändert; `hallenbad`, `simulator` und
+`bridge` bleiben als erstes Segment reserviert (strukturell, T2).
+
+### E22 – Client-ID der Bridge (AP7.0c F2, Format F-F)
+
+**Entscheidung:** Jede Bridge erhält eine eindeutige MQTT-Client-ID mit höchstens 23 Zeichen, je Team
+eindeutig; ein Hash-Anteil zur Kollisionsvermeidung ist erlaubt. Format nach F-F: `ga-t<n>-br-<8 Hex>`.
+
+**Auswirkungen:** Umgesetzt in AP7.1 C3 als `topics.bridge_client_id(team, basis)`; der Hash-Anteil sind die
+ersten 8 Hex-Zeichen von SHA-256 über die Basis. Länge 17 bzw. 18 Zeichen, unabhängig von der Basis. P10 ist
+damit für die Bridge entschieden. Die Client-IDs von Simulator und Dozenten-Anwendung bleiben unverändert
+(F-C, siehe P10). Detailkonzept, Kapitel 3.4.
+
+### E23 – Schalt-GA und Status-GA auf demselben Topic (AP7.0c F3)
+
+**Entscheidung:** Eine Funktion kann eine separate Schalt-GA und Status-GA verwenden, die auf dasselbe
+MQTT-Topic abgebildet werden (F3-Paar); getrennte Übertragungsrichtungen; bestehende Daten werden nicht
+stillschweigend inkompatibel gemacht.
+
+**Auswirkungen:** Richtungsabhängige Topic-Regeln R-T1–R-T4 und Hinweis H1 (`mapping.hinweise()`),
+umgesetzt in AP7.1 C2; Format 1 und Schema 1 bleiben. Rückwärtskompatibilität nach E33. Detailkonzept,
+Kapitel 3.1.
+
+### E24 – Beschattungs-Feedback (AP7.0c F4)
+
+**Entscheidung:** Beschattungs-Feedback wird zunächst direkt weitergeleitet; keine Fahrzeit- oder
+Positionsberechnung in der ersten Umsetzung; eine spätere Ergänzung bleibt möglich.
+
+**Auswirkungen:** generische `knx_zu_mqtt`-Zuordnung; spätere Ergänzung über Funktionsbausteine (E34).
+
+### E25 – Minimale Oberfläche der Bridge (AP7.0c F5)
+
+**Entscheidung:** Die erste Oberfläche zeigt Verbindungsstatus, Zuordnungsübersicht und Telegrammmonitor.
+
+**Auswirkungen:** Detailkonzept, Kapitel 8.5; weitere Bedienfunktionen später.
+
+### E26 – Startabfrage (AP7.0c F6)
+
+**Entscheidung:** KNX-Leseabfragen beim Start sind standardmässig deaktiviert; Status-GA müssen nicht lesbar
+sein; eine spätere konfigurierbare Startabfrage ist möglich.
+
+**Auswirkungen:** Feld `startabfrage` in `bridge.json`, Standard `false` (umgesetzt in AP7.1 C4). Das
+Verhalten bei `startabfrage: true` ist **offen** (V-4, siehe «Detailentscheide zu AP7»).
+
+### E27 – ETS-Testprojekt und DPT 5.003 (AP7.0c F7)
+
+**Entscheidung:** Keine Änderung am ETS-Testprojekt; die fehlende Testmöglichkeit für DPT 5.003 bleibt
+dokumentiert; eine Test-GA kann später separat freigegeben werden.
+
+**Auswirkungen:** DPT 5.003 im echten Verkehr nicht prüfbar; Unit-Tests vollständig. Detailkonzept,
+Kapitel 9.3.
+
+### E28 – Begrenzung der Telegrammrate (AP7.0c F8)
+
+**Entscheidung:** Konfigurierbare Begrenzung der Telegrammrate mit Schutz gegen Telegrammfluten, ohne die
+normale Kommunikation zu beeinträchtigen.
+
+**Auswirkungen:** Startwerte nach F-G (20 Telegramme/s, 100 ausstehende Befehle) und Wertebereiche nach O-3;
+Felder `telegrammrate`, `warteschlange_max` und `gueltigkeit_s` in `bridge.json` (umgesetzt in AP7.1 C4);
+Sendewerk in AP7.4. Detailkonzept, Kapitel 7.3–7.5.
+
+### E29 – Dimmschritte (AP7.0c F9)
+
+**Entscheidung:** Dimmschritte 1–7 gemäss `common.dpt`.
+
+**Auswirkungen:** keine Änderung an `common.dpt`.
+
+### E30 – Keine reservierten Gruppenadressen und Topics der Testanlage (AP7.0c F10)
+
+**Entscheidung:** Es gibt keine pauschal reservierten Gruppenadressen oder Topics aus der Testanlage.
+Konflikte werden ausschliesslich aus der geladenen Konfiguration abgeleitet, abhängig von Richtung und
+Funktion. E16 bleibt verbindlich.
+
+**Auswirkungen:** T5 und P7 sind aufgehoben; `EINGEBAUTE_GA`, `EINGEBAUTE_TOPICS` und der Parameter
+`eingebaute_pruefen` wurden in AP7.1 C1 entfernt (O-6). Adressen und Topics der Testanlage sind gewöhnliche,
+frei verwendbare Werte. Detailkonzept, Kapitel 3.1 und 3.3.
+
+### E31 – Trennung `/set` und `/status`, Rückkopplungsschutz (AP7.0c Präzisierung P1)
+
+**Entscheidung:** Die Trennung `/set` – `/status` bleibt konsequent erhalten; ein von KNX empfangener Status
+wird nie erneut als Schaltbefehl an KNX gesendet, auch nicht bei F3-Paaren.
+
+**Auswirkungen:** strukturelle Schutzmechanismen S1–S6 und Tests T-P1-1 bis T-P1-7; Detailkonzept,
+Kapitel 6.3.
+
+### E32 – Warteschlange, Gültigkeitsdauer und Fahr-/STOP-Befehle (AP7.0c Präzisierung P2)
+
+**Entscheidung:** Warteschlange mit konfigurierbarer Grösse und konfigurierbarer Gültigkeitsdauer;
+abgelaufene Befehle verwerfen, bei voller Warteschlange neue Befehle ablehnen, jeweils protokolliert;
+Reihenfolge erhalten; keine automatischen Wiederholungen; verspätete Fahrbefehle nicht unkontrolliert
+ausführen. Ein STOP, der zu einem verworfenen oder abgelaufenen Fahrbefehl gehört, wird nicht isoliert
+ausgeführt; keine allgemeine STOP-Priorisierung. Die Wechselwirkung von Rate, Warteschlange und Gültigkeit
+ist über Diagnose und Zähler nachvollziehbar und testbar.
+
+**Auswirkungen:** Mechanismus «offene Verwerfung» (V-1), Gültigkeitsdauer 2,0 s (O-2), Wertebereiche (O-3),
+keine STOP-Priorisierung (O-4); technische Grenzen G-1 und G-2. Detailkonzept, Kapitel 7.3–7.5.
+
+### E33 – AP6-Rückwärtskompatibilität (AP7.0c Präzisierung P3)
+
+**Entscheidung:** Die Rückwärtskompatibilität zu AP6 wird mit konkreten Regressionstests und
+Abnahmekriterien nachgewiesen (sieben Punkte A1–A7).
+
+**Auswirkungen:** Nachweise in AP7.1 (C1, C2), dokumentiert in `AP7_1_grundlagen.md`. Detailkonzept,
+Kapitel 3.5 und 3.6.
+
+### E34 – Schnittstelle für Funktionsbausteine (AP7.0c Präzisierung P4)
+
+**Entscheidung:** Die Schnittstelle für Funktionsbausteine wird konkret dokumentiert; Bausteine selbst werden
+in AP7 nur umgesetzt, falls sie benötigt werden.
+
+**Auswirkungen:** In AP7 Datentypen, Protokoll, leeres Verzeichnis und Aufrufpunkte; Aktivierung über die
+Mapping-Datei erst, wenn ein konkreter Baustein benötigt wird (O-5). Detailkonzept, Kapitel 4.3.
+
+### Detailentscheide zu AP7 (nur Verweise)
+
+Die folgenden Detailentscheide und freigegebenen Vorschläge werden gemäss V-3 nicht einzeln nummeriert;
+massgebend ist das Detailkonzept AP7.0c, Fassung 8.
+
+| Nr. | Gegenstand (Kurzform) | Status | Detailkonzept |
+|---|---|---|---|
+| F-A | Aufnahme von F0–F10 ins Entscheidungsprotokoll, Nummerierung mit C5 | entschieden (umgesetzt als E20–E30) | Kap. 2.2 |
+| F-B | unterschiedliche Übersetzungen in einem F3-Paar ergeben einen Hinweis (H1), keinen Fehler | entschieden | Kap. 2.2, 3.1 |
+| F-C | 23-Zeichen-Regel für Simulator- und Dozenten-Client-IDs separat behandeln, nicht Teil von AP7 | entschieden | Kap. 2.2, 3.4 |
+| F-D | schnelle Prozent-/Winkelfolgen werden nicht zusammengefasst; Erweiterung später möglich | entschieden | Kap. 2.2, 7.3 |
+| F-E | ETS-Testdatei mit dem ersten AP7-Commit, Testprofil spätestens in AP7.6, beides als Testmaterial gekennzeichnet | entschieden | Kap. 2.2, 12 |
+| F-F | Client-ID-Format `ga-t<n>-br-<8 Hex>` | entschieden (umgesetzt in AP7.1 C3) | Kap. 2.2, 3.4 |
+| F-G | 20 Telegramme/s und 100 ausstehende Befehle als konfigurierbare Startwerte | entschieden (umgesetzt in AP7.1 C4) | Kap. 2.2, 7.3 |
+| O-1 | Hinweise H1 nicht in der Dozenten-Oberfläche | entschieden | Kap. 2.4, 3.1 |
+| O-2 | Standard-Gültigkeitsdauer 2,0 s, konfigurierbar | entschieden (umgesetzt in AP7.1 C4) | Kap. 2.4, 7.3 |
+| O-3 | Wertebereiche: Telegrammrate 1–50/s, Warteschlange 1–1000, Gültigkeit 0,5–30 s | entschieden (umgesetzt in AP7.1 C4) | Kap. 2.4, 7.3 |
+| O-4 | keine generelle STOP-Priorisierung | entschieden | Kap. 2.4, 7.4 |
+| O-5 | Aktivierung von Funktionsbausteinen erst bei konkretem Bedarf; keine vorzeitige Formatänderung | entschieden | Kap. 2.4, 4.3 |
+| O-6 | Parameter `eingebaute_pruefen` vollständig entfernen | entschieden (umgesetzt in AP7.1 C1) | Kap. 2.4, 3.3 |
+| O-7 | neue Architekturentscheide ab E20; F0–F10 und P1–P4 mit C5 dokumentiert | entschieden (umgesetzt mit diesem Nachtrag) | Kap. 2.4 |
+| O-8 | `config/test/LIESMICH.md` kennzeichnet das Testmaterial; Erstellung in AP7.1 | entschieden; umgesetzt in AP7.1 C6: Testmaterial dokumentiert und geprüft, Aufnahme ins Repository mit dem ersten AP7-Commit (F-E) | Kap. 2.4, 3.3 |
+| V-1 | Mechanismus «offene Verwerfung» für Fahr-/STOP-Befehle | freigegeben | Kap. 7.4.3 |
+| V-2 | Feldnamen `startabfrage`, `telegrammrate`, `warteschlange_max`, `gueltigkeit_s` | freigegeben (umgesetzt in AP7.1 C4) | Kap. 7.1, 11.3 |
+| V-3 | Detailentscheide F-A–F-G und O-1–O-8 nur mit Verweis aufführen | freigegeben (umgesetzt mit dieser Tabelle) | Kap. 11.3 |
+| V-4 | Verhalten bei `startabfrage: true` (bis zur Freigabe: Hinweis, Wert ignoriert) | **offen** – nicht freigegeben, nicht umgesetzt | Kap. 9.2, 11.3 |
+
 ## Offene technische Prüfungen
 
 Technische Prüfungen mit ihrem aktuellen Stand. Sie sind **keine Entscheidungen**; offene Teile
@@ -357,8 +557,16 @@ werden in den genannten Arbeitspaketen geprüft. Die Nummern gelten auch in der 
 | P4 | Kontrolliertes Beenden des Simulators über stdin unter Windows inkl. sauberem MQTT-Disconnect; erzwungenes Beenden als Rückfall | **nachgewiesen** durch AP4: `stop` und Ende von stdin → `offline`, Trennen, Exit-Code 0; Absturz der Eltern-Anwendung → Simulator beendet sich selbst; harter Abbruch → Last Will `offline` (echter Broker) | – |
 | P5 | ~~Ob die «letzte gültige Konfiguration» der Bridge nur während der Laufzeit gilt oder auch einen Neustart überdauern soll~~ | **entschieden durch E15** (neustartfest) | – |
 | P6 | Umwandlung der sechs DPT bei allgemeinen Zuordnungen über xknx (insbesondere `3.007` und `5.003`) | **teilweise:** lokale Umwandlung und Rundung in AP3 nachgewiesen (T4); **offen:** Telegramme an KNX | AP7 |
-| P7 | Erkennung von Überschneidungen zwischen allgemeinen Zuordnungen und den eingebauten Bridge-Funktionen | **umgesetzt** als Validierung in AP3 (T5); **offen:** Verhalten in der laufenden Bridge | AP7 |
+| ~~P7~~ | ~~Erkennung von Überschneidungen zwischen allgemeinen Zuordnungen und den eingebauten Bridge-Funktionen~~ | ~~**umgesetzt** als Validierung in AP3 (T5); **offen:** Verhalten in der laufenden Bridge~~ – **aufgehoben** durch E30 (F10) am 24.11.2026: Es gibt keine eingebauten Bridge-Funktionen mehr; die Prüfung wurde in AP7.1 C1 entfernt | – |
 | P8 | Speicher- und CPU-Bedarf von 10 gleichzeitigen Simulator-Prozessen | **nachgewiesen** durch AP4 (Einzelmessung, 10 Prozesse, Intervall 5 s, MQTT nachgebildet): je Interpreter 31,1–31,6 MB, zusammen 314 MB, zusätzlich je 4,1 MB für das venv-Startprogramm; CPU 0,39 s in 20 s (≈ 2 % eines Kerns); Stopp aller 10 mit Exit-Code 0. Bestätigung mit echtem Broker im Gesamttest | AP9 (Bestätigung) |
 | P9 | Atomares Speichern der aktiven Mapping-Konfiguration unter Windows (E15): bisherige gültige Datei bleibt bei Abbruch während des Speicherns intakt; Laden nach Neustart | **nachgewiesen** in AP3 (inkl. echtem Prozessabbruch) | – |
-| P10 | **Neu:** Client-IDs bis 26 Zeichen (T3); MQTT 3.1.1 garantiert nur 23 Zeichen. Standardkonforme, eindeutige Client-ID bei der Bridge-Integration prüfen | offen | AP7 |
+| P10 | **Neu:** Client-IDs bis 26 Zeichen (T3); MQTT 3.1.1 garantiert nur 23 Zeichen. Standardkonforme, eindeutige Client-ID bei der Bridge-Integration prüfen | ~~offen~~ – **entschieden** durch E22 (24.11.2026) und für die Bridge **umgesetzt** in AP7.1 C3 (`topics.bridge_client_id`, 17/18 Zeichen); Verwendung in der laufenden Bridge ab AP7.4. Für Simulator und Dozenten-Anwendung gilt F-C: mit der Standardbasis höchstens 23 Zeichen, mit längerer Basis darüber – separate Behandlung, nicht Teil von AP7 | AP7.4 (Bridge); separat (F-C) |
 | P11 | Auf der Schritt-GA sendet `STOP` der Original-Bridge dasselbe Bit wie `STEP_DOWN` (xknx Cover). Eine eindeutige Übersetzung für DPT 1.007 kann deshalb nur `STEP_UP`/`STEP_DOWN` abbilden, nicht zusätzlich `STOP` | **entschieden durch E16** und in AP3 umgesetzt: `STOP` zusätzlich zulässig bei MQTT → KNX; bei KNX → MQTT und bidirektional abgelehnt | – |
+
+**Hinweis zu P1 / K4 (24.11.2026):** Der Eintrag P1 bleibt unverändert. Unabhängig davon hält das
+Detailkonzept AP7.0c (Kapitel 6.3 S5, 9.1 und 9.2) Befunde des K4-Nachweises mit KNX Virtual fest: im echten
+Verkehr nachgewiesen ist DPT 1.001; eigene Schreibtelegramme werden von xknx nicht als Empfang geliefert; die
+Status-GA der Testanlage antworten nicht auf Leseanfragen.
+Testmittel für K1–K4 ist `tests/ap1_4/knx_test.py` (AP1.4). Eine gesonderte Testausgabe oder ein eigenes
+Protokoll zu diesem Nachweis liegt im Repository nicht vor. Die Telegramme der übrigen DPT (P6) sind weiterhin
+offen.

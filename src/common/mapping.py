@@ -28,24 +28,9 @@ RICHTUNG_TEXT = {"mqtt_zu_knx": "MQTT → KNX", "knx_zu_mqtt": "KNX → MQTT", "
 MAX_BEZEICHNUNG = 100
 MAX_NAME = 100
 
-# --- Eingebaute Funktionen der Original-Bridge (nur gelesen aus original/) ----------
-# Gruppenadressen 0/0/1–0/0/15 und Topics (relativ, ohne Basis/Team und ohne set/status).
-EINGEBAUTE_GA = tuple(f"0/0/{i}" for i in range(1, 16))
-EINGEBAUTE_TOPICS = (
-    "Beleuchtung/Erdgeschoss/Buero/EIN_AUS",
-    "Beleuchtung/Erdgeschoss/Flur/EIN_AUS",
-    "Beleuchtung/Erdgeschoss/Hauptschalter/EIN_AUS",
-    "Beleuchtung/Erdgeschoss/Dimmen/EIN_AUS",
-    "Beleuchtung/Erdgeschoss/Dimmen/FEEDBACK",
-    "Beleuchtung/Erdgeschoss/Dimmen/CONTROL",
-    "Beschattung/Rollladen/BEWEGEN",
-    "Beschattung/Rollladen/SCHRITT_STOP",
-    "Beschattung/Rollladen/POSITION",
-    "Beschattung/Jalousie/BEWEGEN",
-    "Beschattung/Jalousie/SCHRITT_STOP",
-    "Beschattung/Jalousie/POSITION",
-    "Beschattung/Jalousie/LAMELLEN_WINKEL",
-)
+# AP7.1 C1 (F10, O-6): Es gibt keine eingebauten Gruppenadressen oder Topics. Konflikte werden
+# ausschliesslich aus der geladenen Konfiguration abgeleitet; die Adressen und Topics der
+# ETS-Testanlage sind gewöhnliche, frei verwendbare Werte (Testmaterial, kein Standard).
 
 
 class ValidierungsFehler(ValueError):
@@ -216,16 +201,96 @@ def pruefe_zuordnung(z, nr=1):
     return fehler
 
 
-def pruefe_konfiguration(konfig, eingebaute_pruefen=True):
+def _pruefe_topic_rolle(belegung, nr, z, wo):
+    """
+    Topic-Regeln R-T1 bis R-T4 für eine aktive, einzeln gültige Zuordnung (AP7.0c, 3.1).
+    belegung: Topic → {"sendend": (nr, z), "meldend": (nr, z), "bidirektional": nr, "erste": nr};
+    wird nur bei fehlerfreier Zuordnung ergänzt (die zuerst eingetragene Zuordnung behält das Topic).
+    """
+    t = z.topic
+    b = belegung.get(t)
+    if b is not None and b["bidirektional"] is not None:                       # R-T4
+        return [f"{wo}: Topic «{t}» wird bereits von Zuordnung {b['bidirektional']} verwendet; eine "
+                f"bidirektionale Zuordnung belegt ihr Topic allein (sendend und meldend)."]
+    if b is not None and z.richtung == "bidirektional":                        # R-T4
+        return [f"{wo}: Topic «{t}» wird bereits von Zuordnung {b['erste']} verwendet; eine "
+                f"bidirektionale Zuordnung belegt ihr Topic allein (sendend und meldend)."]
+    if b is None:
+        b = belegung[t] = {"sendend": None, "meldend": None, "bidirektional": None, "erste": nr}
+    if z.richtung == "bidirektional":
+        b.update(sendend=(nr, z), meldend=(nr, z), bidirektional=nr)
+        return []
+    rolle, text = ("sendend", "sendende") if z.richtung == "mqtt_zu_knx" else ("meldend", "meldende")
+    if b[rolle] is not None:                                                    # R-T1 bzw. R-T2
+        return [f"{wo}: Topic «{t}» hat bereits eine {text} Zuordnung (Nr. {b[rolle][0]})."]
+    b[rolle] = (nr, z)
+    if b["sendend"] and b["meldend"]:                                           # R-T3: F3-Paar
+        (ns, zs), (nm, zm) = b["sendend"], b["meldend"]
+        if zs.dpt != zm.dpt:
+            return [f"{wo}: Topic «{t}»: Die sendende Zuordnung (Nr. {ns}, DPT {zs.dpt}) und die meldende "
+                    f"Zuordnung (Nr. {nm}, DPT {zm.dpt}) müssen denselben DPT haben."]
+    return []
+
+
+def hinweise(konfig) -> list[str]:
+    """
+    Hinweise zu einer Konfiguration (H1, F-B); sie machen die Konfiguration nicht ungültig und
+    sind getrennt von pruefe_konfiguration (AP7.0c, 3.1).
+
+    H1: F3-Paar (genau eine nur sendende und genau eine nur meldende aktive Zuordnung auf demselben
+    Topic, gleicher DPT) mit unterschiedlichen Übersetzungstabellen – einschliesslich des Falls,
+    dass nur eine der beiden eine Übersetzung hat.
+
+    Berücksichtigt werden nur aktive, einzeln gültige Zuordnungen und Topics, die genau ein
+    regelkonformes F3-Paar bilden. Rückgabe: Liste verständlicher Meldungen (leer = keine Hinweise),
+    in der Reihenfolge der Topics in der Konfiguration.
+    """
+    gruppen = {}
+    for nr, z in enumerate(konfig.zuordnungen, start=1):
+        if z.aktiv is True and not pruefe_zuordnung(z, nr):
+            gruppen.setdefault(z.topic, []).append((nr, z))
+    ergebnis = []
+    for t, eintraege in gruppen.items():
+        if len(eintraege) != 2:
+            continue
+        sendend = [e for e in eintraege if e[1].richtung == "mqtt_zu_knx"]
+        meldend = [e for e in eintraege if e[1].richtung == "knx_zu_mqtt"]
+        if len(sendend) != 1 or len(meldend) != 1:
+            continue
+        (ns, zs), (nm, zm) = sendend[0], meldend[0]
+        if zs.dpt != zm.dpt:
+            continue                                     # Fehler nach R-T3, kein Hinweis
+        us, um = zs.uebersetzung or None, zm.uebersetzung or None
+        if us == um:
+            continue
+        if us is None or um is None:
+            welche = "sendende" if um is None else "meldende"
+            grund = f"nur die {welche} Zuordnung hat eine Übersetzung"
+        else:
+            grund = "die Übersetzungstabellen sind unterschiedlich"
+        ergebnis.append(f"Hinweis: Topic «{t}»: F3-Paar aus sendender {_wo(ns, zs)} und meldender "
+                        f"{_wo(nm, zm)} – {grund}. Die Konfiguration ist gültig; bitte prüfen, ob "
+                        f"das beabsichtigt ist.")
+    return ergebnis
+
+
+def pruefe_konfiguration(konfig):
     """
     Prüft eine MappingKonfiguration vollständig und gibt alle Fehler als Liste zurück.
 
     Zusätzlich zu den Einzelprüfungen:
     - Name vorhanden; Team None (Vorlage) oder 1–10
     - Bezeichnungen eindeutig
-    - Topics unter den aktiven Zuordnungen eindeutig (sonst widersprüchliche set/status-Topics)
+    - Topic-Regeln unter den aktiven Zuordnungen, abhängig von der Richtung (AP7.0c, 3.1; F3):
+        R-T1  höchstens eine sendende Zuordnung (mqtt_zu_knx, bidirektional) pro Topic
+        R-T2  höchstens eine meldende Zuordnung (knx_zu_mqtt, bidirektional) pro Topic
+        R-T3  F3-Paar: genau eine nur sendende + genau eine nur meldende Zuordnung auf demselben
+              Topic ist erlaubt, wenn beide denselben DPT haben (GA dürfen verschieden sein)
+        R-T4  eine bidirektionale Zuordnung belegt ihr Topic allein
     - gleiche Gruppenadresse nur mit gleichem DPT
-    - keine Überschneidung mit den eingebauten Bridge-Funktionen (P7)
+
+    Es gibt keine eingebauten, reservierten Gruppenadressen oder Topics (F10; die frühere
+    Prüfung P7 ist aufgehoben). Hinweise (H1) liefert die getrennte Funktion hinweise().
     """
     fehler = []
     if not isinstance(konfig.name, str) or not konfig.name.strip():
@@ -238,7 +303,7 @@ def pruefe_konfiguration(konfig, eingebaute_pruefen=True):
         except topics.TopicFehler as e:
             fehler.append(str(e))
 
-    bezeichnungen, topic_von, ga_dpt = {}, {}, {}
+    bezeichnungen, belegung, ga_dpt = {}, {}, {}
     for nr, z in enumerate(konfig.zuordnungen, start=1):
         einzel = pruefe_zuordnung(z, nr)
         fehler += einzel
@@ -252,26 +317,18 @@ def pruefe_konfiguration(konfig, eingebaute_pruefen=True):
         if einzel or not z.aktiv:
             continue
         ga = pruefe_gruppenadresse(z.gruppenadresse)
-        if z.topic in topic_von:
-            fehler.append(f"{wo}: Topic «{z.topic}» wird bereits von Zuordnung {topic_von[z.topic]} verwendet.")
-        else:
-            topic_von[z.topic] = nr
+        fehler += _pruefe_topic_rolle(belegung, nr, z, wo)
         if ga in ga_dpt and ga_dpt[ga][0] != z.dpt:
             fehler.append(f"{wo}: Gruppenadresse {ga} ist bei Zuordnung {ga_dpt[ga][1]} mit DPT "
                           f"{ga_dpt[ga][0]} hinterlegt, hier mit DPT {z.dpt} – widersprüchlich.")
         else:
             ga_dpt.setdefault(ga, (z.dpt, nr))
-        if eingebaute_pruefen:
-            if ga in EINGEBAUTE_GA:
-                fehler.append(f"{wo}: Gruppenadresse {ga} wird bereits von einer eingebauten Bridge-Funktion verwendet.")
-            if z.topic in EINGEBAUTE_TOPICS:
-                fehler.append(f"{wo}: Topic «{z.topic}» wird bereits von einer eingebauten Bridge-Funktion verwendet.")
     return fehler
 
 
-def validiere(konfig, eingebaute_pruefen=True):
+def validiere(konfig):
     """Wie pruefe_konfiguration, löst aber ValidierungsFehler aus, wenn Fehler vorliegen."""
-    fehler = pruefe_konfiguration(konfig, eingebaute_pruefen)
+    fehler = pruefe_konfiguration(konfig)
     if fehler:
         raise ValidierungsFehler(fehler)
     return konfig
