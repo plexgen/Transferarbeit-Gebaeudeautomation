@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Arbeitspaket** | AP7 KNX-MQTT-Bridge, Schritt 7.1 (Grundlagen in `common`, C1–C6) |
-| **Status** | **formell abgenommen am 25.11.2026 (Kapitel 9).** C1, C2, C3 und C4 abgenommen; C5 formell abgenommen am 24.11.2026; C6 mit dem ersten AP7-Commit `88bdde0` versioniert (24.11.2026); G53c korrigiert und GUI-Selbsttest in zwei Läufen 97/97 bestanden (25.11.2026, Kapitel 8); G53c-Korrektur und Dokumentationsnachtrag noch nicht versioniert |
+| **Status** | **formell abgenommen am 25.11.2026 (Kapitel 9).** C1, C2, C3 und C4 abgenommen; C5 formell abgenommen am 24.11.2026; C6 mit dem ersten AP7-Commit `88bdde0` versioniert (24.11.2026); G53c korrigiert und GUI-Selbsttest in zwei Läufen 97/97 bestanden (25.11.2026, Kapitel 8); G53c-Korrektur und Dokumentationsnachtrag mit Commit `3c4475f` versioniert (25.11.2026) |
 | **Datum** | 24.11.2026; Nachtrag 25.11.2026 (Kapitel 8) |
 | **Ausgangsstand** | bei Beginn von AP7.1: `main` = `origin/main` = `ece9700` (AP6 5d-3c); unversioniert: `docs/arbeitspakete/AP7_0c_detailkonzept.md`, `config/test/KNX Virtual Schalter.knxproj`. Seit 24.11.2026: `main` = `origin/main` = `88bdde0` (erster AP7-Commit, Kapitel 8.1) |
 | **Grundlage** | `AP7_0c_detailkonzept.md`, Fassung 8 (1183 Zeilen), Kapitel 3.3–3.6, 7.1, 7.3, 10 (T-LAST-8), 12 |
@@ -176,7 +176,7 @@ Stand 25.11.2026 (erledigte Punkte vom 24.11.2026 durchgestrichen):
   vollständigen GUI-Läufen bestanden (Kapitel 8); nicht mehr offen und nicht blockierend.
 - **Gesamtabnahme von AP7.1:** formell abgenommen am 25.11.2026 (Kapitel 9).
 - **Versionierung der G53c-Korrektur** (`tests/dozent/gui_selbsttest.py` und dieser Dokumentationsnachtrag):
-  nicht gestagt, kein Commit, kein Push; nur nach separater Freigabe.
+  mit Commit `3c4475f` auf `main` versioniert und nach `origin/main` übertragen (25.11.2026).
 - **V-4** (Verhalten bei `startabfrage: true`): offen – nicht freigegeben, nicht umgesetzt; auf AP7.3/7.4
   verschoben; kein Blocker für AP7.1 (Detailkonzept, Kapitel 11.3).
 - **Nicht ausgeführte Tests:** die zwei Tests gegen den öffentlichen Broker sowie die Netzwerk-, KNX-/ETS-,
@@ -354,7 +354,7 @@ Schritt 7.1); Nachweise in den Kapiteln 2–8 dieses Protokolls.
 AP6 Etappe 5d-3 ([AP6_5d_planung.md](AP6_5d_planung.md)) bleiben unverändert dokumentiert; sie sind nicht
 identisch mit den Abnahmekriterien A5–A7 von AP7.
 
-**Noch offen:** Versionierung von `tests/dozent/gui_selbsttest.py` und des Dokumentationsnachtrags (nur nach
-separater Freigabe).
+**Versionierung abgeschlossen** mit Commit `3c4475f` am 25.11.2026 (`tests/dozent/gui_selbsttest.py` und
+Dokumentationsnachtrag).
 
 **AP7.1 formell abgenommen am 25.11.2026.**
