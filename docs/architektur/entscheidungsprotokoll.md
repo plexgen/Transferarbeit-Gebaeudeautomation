@@ -4,7 +4,7 @@ Projekt: KI-gestützte Erweiterung der Gebäudeautomation-Lernumgebung
 
 | | |
 |---|---|
-| **Stand** | 24.11.2026 (E20–E34 ergänzt, AP7.1 C5); vorher 21.11.2026 |
+| **Stand** | 25.11.2026 (Nachtrag: Versionierung mit dem ersten AP7-Commit `88bdde0`, V-4 verschoben); vorher 24.11.2026 (E20–E34 ergänzt, AP7.1 C5) und 21.11.2026 |
 | **Status** | Entscheidungen E1–E34 vom Auftraggeber bestätigt und verbindlich (E7 präzisiert, E14 angepasst, E15–E19 neu, E20–E34 neu aus dem Detailkonzept AP7.0c – siehe «Änderungsverlauf»); technische Festlegungen T1–T8 aus AP3 umgesetzt (T3 präzisiert, T5 aufgehoben) |
 | **Erarbeitet in** | AP2 (Architekturvorschlag), dokumentiert in AP2.1 |
 | **Zugehörig** | [gesamtarchitektur.md](gesamtarchitektur.md) |
@@ -66,6 +66,8 @@ Projekt: KI-gestützte Erweiterung der Gebäudeautomation-Lernumgebung
 | 24.11.2026 | T5, P7 | **aufgehoben** durch E30 (F10); Prüfung entfernt in AP7.1 C1 |
 | 24.11.2026 | P10 | **entschieden** durch E22 und für die Bridge umgesetzt in AP7.1 C3 |
 | 24.11.2026 | Rahmenbedingungen | Aussage «Bridge wird additiv erweitert, nicht neu entwickelt» an E20 angepasst |
+| 25.11.2026 | F-E, O-8 | **nachgeführt**: Detailkonzept AP7.0c, ETS-Testdatei und `config/test/LIESMICH.md` sind mit dem ersten AP7-Commit `88bdde0` (24.11.2026) versioniert; keine neue Entscheidung |
+| 25.11.2026 | V-4 | **verschoben** auf AP7.3/7.4 (Entscheid des Projektverantwortlichen); weiterhin nicht freigegeben und nicht umgesetzt, kein Blocker für AP7.1 (Detailkonzept, Kap. 11.3) |
 
 ## Technische Festlegungen aus AP3
 
@@ -373,8 +375,9 @@ selbst neu (Paho); E18 betrifft nur die erste Verbindung nach dem Start.
 Vom Auftraggeber am 23.11.2026 beschlossen und im Detailkonzept
 [AP7_0c_detailkonzept.md](../arbeitspakete/AP7_0c_detailkonzept.md) (Fassung 8, fachlich freigegeben)
 eingearbeitet; dort sind Begründung, Regeln und Tests vollständig beschrieben. Die folgenden Abschnitte
-fassen nur die Entscheidung und ihre Auswirkungen zusammen. **Hinweis:** Das Detailkonzept ist zum Zeitpunkt
-dieser Ergänzung noch nicht versioniert; es wird mit dem ersten AP7-Commit ins Repository aufgenommen (F-E).
+fassen nur die Entscheidung und ihre Auswirkungen zusammen. **Hinweis:** Das Detailkonzept war zum Zeitpunkt
+dieser Ergänzung noch nicht versioniert; es ist mit dem ersten AP7-Commit `88bdde0` (24.11.2026) ins
+Repository aufgenommen (F-E).
 
 **Namenskonflikt:** Die Präzisierungen P1–P4 des Detailkonzepts (hier E31–E34) sind nicht identisch mit den
 offenen technischen Prüfungen P1–P11 dieses Protokolls.
@@ -446,7 +449,8 @@ Positionsberechnung in der ersten Umsetzung; eine spätere Ergänzung bleibt mö
 sein; eine spätere konfigurierbare Startabfrage ist möglich.
 
 **Auswirkungen:** Feld `startabfrage` in `bridge.json`, Standard `false` (umgesetzt in AP7.1 C4). Das
-Verhalten bei `startabfrage: true` ist **offen** (V-4, siehe «Detailentscheide zu AP7»).
+Verhalten bei `startabfrage: true` ist **offen** (V-4, siehe «Detailentscheide zu AP7»; am 25.11.2026 auf
+AP7.3/7.4 verschoben).
 
 ### E27 – ETS-Testprojekt und DPT 5.003 (AP7.0c F7)
 
@@ -528,7 +532,7 @@ massgebend ist das Detailkonzept AP7.0c, Fassung 8.
 | F-B | unterschiedliche Übersetzungen in einem F3-Paar ergeben einen Hinweis (H1), keinen Fehler | entschieden | Kap. 2.2, 3.1 |
 | F-C | 23-Zeichen-Regel für Simulator- und Dozenten-Client-IDs separat behandeln, nicht Teil von AP7 | entschieden | Kap. 2.2, 3.4 |
 | F-D | schnelle Prozent-/Winkelfolgen werden nicht zusammengefasst; Erweiterung später möglich | entschieden | Kap. 2.2, 7.3 |
-| F-E | ETS-Testdatei mit dem ersten AP7-Commit, Testprofil spätestens in AP7.6, beides als Testmaterial gekennzeichnet | entschieden | Kap. 2.2, 12 |
+| F-E | ETS-Testdatei mit dem ersten AP7-Commit, Testprofil spätestens in AP7.6, beides als Testmaterial gekennzeichnet | entschieden; ETS-Testdatei mit dem ersten AP7-Commit `88bdde0` (24.11.2026) versioniert; Testprofil offen (spätestens AP7.6) | Kap. 2.2, 12 |
 | F-F | Client-ID-Format `ga-t<n>-br-<8 Hex>` | entschieden (umgesetzt in AP7.1 C3) | Kap. 2.2, 3.4 |
 | F-G | 20 Telegramme/s und 100 ausstehende Befehle als konfigurierbare Startwerte | entschieden (umgesetzt in AP7.1 C4) | Kap. 2.2, 7.3 |
 | O-1 | Hinweise H1 nicht in der Dozenten-Oberfläche | entschieden | Kap. 2.4, 3.1 |
@@ -538,11 +542,11 @@ massgebend ist das Detailkonzept AP7.0c, Fassung 8.
 | O-5 | Aktivierung von Funktionsbausteinen erst bei konkretem Bedarf; keine vorzeitige Formatänderung | entschieden | Kap. 2.4, 4.3 |
 | O-6 | Parameter `eingebaute_pruefen` vollständig entfernen | entschieden (umgesetzt in AP7.1 C1) | Kap. 2.4, 3.3 |
 | O-7 | neue Architekturentscheide ab E20; F0–F10 und P1–P4 mit C5 dokumentiert | entschieden (umgesetzt mit diesem Nachtrag) | Kap. 2.4 |
-| O-8 | `config/test/LIESMICH.md` kennzeichnet das Testmaterial; Erstellung in AP7.1 | entschieden; umgesetzt in AP7.1 C6: Testmaterial dokumentiert und geprüft, Aufnahme ins Repository mit dem ersten AP7-Commit (F-E) | Kap. 2.4, 3.3 |
+| O-8 | `config/test/LIESMICH.md` kennzeichnet das Testmaterial; Erstellung in AP7.1 | entschieden; umgesetzt in AP7.1 C6: Testmaterial dokumentiert und geprüft, mit dem ersten AP7-Commit `88bdde0` (24.11.2026) ins Repository aufgenommen (F-E) | Kap. 2.4, 3.3 |
 | V-1 | Mechanismus «offene Verwerfung» für Fahr-/STOP-Befehle | freigegeben | Kap. 7.4.3 |
 | V-2 | Feldnamen `startabfrage`, `telegrammrate`, `warteschlange_max`, `gueltigkeit_s` | freigegeben (umgesetzt in AP7.1 C4) | Kap. 7.1, 11.3 |
 | V-3 | Detailentscheide F-A–F-G und O-1–O-8 nur mit Verweis aufführen | freigegeben (umgesetzt mit dieser Tabelle) | Kap. 11.3 |
-| V-4 | Verhalten bei `startabfrage: true` (bis zur Freigabe: Hinweis, Wert ignoriert) | **offen** – nicht freigegeben, nicht umgesetzt | Kap. 9.2, 11.3 |
+| V-4 | Verhalten bei `startabfrage: true` (bis zur Freigabe: Hinweis, Wert ignoriert) | **offen** – nicht freigegeben, nicht umgesetzt; am 25.11.2026 auf AP7.3/7.4 verschoben; kein Blocker für AP7.1 | Kap. 9.2, 11.3 |
 
 ## Offene technische Prüfungen
 

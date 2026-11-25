@@ -4,7 +4,7 @@ Projekt: KI-gestützte Erweiterung der Gebäudeautomation-Lernumgebung
 
 | | |
 |---|---|
-| **Stand** | 24.11.2026 (AP7.1 C5: Bridge nach E20–E34 nachgeführt); vorher 20.11.2026 |
+| **Stand** | 25.11.2026 (Nachtrag: Versionierung von Detailkonzept AP7.0c und Testmaterial mit dem ersten AP7-Commit `88bdde0`); vorher 24.11.2026 (AP7.1 C5: Bridge nach E20–E34 nachgeführt) und 20.11.2026 |
 | **Status** | verbindlich auf Basis der Entscheidungen E1–E34 (inkl. Präzisierung E7.1) |
 | **Entscheidungen** | [entscheidungsprotokoll.md](entscheidungsprotokoll.md) |
 
@@ -50,7 +50,8 @@ DPT nach einem separaten Entscheid ohne Änderung des Bridge-Kerns über `common
 Änderung des Datenbankschemas nötig (CHECK auf den DPT).
 
 Details: Detailkonzept [AP7_0c_detailkonzept.md](../arbeitspakete/AP7_0c_detailkonzept.md), Kapitel 0, 4
-und 8.1 (zum Zeitpunkt dieser Ergänzung noch nicht versioniert; Aufnahme mit dem ersten AP7-Commit, F-E).
+und 8.1 (zum Zeitpunkt dieser Ergänzung noch nicht versioniert; mit dem ersten AP7-Commit `88bdde0` vom
+24.11.2026 ins Repository aufgenommen, F-E).
 
 ### 1.2 Modulstruktur
 
@@ -70,9 +71,9 @@ src/
 └── web/         index.html · app.js · style.css (Oberfläche der Dozenten-Anwendung)
 config/          Beispielkonfigurationen ohne Zugangsdaten
 config/test/     Testmaterial der Ebene A: ETS-Projekt (unverändert, per `.gitattributes` als Binärdatei geschützt)
-                 und `LIESMICH.md` (erstellt und geprüft, AP7.1 C6); beide werden mit dem ersten AP7-Commit ins
-                 Repository aufgenommen; Testprofil (spätestens AP7.6, F-E) und Beispiel-bridge.json sind
-                 vorgesehen, noch nicht erstellt
+                 und `LIESMICH.md` (erstellt und geprüft, AP7.1 C6); beide mit dem ersten AP7-Commit `88bdde0`
+                 (24.11.2026) ins Repository aufgenommen; Testprofil (spätestens AP7.6, F-E) und
+                 Beispiel-bridge.json sind vorgesehen, noch nicht erstellt
 ```
 
 ### 1.3 Gemeinsame Module (umgesetzt in AP3)
@@ -233,7 +234,7 @@ bei einer längeren Basis. Das wird separat behandelt. `topics.client_id` bietet
 | **JSON** Bridge-Konfiguration `bridge.json` | `team`, `broker`, `port`, `knx_host`, `knx_port`, `basis`; neu (optional, mit Standardwerten): `startabfrage` (`false`, E26), `telegrammrate` (20, 1–50), `warteschlange_max` (100, 1–1000), `gueltigkeit_s` (2,0, 0,5–30 s) (E28; umgesetzt in AP7.1 C4); wirksam erst nach Neustart (Leitplanke 4) | Team-PC, unter `%LOCALAPPDATA%\Transferarbeit-GA\bridge\` (Detailkonzept AP7.0c, 4.1 und 7.1; Umsetzung AP7.3) |
 | **JSON** aktive Mapping-Konfiguration der Bridge | zuletzt gültige, übernommene Zuordnungen (E15); exportierte Team-Datei im Format 1 | Team-PC, unter `%LOCALAPPDATA%\Transferarbeit-GA\bridge\` (Detailkonzept AP7.0c, 7.1; Umsetzung AP7.3) |
 | **JSON** Mapping-Austausch | Vorlagen und Team-Mappings (Import/Export) | Datei |
-| **JSON** Beispiele | Beispielkonfigurationen ohne Zugangsdaten | `config/` im Projekt; Testmaterial der Testkonfiguration in `config/test/`: ETS-Projekt (unverändert, als Binärdatei geschützt) und `LIESMICH.md` (erstellt und geprüft, AP7.1 C6), Aufnahme ins Repository mit dem ersten AP7-Commit |
+| **JSON** Beispiele | Beispielkonfigurationen ohne Zugangsdaten | `config/` im Projekt; Testmaterial der Testkonfiguration in `config/test/`: ETS-Projekt (unverändert, als Binärdatei geschützt) und `LIESMICH.md` (erstellt und geprüft, AP7.1 C6), mit dem ersten AP7-Commit `88bdde0` (24.11.2026) ins Repository aufgenommen |
 
 - Nur die Dozenten-Anwendung greift auf die Datenbank zu (ein einziger Schreiber).
 - Datenbankzugriff mit einer Verbindung pro Aufruf (in AP1.3 nachgewiesen: 5 parallele Aufrufe

@@ -94,6 +94,65 @@ XSS_TEAMNAME = '<img src=x onerror="window.__xss=3">'
 XSS_TEAMNAME_10 = '<b onmouseover="window.__xss=5">Team zehn</b>'
 XSS_TOPIC = '<script>window.__xss=4</script>'
 EDITOR_ZEILEN = "document.querySelectorAll('#ed-tabelle tbody.eintrag')"
+
+# AP7.1 (G53c): Sichtbarkeit eines Elements im Scrollbereich mit Rundungstoleranz. Chromium setzt die Scroll-Position
+# auf ganze Gerätepixel; nach scrollIntoView kann das Element deshalb um einen Bruchteil eines Gerätepixels über die
+# Kante ragen (isolierte Messung vom 25.11.2026). Toleranz höchstens ein Gerätepixel und höchstens ein CSS-Pixel,
+# an Ober- und Unterkante gleich. Ungültiges devicePixelRatio → null (weder sichtbar noch unsichtbar, keine Toleranz).
+SICHTBAR_IM_BEREICH_JS = (
+    "function sichtbarImBereich(r, rs, dpr) { "
+    "if (typeof dpr !== 'number' || !Number.isFinite(dpr) || dpr <= 0) return null; "
+    "const tol = Math.min(1 / dpr, 1); "
+    "return r.top >= rs.top - tol && r.bottom <= rs.bottom + tol; }"
+)
+# Ungültige devicePixelRatio-Werte für S15 (als JavaScript-Literale, da NaN/Infinity nicht über JSON übertragbar sind)
+DPR_UNGUELTIG = ("undefined", "null", "NaN", "Infinity", "-Infinity", "0", "-0", "-1", "'1.5'")
+
+
+def sichtbarkeit_selbstpruefung():
+    """
+    Selbstprüfung S1–S15 für sichtbarImBereich (G53c): gibt (JavaScript-Ausdruck, erwartete Ergebnisse, Bezeichnungen)
+    zurück. Toleranz und Grenzwerte werden hier unabhängig in Python berechnet (IEEE-754, identisch zu JavaScript),
+    die Grenzfälle S3/S7 liegen damit exakt auf der Grenze.
+    """
+    faelle, erwartet, namen = [], [], []
+
+    def fall(name, top, bottom, rs, dpr, soll):
+        faelle.append({"r": {"top": top, "bottom": bottom}, "rs": rs, "dpr": dpr})
+        erwartet.append(soll)
+        namen.append(name)
+
+    rs = {"top": 100.0, "bottom": 260.0}
+    hoehe = 35.0
+    for dpr in (0.5, 1, 1.25, 1.5, 1.75, 2):
+        tol = min(1 / dpr, 1.0)
+        oben, unten = rs["top"], rs["bottom"]
+        fall(f"S1 vollständig sichtbar (dpr {dpr})", 120.0, 155.0, rs, dpr, True)
+        fall(f"S2 oben weniger als die Toleranz ausserhalb (dpr {dpr})", oben - tol / 2, oben - tol / 2 + hoehe, rs, dpr, True)
+        fall(f"S3 oben genau auf der Grenze (dpr {dpr})", oben - tol, oben - tol + hoehe, rs, dpr, True)
+        fall(f"S4 oben knapp über der Grenze (dpr {dpr})", oben - tol - 1 / 64, oben - tol - 1 / 64 + hoehe, rs, dpr, False)
+        fall(f"S5 oben deutlich ausserhalb (dpr {dpr})", 90.0, 125.0, rs, dpr, False)
+        fall(f"S6 unten weniger als die Toleranz ausserhalb (dpr {dpr})", unten + tol / 2 - hoehe, unten + tol / 2, rs, dpr, True)
+        fall(f"S7 unten genau auf der Grenze (dpr {dpr})", unten + tol - hoehe, unten + tol, rs, dpr, True)
+        fall(f"S8 unten knapp über der Grenze (dpr {dpr})", unten + tol + 1 / 64 - hoehe, unten + tol + 1 / 64, rs, dpr, False)
+        fall(f"S9 unten deutlich ausserhalb (dpr {dpr})", 235.0, 270.0, rs, dpr, False)
+        fall(f"S14 Element höher als der Bereich (dpr {dpr})", 90.0, 270.0, rs, dpr, False)
+    # Messwerte der isolierten Messung (150 %) und nachgestellter Fehlerlauf (scrollTop 21 bei dpr 1)
+    rs_mess = {"top": 56.10416793823242, "bottom": 216.10416793823242}
+    fall("S10 weit ausserhalb (Messwert vor scrollIntoView)", -585.1041870117188, -550.1875190734863, rs_mess, 1.5, False)
+    fall("S11 Messwert nach scrollIntoView (+0,125 px, dpr 1.5)", 56.22916793823242, 91.14583587646484, rs_mess, 1.5, True)
+    fall("S12 Fehlerlauf nachgestellt (−0,2083 px, dpr 1)", 100.0 - 0.2083, 100.0 - 0.2083 + hoehe, rs, 1, True)
+    fall("S13 1,01 px ausserhalb (dpr 1)", 100.0 - 1.01, 100.0 - 1.01 + hoehe, rs, 1, False)
+    for d in DPR_UNGUELTIG:
+        erwartet.append(None)
+        namen.append(f"S15 ungültiges devicePixelRatio {d}")
+    ausdruck = ("(() => { " + SICHTBAR_IM_BEREICH_JS + f" const faelle = {json.dumps(faelle)}; "
+                f"const ungueltig = [{', '.join(DPR_UNGUELTIG)}]; "
+                "return faelle.map(f => sichtbarImBereich(f.r, f.rs, f.dpr)).concat(ungueltig.map(d => "
+                "sichtbarImBereich({top: 120, bottom: 155}, {top: 100, bottom: 260}, d))); })()")
+    return ausdruck, erwartet, namen
+
+
 STATUS_SYMBOL = {"kein_mapping": "–", "ohne_vorlage": "○", "entspricht_vorlage": "●", "eigene_aenderungen": "✎",
                  "neue_version_inhalt_gleich": "▲", "neue_version": "▲"}
 FELD_TEXT = {"bezeichnung": "Bezeichnung", "topic": "MQTT-Topic", "gruppenadresse": "Gruppenadresse", "dpt": "DPT",
@@ -3295,17 +3354,25 @@ class Selbsttest:
             ansichten.append(self.vi_knopf_pruefen("neue Vorlage"))
             self.team_waehlen(self.vi_team)
             ansichten.append(self.vi_knopf_pruefen("Team-Editor"))
+            # Selbstprüfung der Sichtbarkeitsprüfung (S1–S15) in der laufenden WebView2 (AP7.1)
+            ausdruck, erwartet, namen = sichtbarkeit_selbstpruefung()
+            ist = self.js(ausdruck)
+            abweichend = [f"{n}: {i!r} statt {e!r}" for n, i, e in zip(namen, ist or [], erwartet) if i is not e]
+            self.pruefe(isinstance(ist, list) and len(ist) == len(erwartet) and not abweichend,
+                        f"Selbstprüfung Sichtbarkeit: {abweichend or ist}")
             # Bildlauf: Seitenleiste künstlich verkürzt und ganz nach unten gescrollt → Schaltfläche ausserhalb;
-            # Fokus und scrollIntoView holen sie zurück
+            # Fokus und scrollIntoView holen sie zurück (Sichtbarkeit mit Rundungstoleranz, SICHTBAR_IM_BEREICH_JS)
             for zurueck in ("focus", "scrollIntoView"):
-                lage = self.js("(() => { const s = document.querySelector('aside.seite'); "
-                               "const k = document.getElementById('btn-vorlage-import'); s.style.maxHeight = '160px'; "
-                               "s.scrollTop = s.scrollHeight; const sichtbar = () => { const r = k.getBoundingClientRect(), "
-                               "rs = s.getBoundingClientRect(); return r.top >= rs.top && r.bottom <= rs.bottom; }; "
+                lage = self.js("(() => { " + SICHTBAR_IM_BEREICH_JS + " const s = document.querySelector('aside.seite'); "
+                               "const k = document.getElementById('btn-vorlage-import'); const dpr = window.devicePixelRatio; "
+                               "s.style.maxHeight = '160px'; s.scrollTop = s.scrollHeight; "
+                               "const sichtbar = () => sichtbarImBereich(k.getBoundingClientRect(), "
+                               "s.getBoundingClientRect(), dpr); "
                                "const vorher = [s.scrollHeight > s.clientHeight, sichtbar()]; "
                                f"if ('{zurueck}' === 'focus') k.focus(); else k.scrollIntoView({{block: 'nearest'}}); "
-                               "const nachher = [sichtbar(), s.scrollTop]; k.blur(); s.scrollTop = 0; "
-                               "s.style.maxHeight = ''; return vorher.concat(nachher); })()")
+                               "const r = k.getBoundingClientRect(), rs = s.getBoundingClientRect(); "
+                               "const nachher = [sichtbar(), s.scrollTop, dpr, r.top - rs.top, rs.bottom - r.bottom]; "
+                               "k.blur(); s.scrollTop = 0; s.style.maxHeight = ''; return vorher.concat(nachher); })()")
                 self.pruefe(lage[:3] == [True, False, True], f"Bildlauf ({zurueck}): {lage}")
             self.team_waehlen(self.vi_team_leer)
             ansichten.append(self.vi_knopf_pruefen("Team ohne Kopie"))
