@@ -16,12 +16,16 @@ Dokumentierte Grenze: gemeinsamer Python-Zustand zwischen Bausteinen ist durch d
 import ast
 import builtins
 import inspect
+import json
 import re
 import socket
 import sqlite3
 import subprocess
+import sys
+import tempfile
 import threading
 import unittest
+from pathlib import Path
 from unittest import mock
 
 import _pfad
@@ -30,6 +34,7 @@ from xknx.dpt import DPTArray, DPTBinary
 from bridge import bausteine, engine
 from bridge.engine import FEHLER, EngineTabelle, Ergebnis, KnxBefehl, MappingEngine, MqttStatus
 from common import dpt, mapping, topics
+from common import import_export as ie
 
 BRIDGE = _pfad.SRC / "bridge"
 MODULE = {"engine": BRIDGE / "engine.py", "bausteine": BRIDGE / "bausteine.py"}
@@ -368,6 +373,138 @@ class TestLaufzeitIsolation(unittest.TestCase):
                 s.stop()
         self.assertTrue(all(isinstance(a, Ergebnis) for a in ausgaben))
         self.assertEqual(len(ausgaben[-1].befehle), 1)                        # nur der zeitbasierte Baustein
+
+
+# ------------------------------------------------------------------
+# AP7.3c: Konfigurationsmodule einstellungen und aktive_konfig
+# ------------------------------------------------------------------
+
+KONFIG_MODULE = {"einstellungen": BRIDGE / "einstellungen.py", "aktive_konfig": BRIDGE / "aktive_konfig.py"}
+KONFIG_VERBOTEN = ("paho", "xknx", "webview", "tkinter", "sqlite3", "dozent", "socket", "ssl", "http", "urllib",
+                   "asyncio", "subprocess", "multiprocessing", "importlib", "common.mqtt_hilfe", "common.datenbank")
+
+
+def baum_konfig(name):
+    return ast.parse(KONFIG_MODULE[name].read_text(encoding="utf-8"))
+
+
+def importe_konfig(name):
+    gefunden = []
+    for k in ast.walk(baum_konfig(name)):
+        if isinstance(k, ast.Import):
+            gefunden += [a.name for a in k.names]
+        elif isinstance(k, ast.ImportFrom):
+            punkte = "." * k.level
+            if k.module == "common":
+                gefunden += [f"common.{a.name}" for a in k.names]
+            else:
+                gefunden.append(punkte + (k.module or ""))
+    return sorted(set(gefunden))
+
+
+def prozess(code):
+    """Führt code in einem eigenen Python-Prozess aus (src im Suchpfad, Netz gesperrt); gibt stdout zurück."""
+    vorspann = ("import sys, socket\n"
+                f"sys.path.insert(0, {str(_pfad.SRC)!r})\n"
+                "def _verboten(*a, **k):\n    raise AssertionError('Netzwerkzugriff')\n"
+                "socket.socket.connect = _verboten\nsocket.create_connection = _verboten\n")
+    r = subprocess.run([sys.executable, "-I", "-B", "-c", vorspann + code], capture_output=True, text=True, timeout=120)
+    if r.returncode != 0:
+        raise AssertionError(f"Prozess fehlgeschlagen ({r.returncode}): {r.stderr[-2000:]}")
+    return r.stdout
+
+
+class TestKonfigurationsmodule(unittest.TestCase):
+    def test_importe_statisch(self):
+        self.assertEqual(importe_konfig("einstellungen"),
+                         [".aktive_konfig", "common.konfiguration", "common.topics", "dataclasses", "pathlib"])
+        self.assertEqual(importe_konfig("aktive_konfig"),
+                         [".engine", "common.import_export", "common.konfiguration", "common.mapping", "common.topics",
+                          "dataclasses", "json", "os", "pathlib", "re", "threading"])
+        for name in KONFIG_MODULE:
+            for imp in importe_konfig(name):
+                with self.subTest(modul=name, imp=imp):
+                    self.assertFalse(any(imp.lstrip(".") == v or imp.lstrip(".").startswith(v + ".") for v in KONFIG_VERBOTEN))
+
+    def test_kein_zyklus_im_importgraphen(self):
+        """einstellungen → aktive_konfig → engine → bausteine (bausteine → engine nur unter TYPE_CHECKING)."""
+        self.assertNotIn(".einstellungen", importe_konfig("aktive_konfig"))
+        self.assertNotIn(".einstellungen", importe("engine", laufzeit=False))
+        self.assertNotIn(".aktive_konfig", importe("engine", laufzeit=False))
+        self.assertEqual([i for i in importe("bausteine") if i.startswith(".")], [])
+
+    def test_keine_dynamischen_importe_oder_ausfuehrung(self):
+        eingebaut = {"__import__", "exec", "eval", "compile", "globals", "setattr"}      # eingebaute Funktionen
+        for name in KONFIG_MODULE:
+            aufrufe = [k for k in ast.walk(baum_konfig(name)) if isinstance(k, ast.Call)]
+            namen = {k.func.id for k in aufrufe if isinstance(k.func, ast.Name)}
+            attribute_ = {k.func.attr for k in aufrufe if isinstance(k.func, ast.Attribute)}   # z. B. re.compile erlaubt
+            with self.subTest(modul=name):
+                self.assertEqual(namen & eingebaut, set())
+                self.assertNotIn("import_module", attribute_)
+
+    def test_keine_festen_werte(self):
+        verdaechtig = re.compile(r"team\d|hallenbad|B-TGA|Buero|EIN_AUS|Jalousie|Rollladen|Dimmer|mosquitto", re.I)
+        for name in KONFIG_MODULE:
+            texte = [k.value for k in ast.walk(baum_konfig(name)) if isinstance(k, ast.Constant) and isinstance(k.value, str)]
+            with self.subTest(modul=name):
+                self.assertEqual([t for t in texte if GA_MUSTER.search(t)], [])
+                self.assertEqual([t for t in texte if verdaechtig.search(t)], [])
+
+    def test_keine_fest_eingebaute_teamnummer(self):
+        """Teamprüfungen erhalten immer eine Variable, nie eine Zahl."""
+        for name in KONFIG_MODULE:
+            for k in ast.walk(baum_konfig(name)):
+                if isinstance(k, ast.Call) and isinstance(k.func, ast.Attribute) and k.func.attr in ("pruefe_team", "team_segment"):
+                    with self.subTest(modul=name, aufruf=ast.unparse(k)):
+                        self.assertTrue(all(isinstance(a, ast.Name) for a in k.args))
+
+    def test_bausteine_nicht_automatisch_aktiviert(self):
+        from bridge import aktive_konfig
+        with tempfile.TemporaryDirectory(prefix="ap73c_iso_") as t:
+            ordner = Path(t)
+            quelle = ordner / "q.json"
+            quelle.write_text(json.dumps(ie.exportiere(konfig(z("Fahren", "Achse/Fahren", "6/0/1", "1.008")))),
+                              encoding="utf-8")
+            e = MappingEngine(EngineTabelle.aus_konfiguration(konfig()))
+            with mock.patch.dict(bausteine.BAUSTEINE, {"Versteckt": lambda k: Allesbefehler("Versteckt")}):
+                ak = aktive_konfig.AktiveKonfiguration(ordner / "team3" / "aktive_konfiguration.json", 3, e)
+                self.assertTrue(ak.uebernehmen(quelle).ok)
+                self.assertEqual(e.tabelle.baustein_namen, ())
+                self.assertTrue(aktive_konfig.AktiveKonfiguration(ordner / "team3" / "aktive_konfiguration.json", 3, e).starten().ok)
+                self.assertEqual(e.tabelle.baustein_namen, ())
+
+    def test_importreihenfolgen_in_eigenen_prozessen(self):
+        reihen = ("bridge", "bridge.einstellungen", "bridge.aktive_konfig", "bridge.engine", "bridge.bausteine",
+                  "bridge.bausteine bridge.engine", "bridge.aktive_konfig bridge.einstellungen",
+                  "bridge.einstellungen bridge.aktive_konfig bridge.engine bridge.bausteine")
+        for reihe in reihen:
+            with self.subTest(reihe=reihe):
+                aus = prozess("import importlib, threading, os\n"
+                              "vorher = set(sys.modules)\n"
+                              f"for m in {reihe.split()!r}: importlib.import_module(m)\n"
+                              "neu = {n.split('.')[0] for n in set(sys.modules) - vorher}\n"
+                              "print(threading.active_count(), sorted(neu & {'paho', 'webview', 'tkinter', 'sqlite3', 'dozent'}))\n")
+                self.assertEqual(aus.split(), ["1", "[]"])                      # kein Thread, keine verbotenen Module
+
+    def test_konfigurationsverwaltung_ohne_netz_in_eigenem_prozess(self):
+        with tempfile.TemporaryDirectory(prefix="ap73c_netz_") as t:
+            aus = prozess(
+                "import json, os, threading\nfrom pathlib import Path\n"
+                f"os.environ['LOCALAPPDATA'] = {t!r}\n"
+                "from bridge import einstellungen as eg, aktive_konfig as akm\n"
+                "from bridge.engine import EngineTabelle, MappingEngine\n"
+                "from common import import_export as ie, mapping\n"
+                "o = eg.bridge_ordner(4)\n"
+                "eg.pfad_bridge_json(4).write_text(json.dumps({'team': 4, 'startabfrage': True}), encoding='utf-8')\n"
+                "e = eg.lade_einstellungen(eg.pfad_bridge_json(4), erwartetes_team=4)\n"
+                "k = mapping.MappingKonfiguration('K', 4, [mapping.Zuordnung('A', 'X/A', '2/0/1', '1.001', 'mqtt_zu_knx')])\n"
+                "q = Path(os.environ['LOCALAPPDATA']) / 'q.json'; q.write_text(json.dumps(ie.exportiere(k)), encoding='utf-8')\n"
+                "m = MappingEngine(EngineTabelle.aus_konfiguration(mapping.MappingKonfiguration('leer', 4)))\n"
+                "a = akm.AktiveKonfiguration(eg.pfad_aktive_konfig(4), 4, m)\n"
+                "print(a.uebernehmen(q).ok, akm.AktiveKonfiguration(eg.pfad_aktive_konfig(4), 4, m).starten().ok,"
+                " len(e.hinweise), threading.active_count())\n")
+        self.assertEqual(aus.split(), ["True", "True", "1", "1"])
 
 
 if __name__ == "__main__":
