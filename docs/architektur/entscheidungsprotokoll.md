@@ -4,8 +4,8 @@ Projekt: KI-gestützte Erweiterung der Gebäudeautomation-Lernumgebung
 
 | | |
 |---|---|
-| **Stand** | 25.11.2026 (Nachtrag: Versionierung mit dem ersten AP7-Commit `88bdde0`, V-4 verschoben); vorher 24.11.2026 (E20–E34 ergänzt, AP7.1 C5) und 21.11.2026 |
-| **Status** | Entscheidungen E1–E34 vom Auftraggeber bestätigt und verbindlich (E7 präzisiert, E14 angepasst, E15–E19 neu, E20–E34 neu aus dem Detailkonzept AP7.0c – siehe «Änderungsverlauf»); technische Festlegungen T1–T8 aus AP3 umgesetzt (T3 präzisiert, T5 aufgehoben) |
+| **Stand** | 26.11.2026 (E35 ergänzt, AP7.4c); vorher 25.11.2026 (Nachtrag: Versionierung mit dem ersten AP7-Commit `88bdde0`, V-4 verschoben), 24.11.2026 (E20–E34 ergänzt, AP7.1 C5) und 21.11.2026 |
+| **Status** | Entscheidungen E1–E35 vom Auftraggeber bestätigt und verbindlich (E7 präzisiert, E14 angepasst, E15–E19 neu, E20–E34 neu aus dem Detailkonzept AP7.0c, E35 neu aus AP7.4c – siehe «Änderungsverlauf»); technische Festlegungen T1–T8 aus AP3 umgesetzt (T3 präzisiert, T5 aufgehoben) |
 | **Erarbeitet in** | AP2 (Architekturvorschlag), dokumentiert in AP2.1 |
 | **Zugehörig** | [gesamtarchitektur.md](gesamtarchitektur.md) |
 
@@ -47,6 +47,7 @@ Projekt: KI-gestützte Erweiterung der Gebäudeautomation-Lernumgebung
 | E32 | Präzisierung P2 (AP7.0c): Warteschlange mit konfigurierbarer Grösse und Gültigkeitsdauer; Verwerfen und Ablehnen mit Protokoll; Reihenfolge erhalten; keine Wiederholungen; ein STOP zu einem verworfenen Fahrbefehl wird nicht isoliert ausgeführt; keine allgemeine STOP-Priorisierung. | verbindlich, **neu** (AP7.0c P2) |
 | E33 | Präzisierung P3 (AP7.0c): Die AP6-Rückwärtskompatibilität wird mit konkreten Regressionstests und Abnahmekriterien (A1–A7) nachgewiesen. | verbindlich, **neu** (AP7.0c P3) |
 | E34 | Präzisierung P4 (AP7.0c): Schnittstelle für Funktionsbausteine wird dokumentiert; Bausteine selbst nur, falls benötigt. | verbindlich, **neu** (AP7.0c P4) |
+| E35 | KNX-Senden über die interne xknx-Schnittstelle `cemi_handler.send_telegram` (Option B) mit echter Rückmeldung über L_DATA_CON bzw. Ausnahmen; nur für xknx 3.20.0 freigegeben, Versionsprüfung beim Start. | verbindlich, **neu** (AP7.4c; konkretisiert E-7.4-6) |
 
 ## Änderungsverlauf
 
@@ -68,6 +69,7 @@ Projekt: KI-gestützte Erweiterung der Gebäudeautomation-Lernumgebung
 | 24.11.2026 | Rahmenbedingungen | Aussage «Bridge wird additiv erweitert, nicht neu entwickelt» an E20 angepasst |
 | 25.11.2026 | F-E, O-8 | **nachgeführt**: Detailkonzept AP7.0c, ETS-Testdatei und `config/test/LIESMICH.md` sind mit dem ersten AP7-Commit `88bdde0` (24.11.2026) versioniert; keine neue Entscheidung |
 | 25.11.2026 | V-4 | **verschoben** auf AP7.3/7.4 (Entscheid des Projektverantwortlichen); weiterhin nicht freigegeben und nicht umgesetzt, kein Blocker für AP7.1 (Detailkonzept, Kap. 11.3) |
+| 26.11.2026 | E35 | **neu** (AP7.4c): Entscheid des Projektverantwortlichen für Option B beim KNX-Senden; ersetzt im Sendeablauf den im Detailkonzept genannten Aufruf `group_value_write` (Kap. 5, 7.3) |
 
 ## Technische Festlegungen aus AP3
 
@@ -520,6 +522,50 @@ in AP7 nur umgesetzt, falls sie benötigt werden.
 
 **Auswirkungen:** In AP7 Datentypen, Protokoll, leeres Verzeichnis und Aufrufpunkte; Aktivierung über die
 Mapping-Datei erst, wenn ein konkreter Baustein benötigt wird (O-5). Detailkonzept, Kapitel 4.3.
+
+### E35 – KNX-Senden mit Rückmeldung über `cemi_handler.send_telegram` (AP7.4c, Option B)
+
+**Entscheidung:** Das Sendewerk sendet jeden Befehl über `await xknx.cemi_handler.send_telegram(telegram)`.
+Die Schnittstelle wird ausschliesslich in `bridge.knx_kanal.sende_telegramm` verwendet.
+
+**Begründung (Befund xknx 3.20.0):**
+- `group_value_write` legt das Telegramm nur in die Warteschlange `xknx.telegrams` und kehrt sofort zurück.
+  Der interne Sendetask fängt `CommunicationError`, `ConfirmationError` und andere Fehler ab und protokolliert
+  sie nur. Jeder Befehl gälte als ausgeführt; der Zähler `sendefehler` bliebe immer 0.
+- Bei langsamen Bestätigungen (bis 3 s je Telegramm) sammeln sich Telegramme in den internen Warteschlangen von
+  xknx, auch mit `rate_limit=0`. Dort könnten Befehle älter als die Gültigkeitsdauer werden.
+- `send_telegram` kehrt erst nach der Bestätigung L_DATA_CON zurück und löst sonst `CommunicationError`
+  (z. B. nicht verbunden) oder `ConfirmationError` (keine Bestätigung innert 3 s) aus. FIFO, Gültigkeitsprüfung,
+  Abhängigkeitsregel und Mindestabstand bleiben vollständig beim Sendewerk (AP7.4b); es gibt keine zweite
+  fachliche Warteschlange und nie mehr als einen Sendevorgang gleichzeitig.
+
+**Einschränkungen:**
+- `cemi_handler` ist ein Implementierungsdetail von xknx und **keine öffentlich dokumentierte API**
+  (in `xknx.__all__` steht nur `XKNX`).
+- Versionsbindung: unterstützt ist ausschliesslich xknx **3.20.0**. Der KNX-Kanal prüft die Version beim Start;
+  bei einer anderen Version startet die KNX-Kommunikation nicht (`KnxVersionFehler` mit Erklärung). Keine
+  automatische Installation oder Aktualisierung.
+- Vor jedem xknx-Upgrade sind die Vertragstests in `tests/bridge/test_knx_kanal.py` (Klasse
+  `TestVertragOptionB`) und die Versionsprüfung erneut zu prüfen.
+- Tunneling: L_DATA_CON bestätigt die Übertragung auf den Bus. Routing: xknx erzeugt die Bestätigung selbst;
+  Erfolg bedeutet dann nur, dass xknx das Telegramm ins Netzwerk gesendet hat.
+- xknx 3.20.0 wertet das Bestätigungsbit einer L_DATA_CON nicht aus; auch eine negative Bestätigung des Gateways
+  gilt als Erfolg.
+- Über `send_telegram` gesendete Telegramme erscheinen nicht in den Empfangsrückrufen von xknx; der KNX-Kanal
+  erfasst sie selbst als «ausgehend» (Sendeversuch und Ergebnis mit gleicher Nummer).
+- Bei UDP-Tunneling wiederholt xknx eine unbestätigte Tunnelling-Anfrage protokollgemäss einmal mit gleicher
+  Sequenznummer (KNXnet/IP); das ist keine Wiederholung eines Befehls durch die Bridge.
+
+**Nachweis (26.11.2026, offline):** Vertragstests mit dem installierten xknx 3.20.0 und einer gefälschten
+KNX/IP-Schnittstelle: (1) Rückkehr erst nach L_DATA_CON, im Sendewerk `ausgefuehrt` erst danach;
+(2) `CommunicationError` bei getrennter Verbindung, auch mit der echten, nicht gestarteten Schnittstelle, im
+Sendewerk `sendefehler`; (3) `ConfirmationError` nach dem xknx-Timeout von 3 s, im Sendewerk `sendefehler`.
+Kanal-Tests 39/39 (zweimal), Bridge 257/257 (zweimal), Grundlagen 256/256, Dozenten 175/175, Simulator offline
+36/36; die zwei öffentlichen Broker-Tests nicht ausgeführt. Ein Nachweis am echten Bus (KNX Virtual) folgt in
+AP7.6.
+
+**Auswirkungen:** `src/bridge/knx_kanal.py`; Detailkonzept AP7.0c, Kap. 5 und 7.3 (dort `group_value_write`)
+gelten für den Sendeaufruf durch diese Entscheidung ersetzt.
 
 ### Detailentscheide zu AP7 (nur Verweise)
 
