@@ -557,6 +557,126 @@ class TestSendenUndEmpfang(unittest.TestCase):
         self.assertEqual(set(threads), {"knx-kanal"})
 
 
+class TestAufgabenBeimEnde(unittest.TestCase):
+    """Korrektur AP7.4e-4c: ausstehende Aufgaben der KNX-Schleife werden vor dem Schliessen beendet."""
+
+    def setUp(self):
+        netz_sperren(self)
+
+    @staticmethod
+    def aufgabe_anlegen(loop, name, finally_fehler=None, ignoriert=False):
+        """Legt in der KNX-Schleife eine hängende Aufgabe an (wie Wartungszyklus oder Tick)."""
+        zustand = {"abgebrochen": False, "finally": False}
+
+        async def lauf():
+            try:
+                await asyncio.Event().wait()
+            except asyncio.CancelledError:
+                zustand["abgebrochen"] = True
+                while ignoriert:                                   # ignoriert jeden Abbruch
+                    try:
+                        await asyncio.sleep(10)
+                    except asyncio.CancelledError:
+                        pass
+                raise
+            finally:
+                if not ignoriert:                                  # (sture Aufgabe: kein await beim Schliessen)
+                    await asyncio.sleep(0)                         # finally mit await wird ganz abgearbeitet
+                zustand["finally"] = True
+                if finally_fehler is not None:
+                    raise finally_fehler
+
+        async def anlegen():
+            return asyncio.get_running_loop().create_task(lauf(), name=name)
+        return asyncio.run_coroutine_threadsafe(anlegen(), loop).result(5), zustand
+
+    def test_1_regulaeres_ende_mit_ausstehender_aufgabe(self):
+        p = Pruefstand(self)
+        p.starten()
+        loop = p.kanal.loop
+        aufgabe, zustand = self.aufgabe_anlegen(loop, "wartung")
+        self.assertIs(p.kanal.beenden(frist=5), True)
+        self.assertTrue(aufgabe.cancelled())
+        self.assertEqual(zustand, {"abgebrochen": True, "finally": True})
+        self.assertTrue(loop.is_closed())
+        self.assertEqual(asyncio.all_tasks(loop), set())                       # 6. nichts mehr ausstehend
+
+    def test_2_unerwartetes_ende_mit_wartungsaufgabe(self):
+        s = Steuerung()
+        aufrufe = []
+
+        def fabrik():
+            aufrufe.append(1)
+            if len(aufrufe) == 1:
+                s.start_fehler = 1                                             # erster Versuch scheitert normal
+                return fabrik_fuer(s)()
+            raise RuntimeError("simuliert: unerwarteter Fehler im KNX-Thread")
+        werk = Sendewerk(20, 100, 2.0, time.monotonic)
+        kanal = KnxKanal(werk, xknx_fabrik=fabrik, wiederholung_s=0.3)
+        self.addCleanup(kanal.beenden)
+        with self.assertLogs("bridge.knx_kanal", "ERROR") as protokoll:
+            kanal.starten()
+            loop = kanal.loop
+            aufgabe, zustand = self.aufgabe_anlegen(loop, "wartung")
+            self.assertTrue(warte_bis(lambda: not kanal.laeuft, timeout=5))
+        self.assertTrue(any("KNX-Kanal unerwartet beendet" in z for z in protokoll.output))
+        self.assertTrue(aufgabe.cancelled())
+        self.assertEqual(zustand, {"abgebrochen": True, "finally": True})
+        self.assertTrue(loop.is_closed())
+        self.assertEqual(asyncio.all_tasks(loop), set())
+
+    def test_3_4_mehrere_aufgaben_mit_finally(self):
+        p = Pruefstand(self)
+        p.starten()
+        loop = p.kanal.loop
+        aufgaben = [self.aufgabe_anlegen(loop, f"aufgabe-{i}") for i in range(3)]
+        self.assertIs(p.kanal.beenden(frist=5), True)
+        self.assertTrue(all(a.cancelled() and z["finally"] for a, z in aufgaben))
+        self.assertEqual(asyncio.all_tasks(loop), set())
+
+    def test_5_fehler_beim_aufraeumen_verhindert_das_schliessen_nicht(self):
+        p = Pruefstand(self)
+        p.starten()
+        loop = p.kanal.loop
+        kaputt, zustand = self.aufgabe_anlegen(loop, "kaputt", finally_fehler=ValueError("finally kaputt"))
+        gut, zustand_gut = self.aufgabe_anlegen(loop, "gut")
+        with self.assertLogs("bridge.knx_kanal", "WARNING") as protokoll:
+            self.assertIs(p.kanal.beenden(frist=5), True)
+        self.assertTrue(any("kaputt endete beim Aufräumen mit ValueError: finally kaputt" in z
+                            for z in protokoll.output))
+        self.assertTrue(zustand["finally"] and zustand_gut["finally"])
+        self.assertTrue(gut.cancelled())
+        self.assertTrue(loop.is_closed())
+        self.assertEqual(asyncio.all_tasks(loop), set())
+
+    def test_keine_selbstblockade_bei_ignoriertem_abbruch(self):
+        p = Pruefstand(self)
+        p.starten()
+        loop = p.kanal.loop
+        aufgabe, _ = self.aufgabe_anlegen(loop, "stur", ignoriert=True)
+        aufgabe._log_destroy_pending = False                                    # erwartete Ausnahme im Test
+        beginn = time.monotonic()
+        with mock.patch.object(kk, "AUFRAEUM_FRIST_S", 0.05), self.assertLogs("bridge.knx_kanal", "WARNING") as pr:
+            self.assertIs(p.kanal.beenden(frist=5), True)
+        self.assertLess(time.monotonic() - beginn, 3)
+        self.assertTrue(any("reagierten nicht auf den Abbruch" in z for z in pr.output))
+        self.assertTrue(loop.is_closed())
+
+    def test_7_regulaeres_beenden_unveraendert(self):
+        p = Pruefstand(self)
+        p.s.verzoegerung = 0.3
+        p.starten()
+        aufgabe, zustand = self.aufgabe_anlegen(p.kanal.loop, "wartung")
+        p.annehmen(befehl())
+        self.assertTrue(warte_bis(lambda: p.arten(kk.SENDEVERSUCH)))
+        self.assertIs(p.kanal.beenden(frist=5), True)                           # laufende Sendung abgeschlossen
+        self.assertEqual((p.werk.zaehler["ausgefuehrt"], p.werk.im_versand), (1, None))
+        self.assertTrue(p.werk.bilanz_ok())
+        self.assertFalse(p.werk.verbunden)
+        self.assertTrue(zustand["finally"])
+        self.assertEqual(p.s.stops, 1)
+
+
 class TestStatisch(unittest.TestCase):
     def test_interne_schnittstelle_nur_an_einer_stelle(self):
         text = (_pfad.SRC / "bridge" / "knx_kanal.py").read_text(encoding="utf-8")

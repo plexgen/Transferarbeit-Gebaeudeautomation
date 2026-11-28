@@ -53,6 +53,8 @@ log = logging.getLogger(__name__)
 UNTERSTUETZTE_XKNX_VERSION = "3.20.0"
 WIEDERHOLUNG_S = 3                    # erster Versuch und Wiederverbindung (E-7.4-5)
 STOPP_FRIST_S = 10                    # Frist für das Beenden des Threads (Konzept 8.2)
+AUFRAEUM_FRIST_S = 2                  # Frist je Runde für abgebrochene Aufgaben vor dem Schliessen der Schleife
+AUFRAEUM_RUNDEN = 3                   # Aufgaben dürfen beim Abbrechen neue Aufgaben anlegen
 KNX_PORT_STANDARD = 3671
 
 # Arten der Ereignisse
@@ -115,6 +117,34 @@ def standard_xknx(host, port=KNX_PORT_STANDARD):
     return XKNX(connection_config=ConnectionConfig(connection_type=ConnectionType.TUNNELING, gateway_ip=host,
                                                    gateway_port=port, auto_reconnect=False),
                 rate_limit=0, state_updater=False)
+
+
+def _offene_aufgaben_beenden(loop):
+    """
+    Bricht alle noch ausstehenden Aufgaben der (nicht mehr laufenden) KNX-Schleife ab und arbeitet sie ab,
+    einschliesslich ihrer finally-Blöcke, bevor die Schleife geschlossen wird (z. B. Wartungszyklus und Tick, die
+    der Lebenszyklus bzw. der Vermittler in dieser Schleife betreiben). Läuft im KNX-Thread nach dem Hauptablauf.
+    Je Runde höchstens AUFRAEUM_FRIST_S (keine Selbstblockade durch eine Aufgabe, die den Abbruch ignoriert);
+    Fehler einzelner Aufgaben werden protokolliert. Rückgabe: Aufgaben, die danach noch ausstehen (sonst leer).
+    """
+    for _ in range(AUFRAEUM_RUNDEN):
+        offen = {t for t in asyncio.all_tasks(loop) if not t.done()}
+        if not offen:
+            return set()
+        for aufgabe in offen:
+            aufgabe.cancel()
+        loop.run_until_complete(asyncio.wait(offen, timeout=AUFRAEUM_FRIST_S))
+        for aufgabe in offen:
+            if not aufgabe.done() or aufgabe.cancelled():
+                continue
+            fehler = aufgabe.exception()
+            if fehler is not None:
+                log.warning("Aufgabe %s endete beim Aufräumen mit %s: %s", aufgabe.get_name(),
+                            type(fehler).__name__, fehler)
+    rest = {t for t in asyncio.all_tasks(loop) if not t.done()}
+    if rest:
+        log.warning("%d Aufgabe(n) der KNX-Schleife reagierten nicht auf den Abbruch.", len(rest))
+    return rest
 
 
 async def sende_telegramm(xknx, telegram):
@@ -244,7 +274,13 @@ class KnxKanal:
             log.exception("KNX-Kanal unerwartet beendet")
         finally:
             try:
+                _offene_aufgaben_beenden(loop)            # auch nach einem unerwarteten Ende
+            except Exception:                             # noqa: BLE001 – Schliessen darf nicht ausbleiben
+                log.exception("Ausstehende Aufgaben der KNX-Schleife konnten nicht beendet werden")
+            try:
                 loop.run_until_complete(loop.shutdown_asyncgens())
+            except Exception:                             # noqa: BLE001
+                log.exception("Asynchrone Generatoren der KNX-Schleife konnten nicht beendet werden")
             finally:
                 loop.close()
 

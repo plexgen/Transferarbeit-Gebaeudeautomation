@@ -4,7 +4,7 @@ Projekt: KI-gestützte Erweiterung der Gebäudeautomation-Lernumgebung
 
 | | |
 |---|---|
-| **Stand** | 26.11.2026 (E35 ergänzt, AP7.4c); vorher 25.11.2026 (Nachtrag: Versionierung mit dem ersten AP7-Commit `88bdde0`, V-4 verschoben), 24.11.2026 (E20–E34 ergänzt, AP7.1 C5) und 21.11.2026 |
+| **Stand** | 28.11.2026 (Nachtrag zu E35, AP7.4f-3); vorher 26.11.2026 (E35 ergänzt, AP7.4c), 25.11.2026 (Nachtrag: Versionierung mit dem ersten AP7-Commit `88bdde0`, V-4 verschoben), 24.11.2026 (E20–E34 ergänzt, AP7.1 C5) und 21.11.2026 |
 | **Status** | Entscheidungen E1–E35 vom Auftraggeber bestätigt und verbindlich (E7 präzisiert, E14 angepasst, E15–E19 neu, E20–E34 neu aus dem Detailkonzept AP7.0c, E35 neu aus AP7.4c – siehe «Änderungsverlauf»); technische Festlegungen T1–T8 aus AP3 umgesetzt (T3 präzisiert, T5 aufgehoben) |
 | **Erarbeitet in** | AP2 (Architekturvorschlag), dokumentiert in AP2.1 |
 | **Zugehörig** | [gesamtarchitektur.md](gesamtarchitektur.md) |
@@ -70,6 +70,7 @@ Projekt: KI-gestützte Erweiterung der Gebäudeautomation-Lernumgebung
 | 25.11.2026 | F-E, O-8 | **nachgeführt**: Detailkonzept AP7.0c, ETS-Testdatei und `config/test/LIESMICH.md` sind mit dem ersten AP7-Commit `88bdde0` (24.11.2026) versioniert; keine neue Entscheidung |
 | 25.11.2026 | V-4 | **verschoben** auf AP7.3/7.4 (Entscheid des Projektverantwortlichen); weiterhin nicht freigegeben und nicht umgesetzt, kein Blocker für AP7.1 (Detailkonzept, Kap. 11.3) |
 | 26.11.2026 | E35 | **neu** (AP7.4c): Entscheid des Projektverantwortlichen für Option B beim KNX-Senden; ersetzt im Sendeablauf den im Detailkonzept genannten Aufruf `group_value_write` (Kap. 5, 7.3) |
+| 28.11.2026 | E35 | **Nachtrag** (AP7.4f-3): Testzahlen der Stände AP7.4c und AP7.4f-1 ergänzt, E35-spezifische Prüfungen (9) separat ausgewiesen; Nachweis vom 26.11.2026 und Entscheidung unverändert |
 
 ## Technische Festlegungen aus AP3
 
@@ -563,6 +564,33 @@ Sendewerk `sendefehler`; (3) `ConfirmationError` nach dem xknx-Timeout von 3 s, 
 Kanal-Tests 39/39 (zweimal), Bridge 257/257 (zweimal), Grundlagen 256/256, Dozenten 175/175, Simulator offline
 36/36; die zwei öffentlichen Broker-Tests nicht ausgeführt. Ein Nachweis am echten Bus (KNX Virtual) folgt in
 AP7.6.
+
+**Nachtrag AP7.4 (28.11.2026, AP7.4f-3):** Der Nachweis vom 26.11.2026 oben bleibt unverändert; er war zu
+seinem Zeitpunkt korrekt. Seither ist der Testbestand gewachsen. Die Entscheidung E35 selbst ist unverändert.
+
+| Stand | KNX-Kanal | MQTT-Kanal | Kanäle gesamt | Bridge |
+|---|---:|---:|---:|---:|
+| E35-Nachweis vom 26.11.2026 | 25 | 14 | 39 | 257 |
+| AP7.4c-Abnahme vom 27.11.2026 (zusätzlich 5 Tests für `KnxKanal.beenden()`, Korrektur aus dem eigenen Thread) | 30 | 14 | 44 | 262 |
+| AP7.4f-1 vom 28.11.2026 (zusätzlich 6 Tests für das Aufräumen ausstehender asyncio-Aufgaben beim Ende des KNX-Threads; Bridge zusätzlich mit den AP7.4e-Modulen `diagnose`, `vermittler`, `lebenszyklus`, `__main__`) | 36 | 14 | 50 | 449 |
+
+Alle Werte sind bestandene Tests von gesamt (z. B. 449/449). Die Spalte «Bridge» ist die ganze Suite
+`tests/bridge`, nicht die Summe der Kanal-Tests.
+
+- **E35-spezifische Prüfungen:** Vertragstests Option B (`TestVertragOptionB`) **6/6** und Versionsprüfung
+  (`TestVersion`) **3/3**, zusammen **9**. Die neun E35-spezifischen Tests sind im Commit `f8d62d0` (AP7.4c) und
+  im Stand AP7.4f-1 statisch nachgewiesen. Für den historischen Stand vom 26.11.2026 liegt kein separater
+  versionierter Testbestand vor. Der damalige Nachweis weist 39 bestandene Kanal-Tests aus. Nur diese neun
+  Tests prüfen den Vertrag von `cemi_handler.send_telegram` und die Versionsbindung an xknx 3.20.0; sie sind vor
+  jedem xknx-Upgrade erneut zu prüfen.
+- **Keine zusätzlichen E35-Vertragstests:** Die 5 Tests für `beenden()` (`TestBeenden`, AP7.4c) und die 6 Tests
+  für das Aufräumen beim Thread-Ende (`TestAufgabenBeimEnde`, AP7.4f-1) gehören zum KNX-Kanal, prüfen aber nicht
+  den Sendevertrag nach E35.
+- **Einschränkungen:** Alle AP7.4-Tests waren Offline-Tests mit lokalen Fakes und dem installierten xknx 3.20.0.
+  Es gibt weiterhin **keinen bestandenen realen MQTT- oder KNX-Integrationstest**. Die öffentlichen Broker-Tests
+  wurden nicht ausgeführt; KNX Virtual und ETS wurden für diese Testläufe nicht verwendet. Der Nachweis am echten
+  Bus (KNX Virtual) steht weiterhin aus (AP7.4f-5 bzw. AP7.6). Quelle der Zahlen:
+  [AP7_4_kanaele_lebenszyklus.md](../arbeitspakete/AP7_4_kanaele_lebenszyklus.md), Kapitel 6.
 
 **Auswirkungen:** `src/bridge/knx_kanal.py`; Detailkonzept AP7.0c, Kap. 5 und 7.3 (dort `group_value_write`)
 gelten für den Sendeaufruf durch diese Entscheidung ersetzt.

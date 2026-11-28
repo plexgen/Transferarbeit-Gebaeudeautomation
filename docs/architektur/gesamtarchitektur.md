@@ -4,8 +4,8 @@ Projekt: KI-gestützte Erweiterung der Gebäudeautomation-Lernumgebung
 
 | | |
 |---|---|
-| **Stand** | 25.11.2026 (Nachtrag: Versionierung von Detailkonzept AP7.0c und Testmaterial mit dem ersten AP7-Commit `88bdde0`); vorher 24.11.2026 (AP7.1 C5: Bridge nach E20–E34 nachgeführt) und 20.11.2026 |
-| **Status** | verbindlich auf Basis der Entscheidungen E1–E34 (inkl. Präzisierung E7.1) |
+| **Stand** | 28.11.2026 (AP7.4f-2: Bridge-Module, Threads und Regeln nach dem umgesetzten Stand von AP7.2–AP7.4 nachgeführt); vorher 25.11.2026 (Nachtrag: Versionierung von Detailkonzept AP7.0c und Testmaterial mit dem ersten AP7-Commit `88bdde0`), 24.11.2026 (AP7.1 C5: Bridge nach E20–E34 nachgeführt) und 20.11.2026 |
+| **Status** | verbindlich auf Basis der Entscheidungen E1–E35 (inkl. Präzisierung E7.1; E35 aus AP7.4c) |
 | **Entscheidungen** | [entscheidungsprotokoll.md](entscheidungsprotokoll.md) |
 
 Verweise wie (E7) beziehen sich auf das Entscheidungsprotokoll, (P4) auf dessen offene
@@ -55,18 +55,28 @@ und 8.1 (zum Zeitpunkt dieser Ergänzung noch nicht versioniert; mit dem ersten 
 
 ### 1.2 Modulstruktur
 
-`src/common/` ist in AP3 **umgesetzt** (Kapitel 1.3) und in AP7.1 ergänzt. `src/bridge/` ist
-**Umsetzungsentwurf** für AP7.2 ff. gemäss Detailkonzept AP7.0c, Kapitel 4.1; die übrigen Ordner wie
-bisher (Umsetzungsentwurf bzw. in AP4–AP6 umgesetzt).
+`src/common/` ist in AP3 **umgesetzt** (Kapitel 1.3) und in AP7.1 ergänzt. `src/bridge/` ist in AP7.2–AP7.4
+**umgesetzt** (ohne Oberfläche; Protokolle [AP7_2_engine.md](../arbeitspakete/AP7_2_engine.md),
+[AP7_3_konfiguration.md](../arbeitspakete/AP7_3_konfiguration.md),
+[AP7_4_kanaele_lebenszyklus.md](../arbeitspakete/AP7_4_kanaele_lebenszyklus.md)); `gui/` ist weiterhin
+**Umsetzungsentwurf** für AP7.5. Die übrigen Ordner wie bisher (Umsetzungsentwurf bzw. in AP4–AP6 umgesetzt).
+
+> **Prüfstand der Bridge (28.11.2026):** Der Bridge-Kern ist implementiert und **nur offline mit lokalen Fakes**
+> geprüft. Eine reale MQTT- und KNX-Integration (Broker, KNX Virtual, ETS) ist **noch nicht nachgewiesen**; die
+> entsprechenden Integrationstests sind für spätere Arbeitspakete vorgesehen (AP7.4f-5, AP7.6, AP7.7). Die
+> Bridge ist damit nicht als betriebsbereit nachgewiesen. Die AP7.4e/7.4f-Stände sind noch nicht versioniert.
 
 ```
 src/
 ├── common/      ergebnis · topics · mqtt_hilfe · dpt · mapping · konfiguration · import_export · datenbank  (AP3, umgesetzt; AP7.1 ergänzt)
 ├── simulator/   hallenbad.py (Kopie des Originals + Startparameter, Stopp, Status)
-├── bridge/      generischer Bridge-Kern (E20), Umsetzungsentwurf AP7.2 ff.:
-│                __main__ (Start, Lebenszyklus, Vermittler) · einstellungen (bridge.json) · knx_kanal (xknx-Thread)
+├── bridge/      generischer Bridge-Kern (E20), umgesetzt in AP7.2–AP7.4:
+│                __main__ (CLI und Programmeinstieg: Argumente, Signale, Exit-Codes) · lebenszyklus (Aufbau,
+│                Start, Wartungszyklus, kontrolliertes Herunterfahren) · vermittler (Datenflüsse,
+│                Konfigurationswechsel, Tick) · diagnose (Protokoll, Telegrammmonitor, Zusammenfassung)
+│                einstellungen (bridge.json) · aktive_konfig (E15) · knx_kanal (xknx-Thread, Senden nach E35)
 │                sendewerk (Rate, Warteschlange, Gültigkeit) · mqtt_kanal · engine (Mapping-Engine ohne Ein-/Ausgabe)
-│                bausteine (Funktionsbausteine, E34) · aktive_konfig (E15) · diagnose · gui/ (Tkinter, E25)
+│                bausteine (Funktionsbausteine, E34) · gui/ (Tkinter, E25; Umsetzungsentwurf AP7.5)
 ├── dozent/      app (Start pywebview) · api · prozesse · monitor · teams · mappings
 └── web/         index.html · app.js · style.css (Oberfläche der Dozenten-Anwendung)
 config/          Beispielkonfigurationen ohne Zugangsdaten
@@ -283,16 +293,33 @@ Team-Mappings. Pfade in OneDrive oder auf Netzwerkfreigaben werden abgelehnt.
 |---|---|---|
 | Dozenten-Anwendung | 1 | pywebview im Hauptthread; ein Thread pro API-Aufruf (von pywebview, in AP1.3 beobachtet); ein Paho-Thread für die Überwachung |
 | Hallenbad-Simulator | 1 pro Team, gestartet von der Dozenten-Anwendung (E9) | wie im Original: Simulations-Thread + Paho-Thread; zusätzlich Lesen von stdin (Kapitel 5.3) |
-| Bridge | 1 pro Team-PC (E1) | Tkinter (Hauptthread), Paho-Thread, KNX-Thread mit eigener asyncio-Schleife (darin der einzige Sendeablauf des Sendewerks); ein Vermittler verbindet MQTT-Kanal, Mapping-Engine und Sendewerk (Umsetzungsentwurf, Detailkonzept AP7.0c, 4.2) |
+| Bridge | 1 pro Team-PC (E1) | umgesetzt in AP7.4 (Konsolenbetrieb), nur offline mit lokalen Fakes geprüft, reale MQTT-/KNX-Integration noch nicht nachgewiesen (Kapitel 1.2): Hauptthread (CLI, wartet auf Signal bzw. Ende), Paho-Thread und Thread für die MQTT-Erstverbindung, KNX-Thread mit eigener asyncio-Schleife (darin Vermittler, Mapping-Engine, Sendewerk mit dem einzigen Sendeablauf, Tick und Wartungszyklus), ein Worker für die Vorbereitung von Konfigurationswechseln; Tkinter im Hauptthread ist Umsetzungsentwurf für AP7.5 |
 
 ### 5.2 Regeln für die Threads
 
 - **Dozenten-Anwendung:** Der Paho-Thread legt empfangene Werte nur in einem mit einer Sperre
   geschützten Speicher ab. Die Python-API liefert bei der Abfrage im Sekundentakt (E6) eine Kopie.
   Keine Datenbankverbindung wird zwischen Threads geteilt.
-- **Bridge (Umsetzungsentwurf, Detailkonzept AP7.0c, 4.2):** Übergaben an die KNX-Schleife über
-  `asyncio.run_coroutine_threadsafe` bzw. `loop.call_soon_threadsafe`, an Tkinter über `root.after`.
-  KNX-Kanal, Sendewerk und MQTT-Kanal kennen die Mapping-Engine nicht; der Vermittler verbindet sie.
+- **Bridge (umgesetzt in AP7.4, Detailkonzept AP7.0c, 4.2):** Übergaben an die KNX-Schleife über
+  `asyncio.run_coroutine_threadsafe` bzw. `loop.call_soon_threadsafe`; an Tkinter über `root.after` ist
+  Umsetzungsentwurf für AP7.5.
+  - **In der KNX-Schleife:** die Datenflüsse des Vermittlers (MQTT → KNX, KNX → MQTT, Tick, Wartung), die
+    Zustandswechsel der Engine im laufenden Betrieb (einschliesslich der Umschaltung der Tabelle bei einem
+    Konfigurationswechsel) und alle Zustandswechsel des Sendewerks im Betrieb.
+  - **Ausserhalb der KNX-Schleife:** die Vorbereitung eines Konfigurationswechsels im Worker `konfig-wechsel`
+    (Vorbedingungen, `AktiveKonfiguration.uebernehmen()` mit der Bereitstellungs-Engine, Einreihen des Auftrags);
+    die Wechselzähler `konfigwechsel_abgelehnt` (im Worker bzw. im aufrufenden Thread) und
+    `konfigwechsel_unvollstaendig`, soweit der Fehler im Worker eintritt (nach dem Speichern beim Einreihen oder
+    nach Ablauf der Frist); das Erfassen offener Wechsel in `konfiguration_uebernehmen()` im
+    aufrufenden Thread; `stoppen()` aus jedem Thread (setzt den Stopp, schliesst den Worker, das Beenden des
+    Ticks wird in die Schleife übergeben). Meldungen gehen dabei an die thread-sichere Diagnose. Beim Start
+    baut der Lebenszyklus die Komponenten im Hauptthread auf.
+  - **Paho-Rückrufe** setzen den Annahmezeitpunkt, prüfen S2, zählen unter einer Sperre und übergeben Nachrichten
+    und Zustände mit `call_soon_threadsafe`; das Verwerfen retained `…/set`-Nachrichten und jede Verarbeitung
+    laufen erst in der Schleife.
+
+  KNX-Kanal, Sendewerk und MQTT-Kanal kennen die Mapping-Engine nicht; der Vermittler (`vermittler.py`)
+  verbindet sie, der Lebenszyklus (`lebenszyklus.py`) baut alles auf und fährt es herunter.
   Die Engine ist frei von Netz-, Datei-, Uhr- und GUI-Zugriffen; die aktive Engine-Tabelle ist
   unveränderlich und wird bei einer Übernahme als Ganzes ersetzt.
 
@@ -437,7 +464,7 @@ Die letzte gültige Mapping-Konfiguration ist **neustartfest** (E15).
 
 Keine zusätzliche Versionsverwaltung oder Backup-Architektur.
 
-**Bridge (Umsetzungsentwurf, Details in AP7):**
+**Bridge (umgesetzt in AP7.3 `aktive_konfig.py`; Laufzeitwechsel in AP7.4 `vermittler.py`):**
 
 ```
 neue Mapping-Datei laden
@@ -451,20 +478,42 @@ neue Mapping-Datei laden
   neue Konfiguration aktivieren
 ```
 
+- **Rückmeldung heute (AP7.3/AP7.4):** «Fehler anzeigen» im Ablauf oben ist eine **geplante AP7.5-Funktion**
+  (Oberfläche, E25). Heute meldet die Bridge über Rückgabewerte (`Uebernahme` aus `aktive_konfig.py`,
+  `Wechselergebnis` mit `ok`, `aktiv`, `gespeichert`, `abos_vollstaendig`, `tick_korrekt`, `fehler`, `hinweise`
+  aus `vermittler.py`), über die Diagnose (Protokoll, Zähler, `abbild()`) und über das Log (Konsole und
+  `bridge.log`). Einen Bedienweg für den Wechsel zur Laufzeit (Oberfläche oder CLI) gibt es noch nicht, nur die
+  Programmschnittstelle `Vermittler.konfiguration_uebernehmen()`.
 - **Neustart:** Die Bridge lädt die gespeicherte aktive Konfiguration und validiert sie erneut.
   Ist keine gespeicherte Konfiguration vorhanden oder ist sie nicht lesbar bzw. ungültig (z. B. von
   Hand verändert), startet die Bridge **ohne Zuordnungen**, und der Fehler bleibt sichtbar; es gibt
   keine stillschweigende Aktivierung (E20, E30; Detailkonzept AP7.0c, 7.2).
+- **Laufzeitwechsel (AP7.4):** Die Bridge übernimmt eine neue Datei über eine Bereitstellungs-Engine im Worker
+  und schaltet Engine-Tabelle, Sendewerk und MQTT-Abos danach in einem Aufruf der KNX-Schleife um
+  ([AP7_4_kanaele_lebenszyklus.md](../arbeitspakete/AP7_4_kanaele_lebenszyklus.md), 4.5). Nach dem Speichern
+  werden zwei Fälle unterschieden:
+  - **gespeichert, aber nicht aktiv** (`gespeichert=True`, `aktiv=False`): Der Fehler tritt vor oder bei der
+    Umschaltung von Engine und Sendewerk auf (z. B. keine Bestätigung aus der KNX-Schleife innert der Frist,
+    Vermittler gestoppt, Umschaltung gescheitert und zurückgenommen). Meldung «Gespeichert, aber nicht vollständig
+    aktiv; nach Neustart geladen.»; die bisherige Tabelle bleibt in Betrieb.
+  - **aktiv, aber nicht vollständig umgesetzt** (`aktiv=True`, `ok=False`): Engine und Sendewerk arbeiten mit der
+    neuen Tabelle, aber Wecken des KNX-Kanals, MQTT-Abos oder Tick sind nicht gelungen. Meldung «Konfiguration …
+    aktiv, aber nicht vollständig: …»; Abos und Tick werden bei der Wartung erneut gesetzt.
+
+  Die Anzeige in der Oberfläche (E25) ist eine geplante AP7.5-Funktion.
 - **Dozenten-Anwendung:** Ein Import wird vollständig geprüft und nur als Ganzes in **einer
   SQLite-Transaktion** übernommen. Ist er ungültig oder scheitert die Transaktion, wird nichts
   gespeichert; der bisherige Stand bleibt. Die SQLite-Datenbank ist dauerhaft (E5).
-- Fehler werden in der Zuordnungsübersicht der Bridge (E25) bzw. in der Dozenten-GUI und im Log angezeigt.
+- Fehler werden in der Zuordnungsübersicht der Bridge (E25; geplante AP7.5-Funktion, heute Rückgabewerte,
+  Diagnose und Log der Bridge) bzw. in der Dozenten-GUI und im Log angezeigt.
 - Zur Prüfung gehören die richtungsabhängigen Topic-Regeln R-T1–R-T4 (Kapitel 6.2). Hinweise H1
   (`mapping.hinweise()`) machen eine Konfiguration nicht ungültig; die Bridge zeigt sie in der
-  Zuordnungsübersicht und im Protokoll, die Dozenten-Oberfläche zeigt sie nicht (O-1). Die frühere
-  Prüfung auf Überschneidungen mit eingebauten Bridge-Funktionen (P7) ist durch E30 aufgehoben.
+  Zuordnungsübersicht (geplant, AP7.5) und im Protokoll (beim Start; bei einem Wechsel im `Wechselergebnis`),
+  die Dozenten-Oberfläche zeigt sie nicht (O-1). Die frühere Prüfung auf Überschneidungen mit eingebauten
+  Bridge-Funktionen (P7) ist durch E30 aufgehoben.
 - Das atomare Speichern unter Windows ist in AP3 nachgewiesen, auch bei echtem Prozessabbruch
-  (P9; umgesetzt in `common.konfiguration`). Die Integration in die Bridge folgt in AP7.
+  (P9; umgesetzt in `common.konfiguration`). In der Bridge ist es in AP7.3 integriert
+  (`aktive_konfig.py`, `speichere_json_atomar`).
 
 ## 7. Fehlerbehandlung und Sicherheitsgrenzen
 
