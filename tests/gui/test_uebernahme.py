@@ -582,8 +582,9 @@ class TestFenster(unittest.TestCase):
         self.assertTrue(pumpen(self.root, lambda: self.f.phase == fm.LAEUFT and self.f.uebernahme.knopf_aktiv))
 
     def test_knopf_im_reiter_zuordnungen_und_phasen(self):
-        (reiter,) = self.f.reiter.tabs()
-        self.assertEqual(self.f.reiter.tab(reiter, "text"), "Zuordnungen")
+        reiter = self.f.reiter.tabs()[0]                                             # AP7.5e: weitere Reiter folgen
+        self.assertEqual([self.f.reiter.tab(t, "text") for t in self.f.reiter.tabs()],
+                         ["Zuordnungen", "KNX-Monitor", "Diagnose"])
         tab = self.root.nametowidget(reiter)
         self.assertEqual([str(w) for w in tab.winfo_children()],
                          [str(self.f.uebernahme.rahmen), str(self.f.zuordnungen.rahmen)])

@@ -28,6 +28,8 @@ from tkinter import messagebox, ttk
 
 from ..einstellungen import pfad_aktive_konfig
 from . import status as st
+from .diagnoseansicht import Diagnoseansicht
+from .monitor import Monitoransicht
 from .uebernahme import Uebernahmesteuerung
 from .zuordnungen import Zuordnungsansicht
 
@@ -152,6 +154,11 @@ class BridgeFenster:
         self.zuordnungen = Zuordnungsansicht(reiter_zuordnungen, k.team, k.basis)
         self.zuordnungen.rahmen.grid(row=1, column=0, sticky="nsew")
         self.reiter.add(reiter_zuordnungen, text="Zuordnungen")
+        # AP7.5e: KNX-Monitor und Diagnose (nur lesend, dasselbe Abbild wie der Statusbereich)
+        self.monitor = Monitoransicht(self.reiter, self._zeit.text)
+        self.reiter.add(self.monitor.rahmen, text="KNX-Monitor")
+        self.diagnose = Diagnoseansicht(self.reiter, self._zeit.text)
+        self.reiter.add(self.diagnose.rahmen, text="Diagnose")
         self._status_setzen(None, None)
 
     def _uebernahme_erlaubt(self):
@@ -250,6 +257,9 @@ class BridgeFenster:
                                            abbild.protokoll if abbild is not None else ())
         stand = f"Stand der Anzeige: {self._zeit.text(abbild.zeit)}" if abbild is not None else ""
         self.var["stand"].set(stand)
+        # AP7.5e: dasselbe Abbild (ein abbild()-Aufruf je Takt); konfiguration nur für die GA-Bezeichnungen
+        self.monitor.aktualisieren(abbild, konfiguration if abbild is not None else None)
+        self.diagnose.aktualisieren(abbild)
 
     # ------------------------------------------------------------------
     # Schliessen und Herunterfahren

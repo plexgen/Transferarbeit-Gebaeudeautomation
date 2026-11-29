@@ -43,7 +43,8 @@ class TestGrenzen(unittest.TestCase):
         # AP7.5d: einzige Ausnahme – die Pfadfunktion aus bridge.einstellungen (enthält «aktive_konfig» nur im
         # Funktionsnamen); damit bestimmt das Fenster den Pfad der aktiven Datei genau wie der Lebenszyklus.
         ausnahmen = {"fenster.py": {"..einstellungen.pfad_aktive_konfig"}}
-        for datei in ("__init__.py", "status.py", "fenster.py", "__main__.py", "zuordnungen.py", "uebernahme.py"):
+        for datei in ("__init__.py", "status.py", "fenster.py", "__main__.py", "zuordnungen.py", "uebernahme.py",
+                      "monitor.py", "diagnoseansicht.py"):
             with self.subTest(datei=datei):
                 i = importe(baum(datei))
                 self.assertFalse([m for m in i if any(v in m for v in verboten)
@@ -138,6 +139,46 @@ class TestGrenzen(unittest.TestCase):
         for k in ast.walk(b):
             if isinstance(k, ast.Call) and isinstance(k.func, ast.Attribute) and k.func.attr in ("result", "exception"):
                 self.assertEqual([ast.unparse(kw) for kw in k.keywords], ["timeout=0"], ast.unparse(k))
+
+    def test_monitor_und_diagnose_nur_lesend_ohne_threads(self):
+        """AP7.5e: nur Aufbereitung und Anzeige des übergebenen DiagnoseAbbild; kein Kernzugriff, keine Threads."""
+        erwartet = {
+            "monitor.py": ["..diagnose", "..diagnose.AUSGEHEND", "..diagnose.ECHO", "..diagnose.EINGEHEND",
+                           "..diagnose.EMPFANGEN", "..diagnose.GESENDET", "..diagnose.IGNORIERT",
+                           "..diagnose.SENDEFEHLER", "..vermittler", "..vermittler.STAND_INKONSISTENT", "common",
+                           "common.mapping", "dataclasses", "dataclasses.dataclass"],
+            "diagnoseansicht.py": [".", "..diagnose", "..diagnose.FEHLER", "..status", ".monitor",
+                                   ".monitor.abgleichen"],
+        }
+        for datei, importliste in erwartet.items():
+            with self.subTest(datei=datei):
+                b = baum(datei)
+                self.assertEqual(sorted(m for m in importe(b) if not m.startswith("tkinter")), importliste)
+                namen = {k.attr for k in ast.walk(b) if isinstance(k, ast.Attribute)} | \
+                        {k.id for k in ast.walk(b) if isinstance(k, ast.Name)}
+                self.assertFalse(namen & {"threading", "Thread", "_bridge", "bridge", "vermittler", "_vermittler",
+                                          "knx_kanal", "mqtt_kanal", "_engine", "_sendewerk"}, namen)
+                methodenaufrufe = {k.func.attr for k in ast.walk(b) if isinstance(k, ast.Call)
+                                   and isinstance(k.func, ast.Attribute)}
+                self.assertFalse(methodenaufrufe & {"abbild", "aktive_konfiguration", "konfiguration_uebernehmen",
+                                                    "add_done_callback", "after", "eintragen", "knx_ereignis",
+                                                    "komponente", "verbindung", "mqtt_zustand", "meldung",
+                                                    "fortschreiben", "abschliessen"},
+                                 methodenaufrufe)                                     # kein Abruf, kein Schreiben
+        aufrufe = {k.func.attr for k in ast.walk(baum("monitor.py")) if isinstance(k, ast.Call)
+                   and isinstance(k.func, ast.Attribute) and isinstance(k.func.value, ast.Name)
+                   and k.func.value.id == "mapping"}
+        self.assertEqual(aufrufe, {"pruefe_gruppenadresse"})                        # nur lesende Prüfung
+
+    def test_fenster_ein_abbild_je_takt_fuer_alle_ansichten(self):
+        b = baum("fenster.py")
+        abbild = [k for k in ast.walk(b) if isinstance(k, ast.Call) and getattr(k.func, "attr", None) == "abbild"]
+        self.assertEqual(len(abbild), 1)                                             # ein Abruf im Takt
+        f = next(k for k in ast.walk(b) if isinstance(k, ast.FunctionDef) and k.name == "_status_setzen")
+        aufrufe = sorted(ast.unparse(k.func) for k in ast.walk(f) if isinstance(k, ast.Call)
+                         and getattr(k.func, "attr", None) == "aktualisieren")
+        self.assertEqual(aufrufe, ["self.diagnose.aktualisieren", "self.monitor.aktualisieren",
+                                   "self.zuordnungen.aktualisieren"])
 
     def test_fenster_ruft_die_uebernahme_nicht_selbst_auf(self):
         b = baum("fenster.py")

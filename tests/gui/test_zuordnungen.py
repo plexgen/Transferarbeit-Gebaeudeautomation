@@ -417,8 +417,8 @@ class TestEinbindung(TkBasis):
         v = NurLesenderVermittler(abbild(beispiel(), HERKUNFT))
         f = fm.BridgeFenster(root, AttrappenBridge(v), fragen=lambda *a: True, melden=lambda *a: None, takt_ms=20,
                              nachfrage_ms=10)
-        self.assertEqual([root.nametowidget(t).winfo_class() for t in f.reiter.tabs()], ["TFrame"])
-        self.assertEqual([f.reiter.tab(t, "text") for t in f.reiter.tabs()], ["Zuordnungen"])
+        self.assertEqual([root.nametowidget(t).winfo_class() for t in f.reiter.tabs()], ["TFrame"] * 3)   # AP7.5e
+        self.assertEqual([f.reiter.tab(t, "text") for t in f.reiter.tabs()], ["Zuordnungen", "KNX-Monitor", "Diagnose"])
         self.assertTrue(f.var["mqtt_zustand"].get())                              # Statusbereich besteht weiter
         f.starten()
         ende = time.monotonic() + 5
