@@ -23,6 +23,7 @@ import tkinter as tk
 from tkinter import messagebox, ttk
 
 from . import status as st
+from .zuordnungen import Zuordnungsansicht
 
 log = logging.getLogger(__name__)
 
@@ -75,10 +76,10 @@ class BridgeFenster:
         self.root.protocol("WM_DELETE_WINDOW", self.schliessen_anfrage)
         self.root.report_callback_exception = self._rueckruf_fehler
         rahmen = ttk.Frame(self.root, padding=12)
-        rahmen.grid(sticky="nsew")
+        rahmen.grid(row=0, column=0, sticky="nsew")
         self.root.columnconfigure(0, weight=1)
-        self.root.rowconfigure(0, weight=1)
-        self.root.minsize(620, 0)                                          # kein Springen bei langen Meldungen
+        self.root.rowconfigure(1, weight=1)                                # die Reiter wachsen mit dem Fenster
+        self.root.minsize(760, 640)                                        # Status oben, Tabelle darunter
         rahmen.columnconfigure(1, weight=1)
 
         self.var = {name: tk.StringVar(master=self.root) for name in (
@@ -110,6 +111,12 @@ class BridgeFenster:
             row=10, column=0, columnspan=3, sticky="w", pady=(8, 0))
         self.knopf_beenden = ttk.Button(rahmen, text="Bridge beenden", command=self.schliessen_anfrage)
         self.knopf_beenden.grid(row=11, column=2, sticky="e", pady=(12, 0))
+
+        # AP7.5c: Reiter unterhalb des Statusbereichs; zunächst nur «Zuordnungen» (nur lesend)
+        self.reiter = ttk.Notebook(self.root)
+        self.reiter.grid(row=1, column=0, sticky="nsew", padx=12, pady=(0, 12))
+        self.zuordnungen = Zuordnungsansicht(self.reiter, k.team, k.basis)
+        self.reiter.add(self.zuordnungen.rahmen, text="Zuordnungen")
         self._status_setzen(None, None)
 
     # ------------------------------------------------------------------
@@ -190,6 +197,9 @@ class BridgeFenster:
             self.var[f"{name}_fehler"].set(fehler)
         if konfiguration is not False:
             self.var["konfiguration"].set(st.konfiguration_text(konfiguration) if abbild is not None else "–")
+            # Zuordnungsübersicht: nur mit Abbild der Diagnose (sonst «Start läuft»); baut nur bei Änderung neu auf
+            self.zuordnungen.aktualisieren(konfiguration if abbild is not None else None,
+                                           abbild.protokoll if abbild is not None else ())
         stand = f"Stand der Anzeige: {self._zeit.text(abbild.zeit)}" if abbild is not None else ""
         self.var["stand"].set(stand)
 

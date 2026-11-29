@@ -40,7 +40,7 @@ class TestGrenzen(unittest.TestCase):
 
     def test_keine_kernkomponenten(self):
         verboten = ("engine", "sendewerk", "mqtt_kanal", "bausteine", "aktive_konfig", "paho", "xknx")
-        for datei in ("__init__.py", "status.py", "fenster.py", "__main__.py"):
+        for datei in ("__init__.py", "status.py", "fenster.py", "__main__.py", "zuordnungen.py"):
             with self.subTest(datei=datei):
                 i = importe(baum(datei))
                 self.assertFalse([m for m in i if any(v in m for v in verboten)], i)
@@ -77,6 +77,31 @@ class TestGrenzen(unittest.TestCase):
         ziele = sorted(ast.unparse(kw.value) for k in ast.walk(b) if isinstance(k, ast.Call)
                        and getattr(k.func, "attr", None) == "Thread" for kw in k.keywords if kw.arg == "target")
         self.assertEqual(ziele, ["self._beenden_im_hilfsthread", "self._start_im_hilfsthread"])
+
+    def test_zuordnungen_nur_lesend_ohne_threads(self):
+        """AP7.5c: Zuordnungsübersicht ohne Threads, ohne Bridge-Zugriff, ohne Lebenszyklus-Import."""
+        b = baum("zuordnungen.py")
+        i = importe(b)
+        self.assertEqual(sorted(m for m in i if not m.startswith(("tkinter", "common"))),
+                         ["..diagnose", "..diagnose.FEHLER", "..vermittler", "..vermittler.STAND_AKTIV_UNVOLLSTAENDIG",
+                          "..vermittler.STAND_GESPEICHERT_NICHT_AKTIV", "..vermittler.STAND_INKONSISTENT"])
+        self.assertEqual(sorted(m for m in i if m.startswith("common")),
+                         ["common", "common.mapping", "common.topics"])
+        namen = {k.attr for k in ast.walk(b) if isinstance(k, ast.Attribute)} | \
+                {k.id for k in ast.walk(b) if isinstance(k, ast.Name)}
+        self.assertFalse(namen & {"threading", "Thread", "_bridge", "bridge", "vermittler", "after"}, namen)
+        aufrufe = {k.func.attr for k in ast.walk(b) if isinstance(k, ast.Call) and isinstance(k.func, ast.Attribute)
+                   and isinstance(k.func.value, ast.Name) and k.func.value.id == "mapping"}
+        self.assertEqual(aufrufe, {"hinweise"})                                   # nur lesende Prüfung H1
+
+    def test_keine_konfigurationsuebernahme_in_der_oberflaeche(self):
+        for datei in sorted(p.name for p in GUI.glob("*.py")):
+            with self.subTest(datei=datei):
+                b = baum(datei)
+                namen = {k.attr for k in ast.walk(b) if isinstance(k, ast.Attribute)} | \
+                        {k.id for k in ast.walk(b) if isinstance(k, ast.Name)}
+                self.assertFalse(namen & {"konfiguration_uebernehmen", "uebernehmen", "speichern",
+                                          "konfiguration_anbinden"}, namen)
 
     def test_einstieg_wie_konsole(self):
         text = (GUI / "__main__.py").read_text(encoding="utf-8")
