@@ -4,8 +4,8 @@ Projekt: KI-gestützte Erweiterung der Gebäudeautomation-Lernumgebung
 
 | | |
 |---|---|
-| **Stand** | 29.11.2026 (AP7.4f-4c: E15-Zustände der Bridge sowie Beenden und Erstverbindung des MQTT-Kanals nach AP7.4f-4a/4b nachgeführt); vorher 28.11.2026 (AP7.4f-2: Bridge-Module, Threads und Regeln nach dem umgesetzten Stand von AP7.2–AP7.4 nachgeführt), 25.11.2026 (Nachtrag: Versionierung von Detailkonzept AP7.0c und Testmaterial mit dem ersten AP7-Commit `88bdde0`), 24.11.2026 (AP7.1 C5: Bridge nach E20–E34 nachgeführt) und 20.11.2026 |
-| **Status** | verbindlich auf Basis der Entscheidungen E1–E35 (inkl. Präzisierung E7.1; E35 aus AP7.4c) |
+| **Stand** | 29.11.2026 (AP7.4f-5: E36 – Broker frei konfigurierbar über IPv4 oder DNS, `broker` Pflicht; reale MQTT-Prüfung mit dem öffentlichen Mosquitto-Testbroker und einer lokalen Mosquitto-Testinstanz); zuvor am selben Tag AP7.4f-4c (E15-Zustände der Bridge sowie Beenden und Erstverbindung des MQTT-Kanals nach AP7.4f-4a/4b nachgeführt); vorher 28.11.2026 (AP7.4f-2: Bridge-Module, Threads und Regeln nach dem umgesetzten Stand von AP7.2–AP7.4 nachgeführt), 25.11.2026 (Nachtrag: Versionierung von Detailkonzept AP7.0c und Testmaterial mit dem ersten AP7-Commit `88bdde0`), 24.11.2026 (AP7.1 C5: Bridge nach E20–E34 nachgeführt) und 20.11.2026 |
+| **Status** | verbindlich auf Basis der Entscheidungen E1–E36 (inkl. Präzisierung E7.1; E35 aus AP7.4c; E36 aus AP7.4f-5) |
 | **Entscheidungen** | [entscheidungsprotokoll.md](entscheidungsprotokoll.md) |
 
 Verweise wie (E7) beziehen sich auf das Entscheidungsprotokoll, (P4) auf dessen offene
@@ -20,7 +20,7 @@ beschreiben die vorgesehene Umsetzung und können sich in den Arbeitspaketen im 
 | **Hallenbad-Simulator** | Dozenten-PC, 1 Prozess pro Team (E9) | Python, Paho MQTT | Simulation des Hallenbads gemäss Original inkl. automatischem Filterfehler; Messwerte und Zustände über MQTT; Steuerung über MQTT |
 | **KNX-MQTT-Bridge** | Team-PC, 1 pro Team (E1) | Python, Tkinter, xknx 3.20.0, Paho MQTT | Generischer Bridge-Kern (E20): führt die MQTT↔KNX-Zuordnungen der aktiven Mapping-Konfiguration aus (JSON, E3, E15) – Gruppenadressen, Topics, DPT und Richtungen sind konfigurierbar; Ratenbegrenzung und Warteschlange (E28, E32). Die Funktionen der Original-Bridge (Licht, Dimmer, Rollladen, Jalousie) sind als Testprofil abbildbar, nicht fest eingebaut (E30) |
 | **KNX Virtual + ETS-Projekt** | Team-PC | extern | KNX-Anlage, erreichbar unter `127.0.0.1:3671` (E1); das aktuelle ETS-Projekt ist Testmaterial (E20, E27) |
-| **MQTT-Broker** | extern | öffentlicher Testbroker (E12) | Nachrichtenaustausch zwischen Dozenten-PC und Team-PCs |
+| **MQTT-Broker** | extern | öffentlicher Testbroker (E12); für die Bridge ab E36 kein voreingestellter Broker mehr: jeder erreichbare MQTT-Broker kann über eine IPv4-Adresse oder einen DNS-Namen im Feld `broker` angesprochen werden | Nachrichtenaustausch zwischen Dozenten-PC und Team-PCs |
 | **Gemeinsame Module** | in beiden Anwendungen | Python (`src/common/`) | Topics, MQTT-Hilfsfunktionen, Mapping-Modell und -Prüfung, DPT und Wertübersetzung, JSON-Import/-Export, Datenbankzugriff, Konfiguration |
 
 ### 1.1 Erhalt der bestehenden Funktionen
@@ -69,6 +69,13 @@ und 8.1 (zum Zeitpunkt dieser Ergänzung noch nicht versioniert; mit dem ersten 
 > **Nachtrag 29.11.2026:** AP7.4e bis AP7.4f-3 sind mit Commit `3061855` versioniert. Die Korrekturen
 > AP7.4f-4a/4b (MQTT-Kanal, aktive Konfiguration) sind ebenfalls nur offline mit lokalen Fakes geprüft
 > (Bridge-Suite 470/470) und noch nicht versioniert; an der Aussage zur realen Integration ändert sich nichts.
+>
+> **Nachtrag 29.11.2026 (AP7.4f-5):** AP7.4f-4 ist mit `5152bb9` versioniert. Die **MQTT**-Anbindung ist jetzt real
+> mit echtem Paho geprüft, getrennt ausgewiesen: gegen den öffentlichen Mosquitto-Testbroker (über IPv4-Adresse und
+> DNS-Namen; Senden und Empfangen, Netzabbruch mit Last Will und Wiederverbindung, Beenden, Last Will bei
+> Prozessabsturz) und gegen eine isolierte lokale Mosquitto-Testinstanz (zusätzlich Broker-Neustart, gestoppter
+> Broker, späteres Erreichen; [AP7_4f5_mqtt_integration.md](../arbeitspakete/AP7_4f5_mqtt_integration.md)).
+> **Noch nicht nachgewiesen:** reale KNX-Integration.
 
 ```
 src/
@@ -245,7 +252,7 @@ bei einer längeren Basis. Das wird separat behandelt. `topics.client_id` bietet
 | Ablage | Inhalt | Ort |
 |---|---|---|
 | **SQLite** (nur Dozenten-Anwendung) | Teams, Broker-Einstellungen, Simulator-Startwerte, Mapping-Vorlagen, Team-Mappings | `%LOCALAPPDATA%\Transferarbeit-GA\` |
-| **JSON** Bridge-Konfiguration `bridge.json` | `team`, `broker`, `port`, `knx_host`, `knx_port`, `basis`; neu (optional, mit Standardwerten): `startabfrage` (`false`, E26), `telegrammrate` (20, 1–50), `warteschlange_max` (100, 1–1000), `gueltigkeit_s` (2,0, 0,5–30 s) (E28; umgesetzt in AP7.1 C4); wirksam erst nach Neustart (Leitplanke 4) | Team-PC, unter `%LOCALAPPDATA%\Transferarbeit-GA\bridge\` (Detailkonzept AP7.0c, 4.1 und 7.1; Umsetzung AP7.3) |
+| **JSON** Bridge-Konfiguration `bridge.json` | `team`, `broker`, `port`, `knx_host`, `knx_port`, `basis` (`broker` ab AP7.4f-5 Pflicht, IPv4-Adresse oder DNS-Name, kein Standardwert, E36); neu (optional, mit Standardwerten): `startabfrage` (`false`, E26), `telegrammrate` (20, 1–50), `warteschlange_max` (100, 1–1000), `gueltigkeit_s` (2,0, 0,5–30 s) (E28; umgesetzt in AP7.1 C4); wirksam erst nach Neustart (Leitplanke 4) | Team-PC, unter `%LOCALAPPDATA%\Transferarbeit-GA\bridge\` (Detailkonzept AP7.0c, 4.1 und 7.1; Umsetzung AP7.3) |
 | **JSON** aktive Mapping-Konfiguration der Bridge | zuletzt gültige, übernommene Zuordnungen (E15); exportierte Team-Datei im Format 1 | Team-PC, unter `%LOCALAPPDATA%\Transferarbeit-GA\bridge\` (Detailkonzept AP7.0c, 7.1; Umsetzung AP7.3) |
 | **JSON** Mapping-Austausch | Vorlagen und Team-Mappings (Import/Export) | Datei |
 | **JSON** Beispiele | Beispielkonfigurationen ohne Zugangsdaten | `config/` im Projekt; Testmaterial der Testkonfiguration in `config/test/`: ETS-Projekt (unverändert, als Binärdatei geschützt) und `LIESMICH.md` (erstellt und geprüft, AP7.1 C6), mit dem ersten AP7-Commit `88bdde0` (24.11.2026) ins Repository aufgenommen |
@@ -580,6 +587,12 @@ neue Mapping-Datei laden
 > - Die in 6.4 beschriebenen Massnahmen schützen nur vor versehentlichem Überschreiben innerhalb
 >   der Anwendungen, nicht vor absichtlichen Eingriffen über den Broker.
 > - Eine Absicherung (eigener Broker mit Benutzern, Zugriffsregeln und TLS) ist nicht Teil des Grundumfangs.
+
+**Anderer Broker (E36):** Die Bridge kann jeden erreichbaren Broker über IPv4-Adresse oder DNS-Namen nutzen. Ohne
+Zugangsdaten gelten die obigen Risiken für jeden Broker, auf den andere zugreifen können; ein anonymer eigener
+Broker ist nur in einem abgeschlossenen Netz vertretbar. Benutzer/Passwort und TLS sind nicht umgesetzt; ein
+Lösungsvorschlag steht in
+[AP7_4f5_mqtt_integration.md](../arbeitspakete/AP7_4f5_mqtt_integration.md), Kapitel 7.
 
 ## 8. Bereitstellung (E10)
 

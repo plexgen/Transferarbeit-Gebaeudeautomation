@@ -49,7 +49,8 @@ Bedienungsdokumentation (AP7.7); KNX-Leseabfragen beim Start (V-4); produktive F
 | 7.4f-4 | technische Gesamtprüfung (nur lesend): 4 mittlere, 9 niedrige Befunde | abgeschlossen |
 | 7.4f-4a | M1 (MQTT-Kanal vollständig beenden), M2 (gespeicherte und aktive Konfiguration), M3/M4 (Dokumentation); Bewertung N1–N9 | umgesetzt, unversioniert |
 | 7.4f-4b | M2 Ausnahmefall (aktiv aus der laufenden Engine abgeleitet, Stand «inkonsistent»), N3 (unerwartete Ausnahmen in der MQTT-Erstverbindung) | umgesetzt, unversioniert |
-| 7.4f-4c | Nachführung dieses Protokolls und der Gesamtarchitektur | in Prüfung |
+| 7.4f-4c | Nachführung dieses Protokolls und der Gesamtarchitektur | in Prüfung; **Nachtrag 29.11.2026:** 7.4f-4a bis 7.4f-4c abgenommen und versioniert mit `5152bb9` |
+| 7.4f-5 | reale MQTT-Integration mit Paho: öffentlicher Mosquitto-Testbroker und isolierte lokale Mosquitto-Testinstanz; `broker` Pflicht (E36) | geprüft, unversioniert – [AP7_4f5_mqtt_integration.md](AP7_4f5_mqtt_integration.md) |
 
 Die in 7.4a geplante Etappe 7.4d (MQTT-Kanal) wurde mit dem Auftrag zu 7.4c zusammengelegt; eine Etappe 7.4d gibt
 es nicht. Die in 7.4a als «Vermittler, `__main__`, `diagnose`, Lebenszyklus» geplante Etappe 7.4e wurde in 7.4e-1
@@ -608,7 +609,7 @@ und danach die noch lebenden Threads meldet.
 
 | Nr. | Punkt | Stand |
 |---|---|---|
-| 1 | öffentliche Broker-Tests nicht ausgeführt; reale MQTT-Kommunikation nicht geprüft | offen, AP7.4f-5 bzw. AP7.7 [geplant] |
+| 1 | öffentliche Broker-Tests nicht ausgeführt; reale MQTT-Kommunikation nicht geprüft | offen, AP7.4f-5 bzw. AP7.7 [geplant]. **Nachtrag 29.11.2026:** reale MQTT-Kommunikation in AP7.4f-5 mit dem öffentlichen Mosquitto-Testbroker und einer lokalen Mosquitto-Testinstanz geprüft – erledigt ([AP7_4f5_mqtt_integration.md](AP7_4f5_mqtt_integration.md)) |
 | 2 | reale KNX-Kommunikation nicht geprüft; KNX Virtual und ETS in den AP7.4-Tests nicht verwendet | offen, AP7.4f-5 bzw. AP7.6 [geplant] |
 | 3 | MQTT-Abo-Änderungen beim Broker nicht atomar; `abos_vollstaendig` sagt nur, dass der Kanal den Sollstand übernommen hat | bewusst (Konflikt 2, Variante A) |
 | 4 | Ablehnung durch den Broker (SUBACK/UNSUBACK) und ein fehlgeschlagenes `unsubscribe` (Rückgabecode in `mqtt_hilfe` ungeprüft) werden nicht erkannt | offen; nur mit Änderung an AP7.4c bzw. `common` lösbar |
@@ -628,16 +629,19 @@ und danach die noch lebenden Threads meldet.
 | 18 | E35-Testzahlen (Stand 26.11.2026) und Docstring `src/bridge/__init__.py` veraltet; Detailkonzept nennt `group_value_write` (Kap. 5, 7.3) und «Vermittler (`__main__`)» (Kap. 4.1, 4.2) | E35/Docstring: AP7.4f-3 [geplant]; Detailkonzept bleibt unverändert, ersetzt durch E35 und dieses Protokoll. **Nachtrag 29.11.2026:** E35-Nachtrag und Docstring in AP7.4f-3 erledigt (`3061855`) |
 | 19 | GUI-Selbsttest: eine nicht gesicherte Fundstelle «Traceback»/«Zeitüberschreitung» (6.3) | nicht zugeordnet; Ergebnis 97/97, Exit 0 |
 | 20 | Statusabbild (P-7.4e-10): ohne Frist, Werte der Komponenten bis etwa 1 s alt (ohne laufende Wartung beliebig alt), keine Erkennung einer blockierten oder beendeten KNX-Schleife über das Abbild | genehmigte Abweichung (3.3) |
-| 21 | M1: Steckt Paho gerade in `reconnect()`, während `disconnect()` den Zustand setzt, kann noch eine TCP-Verbindung entstehen, bevor `loop_stop()` greift (aus dem Paho-Quelltext abgeleitet; ein «online» wird dabei nicht gemeldet, der Broker setzt über den Last Will «offline») | offen, **mit echtem Paho in AP7.4f-5 prüfen** |
+| 21 | M1: Steckt Paho gerade in `reconnect()`, während `disconnect()` den Zustand setzt, kann noch eine TCP-Verbindung entstehen, bevor `loop_stop()` greift (aus dem Paho-Quelltext abgeleitet; ein «online» wird dabei nicht gemeldet, der Broker setzt über den Last Will «offline») | offen, **mit echtem Paho in AP7.4f-5 prüfen**. **Nachtrag 29.11.2026:** in AP7.4f-5 real geprüft: Beenden im getrennten Zustand, direkt nach der Wiederverbindung und – gegen den öffentlichen Broker in allen drei Läufen – während einer laufenden Wiederverbindung (TCP aufgebaut, Verbindungsbestätigung ausstehend); danach keine spätere Verbindung und kein «online» – erledigt |
 | 22 | M1: Bleibt `loop_stop()` hängen, meldet `beenden()` nach der Frist `False`; der Hilfsthread `mqtt-stoppen` kann als Daemon-Thread zurückbleiben, und ob Paho seinen Netzwerkthread noch beendet, ist nicht garantiert | bewusst, gemeldet (`stopp_fehler`, Log) |
 | 23 | M2: Schaltet die laufende Engine auf eine ältere, nicht mehr gemerkte Tabelle zurück, ist der Stand `inkonsistent` (`aktiv` `None`); der heutige Code sieht diese Rückkehr nicht vor | bewusst, erkannt |
 | 24 | M2: `starten()` muss vor `aktivierung_extern()` laufen (Lebenszyklus: Schritte 6 und 9); ein späteres `starten()` würde die Starttabelle nicht nachtragen | bewusst, eingehalten |
 | 25 | N3: `BaseException` (z. B. `SystemExit`, `KeyboardInterrupt`) wird im Verbindungsthread nicht abgefangen | bewusst |
-| 26 | N3: Aufräumen eines bereits gestarteten Paho-Netzwerkthreads nach einer unerwarteten Ausnahme nur mit Fakes geprüft | offen, **mit echtem Paho in AP7.4f-5 prüfen** |
+| 26 | N3: Aufräumen eines bereits gestarteten Paho-Netzwerkthreads nach einer unerwarteten Ausnahme nur mit Fakes geprüft | offen, **mit echtem Paho in AP7.4f-5 prüfen**. **Nachtrag 29.11.2026:** unerwartete Ausnahme vor dem Netzwerkthread mit echtem Paho geprüft; nach dessen Start weiterhin nur mit Fakes – teilweise offen |
 
 **Für AP7.4f-5 (reale Integrationstests) offen:** Punkte 1, 2, 21 und 26 sowie mit echtem Paho das Beenden im
 verbundenen und im getrennten Zustand, keine Wiederverbindung danach, der Last Will «offline» und das Verhalten
-bei echten Verbindungsfehlern.
+bei echten Verbindungsfehlern. **Nachtrag 29.11.2026:** in AP7.4f-5 mit dem öffentlichen Mosquitto-Testbroker
+und einer lokalen Mosquitto-Testinstanz geprüft; Ergebnisse und Grenzen in
+[AP7_4f5_mqtt_integration.md](AP7_4f5_mqtt_integration.md). Punkt 2 (reale KNX-Kommunikation) bleibt für AP7.6
+offen.
 
 ## 8. Ausblick: reale Integrationstests [geplant]
 
@@ -661,3 +665,7 @@ separater Freigabe.
 enthalten. AP7.4f-4 (technische Gesamtprüfung) ist abgeschlossen. Die Korrekturen AP7.4f-4a und AP7.4f-4b und
 diese Nachführung AP7.4f-4c sind **noch nicht versioniert**; nichts ist gestagt. AP7.4f-5 und die Versionierung
 folgen nur nach separater Freigabe.
+
+**Nachtrag 29.11.2026 (AP7.4f-5):** AP7.4f-4a bis AP7.4f-4c sind mit Commit `5152bb9` versioniert und in
+`origin/main` enthalten. AP7.4f-5 (reale MQTT-Integration, E36) ist gegen den öffentlichen Mosquitto-Testbroker
+und eine lokale Testinstanz geprüft und **noch nicht versioniert**.

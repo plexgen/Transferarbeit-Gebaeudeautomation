@@ -311,7 +311,7 @@ class TestP2(unittest.TestCase):
         self.assertTrue(any("«A»: Sendefehler (simuliert) – keine Wiederholung" in t for t in p.texte()))
 
     def test_t_p2_8_andere_werte_aus_bridge_json(self):
-        k = konfiguration.pruefe_bridge_konfiguration({"team": 1, "telegrammrate": 2, "warteschlange_max": 3,
+        k = konfiguration.pruefe_bridge_konfiguration({"team": 1, "broker": "broker.test", "telegrammrate": 2, "warteschlange_max": 3,
                                                         "gueltigkeit_s": 0.5})
         p = Pruefstand(self, r=k.telegrammrate, q=k.warteschlange_max, g=k.gueltigkeit_s)
         self.assertTrue(all(p.an(befehl(q), 0) for q in "ABC"))

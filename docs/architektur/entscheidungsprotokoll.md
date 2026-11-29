@@ -4,8 +4,8 @@ Projekt: KI-gestützte Erweiterung der Gebäudeautomation-Lernumgebung
 
 | | |
 |---|---|
-| **Stand** | 28.11.2026 (Nachtrag zu E35, AP7.4f-3); vorher 26.11.2026 (E35 ergänzt, AP7.4c), 25.11.2026 (Nachtrag: Versionierung mit dem ersten AP7-Commit `88bdde0`, V-4 verschoben), 24.11.2026 (E20–E34 ergänzt, AP7.1 C5) und 21.11.2026 |
-| **Status** | Entscheidungen E1–E35 vom Auftraggeber bestätigt und verbindlich (E7 präzisiert, E14 angepasst, E15–E19 neu, E20–E34 neu aus dem Detailkonzept AP7.0c, E35 neu aus AP7.4c – siehe «Änderungsverlauf»); technische Festlegungen T1–T8 aus AP3 umgesetzt (T3 präzisiert, T5 aufgehoben) |
+| **Stand** | 29.11.2026 (E36 neu, AP7.4f-5); vorher 28.11.2026 (Nachtrag zu E35, AP7.4f-3), 26.11.2026 (E35 ergänzt, AP7.4c), 25.11.2026 (Nachtrag: Versionierung mit dem ersten AP7-Commit `88bdde0`, V-4 verschoben), 24.11.2026 (E20–E34 ergänzt, AP7.1 C5) und 21.11.2026 |
+| **Status** | Entscheidungen E1–E36 vom Auftraggeber bestätigt und verbindlich (E7 präzisiert, E14 angepasst, E15–E19 neu, E20–E34 neu aus dem Detailkonzept AP7.0c, E35 neu aus AP7.4c, E36 neu aus AP7.4f-5 und präzisiert E12 für die Bridge – siehe «Änderungsverlauf»); technische Festlegungen T1–T8 aus AP3 umgesetzt (T3 präzisiert, T5 aufgehoben) |
 | **Erarbeitet in** | AP2 (Architekturvorschlag), dokumentiert in AP2.1 |
 | **Zugehörig** | [gesamtarchitektur.md](gesamtarchitektur.md) |
 
@@ -48,6 +48,7 @@ Projekt: KI-gestützte Erweiterung der Gebäudeautomation-Lernumgebung
 | E33 | Präzisierung P3 (AP7.0c): Die AP6-Rückwärtskompatibilität wird mit konkreten Regressionstests und Abnahmekriterien (A1–A7) nachgewiesen. | verbindlich, **neu** (AP7.0c P3) |
 | E34 | Präzisierung P4 (AP7.0c): Schnittstelle für Funktionsbausteine wird dokumentiert; Bausteine selbst nur, falls benötigt. | verbindlich, **neu** (AP7.0c P4) |
 | E35 | KNX-Senden über die interne xknx-Schnittstelle `cemi_handler.send_telegram` (Option B) mit echter Rückmeldung über L_DATA_CON bzw. Ausnahmen; nur für xknx 3.20.0 freigegeben, Versionsprüfung beim Start. | verbindlich, **neu** (AP7.4c; konkretisiert E-7.4-6) |
+| E36 | Die Bridge hat keinen voreingestellten MQTT-Broker mehr: «broker» ist in `bridge.json` Pflicht. Jeder erreichbare MQTT-Broker kann über eine IPv4-Adresse oder einen DNS-Namen im selben Feld angesprochen werden; die Bridge selbst braucht dafür keine Internetverbindung. | verbindlich, **neu** (AP7.4f-5; präzisiert E12 für die Bridge) |
 
 ## Änderungsverlauf
 
@@ -71,6 +72,7 @@ Projekt: KI-gestützte Erweiterung der Gebäudeautomation-Lernumgebung
 | 25.11.2026 | V-4 | **verschoben** auf AP7.3/7.4 (Entscheid des Projektverantwortlichen); weiterhin nicht freigegeben und nicht umgesetzt, kein Blocker für AP7.1 (Detailkonzept, Kap. 11.3) |
 | 26.11.2026 | E35 | **neu** (AP7.4c): Entscheid des Projektverantwortlichen für Option B beim KNX-Senden; ersetzt im Sendeablauf den im Detailkonzept genannten Aufruf `group_value_write` (Kap. 5, 7.3) |
 | 28.11.2026 | E35 | **Nachtrag** (AP7.4f-3): Testzahlen der Stände AP7.4c und AP7.4f-1 ergänzt, E35-spezifische Prüfungen (9) separat ausgewiesen; Nachweis vom 26.11.2026 und Entscheidung unverändert |
+| 29.11.2026 | E36 | **neu** (AP7.4f-5): Entscheid des Projektverantwortlichen – «broker» in `bridge.json` Pflicht, kein Standardwert `test.mosquitto.org` mehr; beliebiger erreichbarer Broker über IPv4-Adresse oder DNS-Namen. E12 gilt für Simulator und Dozenten-Anwendung unverändert; Zugangsdaten und TLS weiterhin nicht im Grundumfang |
 
 ## Technische Festlegungen aus AP3
 
@@ -594,6 +596,29 @@ Alle Werte sind bestandene Tests von gesamt (z. B. 449/449). Die Spalte «Bridge
 
 **Auswirkungen:** `src/bridge/knx_kanal.py`; Detailkonzept AP7.0c, Kap. 5 und 7.3 (dort `group_value_write`)
 gelten für den Sendeaufruf durch diese Entscheidung ersetzt.
+
+### E36 – Konfigurierbarer MQTT-Broker über IPv4 oder DNS, «broker» Pflicht in bridge.json (AP7.4f-5)
+
+**Entscheidung (29.11.2026, Projektverantwortlicher):** Die Bridge hat keinen voreingestellten Broker mehr.
+`broker` ist in `bridge.json` ein Pflichtfeld; fehlt es, ist die Datei ungültig (Exit-Code 2). Jeder erreichbare
+MQTT-Broker kann angesprochen werden: eine IPv4-Adresse und ein DNS-Name werden über dasselbe Feld angegeben, der
+Port über `port` (Standard 1883). Der Name wird bei jedem Verbindungsversuch neu aufgelöst; die Bridge selbst
+braucht keine Internetverbindung (nur der gewählte Broker muss erreichbar sein).
+
+**Begründung:** Keine stille Verbindung zu einem fest eingebauten öffentlichen Broker, wenn die Angabe fehlt.
+
+**Abgrenzung:**
+- E12 bleibt unverändert: Für Unterricht und reale Tests wird der öffentliche Testbroker verwendet, jetzt aber
+  ausdrücklich über die Konfiguration. Simulator und Dozenten-Anwendung sind nicht betroffen.
+- Zugangsdaten (Benutzer/Passwort) und TLS sind weiterhin nicht umgesetzt (E12); ein Lösungsvorschlag steht im
+  Protokoll AP7.4f-5.
+- Topics, Teampräfix, QoS, Retain und Last Will bleiben unverändert (E2, E7, E21, E22).
+- Ein bestimmter Broker-Host (z. B. ein privater Raspberry Pi) ist **nicht Teil des Projektumfangs**; er ist nur ein
+  möglicher Anwendungsfall dieses Konfigurationswegs.
+
+**Umsetzung:** `common/konfiguration.py` (`BridgeKonfiguration.broker` ohne Standardwert, Prüfung «Feld «broker»
+fehlt»). Reale Prüfung mit dem öffentlichen Mosquitto-Testbroker sowie mit einer isolierten lokalen
+Mosquitto-Testinstanz: [AP7_4f5_mqtt_integration.md](../arbeitspakete/AP7_4f5_mqtt_integration.md).
 
 ### Detailentscheide zu AP7 (nur Verweise)
 

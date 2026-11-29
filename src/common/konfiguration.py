@@ -4,7 +4,9 @@ Konfigurationen laden, prüfen und speichern.
 - JSON atomar speichern: temporäre Datei im selben Ordner → flush/fsync → os.replace (E15)
 - KonfigurationsSpeicher: neustartfeste aktive Konfiguration nach E15
 - BridgeKonfiguration: Einstellungen der Bridge auf dem Team-PC (E1, E3); ab AP7.1 zusätzlich
-  startabfrage, telegrammrate, warteschlange_max, gueltigkeit_s (optional, mit Standardwerten)
+  startabfrage, telegrammrate, warteschlange_max, gueltigkeit_s (optional, mit Standardwerten); ab AP7.4f-5
+  (E36) ist «broker» Pflicht, ohne Standardwert: IPv4-Adresse oder DNS-Name des MQTT-Brokers, z. B. eines
+  Mosquitto im eigenen Netz
 - Lokale Ablage: %LOCALAPPDATA%\\Transferarbeit-GA, nie OneDrive oder Netzwerkfreigaben (E5)
 
 Änderungen an Broker, Port oder KNX-Gateway werden erst nach einem Neustart der
@@ -192,7 +194,7 @@ class KonfigurationsSpeicher:
 @dataclass
 class BridgeKonfiguration:
     team: int
-    broker: str = "test.mosquitto.org"
+    broker: str                     # Pflicht (E36): IPv4-Adresse oder DNS-Name, kein Standardwert
     port: int = 1883
     knx_host: str = "127.0.0.1"
     knx_port: int = 3671
@@ -238,6 +240,8 @@ def pruefe_bridge_konfiguration(daten):
             topics.pruefe_team(daten["team"])
         except topics.TopicFehler as e:
             fehler.append(str(e))
+    if "broker" not in daten:                      # E36: kein öffentlicher Standard-Broker mehr
+        fehler.append("Feld «broker» fehlt (Adresse des MQTT-Brokers: IPv4-Adresse oder DNS-Name)")
     for feld in ("broker", "knx_host"):
         if feld in daten and (not isinstance(daten[feld], str) or not daten[feld].strip()):
             fehler.append(f"«{feld}» darf nicht leer sein")

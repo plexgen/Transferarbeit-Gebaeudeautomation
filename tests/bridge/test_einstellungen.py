@@ -46,11 +46,11 @@ class Basis(unittest.TestCase):
 
 class TestLaden(Basis):
     def test_standardwerte(self):
-        self.schreibe({"team": 1})
+        self.schreibe({"team": 1, "broker": "broker.test"})
         e = eg.lade_einstellungen(self.pfad)
         self.assertIsInstance(e, eg.Einstellungen)
         self.assertEqual(e.konfiguration.als_dict(),
-                         {"team": 1, "broker": "test.mosquitto.org", "port": 1883, "knx_host": "127.0.0.1",
+                         {"team": 1, "broker": "broker.test", "port": 1883, "knx_host": "127.0.0.1",
                           "knx_port": 3671, "basis": "B-TGA-23-T-a", "startabfrage": False, "telegrammrate": 20,
                           "warteschlange_max": 100, "gueltigkeit_s": 2.0})
         self.assertEqual(e.hinweise, ())
@@ -60,7 +60,7 @@ class TestLaden(Basis):
         self.assertEqual(eg.lade_einstellungen(self.pfad).konfiguration.als_dict(), VOLL)
 
     def test_unveraenderlich(self):
-        self.schreibe({"team": 1})
+        self.schreibe({"team": 1, "broker": "broker.test"})
         e = eg.lade_einstellungen(self.pfad)
         with self.assertRaises(AttributeError):
             e.hinweise = ("x",)
@@ -70,7 +70,7 @@ class TestLaden(Basis):
                             ("port", (1, 65535)), ("knx_port", (1, 65535)), ("team", (1, 10))):
             for w in werte:
                 with self.subTest(feld=feld, wert=w):
-                    self.schreibe({"team": 1, feld: w})
+                    self.schreibe({"team": 1, "broker": "broker.test", feld: w})
                     self.assertEqual(getattr(eg.lade_einstellungen(self.pfad).konfiguration, feld), w)
 
     def test_wertebereiche_ungueltig(self):
@@ -101,13 +101,13 @@ class TestLaden(Basis):
         self.assertIn("muss ein Objekt sein", self.fehler("[1, 2]"))
 
     def test_falsches_team(self):
-        self.schreibe({"team": 2})
+        self.schreibe({"team": 2, "broker": "broker.test"})
         text = self.fehler(erwartetes_team=1)
         self.assertIn("Team 2", text)
         self.assertEqual(eg.lade_einstellungen(self.pfad, erwartetes_team=2).konfiguration.team, 2)
 
     def test_startabfrage_true_nur_hinweis(self):
-        self.schreibe({"team": 1, "startabfrage": True})
+        self.schreibe({"team": 1, "broker": "broker.test", "startabfrage": True})
         e = eg.lade_einstellungen(self.pfad)
         self.assertIs(e.konfiguration.startabfrage, True)              # Wert bleibt unverändert
         self.assertEqual(e.hinweise, (eg.HINWEIS_STARTABFRAGE,))
@@ -134,8 +134,8 @@ class TestAblage(Basis):
             self.assertEqual((eg.pfad_bridge_json(1), eg.pfad_aktive_konfig(1)),
                              (o1 / "bridge.json", o1 / "aktive_konfiguration.json"))
             self.assertEqual(eg.pfad_aktive_konfig(10).parent.name, "team10")
-            self.schreibe({"team": 1}, eg.pfad_bridge_json(1))
-            self.schreibe({"team": 2}, eg.pfad_bridge_json(2))
+            self.schreibe({"team": 1, "broker": "broker.test"}, eg.pfad_bridge_json(1))
+            self.schreibe({"team": 2, "broker": "broker.test"}, eg.pfad_bridge_json(2))
             self.assertEqual(eg.lade_einstellungen(eg.pfad_bridge_json(1), erwartetes_team=1).konfiguration.team, 1)
             self.assertEqual(eg.lade_einstellungen(eg.pfad_bridge_json(2), erwartetes_team=2).konfiguration.team, 2)
             self.assertNotEqual(eg.pfad_bridge_json(1), eg.pfad_bridge_json(2))

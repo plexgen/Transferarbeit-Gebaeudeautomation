@@ -496,7 +496,7 @@ class TestKonfigurationsmodule(unittest.TestCase):
                 "from bridge.engine import EngineTabelle, MappingEngine\n"
                 "from common import import_export as ie, mapping\n"
                 "o = eg.bridge_ordner(4)\n"
-                "eg.pfad_bridge_json(4).write_text(json.dumps({'team': 4, 'startabfrage': True}), encoding='utf-8')\n"
+                "eg.pfad_bridge_json(4).write_text(json.dumps({'team': 4, 'broker': 'broker.test', 'startabfrage': True}), encoding='utf-8')\n"
                 "e = eg.lade_einstellungen(eg.pfad_bridge_json(4), erwartetes_team=4)\n"
                 "k = mapping.MappingKonfiguration('K', 4, [mapping.Zuordnung('A', 'X/A', '2/0/1', '1.001', 'mqtt_zu_knx')])\n"
                 "q = Path(os.environ['LOCALAPPDATA']) / 'q.json'; q.write_text(json.dumps(ie.exportiere(k)), encoding='utf-8')\n"

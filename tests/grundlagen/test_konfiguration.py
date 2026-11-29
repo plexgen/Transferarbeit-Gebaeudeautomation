@@ -190,9 +190,18 @@ class TestLokalePfade(Basis):
 
 class TestBridgeKonfiguration(Basis):
     def test_standardwerte(self):
-        k = konf.pruefe_bridge_konfiguration({"team": 2})
+        k = konf.pruefe_bridge_konfiguration({"team": 2, "broker": "broker.test"})
         self.assertEqual((k.broker, k.port, k.knx_host, k.knx_port, k.basis),
-                         ("test.mosquitto.org", 1883, "127.0.0.1", 3671, "B-TGA-23-T-a"))
+                         ("broker.test", 1883, "127.0.0.1", 3671, "B-TGA-23-T-a"))
+
+    def test_broker_pflicht_ohne_standard(self):
+        # AP7.4f-5, E36: kein öffentlicher Standard-Broker; IPv4-Adresse und DNS-Name über dasselbe Feld
+        with self.assertRaises(KonfigurationsFehler) as cm:
+            konf.pruefe_bridge_konfiguration({"team": 2})
+        self.assertIn("Feld «broker» fehlt", str(cm.exception))
+        for adresse in ("192.0.2.10", "mqtt-broker.test"):
+            with self.subTest(adresse=adresse):
+                self.assertEqual(konf.pruefe_bridge_konfiguration({"team": 2, "broker": adresse}).broker, adresse)
 
     def test_ungueltig(self):
         faelle = [({}, "team"), ({"team": 11}, "zwischen 1 und 10"), ({"team": 1, "port": 0}, "port"),
@@ -215,7 +224,7 @@ class TestBridgeKonfigurationSendewerk(Basis):
            "knx_port": 3671, "basis": "Kurs"}
 
     def pruefe_gueltig(self, **felder):
-        return konf.pruefe_bridge_konfiguration({"team": 1, **felder})
+        return konf.pruefe_bridge_konfiguration({"team": 1, "broker": "broker.test", **felder})
 
     def pruefe_ungueltig(self, feld, wert, teil):
         with self.subTest(feld=feld, wert=wert), self.assertRaises(KonfigurationsFehler) as cm:
@@ -233,13 +242,13 @@ class TestBridgeKonfigurationSendewerk(Basis):
                          (False, 20, 100, 2.0))
 
     def test_standardwerte(self):
-        k = konf.pruefe_bridge_konfiguration({"team": 2})
+        k = konf.pruefe_bridge_konfiguration({"team": 2, "broker": "broker.test"})
         self.assertIs(k.startabfrage, False)
         self.assertEqual(k.telegrammrate, 20)
         self.assertEqual(k.warteschlange_max, 100)
         self.assertEqual(k.gueltigkeit_s, 2.0)
         self.assertIsInstance(k.gueltigkeit_s, float)
-        self.assertEqual(k.als_dict(), {"team": 2, "broker": "test.mosquitto.org", "port": 1883,
+        self.assertEqual(k.als_dict(), {"team": 2, "broker": "broker.test", "port": 1883,
                                         "knx_host": "127.0.0.1", "knx_port": 3671, "basis": "B-TGA-23-T-a",
                                         "startabfrage": False, "telegrammrate": 20,
                                         "warteschlange_max": 100, "gueltigkeit_s": 2.0})
@@ -282,7 +291,7 @@ class TestBridgeKonfigurationSendewerk(Basis):
         # Pythons json-Modul liest NaN/Infinity als Zahl; die Prüfung muss sie trotzdem ablehnen.
         for text in ("NaN", "Infinity", "-Infinity"):
             with self.subTest(text=text):
-                self.pfad.write_text('{"team": 1, "gueltigkeit_s": ' + text + '}', encoding="utf-8")
+                self.pfad.write_text('{"team": 1, "broker": "broker.test", "gueltigkeit_s": ' + text + '}', encoding="utf-8")
                 with self.assertRaises(KonfigurationsFehler) as cm:
                     konf.lade_bridge_konfiguration(self.pfad)
                 self.assertIn("«gueltigkeit_s»", str(cm.exception))
@@ -294,7 +303,7 @@ class TestBridgeKonfigurationSendewerk(Basis):
             self.pruefe_ungueltig("startabfrage", w, "true oder false")
 
     def test_startabfrage_aus_json(self):
-        self.pfad.write_text('{"team": 1, "startabfrage": true}', encoding="utf-8")
+        self.pfad.write_text('{"team": 1, "broker": "broker.test", "startabfrage": true}', encoding="utf-8")
         self.assertIs(konf.lade_bridge_konfiguration(self.pfad).startabfrage, True)
 
     def test_alle_neuen_felder_gemeinsam(self):

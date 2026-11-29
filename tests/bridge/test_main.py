@@ -252,7 +252,7 @@ class TestArgumenteUndKonfiguration(unittest.TestCase):
                 self.assertEqual(p.bridges, [])
 
     def test_c2_falsches_team(self):
-        p = Pruefstand(self, bridge_json={"team": 4})
+        p = Pruefstand(self, bridge_json={"team": 4, "broker": "broker.test"})
         self.assertEqual(p.main(), 2)
         self.assertIn("gehört zu Team 4, erwartet wird Team 3", p.ausgabe)
 
