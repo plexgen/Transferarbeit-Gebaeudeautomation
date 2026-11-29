@@ -12,6 +12,9 @@ Thread-Regeln:
 Zugriffe auf die Bridge: nur starten(), beenden(), laeuft, konfiguration (geladene Einstellungen) und über
 bridge.vermittler die lesenden Schnittstellen abbild() und aktive_konfiguration(). Keine Engine, kein Sendewerk,
 keine Kanäle, keine eigene Verbindung.
+AP7.5d: Die Übernahme einer Mapping-Datei steuert uebernahme.Uebernahmesteuerung (Knopf im Reiter «Zuordnungen»);
+dieses Fenster liefert ihr nur den Vermittler, den Pfad der aktiven Konfigurationsdatei (wie der Lebenszyklus:
+einstellungen.pfad_aktive_konfig(team, bridge.ordner)) und die Freigabe (Phase «läuft», nicht im Beenden).
 
 Ablauf (Phasen): STARTET → LAEUFT → WIRD_BEENDET → FERTIG; bei einem Startfehler STARTET → STARTFEHLER (die Bridge
 räumt nach einem Startfehler selbst auf). bridge.beenden() wird höchstens einmal aufgerufen.
@@ -20,9 +23,12 @@ räumt nach einem Startfehler selbst auf). bridge.beenden() wird höchstens einm
 import logging
 import threading
 import tkinter as tk
+import weakref
 from tkinter import messagebox, ttk
 
+from ..einstellungen import pfad_aktive_konfig
 from . import status as st
+from .uebernahme import Uebernahmesteuerung
 from .zuordnungen import Zuordnungsansicht
 
 log = logging.getLogger(__name__)
@@ -38,15 +44,32 @@ SYMBOL = {st.VERBUNDEN: "● verbunden", st.VERBINDET: "◐ verbindet", st.GETRE
 FARBE = {st.VERBUNDEN: "#1b7a1b", st.VERBINDET: "#a86400", st.GETRENNT: "#b00020", st.UNBEKANNT: "#555555"}
 
 
+def _schwach(methode):
+    """
+    Rückruf auf eine Methode des Fensters ohne starke Referenz (AP7.5d). So bilden Root bzw. Übernahmesteuerung
+    keinen Referenzzyklus mit dem Fenster: Das Fenster und seine Tk-Variablen werden beim Loslassen sofort im
+    Hauptthread freigegeben und nicht später von der zyklischen Speicherbereinigung in einem anderen Thread
+    (tkinter.Variable.__del__ ruft Tcl auf und wartet ausserhalb des Hauptthreads bis zu 1 s).
+    """
+    ref = weakref.WeakMethod(methode)
+
+    def aufruf(*argumente):
+        m = ref()
+        return None if m is None else m(*argumente)
+    return aufruf
+
+
 class BridgeFenster:
     """
     root: Tk-Hauptfenster; bridge: Bridge (oder gleichartige Attrappe). ende: threading.Event der Signalhandler.
     fragen(titel, text) -> bool und melden(titel, text): Dialoge (Standard: tkinter.messagebox; für Tests ersetzbar).
     exit_code_fuer(fehler) -> int: Exit-Code eines Startfehlers (Standard 1).
+    datei_waehlen(startordner) und uebernahme_melden(stufe, titel, text): Dialoge der Übernahme (AP7.5d; Standard:
+    tkinter.filedialog bzw. tkinter.messagebox; für Tests ersetzbar). Die Bestätigung nutzt fragen.
     """
 
     def __init__(self, root, bridge, *, ende=None, fragen=None, melden=None, exit_code_fuer=None, takt_ms=TAKT_MS,
-                 nachfrage_ms=NACHFRAGE_MS, zeit=None):
+                 nachfrage_ms=NACHFRAGE_MS, zeit=None, datei_waehlen=None, uebernahme_melden=None):
         self.root = root
         self._bridge = bridge
         self._ende = ende or threading.Event()
@@ -64,6 +87,7 @@ class BridgeFenster:
         self._beenden_angefordert = False
         self._start_fertig, self._beenden_fertig = threading.Event(), threading.Event()
         self._start_ergebnis = self._beendigung = self._beenden_fehler = None
+        self._datei_waehlen, self._uebernahme_melden = datei_waehlen, uebernahme_melden
         self._aufbauen()
 
     # ------------------------------------------------------------------
@@ -74,7 +98,7 @@ class BridgeFenster:
         k = self._bridge.konfiguration
         self.root.title(f"KNX-MQTT-Bridge – Team {k.team}")
         self.root.protocol("WM_DELETE_WINDOW", self.schliessen_anfrage)
-        self.root.report_callback_exception = self._rueckruf_fehler
+        self.root.report_callback_exception = _schwach(self._rueckruf_fehler)   # AP7.5d: ohne Referenzzyklus
         rahmen = ttk.Frame(self.root, padding=12)
         rahmen.grid(row=0, column=0, sticky="nsew")
         self.root.columnconfigure(0, weight=1)
@@ -113,11 +137,33 @@ class BridgeFenster:
         self.knopf_beenden.grid(row=11, column=2, sticky="e", pady=(12, 0))
 
         # AP7.5c: Reiter unterhalb des Statusbereichs; zunächst nur «Zuordnungen» (nur lesend)
+        # AP7.5d: im selben Reiter oben die Übernahme einer Mapping-Datei, darunter die Zuordnungsübersicht
         self.reiter = ttk.Notebook(self.root)
         self.reiter.grid(row=1, column=0, sticky="nsew", padx=12, pady=(0, 12))
-        self.zuordnungen = Zuordnungsansicht(self.reiter, k.team, k.basis)
-        self.reiter.add(self.zuordnungen.rahmen, text="Zuordnungen")
+        reiter_zuordnungen = ttk.Frame(self.reiter)
+        reiter_zuordnungen.columnconfigure(0, weight=1)
+        reiter_zuordnungen.rowconfigure(1, weight=1)
+        self.uebernahme = Uebernahmesteuerung(
+            reiter_zuordnungen, team=k.team, vermittler_geben=_schwach(self._vermittler),
+            aktive_datei_geben=_schwach(self._aktive_datei), darf_starten=_schwach(self._uebernahme_erlaubt),
+            waehlen=self._datei_waehlen, fragen=self._fragen, melden=self._uebernahme_melden,
+            nachfrage_ms=self._nachfrage_ms)
+        self.uebernahme.rahmen.grid(row=0, column=0, sticky="ew")
+        self.zuordnungen = Zuordnungsansicht(reiter_zuordnungen, k.team, k.basis)
+        self.zuordnungen.rahmen.grid(row=1, column=0, sticky="nsew")
+        self.reiter.add(reiter_zuordnungen, text="Zuordnungen")
         self._status_setzen(None, None)
+
+    def _uebernahme_erlaubt(self):
+        """Übernahme nur in Phase «läuft» und solange kein Beenden angefordert oder gewünscht ist."""
+        return self.phase == LAEUFT and not self._beenden_angefordert and not self._beenden_gewuenscht
+
+    def _vermittler(self):
+        return getattr(self._bridge, "vermittler", None)
+
+    def _aktive_datei(self):
+        """Pfad der aktiven Konfigurationsdatei, berechnet wie im Lebenszyklus (pfad_aktive_konfig)."""
+        return pfad_aktive_konfig(self._bridge.konfiguration.team, getattr(self._bridge, "ordner", None))
 
     # ------------------------------------------------------------------
     # Start
@@ -158,6 +204,7 @@ class BridgeFenster:
         self.var["banner"].set("")
         if self._beenden_gewuenscht:
             self._beenden_beginnen()
+        self.uebernahme.aktualisieren()
 
     # ------------------------------------------------------------------
     # Takt (Hauptthread)
@@ -176,6 +223,7 @@ class BridgeFenster:
             log.error("Der KNX-Kanal wurde unerwartet beendet; die Bridge wird heruntergefahren.")
             self._beenden_beginnen("Bridge unerwartet beendet – wird heruntergefahren …")
         self._anzeigen()
+        self.uebernahme.aktualisieren()
         self.root.after(self._takt_ms, self._takt)
 
     def _anzeigen(self):
@@ -215,6 +263,7 @@ class BridgeFenster:
             return                                                         # Abbruch: Bridge läuft weiter
         if self.phase == STARTET:
             self._beenden_gewuenscht = True
+            self.uebernahme.anhalten()
             self.knopf_beenden.state(["disabled"])
             self.var["banner"].set("Bridge wird nach dem Start beendet …")
             return
@@ -225,6 +274,7 @@ class BridgeFenster:
             return
         self._beenden_angefordert = True
         self.phase = WIRD_BEENDET
+        self.uebernahme.anhalten()                                         # keine weitere Abfrage, nie blockierend
         self.knopf_beenden.state(["disabled"])
         self.var["banner"].set(text)
         threading.Thread(target=self._beenden_im_hilfsthread, name="gui-beenden", daemon=True).start()
@@ -254,6 +304,7 @@ class BridgeFenster:
     def _schliessen(self):
         if self.phase != STARTFEHLER:
             self.phase = FERTIG
+        self.uebernahme.anhalten()                                         # vor destroy: keine Rückrufe danach
         try:
             self.root.destroy()
         except tk.TclError:
