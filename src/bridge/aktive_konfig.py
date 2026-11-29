@@ -15,6 +15,19 @@ Die aktive Konfiguration ist eine Team-Datei im Format 1 (AP6) unter
     8. aktive Konfiguration und Ergebnis aktualisieren
 Jeder Fehler vor Schritt 7 lässt die aktive Tabelle und die gespeicherte Datei unverändert.
 
+Gespeichert und aktiv (AP7.4f-4a/4b, M2): `gespeichert` ist die zuletzt gültig gespeicherte Konfiguration (Datei),
+`aktiv` die Konfiguration, mit der die laufende Engine tatsächlich arbeitet; `gespeichert_ist_aktiv` zeigt, ob
+beide übereinstimmen. Ohne weitere Angabe ist die Engine dieses Objekts die laufende Engine (AP7.3), und Schritt 8
+setzt `aktiv`. In der Bridge ist sie dagegen nur die Bereitstellungs-Engine des Vermittlers (P1): Mit
+`aktivierung_extern(laufende_engine)` (einmalig, durch den Vermittler) wird `aktiv` aus der Tabelle abgeleitet, mit
+der die laufende Engine gerade arbeitet. Dazu merkt sich das Objekt zu jeder Tabelle, die es gebaut hat
+(Starttabelle und jede vorbereitete Tabelle), die zugehörige Konfiguration und Herkunft. `aktiv` kann der laufenden
+Tabelle deshalb nie widersprechen: Wird umgeschaltet, gilt die neue Konfiguration ohne weiteren Schritt; scheitert
+die Umschaltung (Frist, Stopp, Fehler), bleibt `aktiv` die bisherige und `gespeichert` die neue («gespeichert, aber
+nicht aktiv»; nach einem Neustart wird die gespeicherte geladen). Arbeitet die laufende Engine mit einer Tabelle,
+die nicht von hier stammt (verletzte Invariante), ist `aktiv_bekannt` False und `aktiv` None – nie eine andere
+Konfiguration.
+
 Neustart (starten): gespeicherte Datei lesen (interne Grössengrenze, siehe INTERNE_MAX_BYTES), erneut vollständig
 prüfen (auch Team und Herkunft) und aktivieren. Fehlt sie, startet die Bridge ohne Zuordnungen mit Hinweis; ist
 sie ungültig, ohne Zuordnungen mit Fehler. Ungültige Dateien werden nie gelöscht, repariert oder überschrieben;
@@ -157,17 +170,79 @@ class AktiveKonfiguration:
         self._sperre = threading.Lock()
         self._aktiv = None
         self._herkunft = None
+        self._gespeichert = None          # zuletzt gültig gespeicherte Konfiguration (Datei)
+        self._gespeichert_herkunft = None
+        self._laufend = None              # laufende Engine (aktivierung_extern), sonst None: self._engine
+        self._bekannt = ()                # ((tabelle, konfig, herkunft), …) aller selbst gebauten Tabellen
+
+    def _laufender_stand(self):
+        """(bekannt, konfig, herkunft) der laufenden Tabelle; ohne aktivierung_extern die eigene Engine (AP7.3)."""
+        laufend = self._laufend
+        if laufend is None:
+            return True, self._aktiv, self._herkunft
+        tabelle = laufend.tabelle
+        for t, konfig, herkunft in self._bekannt:          # unveränderliches Tupel: ohne Sperre lesbar
+            if t is tabelle:
+                return True, konfig, herkunft
+        return False, None, None
 
     @property
     def aktiv(self):
-        """Kopie der aktiven MappingKonfiguration oder None (keine gültige Konfiguration aktiv)."""
-        k = self._aktiv
+        """
+        Kopie der tatsächlich aktiven MappingKonfiguration (die der laufenden Engine-Tabelle) oder None (keine
+        gültige Konfiguration aktiv bzw. laufende Tabelle unbekannt, siehe aktiv_bekannt).
+        """
+        _, k, _ = self._laufender_stand()
         return None if k is None else mapping.konfiguration_aus_dict(k.als_dict())
 
     @property
     def herkunft(self):
-        """Herkunft der aktiven Konfiguration (nur zur Information, E-7.3-6) oder None."""
-        return None if self._herkunft is None else dict(self._herkunft)
+        """Herkunft der tatsächlich aktiven Konfiguration (nur zur Information, E-7.3-6) oder None."""
+        _, _, h = self._laufender_stand()
+        return None if h is None else dict(h)
+
+    @property
+    def aktiv_bekannt(self):
+        """False, wenn die laufende Engine mit einer Tabelle arbeitet, die nicht von diesem Objekt stammt."""
+        return self._laufender_stand()[0]
+
+    @property
+    def gespeichert(self):
+        """Kopie der zuletzt gültig gespeicherten MappingKonfiguration (nach Neustart geladen) oder None."""
+        k = self._gespeichert
+        return None if k is None else mapping.konfiguration_aus_dict(k.als_dict())
+
+    @property
+    def gespeichert_herkunft(self):
+        """Herkunft der gespeicherten Konfiguration oder None."""
+        return None if self._gespeichert_herkunft is None else dict(self._gespeichert_herkunft)
+
+    @property
+    def gespeichert_ist_aktiv(self):
+        """
+        True, wenn die gespeicherte Konfiguration auch die tatsächlich aktive ist (beide None: ohne Zuordnungen).
+        False bei unbekannter laufender Tabelle.
+        """
+        bekannt, konfig, _ = self._laufender_stand()
+        return bekannt and self._gespeichert is konfig
+
+    # --- Aktivierung durch eine andere Engine (Bereitstellung, P1) ---
+
+    def aktivierung_extern(self, laufende_engine):
+        """
+        Ab jetzt aktiviert uebernehmen() nur in der eigenen (Bereitstellungs-)Engine; aktiv richtet sich nach der
+        Tabelle von «laufende_engine». Einmalig, bevor die laufende Engine umgeschaltet wird; die laufende Engine
+        muss dann mit derselben Tabelle arbeiten wie die eigene (Vermittler.konfiguration_anbinden).
+        """
+        if not isinstance(laufende_engine, MappingEngine):
+            raise TypeError("Erwartet wird die laufende MappingEngine.")
+        with self._sperre:
+            if self._laufend is not None:
+                raise RuntimeError("Die laufende Engine ist bereits angegeben.")
+            if laufende_engine.tabelle is not self._engine.tabelle:
+                raise ValueError("Die laufende Engine muss mit der Tabelle dieser Konfiguration beginnen.")
+            self._bekannt = ((self._engine.tabelle, self._aktiv, self._herkunft),)
+            self._laufend = laufende_engine
 
     # --- Neustart ---
 
@@ -194,11 +269,12 @@ class AktiveKonfiguration:
             except Exception as e:                                                   # noqa: BLE001
                 return self._start_fehler((f"Unerwarteter Fehler beim Aktivieren: {type(e).__name__}: {e}",), dateiname)
             self._aktiv, self._herkunft = konfig, herkunft
+            self._gespeichert, self._gespeichert_herkunft = konfig, herkunft      # Datei = aktiv
             return Uebernahme(ok=True, hinweise=self._saubere(mapping.hinweise(konfig)), name=konfig.name,
                               anzahl=len(konfig.zuordnungen), dateiname=dateiname)
 
     def _start_fehler(self, fehler, dateiname):
-        self._leer()
+        self._leer()                                    # keine gültige gespeicherte Konfiguration
         meldung = ("Gespeicherte Mapping-Konfiguration wurde nicht aktiviert; die Bridge startet ohne Zuordnungen.",)
         return Uebernahme(ok=False, fehler=self._saubere(tuple(fehler) + meldung), dateiname=dateiname)
 
@@ -207,6 +283,7 @@ class AktiveKonfiguration:
         leer = mapping.MappingKonfiguration(name=QUELLE_KEINE, team=self._team, zuordnungen=[])
         self._engine.tabelle_ersetzen(EngineTabelle.aus_konfiguration(leer))
         self._aktiv = self._herkunft = None
+        self._gespeichert = self._gespeichert_herkunft = None
 
     # --- Übernahme einer neuen Datei ---
 
@@ -242,6 +319,7 @@ class AktiveKonfiguration:
             except Exception as e:                                                   # noqa: BLE001
                 return fehlschlag((f"Unerwarteter Fehler beim Speichern: {type(e).__name__}: {e}",
                                    "Die bisherige Konfiguration bleibt aktiv."))
+            self._gespeichert, self._gespeichert_herkunft = konfig, herkunft         # Datei ab jetzt neu
             try:
                 self._engine.tabelle_ersetzen(tabelle)                               # 7. aktivieren
             except Exception as e:                                                   # noqa: BLE001
@@ -249,7 +327,14 @@ class AktiveKonfiguration:
                                    "Die neue Konfiguration wurde gespeichert, ist aber nicht aktiv; die bisherige "
                                    "Engine-Tabelle bleibt in Betrieb. Nach einem Neustart wird die gespeicherte "
                                    "Konfiguration geladen."))
-            self._aktiv, self._herkunft = konfig, herkunft                           # 8.
+            laufend = self._laufend
+            if laufend is not None:                                                  # 8. (Bereitstellung, P1)
+                # aktiv folgt der laufenden Engine: Tabelle mit Konfiguration merken; behalten wird daneben nur
+                # der Eintrag der Tabelle, mit der die laufende Engine gerade arbeitet.
+                jetzt = laufend.tabelle
+                self._bekannt = tuple(e for e in self._bekannt if e[0] is jetzt) + ((tabelle, konfig, herkunft),)
+            else:
+                self._aktiv, self._herkunft = konfig, herkunft                       # 8.
             return Uebernahme(ok=True, hinweise=self._saubere(hinweise, quelle), name=konfig.name,
                               anzahl=len(konfig.zuordnungen), dateiname=dateiname)
 

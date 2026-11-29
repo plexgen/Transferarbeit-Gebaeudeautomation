@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Arbeitspaket** | AP7 KNX-MQTT-Bridge, Schritt 7.2 (Mapping-Engine ohne Ein-/Ausgabe), Etappen 7.2a–7.2c |
-| **Status** | **umgesetzt, getestet und formell abgenommen** (Etappen 7.2a, 7.2b und 7.2c; Abnahme durch den Benutzer am 26.11.2026); **noch nicht versioniert** |
+| **Status** | **umgesetzt, getestet und formell abgenommen** (Etappen 7.2a, 7.2b und 7.2c; Abnahme durch den Benutzer am 26.11.2026); zum Zeitpunkt dieses Protokolls noch nicht versioniert; **Nachtrag 28.11.2026:** versioniert mit Commit `557090860796cad240d1b3caacda7f3ce08f5525` (26.11.2026) und in `origin/main` enthalten |
 | **Datum** | 25.11.2026 |
 | **Ausgangsstand** | `main` = `origin/main` = `9a760eb` (AP7.1 abgenommen und versioniert) |
 | **Grundlage** | Detailkonzept [AP7_0c_detailkonzept.md](AP7_0c_detailkonzept.md), Fassung 8, Kapitel 0, 4, 5, 6, 10, 12; Entscheide O-7.2-1 bis O-7.2-13 und Option B (Kapitel 1.2, 1.3) |
@@ -299,3 +299,7 @@ Rückkopplung/Option B, Nebenläufigkeit), `test_isolation.py` 21.
 Branch `main`, HEAD `9a760eb`; unversioniert: die sieben Dateien aus 1.1 und dieses Protokoll; nichts gestagt,
 kein Commit, kein Push. `src/common`, `src/web`, `config`, `original` und bestehende Tests ausserhalb
 `tests/bridge/` unverändert; die vier Originaldateien mit unveränderten SHA-256-Werten (wie in AP0.1).
+
+**Nachtrag 28.11.2026 (AP7.4f-4a):** Der obige Git-Stand beschreibt den Prüfzeitpunkt und bleibt unverändert.
+Die sieben Dateien aus 1.1 und dieses Protokoll wurden danach mit Commit
+`557090860796cad240d1b3caacda7f3ce08f5525` (26.11.2026) versioniert; der Commit ist in `origin/main` enthalten.

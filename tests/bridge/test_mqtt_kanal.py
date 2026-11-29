@@ -20,6 +20,7 @@ from bridge import mqtt_kanal as mk
 from bridge.engine import MqttStatus
 from bridge.mqtt_kanal import MqttKanal
 from common import topics
+from common.mqtt_hilfe import MqttFehler
 
 BASIS = "Testbasis"
 TEAM = 4
@@ -285,6 +286,278 @@ class TestAbosUndStatus(unittest.TestCase):
         self.assertTrue(p.kanal.status_melden(MqttStatus("Halle/Licht_1", "ON", "Licht")))
         self.assertEqual(p.client.gesendet[-1], (topics.status_topic(TEAM, "Halle/Licht_1", BASIS), "ON", 1, True))
         self.assertEqual(p.kanal.zaehler["status_gemeldet"], 1)
+
+
+class LoopClient(FakeClient):
+    """
+    Wie FakeClient, zusätzlich mit Netzwerkthread wie Paho 2.2.0 (AP7.4f-4a, M1): loop_start() startet einen
+    Thread; nach einem Verbindungsverlust verbindet er neu, sobald «wiederverbinden» gesetzt ist – ausser
+    disconnect() hat den Zustand auf «getrennt» gesetzt oder loop_stop() beendet ihn. disconnect() ohne Verbindung
+    löst wie Paho keinen on_disconnect-Rückruf aus. Fehler und Hänger von disconnect()/loop_stop() einstellbar.
+    """
+
+    def __init__(self, api, client_id):
+        super().__init__(api, client_id)
+        self.thread, self.terminate, self.zustand = None, False, "neu"
+        self.wiederverbinden = threading.Event()
+        self.wiederverbindungen = 0
+        self.disconnect_fehler = self.loop_stop_fehler = None
+        self.loop_stop_haengt = None                   # threading.Event: loop_stop() wartet darauf
+
+    def loop_start(self):
+        self.aufrufe.append("loop_start")
+        self.zustand, self.terminate = "verbunden", False
+        self.thread = threading.Thread(target=self._lauf, name="paho-fake", daemon=True)
+        self.thread.start()
+        self.on_connect(self, None, None, Rc(), None)
+
+    def _lauf(self):
+        while not self.terminate and self.zustand != "getrennt":
+            if self.zustand == "verloren" and self.wiederverbinden.wait(0.005):
+                if self.terminate or self.zustand != "verloren":
+                    break
+                self.wiederverbindungen += 1
+                self.zustand = "verbunden"
+                self.on_connect(self, None, None, Rc(), None)
+            time.sleep(0.002)
+
+    def verbindung_verlieren(self):
+        def verlieren():
+            self.zustand = "verloren"
+            self.on_disconnect(self, None, None, Rc(True, "Connection lost"), None)
+        self.im_paho_thread(verlieren)
+
+    def disconnect(self):
+        self.aufrufe.append("disconnect")
+        if self.disconnect_fehler:
+            raise self.disconnect_fehler
+        war_verbunden, self.zustand = self.zustand == "verbunden", "getrennt"
+        if war_verbunden:
+            self.on_disconnect(self, None, None, Rc(), None)
+
+    def loop_stop(self):
+        self.aufrufe.append("loop_stop")
+        if self.loop_stop_haengt is not None:
+            self.loop_stop_haengt.wait(5)
+        if self.loop_stop_fehler:
+            raise self.loop_stop_fehler
+        self.terminate = True
+        if self.thread is not None:
+            self.thread.join(5)
+
+
+class TestBeenden(unittest.TestCase):
+    """AP7.4f-4a, M1: MqttKanal.beenden() stoppt den Paho-Netzwerkthread in jedem Zustand."""
+
+    def kanal(self):
+        self.schleife = Schleife(self)
+        self.eingaenge = []
+        kanal = MqttKanal(TEAM, BASIS, "broker.test", 1883, self.schleife.loop, empfang=self.eingaenge.append,
+                          client_klasse=LoopClient, uhr=lambda: 1.0, wiederholung_s=0.01)
+        client = FakeClient.letzte
+        self.addCleanup(lambda: (client.wiederverbinden.set(), kanal.beenden(1)))
+        kanal.starten()
+        self.assertTrue(warte_bis(lambda: kanal.ist_verbunden))
+        return kanal, client
+
+    def gestoppt(self, client):
+        self.assertFalse(client.thread.is_alive())                                  # kein Paho-Thread mehr
+        self.assertFalse([t for t in threading.enumerate() if t.name == "mqtt-stoppen"])
+
+    def test_1_bei_bestehender_verbindung(self):
+        kanal, client = self.kanal()
+        self.assertTrue(kanal.beenden(1))
+        self.assertEqual(client.gesendet[-1], (topics.online_topic(TEAM, "bridge", BASIS), "offline", 1, True))
+        self.assertEqual(client.aufrufe[-2:], ["disconnect", "loop_stop"])
+        self.assertEqual(kanal.stopp_fehler, ())
+        self.assertFalse(kanal.ist_verbunden)
+        self.gestoppt(client)
+
+    def test_2_und_6_bei_getrennter_verbindung_ohne_wiederverbindung(self):
+        kanal, client = self.kanal()
+        client.verbindung_verlieren()
+        self.assertTrue(warte_bis(lambda: not kanal.ist_verbunden))
+        self.assertTrue(client.thread.is_alive())                                   # Paho versucht neu zu verbinden
+        self.assertTrue(kanal.beenden(1))
+        self.assertEqual(client.aufrufe[-2:], ["disconnect", "loop_stop"])          # auch ohne Verbindung
+        self.assertNotIn((topics.online_topic(TEAM, "bridge", BASIS), "offline", 1, True), client.gesendet)
+        self.gestoppt(client)
+        client.wiederverbinden.set()                                                # Broker wäre wieder erreichbar
+        time.sleep(0.05)
+        self.assertEqual(client.wiederverbindungen, 0)                              # 6. keine Wiederverbindung
+        self.assertFalse(kanal.ist_verbunden)
+        client.on_message(client, None, SimpleNamespace(topic=set_topic("A/x"), payload=b"ON", retain=False, qos=1))
+        self.schleife.leeren()
+        self.assertEqual((self.eingaenge, kanal.zaehler["verworfen_beendet"]), ([], 1))   # nichts mehr angenommen
+
+    def test_3_wiederholtes_beenden(self):
+        kanal, client = self.kanal()
+        self.assertTrue(kanal.beenden(1))
+        anzahl = len(client.aufrufe)
+        ergebnisse = []
+        threads = [threading.Thread(target=lambda: ergebnisse.append(kanal.beenden(1))) for _ in range(3)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join(5)
+        self.assertEqual((ergebnisse, kanal.beenden(1)), ([True, True, True], True))
+        self.assertEqual(len(client.aufrufe), anzahl)                               # nichts erneut ausgeführt
+
+    def test_4_fehler_beim_trennen(self):
+        kanal, client = self.kanal()
+        client.disconnect_fehler = OSError("simuliert: Socket kaputt")
+        self.assertFalse(kanal.beenden(0.2))
+        self.assertTrue(any("disconnect() fehlgeschlagen" in f and "Socket kaputt" in f for f in kanal.stopp_fehler))
+        self.assertIn("loop_stop", client.aufrufe)                                  # Thread trotzdem gestoppt
+        self.gestoppt(client)
+        client.disconnect_fehler = None
+        self.assertTrue(kanal.beenden(0.2))                                         # erneuter Versuch gelingt
+        self.assertEqual(kanal.stopp_fehler, ())
+
+    def test_5_fehler_beim_stoppen_des_loops(self):
+        kanal, client = self.kanal()
+        client.loop_stop_fehler = RuntimeError("simuliert: loop_stop")
+        self.assertFalse(kanal.beenden(0.2))
+        self.assertTrue(any("loop_stop() fehlgeschlagen" in f for f in kanal.stopp_fehler))
+
+    def test_5_loop_stop_haengt_begrenzt(self):
+        kanal, client = self.kanal()
+        client.loop_stop_haengt = threading.Event()
+        self.addCleanup(client.loop_stop_haengt.set)
+        beginn = time.monotonic()
+        self.assertFalse(kanal.beenden(0.2))
+        self.assertLess(time.monotonic() - beginn, 2.0)                             # keine unbegrenzte Blockade
+        self.assertTrue(any("Paho-Netzwerkthread innert 0.2 s nicht beendet" in f for f in kanal.stopp_fehler))
+        client.loop_stop_haengt.set()
+        self.assertTrue(warte_bis(lambda: not client.thread.is_alive()))
+        self.assertTrue(kanal.beenden(0.5))                                         # jetzt tatsächlich gestoppt
+
+    def test_nie_gestartet(self):
+        schleife = Schleife(self)
+        kanal = MqttKanal(TEAM, BASIS, "broker.test", 1883, schleife.loop, empfang=print, client_klasse=LoopClient)
+        client = FakeClient.letzte
+        self.assertTrue(kanal.beenden(0.2))
+        self.assertFalse({"disconnect", "loop_stop", "loop_start"} & set(map(str, client.aufrufe)))  # nichts zu stoppen
+
+    def test_spaete_erstverbindung_wird_selbst_gestoppt(self):
+        schleife = Schleife(self)
+        kanal = MqttKanal(TEAM, BASIS, "broker.test", 1883, schleife.loop, empfang=print, client_klasse=LoopClient,
+                          verbindungs_timeout=0.05)
+        client = FakeClient.letzte
+        freigabe, im_connect = threading.Event(), threading.Event()
+        echt_connect = client.connect
+
+        def connect(*a, **k):
+            im_connect.set()
+            freigabe.wait(5)                                                        # Verbindungsaufbau hängt
+            return echt_connect(*a, **k)
+        client.connect = connect
+        self.addCleanup(freigabe.set)
+        kanal.starten()
+        self.assertTrue(im_connect.wait(5))
+        self.assertFalse(kanal.beenden(0.05))                                       # Erstverbindung läuft noch
+        self.assertTrue(any("Erstverbindung" in f for f in kanal.stopp_fehler))
+        freigabe.set()                                                              # verbindet jetzt doch …
+        self.assertTrue(warte_bis(lambda: client.thread is not None and not client.thread.is_alive()))
+        self.assertFalse(kanal.ist_verbunden)                                       # … und stoppt sich selbst
+        self.assertTrue(kanal.beenden(0.5))
+
+
+class SkriptClient(LoopClient):
+    """LoopClient, dessen connect()-Ergebnisse vorgegeben sind (AP7.4f-4b, N3): Ausnahme oder None (Erfolg)."""
+    skript, danach = [], None          # danach: Ergebnis, wenn das Skript abgearbeitet ist
+    loop_start_fehler = None           # einmalige Ausnahme nach dem Start des Netzwerkthreads
+
+    def connect(self, host, port, keepalive):
+        self.aufrufe.append(("connect", host, port))
+        ergebnis = SkriptClient.skript.pop(0) if SkriptClient.skript else SkriptClient.danach
+        if ergebnis is not None:
+            raise ergebnis
+
+    def loop_start(self):
+        fehler, SkriptClient.loop_start_fehler = SkriptClient.loop_start_fehler, None
+        if fehler is None:
+            return super().loop_start()
+        self.aufrufe.append("loop_start")
+        self.zustand, self.terminate = "verbunden", False
+        self.thread = threading.Thread(target=self._lauf, name="paho-fake", daemon=True)
+        self.thread.start()                                                         # Thread läuft bereits …
+        raise fehler                                                                # … dann unerwarteter Fehler
+
+
+class TestErstverbindungFehler(unittest.TestCase):
+    """AP7.4f-4b, N3: unerwartete Ausnahmen beenden den Verbindungsthread nicht still."""
+
+    def setUp(self):
+        SkriptClient.skript, SkriptClient.danach, SkriptClient.loop_start_fehler = [], None, None
+
+    def kanal(self):
+        self.schleife = Schleife(self)
+        self.zustaende = []
+        kanal = MqttKanal(TEAM, BASIS, "broker.test", 1883, self.schleife.loop, empfang=print,
+                          zustand=self.zustaende.append, client_klasse=SkriptClient, uhr=lambda: 1.0,
+                          wiederholung_s=0.01, verbindungs_timeout=0.2)
+        client = FakeClient.letzte
+        self.addCleanup(kanal.beenden, 1)
+        return kanal, client
+
+    def versuche(self, client):
+        return len([a for a in client.aufrufe if a[0] == "connect"])
+
+    def test_mqtt_fehler_unerwartete_fehler_und_spaeterer_erfolg(self):
+        SkriptClient.skript = [MqttFehler("simuliert: abgelehnt"), TypeError("simuliert: Typfehler"),
+                               ValueError("simuliert: ungültiger Host"), None]
+        kanal, client = self.kanal()
+        with self.assertLogs("bridge.mqtt_kanal", level="ERROR") as protokoll:
+            kanal.starten()
+            self.assertTrue(warte_bis(lambda: kanal.ist_verbunden))
+        self.schleife.leeren()
+        self.assertEqual(self.versuche(client), 4)                                  # Wiederholung lief weiter
+        z = kanal.zaehler
+        self.assertEqual((z["erstverbindung_fehlgeschlagen"], z["erstverbindung_unerwartet"]), (3, 2))
+        fehl = [s.text for s in self.zustaende if not s.verbunden]
+        self.assertEqual(len(fehl), z["erstverbindung_fehlgeschlagen"])             # Diagnose = Zähler
+        self.assertIn("Verbindungsversuch 1 fehlgeschlagen", fehl[0])
+        self.assertIn("Verbindungsversuch 2 mit unerwartetem Fehler abgebrochen (TypeError", fehl[1])
+        self.assertIn("Verbindungsversuch 3 mit unerwartetem Fehler abgebrochen (ValueError", fehl[2])
+        self.assertTrue(self.zustaende[-1].verbunden)
+        typen = [r.exc_info[0] for r in protokoll.records if r.exc_info]            # mit Stacktrace protokolliert
+        self.assertEqual(typen, [TypeError, ValueError])
+
+    def test_nach_beenden_kein_weiterer_versuch(self):
+        SkriptClient.danach = TypeError("simuliert: immer")
+        kanal, client = self.kanal()
+        with self.assertLogs("bridge.mqtt_kanal", level="ERROR"):
+            kanal.starten()
+            self.assertTrue(warte_bis(lambda: kanal.zaehler["erstverbindung_unerwartet"] >= 3))
+            self.assertTrue(kanal.beenden(1))
+        anzahl = self.versuche(client)
+        time.sleep(0.1)
+        self.assertEqual(self.versuche(client), anzahl)                             # keine weiteren Versuche
+        self.assertFalse([t for t in threading.enumerate() if t.name == "mqtt-verbinden"])
+
+    def test_kein_zweiter_verbindungsthread(self):
+        SkriptClient.danach = ValueError("simuliert: immer")
+        kanal, client = self.kanal()
+        with self.assertLogs("bridge.mqtt_kanal", level="ERROR"):
+            kanal.starten()
+            self.assertTrue(warte_bis(lambda: kanal.zaehler["erstverbindung_unerwartet"] >= 3))
+            with self.assertRaises(RuntimeError):
+                kanal.starten()                                                     # kein zweiter Thread
+            self.assertEqual(len([t for t in threading.enumerate() if t.name == "mqtt-verbinden"]), 1)
+            self.assertTrue(kanal.beenden(1))
+
+    def test_unerwarteter_fehler_nach_start_des_netzwerkthreads(self):
+        SkriptClient.loop_start_fehler = RuntimeError("simuliert: nach loop_start")
+        kanal, client = self.kanal()
+        with self.assertLogs("bridge.mqtt_kanal", level="ERROR"):
+            kanal.starten()
+            self.assertTrue(warte_bis(lambda: kanal.ist_verbunden))                 # zweiter Versuch gelingt
+        self.assertEqual(kanal.zaehler["erstverbindung_unerwartet"], 1)
+        fake_threads = [t for t in threading.enumerate() if t.name == "paho-fake"]
+        self.assertEqual(fake_threads, [client.thread])                             # erster Thread gestoppt
+        self.assertTrue(kanal.beenden(1))
+        self.assertFalse(client.thread.is_alive())
 
 
 class TestStatisch(unittest.TestCase):

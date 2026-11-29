@@ -4,7 +4,7 @@ Projekt: KI-gestützte Erweiterung der Gebäudeautomation-Lernumgebung
 
 | | |
 |---|---|
-| **Stand** | 28.11.2026 (AP7.4f-2: Bridge-Module, Threads und Regeln nach dem umgesetzten Stand von AP7.2–AP7.4 nachgeführt); vorher 25.11.2026 (Nachtrag: Versionierung von Detailkonzept AP7.0c und Testmaterial mit dem ersten AP7-Commit `88bdde0`), 24.11.2026 (AP7.1 C5: Bridge nach E20–E34 nachgeführt) und 20.11.2026 |
+| **Stand** | 29.11.2026 (AP7.4f-4c: E15-Zustände der Bridge sowie Beenden und Erstverbindung des MQTT-Kanals nach AP7.4f-4a/4b nachgeführt); vorher 28.11.2026 (AP7.4f-2: Bridge-Module, Threads und Regeln nach dem umgesetzten Stand von AP7.2–AP7.4 nachgeführt), 25.11.2026 (Nachtrag: Versionierung von Detailkonzept AP7.0c und Testmaterial mit dem ersten AP7-Commit `88bdde0`), 24.11.2026 (AP7.1 C5: Bridge nach E20–E34 nachgeführt) und 20.11.2026 |
 | **Status** | verbindlich auf Basis der Entscheidungen E1–E35 (inkl. Präzisierung E7.1; E35 aus AP7.4c) |
 | **Entscheidungen** | [entscheidungsprotokoll.md](entscheidungsprotokoll.md) |
 
@@ -65,6 +65,10 @@ und 8.1 (zum Zeitpunkt dieser Ergänzung noch nicht versioniert; mit dem ersten 
 > geprüft. Eine reale MQTT- und KNX-Integration (Broker, KNX Virtual, ETS) ist **noch nicht nachgewiesen**; die
 > entsprechenden Integrationstests sind für spätere Arbeitspakete vorgesehen (AP7.4f-5, AP7.6, AP7.7). Die
 > Bridge ist damit nicht als betriebsbereit nachgewiesen. Die AP7.4e/7.4f-Stände sind noch nicht versioniert.
+>
+> **Nachtrag 29.11.2026:** AP7.4e bis AP7.4f-3 sind mit Commit `3061855` versioniert. Die Korrekturen
+> AP7.4f-4a/4b (MQTT-Kanal, aktive Konfiguration) sind ebenfalls nur offline mit lokalen Fakes geprüft
+> (Bridge-Suite 470/470) und noch nicht versioniert; an der Aussage zur realen Integration ändert sich nichts.
 
 ```
 src/
@@ -316,7 +320,19 @@ Team-Mappings. Pfade in OneDrive oder auf Netzwerkfreigaben werden abgelehnt.
     baut der Lebenszyklus die Komponenten im Hauptthread auf.
   - **Paho-Rückrufe** setzen den Annahmezeitpunkt, prüfen S2, zählen unter einer Sperre und übergeben Nachrichten
     und Zustände mit `call_soon_threadsafe`; das Verwerfen retained `…/set`-Nachrichten und jede Verarbeitung
-    laufen erst in der Schleife.
+    laufen erst in der Schleife. Nach `MqttKanal.beenden()` werden keine Nachrichten mehr angenommen (Zähler
+    `verworfen_beendet`).
+  - **MQTT-Erstverbindung und Beenden (AP7.4f-4a/4b):** Der Thread `mqtt-verbinden` wiederholt die Erstverbindung
+    auch nach unerwarteten Ausnahmen (Stacktrace im Log, Zähler `erstverbindung_unerwartet` zusätzlich zu
+    `erstverbindung_fehlgeschlagen`, Meldung an die Diagnose, Aufräumen eines bereits gestarteten
+    Paho-Netzwerkthreads, Wartezeit wie bei `MqttFehler`); nach `beenden()` gibt es keinen weiteren Versuch.
+    `MqttKanal.beenden()` ruft `disconnect()` auch bei bereits getrennter Verbindung auf (beendet die
+    Wiederverbindung von Paho) und `loop_stop()` in einem Hilfsthread `mqtt-stoppen` mit begrenzter Wartezeit;
+    `True` nur bei tatsächlichem Stopp, sonst `False` mit den Gründen in `stopp_fehler`. Ein hängendes
+    `loop_stop()` wird gemeldet, aber nicht erzwungen beendet (Protokoll AP7.4, 4.11). Die Zähler des MQTT-Kanals
+    (darunter `erstverbindung_unerwartet` und `verworfen_beendet`) übernimmt die Wartung des Vermittlers in das
+    Diagnose-Abbild (`komponenten["mqtt"]`); `Vermittler.konfigurationsstand` ist dagegen nur eine Eigenschaft
+    des Vermittlers und nicht Teil des Diagnose-Abbilds.
 
   KNX-Kanal, Sendewerk und MQTT-Kanal kennen die Mapping-Engine nicht; der Vermittler (`vermittler.py`)
   verbindet sie, der Lebenszyklus (`lebenszyklus.py`) baut alles auf und fährt es herunter.
@@ -481,8 +497,9 @@ neue Mapping-Datei laden
 - **Rückmeldung heute (AP7.3/AP7.4):** «Fehler anzeigen» im Ablauf oben ist eine **geplante AP7.5-Funktion**
   (Oberfläche, E25). Heute meldet die Bridge über Rückgabewerte (`Uebernahme` aus `aktive_konfig.py`,
   `Wechselergebnis` mit `ok`, `aktiv`, `gespeichert`, `abos_vollstaendig`, `tick_korrekt`, `fehler`, `hinweise`
-  aus `vermittler.py`), über die Diagnose (Protokoll, Zähler, `abbild()`) und über das Log (Konsole und
-  `bridge.log`). Einen Bedienweg für den Wechsel zur Laufzeit (Oberfläche oder CLI) gibt es noch nicht, nur die
+  aus `vermittler.py`), über abfragbare Zustände (`AktiveKonfiguration.aktiv`/`gespeichert`,
+  `Vermittler.konfigurationsstand`, siehe unten), über die Diagnose (Protokoll, Zähler, `abbild()`) und über das
+  Log (Konsole und `bridge.log`). Einen Bedienweg für den Wechsel zur Laufzeit (Oberfläche oder CLI) gibt es noch nicht, nur die
   Programmschnittstelle `Vermittler.konfiguration_uebernehmen()`.
 - **Neustart:** Die Bridge lädt die gespeicherte aktive Konfiguration und validiert sie erneut.
   Ist keine gespeicherte Konfiguration vorhanden oder ist sie nicht lesbar bzw. ungültig (z. B. von
@@ -499,6 +516,24 @@ neue Mapping-Datei laden
   - **aktiv, aber nicht vollständig umgesetzt** (`aktiv=True`, `ok=False`): Engine und Sendewerk arbeiten mit der
     neuen Tabelle, aber Wecken des KNX-Kanals, MQTT-Abos oder Tick sind nicht gelungen. Meldung «Konfiguration …
     aktiv, aber nicht vollständig: …»; Abos und Tick werden bei der Wartung erneut gesetzt.
+
+  **Gespeicherte und tatsächlich aktive Konfiguration (AP7.4f-4a/4b):** `AktiveKonfiguration.gespeichert` (mit
+  `gespeichert_herkunft`) ist die zuletzt gültig gespeicherte Konfiguration, die nach einem Neustart geladen wird.
+  `aktiv` und `herkunft` nennen die Konfiguration der Tabelle, mit der die laufende Engine tatsächlich arbeitet:
+  Der Vermittler übergibt die laufende Engine mit `aktivierung_extern(laufende_engine)`, und `aktiv` wird bei
+  jedem Zugriff aus deren Tabelle abgeleitet. Ist diese Tabelle unbekannt (verletzte Invariante), sind `aktiv` und
+  `herkunft` `None` und `aktiv_bekannt` `False` – es wird nie eine andere Konfiguration als aktiv ausgegeben. Der
+  Stand ist über `Vermittler.konfigurationsstand` ablesbar:
+
+  | Stand | Bedeutung |
+  |---|---|
+  | `inkonsistent` | laufende Tabelle unbekannt; der betroffene Wechsel meldet `ok=False` |
+  | `gespeichert_nicht_aktiv` | gespeicherte ≠ laufende Konfiguration (Fall «gespeichert, aber nicht aktiv» oben) |
+  | `aktiv_unvollstaendig` | gespeicherte = laufende Konfiguration, Abos oder Tick noch nicht umgesetzt |
+  | `vollstaendig` | gespeicherte = laufende Konfiguration, vollständig umgesetzt |
+
+  Ohne `aktivierung_extern()` bleibt das Verhalten von AP7.3 unverändert (die eigene Engine ist die laufende).
+  `starten()` muss vor `aktivierung_extern()` laufen. Einzelheiten: Protokoll AP7.4, 2.2 und 4.5.
 
   Die Anzeige in der Oberfläche (E25) ist eine geplante AP7.5-Funktion.
 - **Dozenten-Anwendung:** Ein Import wird vollständig geprüft und nur als Ganzes in **einer

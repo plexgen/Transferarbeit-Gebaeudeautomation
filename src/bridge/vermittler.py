@@ -48,6 +48,11 @@ Konfigurationswechsel (AP7.4e-3; P1, E15 Option A, Atomarität innerhalb der Bri
     der neuen Konfiguration; der Sollstand wird gemerkt und bei jeder wartung() erneut gesetzt.
     MQTT-Nachrichten mit angenommen ≤ Wechselzeitpunkt werden nach dem Wechsel verworfen und gezählt; der
     Tabellenvergleich (E-7.4-7) und die Prüfung im Sendewerk bleiben bestehen.
+    Gespeichert und aktiv (AP7.4f-4a/4b, M2): konfiguration_anbinden() übergibt der AktiveKonfiguration die
+    laufende Engine (aktivierung_extern); deren aktiv folgt damit der Tabelle, mit der die laufende Engine arbeitet,
+    ohne eigenen Bestätigungsschritt. AktiveKonfiguration.aktiv nennt so nie eine nur gespeicherte Konfiguration.
+    konfigurationsstand unterscheidet «gespeichert, aber nicht aktiv», «aktiv, aber nicht vollständig»,
+    «vollständig» und «inkonsistent» (laufende Tabelle unbekannt; dann auch ok=False im Wechselergebnis).
 Tick (AP7.4e-3; E-7.4-12a): eine Aufgabe in der KNX-Schleife ruft engine.tick alle 100 ms auf, nur solange die
     Tabelle Bausteine enthält. Verspätete Takte werden übersprungen (kein Nachholen); Ausgaben laufen wie MQTT → KNX
     mit Tabellenvergleich; S3/Option B erzwingt die Engine.
@@ -74,6 +79,12 @@ EMPFANGEN = "empfangen"               # KnxEreignis.art (knx_kanal.EMPFANGEN), o
 TICK_S = 0.1                          # Tick-Intervall (E-7.4-12a)
 WECHSEL_FRIST_S = 10                  # Frist für die Bestätigung des Wechsels aus der KNX-Schleife
 TEXT_UNVOLLSTAENDIG = "Gespeichert, aber nicht vollständig aktiv; nach Neustart geladen."
+STAND_GESPEICHERT_NICHT_AKTIV = "gespeichert_nicht_aktiv"   # Vermittler.konfigurationsstand (M2)
+STAND_AKTIV_UNVOLLSTAENDIG = "aktiv_unvollstaendig"
+STAND_VOLLSTAENDIG = "vollstaendig"
+STAND_INKONSISTENT = "inkonsistent"
+TEXT_INKONSISTENT = ("Laufende Engine-Tabelle in der aktiven Konfiguration unbekannt (verletzte Invariante); "
+                     "die aktive Konfiguration ist nicht bestimmbar.")
 
 ZAEHLER = ("mqtt_eingaenge", "befehle_erzeugt", "befehle_abgelehnt", "status_gemeldet", "status_fehlgeschlagen",
            "engine_meldungen", "knx_empfangen", "verworfen_tabellenwechsel", "s3_verworfen", "rueckruf_fehler",
@@ -328,6 +339,9 @@ class Vermittler:
             raise ValueError("Die Bereitstellungs-Engine muss von der Engine des Vermittlers getrennt sein (P1).")
         if bereitstellung.tabelle is not self._engine.tabelle:
             raise ValueError("Bereitstellung und Engine müssen mit derselben Tabelle beginnen.")
+        extern = getattr(aktive_konfig, "aktivierung_extern", None)
+        if callable(extern):                               # M2: «aktiv» folgt der Tabelle der laufenden Engine
+            extern(self._engine)
         self._aktive_konfig, self._bereitstellung = aktive_konfig, bereitstellung
         self._worker = concurrent.futures.ThreadPoolExecutor(max_workers=1, thread_name_prefix="konfig-wechsel")
 
@@ -421,6 +435,22 @@ class Vermittler:
     def vollstaendig_aktiv(self):
         """Aktuelle Konfiguration vollständig in Betrieb: Abo-Sollstand übernommen und Tick passend."""
         return self.abos_vollstaendig and self.tick_korrekt
+
+    @property
+    def konfigurationsstand(self):
+        """
+        Stand der Konfiguration (M2, aus jedem Thread lesbar):
+        STAND_INKONSISTENT – die laufende Engine arbeitet mit einer Tabelle, die die AktiveKonfiguration nicht kennt
+        (verletzte Invariante; aktiv ist dann None, nie eine andere Konfiguration);
+        STAND_GESPEICHERT_NICHT_AKTIV – die gespeicherte Konfiguration ist nicht die laufende (z. B. Umschaltung nach
+        dem Speichern gescheitert, Frist, Stopp); STAND_AKTIV_UNVOLLSTAENDIG – gespeichert und laufend gleich, aber
+        Abos oder Tick noch nicht umgesetzt; STAND_VOLLSTAENDIG – gleich und vollständig umgesetzt.
+        """
+        if not self._aktiv_bekannt():
+            return STAND_INKONSISTENT
+        if getattr(self._aktive_konfig, "gespeichert_ist_aktiv", True) is False:
+            return STAND_GESPEICHERT_NICHT_AKTIV
+        return STAND_VOLLSTAENDIG if self.vollstaendig_aktiv else STAND_AKTIV_UNVOLLSTAENDIG
 
     @property
     def tick_aktiv(self):
@@ -531,6 +561,8 @@ class Vermittler:
         self._wechsel_grenze = grenze
         self._zaehler["konfigwechsel"] += 1
         fehler = []
+        if not self._aktiv_bekannt():                      # M2: verletzte Invariante, nie als Erfolg melden
+            fehler.append(TEXT_INKONSISTENT)
         wecken = getattr(self._knx, "wecken", None)        # Schritt 3
         if callable(wecken):
             try:
@@ -561,6 +593,14 @@ class Vermittler:
         return Wechselergebnis(ok=not fehler, aktiv=True, gespeichert=True, abos_vollstaendig=abos_ok,
                                tick_korrekt=tick_ok, fehler=fehler, hinweise=uebernahme.hinweise,
                                uebernahme=uebernahme)
+
+    def _aktiv_bekannt(self):
+        """True, wenn die AktiveKonfiguration die laufende Tabelle kennt (ohne diese Angabe: True)."""
+        try:
+            return getattr(self._aktive_konfig, "aktiv_bekannt", True) is not False
+        except Exception:                                  # noqa: BLE001 – nicht feststellbar: nicht bekannt
+            log.exception("Vermittler: Stand der aktiven Konfiguration nicht lesbar")
+            return False
 
     def _abos_setzen(self, topics_soll):
         """

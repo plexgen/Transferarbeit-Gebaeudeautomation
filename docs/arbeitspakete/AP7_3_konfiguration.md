@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Arbeitspaket** | AP7 KNX-MQTT-Bridge, Schritt 7.3 (bridge.json und aktive Mapping-Konfiguration nach E15), Etappen 7.3a–7.3c |
-| **Status** | **umgesetzt, getestet und formell abgenommen** (Etappen 7.3a, 7.3b und 7.3c; Abnahme durch den Benutzer am 26.11.2026); **noch nicht versioniert** |
+| **Status** | **umgesetzt, getestet und formell abgenommen** (Etappen 7.3a, 7.3b und 7.3c; Abnahme durch den Benutzer am 26.11.2026); zum Zeitpunkt dieses Protokolls noch nicht versioniert; **Nachtrag 28.11.2026:** versioniert mit Commit `9ac9ca7e5162d0d7a2d3186a647f67fd7c3c199e` (26.11.2026) und in `origin/main` enthalten |
 | **Datum** | 26.11.2026 |
 | **Ausgangsstand** | `main` = `origin/main` = `9a760eb`; AP7.2 umgesetzt, unversioniert ([AP7_2_engine.md](AP7_2_engine.md)) |
 | **Grundlage** | Detailkonzept [AP7_0c_detailkonzept.md](AP7_0c_detailkonzept.md), Fassung 8, Kapitel 4.1, 7.1, 7.2, 8.2, 8.3, 9.2; E5, E15, O8, A6; Entscheide E-7.3-1 bis E-7.3-7 (Kapitel 2) |
@@ -296,3 +296,8 @@ AP7.3 ist **umgesetzt, getestet und formell abgenommen**: Der Benutzer hat die E
 26.11.2026 abgenommen (ebenso AP7.2, siehe [AP7_2_engine.md](AP7_2_engine.md)). Die dokumentierten Testresultate
 (Kapitel 11) bleiben unverändert. Die Versionierung ist noch nicht erfolgt; alle AP7.2- und AP7.3-Dateien sind
 unversioniert, nichts ist gestagt.
+
+**Nachtrag 28.11.2026 (AP7.4f-4a):** Der obige Satz beschreibt den Stand bei der Abnahme und bleibt unverändert.
+Danach wurden AP7.2 mit Commit `557090860796cad240d1b3caacda7f3ce08f5525` und AP7.3 mit Commit
+`9ac9ca7e5162d0d7a2d3186a647f67fd7c3c199e` (beide 26.11.2026) versioniert; beide Commits sind in `origin/main`
+enthalten.

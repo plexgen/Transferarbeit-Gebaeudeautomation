@@ -341,7 +341,8 @@ class TestWechsel(unittest.TestCase):
         with mock.patch.object(p.ak, "uebernehmen", side_effect=uebernehmen_und_stoppen):
             e = p.v.konfiguration_uebernehmen(p.datei("Konfiguration B", KONFIG_B)).result(10)
         self.assertEqual((e.gespeichert, e.aktiv, e.fehler[0]), (True, False, TEXT_UNVOLLSTAENDIG))
-        self.assertEqual(p.ak.aktiv.name, "Konfiguration B")                        # gespeichert, nicht aktiv
+        # gespeichert, nicht aktiv (AP7.4f-4a, M2: «aktiv» nennt die laufende Konfiguration A)
+        self.assertEqual((p.ak.gespeichert.name, p.ak.aktiv.name), ("Konfiguration B", "Konfiguration A"))
         self.assertEqual(p.engine.tabelle.sendende_topics, frozenset({"A/Licht"}))
 
     def test_12_nachricht_vor_dem_wechsel_verworfen(self):
@@ -1016,7 +1017,8 @@ class TestWechselAbwarten(unittest.TestCase):
         p.schleife.aufrufen(lambda: None)
         self.assertIs(p.engine.tabelle, alt)                                        # keine Aktivierung
         self.assertIs(p.werk.tabelle, alt)
-        self.assertEqual(p.ak.aktiv.name, "Konfiguration B")                        # gespeichert (E15)
+        # AP7.4f-4a (M2): gespeichert (E15), aber nicht aktiv – «aktiv» nennt die laufende Konfiguration
+        self.assertEqual((p.ak.gespeichert.name, p.ak.aktiv.name), ("Konfiguration B", "Konfiguration A"))
 
     def test_fehlgeschlagener_wechsel_gilt_als_abgeschlossen(self):
         p = Pruefstand(self)
@@ -1064,7 +1066,8 @@ class TestWechselAbwarten(unittest.TestCase):
         self.assertFalse(laufend.result(0).aktiv)
         p.schleife.aufrufen(lambda: None)
         self.assertIs(p.engine.tabelle, alt)
-        self.assertEqual(p.ak.aktiv.name, "Konfiguration B")                        # C und D nie übernommen
+        # C und D nie übernommen; B gespeichert, aber nicht aktiv (AP7.4f-4a, M2)
+        self.assertEqual((p.ak.gespeichert.name, p.ak.aktiv.name), ("Konfiguration B", "Konfiguration A"))
 
     def test_nach_fristablauf_keine_spaete_aktivierung(self):
         p = Pruefstand(self)
@@ -1102,6 +1105,179 @@ class TestWechselAbwarten(unittest.TestCase):
         self.assertIs(p.v.wechsel_abwarten(-1), False)                             # negativ: nicht warten
         freigabe.set()
         self.assertIs(p.v.wechsel_abwarten(5), True)
+
+
+# ------------------------------------------------------------------
+# AP7.4f-4a, M2: gespeicherte und tatsächlich aktive Konfiguration
+# ------------------------------------------------------------------
+
+HERKUNFT_A = {"version": 1, "vorlage": "Vorlage A", "vorlage_version": 1}
+HERKUNFT_B = {"version": 2, "vorlage": "Vorlage B", "vorlage_version": 5}
+
+
+class TestAktivUndGespeichert(unittest.TestCase):
+    """«aktiv»/«herkunft» nennen immer die laufende Konfiguration, «gespeichert» die Datei (M2)."""
+
+    def pruefstand(self):
+        p = Pruefstand(self, start_tabelle=tabelle(()))
+        a = self.datei_mit_herkunft(p, "Konfiguration A", KONFIG_A, HERKUNFT_A)
+        self.assertTrue(p.wechseln(a).ok)                                           # Ausgangslage über den Vermittler
+        self.stand(p, aktiv=("Konfiguration A", HERKUNFT_A), gespeichert=("Konfiguration A", HERKUNFT_A),
+                   stand=vm.STAND_VOLLSTAENDIG)
+        return p
+
+    @staticmethod
+    def datei_mit_herkunft(p, name, zuordnungen, herkunft):
+        pfad = p.ordner / f"{name.replace(' ', '_')}_h.json"
+        pfad.write_text(json.dumps(ie.exportiere(konfig(name, zuordnungen), herkunft)), encoding="utf-8")
+        return pfad
+
+    def stand(self, p, *, aktiv, gespeichert, stand):
+        self.assertTrue(p.ak.aktiv_bekannt)
+        self.assertEqual((p.ak.aktiv.name, p.ak.herkunft), aktiv)
+        self.assertEqual((p.ak.gespeichert.name, p.ak.gespeichert_herkunft), gespeichert)
+        self.assertEqual(p.ak.gespeichert_ist_aktiv, aktiv == gespeichert)
+        self.assertEqual(p.v.konfigurationsstand, stand)
+
+    def test_1_und_6_erfolgreich_gespeichert_und_aktiviert(self):
+        p = self.pruefstand()
+        e = p.wechseln(self.datei_mit_herkunft(p, "Konfiguration B", KONFIG_B, HERKUNFT_B))
+        self.assertEqual((e.ok, e.aktiv, e.gespeichert), (True, True, True))
+        self.assertIs(p.engine.tabelle, p.bereitstellung.tabelle)
+        self.stand(p, aktiv=("Konfiguration B", HERKUNFT_B), gespeichert=("Konfiguration B", HERKUNFT_B),
+                   stand=vm.STAND_VOLLSTAENDIG)
+
+    def test_2_gespeichert_aber_umschaltung_fehlgeschlagen(self):
+        p = self.pruefstand()
+        alt = p.engine.tabelle
+        with mock.patch.object(p.werk, "konfigwechsel", side_effect=RuntimeError("Sendewerk kaputt")):
+            e = p.wechseln(self.datei_mit_herkunft(p, "Konfiguration B", KONFIG_B, HERKUNFT_B))
+        self.assertEqual((e.ok, e.aktiv, e.gespeichert), (False, False, True))
+        self.assertIs(p.engine.tabelle, alt)
+        self.stand(p, aktiv=("Konfiguration A", HERKUNFT_A), gespeichert=("Konfiguration B", HERKUNFT_B),
+                   stand=vm.STAND_GESPEICHERT_NICHT_AKTIV)
+        # 6. danach vollständige Übernahme: Stand wieder eindeutig
+        e = p.wechseln(self.datei_mit_herkunft(p, "Konfiguration C", KONFIG_B[1:], HERKUNFT_A))
+        self.assertTrue(e.ok)
+        self.stand(p, aktiv=("Konfiguration C", HERKUNFT_A), gespeichert=("Konfiguration C", HERKUNFT_A),
+                   stand=vm.STAND_VOLLSTAENDIG)
+
+    def test_3_zeitueberschreitung(self):
+        p = self.pruefstand()
+        alt = p.engine.tabelle
+        freigabe, blockiert = threading.Event(), threading.Event()
+        p.schleife.loop.call_soon_threadsafe(lambda: (blockiert.set(), freigabe.wait(5)))
+        self.assertTrue(blockiert.wait(5))
+        with mock.patch.object(vm, "WECHSEL_FRIST_S", 0.01):
+            e = p.v.konfiguration_uebernehmen(self.datei_mit_herkunft(p, "Konfiguration B", KONFIG_B,
+                                                                        HERKUNFT_B)).result(5)
+        self.assertEqual((e.ok, e.aktiv, e.gespeichert), (False, False, True))
+        freigabe.set()
+        p.schleife.aufrufen(lambda: None)                                           # verspäteter Auftrag verworfen
+        self.assertIs(p.engine.tabelle, alt)
+        self.stand(p, aktiv=("Konfiguration A", HERKUNFT_A), gespeichert=("Konfiguration B", HERKUNFT_B),
+                   stand=vm.STAND_GESPEICHERT_NICHT_AKTIV)
+
+    def test_4_abbruch_durch_shutdown(self):
+        p = self.pruefstand()
+        echt = p.ak.uebernehmen
+
+        def uebernehmen_und_stoppen(datei):
+            ergebnis = echt(datei)
+            p.v.stoppen()                                                           # Herunterfahren beginnt
+            return ergebnis
+        with mock.patch.object(p.ak, "uebernehmen", side_effect=uebernehmen_und_stoppen):
+            e = p.wechseln(self.datei_mit_herkunft(p, "Konfiguration B", KONFIG_B, HERKUNFT_B))
+        self.assertEqual((e.ok, e.aktiv, e.gespeichert), (False, False, True))
+        self.assertTrue(p.v.wechsel_abwarten(5))
+        p.schleife.aufrufen(lambda: None)
+        self.stand(p, aktiv=("Konfiguration A", HERKUNFT_A), gespeichert=("Konfiguration B", HERKUNFT_B),
+                   stand=vm.STAND_GESPEICHERT_NICHT_AKTIV)
+        self.assertIsNot(p.engine.tabelle, p.bereitstellung.tabelle)                # laufende Engine unverändert
+        self.assertEqual(p.v.zaehler["konfigwechsel"], 1)                           # nur die Ausgangslage aktiviert
+
+    def test_5_aktiv_aber_abos_unvollstaendig(self):
+        p = self.pruefstand()
+        p.mqtt.abo_fehler = 1
+        e = p.wechseln(self.datei_mit_herkunft(p, "Konfiguration B", KONFIG_B, HERKUNFT_B))
+        self.assertEqual((e.ok, e.aktiv, e.gespeichert, e.abos_vollstaendig), (False, True, True, False))
+        self.stand(p, aktiv=("Konfiguration B", HERKUNFT_B), gespeichert=("Konfiguration B", HERKUNFT_B),
+                   stand=vm.STAND_AKTIV_UNVOLLSTAENDIG)
+        p.schleife.aufrufen(p.v.wartung)                                            # Wiederholung gelingt
+        self.stand(p, aktiv=("Konfiguration B", HERKUNFT_B), gespeichert=("Konfiguration B", HERKUNFT_B),
+                   stand=vm.STAND_VOLLSTAENDIG)
+
+    def test_7_aktiv_folgt_der_laufenden_engine(self):
+        p = self.pruefstand()
+        a = p.engine.tabelle
+        self.assertTrue(p.wechseln(self.datei_mit_herkunft(p, "Konfiguration B", KONFIG_B, HERKUNFT_B)).ok)
+        b = p.engine.tabelle
+        p.schleife.aufrufen(p.engine.tabelle_ersetzen, a)                           # laufende Engine zurück auf A
+        self.assertEqual((p.ak.aktiv.name, p.ak.herkunft), ("Konfiguration A", HERKUNFT_A))
+        self.assertEqual(p.v.konfigurationsstand, vm.STAND_GESPEICHERT_NICHT_AKTIV)
+        p.schleife.aufrufen(p.engine.tabelle_ersetzen, b)                           # und wieder auf B
+        self.stand(p, aktiv=("Konfiguration B", HERKUNFT_B), gespeichert=("Konfiguration B", HERKUNFT_B),
+                   stand=vm.STAND_VOLLSTAENDIG)
+
+    def test_bestaetigungsfehler_nach_erfolgter_umschaltung(self):
+        """
+        AP7.4f-4b: Kennt die AktiveKonfiguration die bereits umgeschaltete Tabelle nicht (verletzte Invariante,
+        hier künstlich durch Entfernen ihres Eintrags), nennt «aktiv» nicht die alte Konfiguration, der Wechsel
+        gilt nicht als Erfolg und der Stand ist eindeutig «inkonsistent».
+        """
+        p = self.pruefstand()
+        alt = p.engine.tabelle
+        echt = p.ak.uebernehmen
+
+        def uebernehmen_ohne_eintrag(datei):
+            ergebnis = echt(datei)
+            p.ak._bekannt = tuple(x for x in p.ak._bekannt if x[0] is alt)            # Eintrag der neuen Tabelle fehlt
+            return ergebnis
+        with mock.patch.object(p.ak, "uebernehmen", side_effect=uebernehmen_ohne_eintrag):
+            e = p.wechseln(self.datei_mit_herkunft(p, "Konfiguration B", KONFIG_B, HERKUNFT_B))
+        self.assertIsNot(p.engine.tabelle, alt)                                     # Engine und Sendewerk umgeschaltet
+        self.assertIs(p.werk.tabelle, p.engine.tabelle)
+        self.assertEqual((e.ok, e.aktiv, e.gespeichert), (False, True, True))       # kein Erfolg gemeldet
+        self.assertIn(vm.TEXT_INKONSISTENT, e.fehler)
+        self.assertFalse(any("Konfiguration «Konfiguration B» aktiv (" in t for t in p.texte(HINWEIS)))
+        self.assertFalse(p.ak.aktiv_bekannt)
+        self.assertIsNone(p.ak.aktiv)                                               # nie die alte Konfiguration A
+        self.assertIsNone(p.ak.herkunft)
+        self.assertEqual((p.ak.gespeichert.name, p.ak.gespeichert_herkunft), ("Konfiguration B", HERKUNFT_B))
+        self.assertFalse(p.ak.gespeichert_ist_aktiv)
+        self.assertEqual(p.v.konfigurationsstand, vm.STAND_INKONSISTENT)
+        # ein weiterer regulärer Wechsel stellt den eindeutigen Stand wieder her
+        e = p.wechseln(self.datei_mit_herkunft(p, "Konfiguration C", KONFIG_A, HERKUNFT_A))
+        self.assertTrue(e.ok)
+        self.stand(p, aktiv=("Konfiguration C", HERKUNFT_A), gespeichert=("Konfiguration C", HERKUNFT_A),
+                   stand=vm.STAND_VOLLSTAENDIG)
+
+    def test_aktivierung_extern_pruefungen(self):
+        p = self.pruefstand()
+        with self.assertRaises(RuntimeError):
+            p.ak.aktivierung_extern(p.engine)                                       # nur einmal
+        tmp = tempfile.TemporaryDirectory(prefix="ap74f4b_")
+        self.addCleanup(tmp.cleanup)
+        ak = AktiveKonfiguration(Path(tmp.name) / "a.json", TEAM, MappingEngine(tabelle(())))
+        with self.assertRaises(TypeError):
+            ak.aktivierung_extern(object())
+        with self.assertRaises(ValueError):
+            ak.aktivierung_extern(MappingEngine(tabelle(KONFIG_A)))                 # andere Starttabelle
+
+    def test_ohne_vermittler_unveraendert_ap73(self):
+        tmp = tempfile.TemporaryDirectory(prefix="ap74f4a_")
+        self.addCleanup(tmp.cleanup)
+        engine = MappingEngine(tabelle(()))
+        ak = AktiveKonfiguration(Path(tmp.name) / "aktive_konfiguration.json", TEAM, engine)
+        pfad = Path(tmp.name) / "b.json"
+        pfad.write_text(json.dumps(ie.exportiere(konfig("Konfiguration B", KONFIG_B), HERKUNFT_B)), encoding="utf-8")
+        self.assertTrue(ak.uebernehmen(pfad).ok)                                    # Engine = laufende Engine
+        self.assertEqual((ak.aktiv.name, ak.herkunft, ak.gespeichert.name, ak.gespeichert_ist_aktiv),
+                         ("Konfiguration B", HERKUNFT_B, "Konfiguration B", True))
+        neu = AktiveKonfiguration(Path(tmp.name) / "aktive_konfiguration.json", TEAM, MappingEngine(tabelle(())))
+        self.assertTrue(neu.starten().ok)                                           # Neustart: Datei = aktiv
+        self.assertEqual((neu.aktiv.name, neu.gespeichert.name, neu.gespeichert_ist_aktiv),
+                         ("Konfiguration B", "Konfiguration B", True))
 
 
 if __name__ == "__main__":

@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | **Arbeitspaket** | AP7 KNX-MQTT-Bridge, Schritt 7.4 (Kanäle, Sendewerk, Lebenszyklus), Etappen 7.4a–7.4c, 7.4e-1 bis 7.4e-4c, Korrektur KNX-Thread-Ende, 7.4f-1 |
-| **Status** | 7.4a–7.4c **abgenommen und versioniert** (`3254414`, `f8d62d0`); 7.4e-1 bis 7.4e-4c **fachlich abgenommen**; Korrektur KNX-Thread-Ende umgesetzt und in 7.4f-1 mitgeprüft; 7.4f-1 abgenommen; **7.4e/7.4f noch nicht versioniert** |
-| **Datum** | 26.11.2026 bis 28.11.2026 |
+| **Status** | 7.4a–7.4c **abgenommen und versioniert** (`3254414`, `f8d62d0`); 7.4e-1 bis 7.4e-4c **fachlich abgenommen**; Korrektur KNX-Thread-Ende umgesetzt und in 7.4f-1 mitgeprüft; 7.4f-1 abgenommen; **7.4e/7.4f noch nicht versioniert**. **Nachtrag 29.11.2026:** 7.4e bis 7.4f-3 versioniert mit Commit `3061855` (in `origin/main`); 7.4f-4 (Gesamtprüfung) abgeschlossen; die Korrekturen 7.4f-4a/4b und diese Nachführung 7.4f-4c sind **noch nicht versioniert** |
+| **Datum** | 26.11.2026 bis 28.11.2026; Nachträge 29.11.2026 (7.4f-4a bis 7.4f-4c) |
 | **Ausgangsstand** | `main` = `origin/main` = `9ac9ca7` (AP7.3 versioniert); Stand dieses Protokolls: `f8d62d0` plus unversionierte 7.4e-Dateien |
 | **Grundlage** | Detailkonzept [AP7_0c_detailkonzept.md](AP7_0c_detailkonzept.md), Fassung 8, Kapitel 4.1, 4.2, 5, 6, 7.3–7.5, 8.2, 8.3; [Entscheidungsprotokoll](../architektur/entscheidungsprotokoll.md) E35; Entscheide E-7.4-1 bis E-7.4-14, R1–R8, P-7.4e-1 bis P-7.4e-12, D1–D7 (Kapitel 3) |
 
@@ -44,6 +44,12 @@ Bedienungsdokumentation (AP7.7); KNX-Leseabfragen beim Start (V-4); produktive F
 | 7.4e-4c | `__main__.py` (CLI, Signale, Exit-Codes) | fachlich abgenommen |
 | Korrektur | Bereinigung ausstehender asyncio-Aufgaben beim Ende des KNX-Threads (`knx_kanal.py`) | umgesetzt, in 7.4f-1 mitgeprüft |
 | 7.4f-1 | Regression, Stabilitätsläufe, GUI-Selbsttest | abgenommen |
+| 7.4f-2 | dieses Protokoll, Gesamtarchitektur nachgeführt | abgenommen, versioniert `3061855` |
+| 7.4f-3 | E35-Nachtrag, Docstring `src/bridge/__init__.py` | abgenommen, versioniert `3061855` |
+| 7.4f-4 | technische Gesamtprüfung (nur lesend): 4 mittlere, 9 niedrige Befunde | abgeschlossen |
+| 7.4f-4a | M1 (MQTT-Kanal vollständig beenden), M2 (gespeicherte und aktive Konfiguration), M3/M4 (Dokumentation); Bewertung N1–N9 | umgesetzt, unversioniert |
+| 7.4f-4b | M2 Ausnahmefall (aktiv aus der laufenden Engine abgeleitet, Stand «inkonsistent»), N3 (unerwartete Ausnahmen in der MQTT-Erstverbindung) | umgesetzt, unversioniert |
+| 7.4f-4c | Nachführung dieses Protokolls und der Gesamtarchitektur | in Prüfung |
 
 Die in 7.4a geplante Etappe 7.4d (MQTT-Kanal) wurde mit dem Auftrag zu 7.4c zusammengelegt; eine Etappe 7.4d gibt
 es nicht. Die in 7.4a als «Vermittler, `__main__`, `diagnose`, Lebenszyklus» geplante Etappe 7.4e wurde in 7.4e-1
@@ -73,6 +79,19 @@ Gesamtprüfung, f-5 reale Integrationstests) sind zum Zeitpunkt dieses Protokoll
 
 `src/common/`, `src/web/`, `src/dozent/`, `config/`, `original/`, AP7.1–AP7.3 (`engine.py`, `bausteine.py`,
 `einstellungen.py`, `aktive_konfig.py`, `__init__.py`) und die übrigen Tests sind in AP7.4 unverändert.
+
+**Nachtrag 29.11.2026 (AP7.4f-4a/4b):** Die Tabelle oben gibt den Prüfzeitpunkt 28.11.2026 wieder und bleibt
+unverändert. Seither geändert (unversioniert, Stand nach AP7.4f-4b):
+
+| Datei | Änderung | SHA-256 |
+|---|---|---|
+| `src/bridge/mqtt_kanal.py` | M1, N3 | `700453bd28ce5b7e9d926e9cf82cc9053e8c5f1d5ac2e1d8e5ba11bcfc1d3c10` |
+| `src/bridge/vermittler.py` | M2 | `7170f75f57b24e9ceaea7fa9ba25d9241e0ed62292f15b7334abb94581cd112a` |
+| `src/bridge/aktive_konfig.py` | M2 (Erweiterung der AP7.3-Datei; Verhalten ohne Vermittler unverändert) | `d2fa1e76f8084fdc967dd5097b31f3ed9129a51497ea225ec282cfbc1b8018b9` |
+| `tests/bridge/test_mqtt_kanal.py` | Tests M1, N3 | `363061b55d34733dbdf92468c9d088a80e9be1d94b915b2e4705f8261568534d` |
+| `tests/bridge/test_konfigwechsel_tick.py` | Tests M2; drei Zusicherungen angepasst, die den M2-Fehler festschrieben | `f7e8f2866bc918b8e8ad6fb8f3c5c9b780ac59e6131ea6e7cdd985b8c682c40e` |
+
+`src/bridge/__init__.py` wurde in AP7.4f-3 geändert (Docstring) und mit `3061855` versioniert.
 
 ## 2. Architektur und Komponenten
 
@@ -107,9 +126,10 @@ Worker `konfig-wechsel` (ein `ThreadPoolExecutor` mit `max_workers=1`, nur Vorbe
 |---|---|---|---|
 | `sendewerk.py` | FIFO-Warteschlange mit Gültigkeit `g`, Rate `r`, Grenze `q`; Abhängigkeitsregel «offene Verwerfung» für DPT 1.008/1.007; zwölf Zähler mit Bilanz; zusammengefasste Meldungen; nur in der KNX-Schleife | `Sendewerk(telegrammrate, warteschlange_max, gueltigkeit_s, uhr, *, verbunden, tabelle, melden)`, `annehmen(befehl, angenommen, tabelle)`, `entnehmen()`, `gesendet(befehl, fehler)`, `faellig_ab()`, `verbindung()`, `konfigwechsel()`, `beenden()`, `zaehler`, `bilanz_ok()`, `startmeldungen()` | `.engine` (Datentypen) |
 | `knx_kanal.py` | eigener Thread mit asyncio-Schleife; Verbindungsaufbau und Wiederverbindung alle 3 s; Empfang (Write/Response, Read ignoriert, Echo S5); einziger Sendeablauf über `cemi_handler.send_telegram` (E35); Versionsschutz xknx 3.20.0; Aufräumen ausstehender Aufgaben vor dem Schliessen der Schleife | `KnxKanal(sendewerk, host, port, *, xknx_fabrik, ereignis, wiederholung_s, uhr, xknx_version)`, `starten()`, `beenden(frist)` (`True`/`False`/`STOPP_ANGEFORDERT`), `loop`, `im_kanal()`, `annehmen()`, `wecken()`, `laeuft`, `verbunden`; `KnxEreignis`, `KnxVersionFehler`, `pruefe_xknx_version()` | xknx |
-| `mqtt_kanal.py` | Unterklasse von `MqttVerbindung`; Zeitstempel und Prüfung S2 im Paho-Thread, Übergabe mit `call_soon_threadsafe`; retained `…/set` verwerfen (E-7.4-3a); Erstverbindung mit Wiederholung; Abos (S1) und Status (S4) | `MqttKanal(team, basis, broker, port, loop, *, empfang, zustand, retained_set, client_klasse, uhr, wiederholung_s, verbindungs_timeout)`, `starten()`, `beenden()`, `abos_setzen(rels)` → `(sorted(neu − alt), sorted(alt − neu))`, `abos`, `status_melden()`, `zaehler`; `MqttEingang`, `MqttZustand` | `common.mqtt_hilfe`, `common.topics` |
+| `mqtt_kanal.py` | Unterklasse von `MqttVerbindung`; Zeitstempel und Prüfung S2 im Paho-Thread, Übergabe mit `call_soon_threadsafe`; retained `…/set` verwerfen (E-7.4-3a); Erstverbindung mit Wiederholung, auch nach unerwarteten Ausnahmen (N3, 4.11); Abos (S1) und Status (S4); vollständiges Beenden in jedem Verbindungszustand (M1, 4.11) | `MqttKanal(team, basis, broker, port, loop, *, empfang, zustand, retained_set, client_klasse, uhr, wiederholung_s, verbindungs_timeout)`, `starten()`, `beenden(timeout=5)` → `True` nur bei tatsächlichem Stopp, `stopp_fehler` (Fehler des letzten `beenden()`), `abos_setzen(rels)` → `(sorted(neu − alt), sorted(alt − neu))`, `abos`, `status_melden()`, `zaehler` (u. a. `erstverbindung_fehlgeschlagen`, `erstverbindung_unerwartet`, `verworfen_beendet`); `MqttEingang`, `MqttZustand` | `common.mqtt_hilfe`, `common.topics` |
 | `diagnose.py` | Protokoll-Ringpuffer (1000), Telegrammmonitor (500), Zusammenfassung von Massenmeldungen, Komponenten-Zähler, thread-sicheres Abbild, Pfadbereinigung | `Diagnose(*, uhr, ausgabe, bekannte_pfade, …)`, `eintragen()`, `meldung()`, `knx_ereignis()`, `mqtt_zustand()`, `komponente()`, `fortschreiben()`, `abschliessen()`, `abbild()`; `pfade_entfernen()` | keine Projektmodule (kein xknx, kein Paho) |
-| `vermittler.py` | Datenflüsse zwischen Kanälen, Engine, Sendewerk und Diagnose; Konfigurationswechsel; Tick; ausnahmefeste Rückrufe; nur in der KNX-Schleife | `Vermittler(engine, sendewerk, diagnose, *, uhr, schlafen)`, `anschliessen()`, `mqtt_eingang()`, `mqtt_zustand()`, `knx_ereignis()`, `wartung()`, `konfiguration_anbinden()`, `konfiguration_uebernehmen(datei)` → `Future[Wechselergebnis]`, `wechsel_abwarten(frist)`, `tick_aktualisieren()`, `stoppen()`, `abbild()`; `sendewerk_melder()`, `naechster_tick()` | `.engine` |
+| `vermittler.py` | Datenflüsse zwischen Kanälen, Engine, Sendewerk und Diagnose; Konfigurationswechsel; Tick; ausnahmefeste Rückrufe. **In der KNX-Schleife:** Datenflüsse und Engine-Verarbeitung (MQTT → KNX, KNX → MQTT, Tick, Wartung) sowie die Umschaltung bei einem Wechsel. **Ausserhalb:** Vorbereitung eines Wechsels im Worker `konfig-wechsel` (Vorbedingungen, `AktiveKonfiguration.uebernehmen()`); `konfiguration_uebernehmen()`, `stoppen()`, `wechsel_abwarten()` und `abbild()` dürfen von aussen aufgerufen werden. Übergabe in die Schleife thread-sicher über `call_soon_threadsafe` (vgl. Gesamtarchitektur 5.2) | `Vermittler(engine, sendewerk, diagnose, *, uhr, schlafen)`, `anschliessen()`, `mqtt_eingang()`, `mqtt_zustand()`, `knx_ereignis()`, `wartung()`, `konfiguration_anbinden()`, `konfiguration_uebernehmen(datei)` → `Future[Wechselergebnis]`, `wechsel_abwarten(frist)`, `tick_aktualisieren()`, `stoppen()`, `abbild()`; `abos_vollstaendig`, `tick_korrekt`, `vollstaendig_aktiv`, `konfigurationsstand` → eine der Konstanten `STAND_GESPEICHERT_NICHT_AKTIV`, `STAND_AKTIV_UNVOLLSTAENDIG`, `STAND_VOLLSTAENDIG`, `STAND_INKONSISTENT` (4.5); `TEXT_UNVOLLSTAENDIG`, `TEXT_INKONSISTENT`; `sendewerk_melder()`, `naechster_tick()` | `.engine` |
+| `aktive_konfig.py` (AP7.3, ergänzt in AP7.4f-4a/4b) | aktive Mapping-Konfiguration nach E15 (prüfen, atomar speichern, aktivieren, beim Start laden). Im externen Aktivierungsmodus (Bridge) werden `aktiv` und `herkunft` aus der Tabelle abgeleitet, mit der die laufende Engine tatsächlich arbeitet; eine unbekannte Tabelle wird nie als bekannte aktive Konfiguration ausgegeben (`aktiv_bekannt=False`, `aktiv` und `herkunft` `None`). Ohne `aktivierung_extern()` unverändert wie in AP7.3. Reihenfolge: `starten()` vor `aktivierung_extern()` | `AktiveKonfiguration(pfad, team, engine)`, `starten()`, `uebernehmen(quelldatei)` → `Uebernahme`; `aktivierung_extern(laufende_engine)` (einmalig; `TypeError` ohne `MappingEngine`, `ValueError`, wenn sie nicht mit derselben Tabelle beginnt, `RuntimeError` beim zweiten Aufruf); `aktiv`, `herkunft`, `aktiv_bekannt`, `gespeichert`, `gespeichert_herkunft`, `gespeichert_ist_aktiv` | `.engine`, `common.import_export`, `common.konfiguration`, `common.mapping`, `common.topics` |
 | `lebenszyklus.py` | Aufbau, Start, Wartungszyklus und kontrolliertes Herunterfahren aller Komponenten; gemeinsame Uhr (R8); Logdatei | `Bridge(konfiguration, ordner, *, hinweise, uhr, schlafen, xknx_fabrik, client_klasse, xknx_version, Fristen…, logdatei)`, `starten()`, `beenden()` → `Beendigung`, `laeuft`, `schritte`; `STARTSCHRITTE`, `STOPPSCHRITTE` | alle Bridge-Module, `common.mapping` |
 | `__main__.py` | CLI, Teamordner, `bridge.json`, Konsolen-Logging, Signale, Exit-Codes | `main(argv=None, *, bridge_klasse, bridge_optionen, intervall, konsole) -> int`, `parser()`, `teamordner()` | `.lebenszyklus`, `.einstellungen`, `.aktive_konfig.ohne_pfad`, `.knx_kanal.KnxVersionFehler`, `common.konfiguration`, `common.topics` |
 
@@ -317,6 +337,27 @@ stateDiagram-v2
   wartet sein Ergebnis ab.
 - **Ergebnis** `Wechselergebnis`: `ok`, `aktiv`, `gespeichert`, `abos_vollstaendig`, `tick_korrekt`, `fehler`,
   `hinweise`, `uebernahme`.
+- **Gespeicherte und tatsächlich aktive Konfiguration (AP7.4f-4a/4b, M2):** `konfiguration_anbinden()` ruft
+  `AktiveKonfiguration.aktivierung_extern(engine)` mit der laufenden Engine auf. Danach merkt sich die
+  `AktiveKonfiguration` zu jeder Tabelle, die sie selbst gebaut hat (Starttabelle und jede in `uebernehmen()`
+  vorbereitete Tabelle), Konfiguration und Herkunft; behalten werden jeweils der Eintrag der laufenden und der
+  zuletzt vorbereiteten Tabelle. `aktiv` und `herkunft` werden bei jedem Zugriff aus `laufende_engine.tabelle`
+  abgeleitet – es gibt keinen eigenen Bestätigungsschritt. `gespeichert` und `gespeichert_herkunft` werden nach dem
+  erfolgreichen atomaren Speichern gesetzt (E15 unverändert), beim Start aus der geladenen Datei. Nach der
+  Umschaltung prüft der Vermittler `aktiv_bekannt`; ist die laufende Tabelle unbekannt, kommt `TEXT_INKONSISTENT`
+  in `fehler`, und `ok` ist `False`.
+- **`Vermittler.konfigurationsstand`** (aus jedem Thread lesbar; in dieser Reihenfolge geprüft):
+
+  | Konstante | Wert | Bedeutung | `aktiv` |
+  |---|---|---|---|
+  | `STAND_INKONSISTENT` | `"inkonsistent"` | die laufende Engine arbeitet mit einer Tabelle, die die `AktiveKonfiguration` nicht kennt (`aktiv_bekannt=False`, verletzte Invariante) | `None`, ebenso `herkunft`; nie eine andere Konfiguration |
+  | `STAND_GESPEICHERT_NICHT_AKTIV` | `"gespeichert_nicht_aktiv"` | gespeicherte ≠ laufende Konfiguration (`gespeichert_ist_aktiv=False`), z. B. Umschaltung nach dem Speichern gescheitert, Frist abgelaufen, Vermittler gestoppt; nach einem Neustart wird die gespeicherte geladen | die laufende (bisherige) |
+  | `STAND_AKTIV_UNVOLLSTAENDIG` | `"aktiv_unvollstaendig"` | gespeicherte = laufende Konfiguration, aber Abos oder Tick noch nicht umgesetzt (`vollstaendig_aktiv=False`); Wiederholung in `wartung()` | die laufende (neue) |
+  | `STAND_VOLLSTAENDIG` | `"vollstaendig"` | gespeicherte = laufende Konfiguration, Abos und Tick umgesetzt | die laufende (neue) |
+
+  Ohne `AktiveKonfiguration` mit diesen Eigenschaften (z. B. Testattrappe) liefert `konfigurationsstand` nur
+  `STAND_AKTIV_UNVOLLSTAENDIG` oder `STAND_VOLLSTAENDIG`. `konfigurationsstand` erscheint nicht im
+  Diagnose-Abbild; es ist eine Eigenschaft des Vermittlers.
 - **Abos:** vollständig nur, wenn `abos_setzen()` ohne Ausnahme zurückkehrt, der Rückgabewert exakt dem Vertrag
   entspricht und `mqtt_kanal.abos` danach gleich dem Soll ist. Sonst Sollstand gemerkt, Wiederholung in jeder
   `wartung()`, getrennt diagnostiziert (Gruppen `abos_fehler`, `abos_gesetzt`). Keine Aussage über den Broker.
@@ -370,10 +411,24 @@ flowchart TD
     A["1 vermittler_stoppen<br/>keine Wechsel, Tick aus"] --> B["2 wechsel_abwarten<br/>im aufrufenden Thread"]
     B --> C["3 wartung_beenden<br/>Aufgabe abbrechen und abwarten"]
     C --> D["4 sendewerk_beenden (Schleife)<br/>sendewerk.beenden, letzte wartung, diagnose.abschliessen"]
-    D --> E["5 mqtt_beenden<br/>offline, trennen"]
+    D --> E["5 mqtt_beenden<br/>Paho-Thread stoppen, verbunden: offline, trennen"]
     E --> F["6 knx_beenden (10 s)<br/>laufende Sendung abschliessen, xknx.stop"]
     F --> G["7 logging<br/>Handler entfernen, Stufe zurücksetzen"]
 ```
+
+**Schritt 5 im Detail (`MqttKanal.beenden(5)`, nach der Korrektur M1 in AP7.4f-4a):** Danach werden keine
+Nachrichten mehr angenommen (Zähler `verworfen_beendet`); die Erstverbindung wird beendet.
+- **Verbindung vorhanden:** «offline» (retained) melden, `disconnect()`, auf die Bestätigung der Trennung warten.
+- **Verbindung bereits getrennt:** kein «offline» (nicht zustellbar; der Broker meldet den Last Will), aber
+  ebenfalls `disconnect()` – das beendet die automatischen Wiederverbindungsversuche von Paho.
+- **Netzwerkloop stoppen:** in beiden Fällen `loop_stop()` in einem Hilfsthread. Jede Wartezeit ist begrenzt:
+  auf die Erstverbindung höchstens Verbindungs-Timeout + 5 s (in der Bridge 5 + 5 s), auf «offline», die
+  Trennung und `loop_stop()` je höchstens 5 s (Nachtrag AP7.4f-4c; Einzelheiten 4.11).
+- **Ergebnis:** `True` nur bei tatsächlichem Stopp. Scheitert ein Teil (Ausnahme bei `disconnect()` oder
+  `loop_stop()`, Frist, noch laufende Erstverbindung), werden die übrigen Teile trotzdem ausgeführt; Rückgabe
+  `False`, die Gründe stehen in `stopp_fehler` und im Log; der Lebenszyklus meldet `mqtt_beenden` als Fehler (Exit
+  1). Ein erneuter Aufruf versucht es noch einmal, nach einem erfolgreichen Stopp liefert er sofort `True`.
+  Verbindet eine verspätete Erstverbindung doch noch, stoppt sie sich selbst.
 
 Genau einmal (Sperre); weitere oder gleichzeitige Aufrufe erhalten dasselbe `Beendigung`-Objekt (`ok`, `fehler`,
 `schritte`, `zaehler`, `wechsel_abgeschlossen`). Jeder Schritt einzeln geschützt; Fehler und Fristüberschreitungen
@@ -405,6 +460,50 @@ höchstens um diese Fristen und wird gemeldet. Bei einem unerwarteten Ende erken
 | 2 | ungültige Argumente, Pfade oder `bridge.json` (fehlt, ungültig, anderes Team) |
 | 3 | inkompatible xknx-Version (`KnxVersionFehler` aus der Prüfung im Lebenszyklus) |
 
+### 4.11 MQTT-Kanal: Erstverbindung und Beenden (AP7.4f-4a/4b, M1 und N3) [geprüft, offline]
+
+**Erstverbindung** (Thread `mqtt-verbinden`, `_erstverbindung()`; Wiederholung bis Erfolg oder `beenden()`):
+
+| Fall | Verhalten |
+|---|---|
+| `MqttFehler` (z. B. Broker nicht erreichbar, keine Verbindung innert Timeout) | Zähler `erstverbindung_fehlgeschlagen`; `MqttZustand(False, …)` mit «MQTT-Verbindungsversuch n fehlgeschlagen …» an die Diagnose |
+| unerwartete Ausnahme (jede andere `Exception`, z. B. `TypeError`, `ValueError`) | Stacktrace im Log (`log.exception`); Zähler `erstverbindung_fehlgeschlagen` **und** `erstverbindung_unerwartet`; `MqttZustand(False, …)` mit «MQTT-Verbindungsversuch n mit unerwartetem Fehler abgebrochen (Typ: Text) …» an die Diagnose; ein womöglich bereits gestarteter Paho-Netzwerkthread wird mit demselben Stoppablauf wie beim Beenden gestoppt (`_nach_unerwartetem_fehler_aufraeumen`) |
+| nach jedem Fehlschlag | Wartezeit `wiederholung_s` (Standard 3 s) vor dem nächsten Versuch; endet sofort, wenn `beenden()` den Stopp setzt – danach kein weiterer Versuch |
+| Erfolg, aber `beenden()` lief inzwischen | die Verbindung wird sofort wieder gestoppt |
+
+- `erstverbindung_unerwartet` ist eine Teilmenge von `erstverbindung_fehlgeschlagen`; die Zahl der gemeldeten
+  Fehlversuche in der Diagnose entspricht `erstverbindung_fehlgeschlagen`.
+- Auch ein Fehler beim Melden oder beim Aufräumen beendet den Thread nicht. Nicht abgefangen wird `BaseException`
+  (z. B. `SystemExit`, `KeyboardInterrupt`).
+- Es gibt höchstens einen Verbindungsthread; ein zweites `starten()` löst `RuntimeError` aus.
+- Die Zustandsmeldungen enthalten «Verbindungsversuch» und werden in der Diagnose zusammengefasst
+  (`Diagnose.mqtt_zustand`). Die Zähler erscheinen nach der nächsten `wartung()` im Diagnose-Abbild unter
+  `komponenten["mqtt"]`.
+- `Bridge.laeuft` bewertet weiterhin nur den KNX-Thread; ein MQTT-Ausfall wird toleriert und über die Diagnose
+  sichtbar.
+
+**Beenden** (`MqttKanal.beenden(timeout=5)`, mit `_KanalVerbindung.stoppen(timeout)`):
+
+1. Stopp setzen: ab jetzt werden keine Nachrichten mehr angenommen (Zähler `verworfen_beendet`).
+2. Auf den Verbindungsthread warten, höchstens `verbindungs_timeout + timeout`.
+3. Verbindung vorhanden: «offline» (retained) melden und höchstens `timeout` auf die Übergabe warten.
+4. `disconnect()` **immer** – auch bei bereits getrennter Verbindung. Das beendet in Paho 2.2.0 die automatischen
+   Wiederverbindungsversuche.
+5. Verbindung vorhanden: höchstens `timeout` auf die Bestätigung der Trennung warten.
+6. `loop_stop()` in einem Hilfsthread `mqtt-stoppen`, höchstens `timeout` (Paho wartet dort ohne Frist auf seinen
+   Netzwerkthread).
+
+- Rückgabe `True` nur, wenn keiner dieser Schritte einen Fehler oder eine Fristüberschreitung meldet; sonst
+  `False`. Die Gründe stehen in `stopp_fehler` (Tupel von Texten) und im Log (Stufe WARNING), z. B.
+  «disconnect() fehlgeschlagen …», «loop_stop() fehlgeschlagen …», «Paho-Netzwerkthread innert … s nicht
+  beendet», «Erstverbindung innert … s nicht beendet». Scheitert ein Schritt, laufen die übrigen trotzdem.
+- Wiederholbar und thread-sicher (Sperre): nach einem erfolgreichen Stopp liefert jeder weitere Aufruf sofort
+  `True`, ohne erneut etwas auszuführen; nach einem gescheiterten wird erneut versucht. Ein nie gestarteter Kanal
+  liefert `True` ohne Aufruf von `disconnect()` oder `loop_stop()`.
+- Grenze: Bleibt `loop_stop()` hängen, meldet `beenden()` dies nach der Frist mit `False`. Ob Paho seinen
+  Netzwerkthread danach noch beendet, ist nicht garantiert; der Hilfsthread `mqtt-stoppen` kann dann als
+  Daemon-Thread zurückbleiben und endet spätestens mit dem Prozess.
+
 ## 5. Konfiguration und Betrieb
 
 | Punkt | Stand |
@@ -420,7 +519,7 @@ höchstens um diese Fristen und wird gemeldet. Bei einem unerwarteten Ende erken
 
 ## 6. Testergebnisse
 
-### 6.1 Testbestand Bridge (statisch gezählt, 28.11.2026)
+### 6.1 Testbestand Bridge (statisch gezählt, 28.11.2026; historischer Stand AP7.4f-1)
 
 | Modul | Tests | AP |
 |---|---:|---|
@@ -434,6 +533,15 @@ höchstens um diese Fristen und wird gemeldet. Bei einem unerwarteten Ende erken
 | `test_main.py` | 22 | 7.4e-4c |
 | übrige Bridge-Tests (AP7.2/7.3) | 162 | 7.2, 7.3 |
 | **Bridge gesamt** | **449** | |
+
+**Aktueller Stand nach AP7.4f-4b (statisch gezählt, 29.11.2026):** geändert haben sich nur zwei Module; alle
+übrigen Zahlen wie oben.
+
+| Modul | Tests (AP7.4f-1 → AP7.4f-4b) | Änderung |
+|---|---:|---|
+| `test_mqtt_kanal.py` | 14 → **26** | +8 `TestBeenden` (M1, 7.4f-4a), +4 `TestErstverbindungFehler` (N3, 7.4f-4b) |
+| `test_konfigwechsel_tick.py` | 57 → **66** | +9 `TestAktivUndGespeichert` (M2, 7.4f-4a/4b); 3 bestehende Zusicherungen angepasst |
+| **Bridge gesamt** | 449 → **470** | |
 
 ### 6.2 Automatisierte Offline-Tests, AP7.4f-1 (28.11.2026)
 
@@ -469,6 +577,33 @@ zugeordnet werden. Alle 97 Fälle meldeten `[OK]`, der Selbsttest endete mit Exi
 - Alle realen Integrationstests mit einem MQTT-Broker, KNX Virtual oder ETS. **Es gibt keinen bestandenen realen
   MQTT- oder KNX-Test in AP7.4.**
 
+### 6.5 Automatisierte Offline-Tests nach AP7.4f-4b (29.11.2026)
+
+Alle Läufe offline mit lokalen Fakes; Python wie in 6.2 (`-B -W error::DeprecationWarning`). Die beiden ersten
+Bridge-Läufe nutzten ein Laufskript ausserhalb des Projekts, das dieselbe Testsammlung wie `discover` ausführt
+und danach die noch lebenden Threads meldet.
+
+| Suite | Ergebnis | Exit |
+|---|---:|---:|
+| Bridge, Lauf 1 und Lauf 2 (Laufskript) | je **470/470** | 0 |
+| Bridge, Standardbefehl wie 6.2 | **470/470** | 0 |
+| Statische Prüfungen (Befehl wie 6.2) | **33/33** | 0 |
+| Statisch MQTT-Kanal und Diagnose-Abbild (`test_mqtt_kanal.TestStatisch`, `test_diagnose.TestAbbild`) | **8/8** | 0 |
+| M1 `test_mqtt_kanal.TestBeenden`, 20 Läufe | **20/20** | 0 |
+| N3 `test_mqtt_kanal.TestErstverbindungFehler`, 20 Läufe | **20/20** | 0 |
+| M2 `test_konfigwechsel_tick.TestAktivUndGespeichert`, 10 Läufe | **10/10** | 0 |
+| `TestFrist`, `TestWechselAbwarten`, `test_lebenszyklus.TestHerunterfahren`, `test_main.TestBetrieb`, je 5 Läufe | je **5/5** | 0 |
+
+- Keine Treffer für «Task was destroyed», «Exception ignored», `ResourceWarning`, `Traceback` oder
+  `DeprecationWarning` in den drei Bridge-Läufen; nach Testende lebte in beiden Läufen mit dem Laufskript ausser
+  dem Hauptthread kein Thread mehr.
+- Laufzeit der Bridge-Suite etwa 53 s (AP7.4f-1: 42,5 s). Die neuen Testklassen brauchen zusammen etwa 2 s; der
+  Rest fiel in unveränderten, rechenintensiven Tests an (z. B. Grössengrenze AP7.3 mit 11,5 s). Ein Vergleichslauf
+  mit dem früheren Stand wurde nicht durchgeführt.
+- Nicht erneut ausgeführt: Grundlagen, Dozenten, Simulator und GUI-Selbsttest (`src/common` und diese Bereiche
+  unverändert). Weiterhin kein realer MQTT- oder KNX-Test.
+- Zwischenstand AP7.4f-4a (28.11.2026, historisch): Bridge 2 × 464/464.
+
 ## 7. Bekannte Einschränkungen und offene Punkte
 
 | Nr. | Punkt | Stand |
@@ -490,9 +625,19 @@ zugeordnet werden. Alle 97 Fälle meldeten `[OK]`, der Selbsttest endete mit Exi
 | 15 | V-4 (`startabfrage`) weiterhin nur Hinweis | offen |
 | 16 | Testprofil der Original-Bridge unter `config/test/` fehlt | AP7.6 [geplant] |
 | 17 | Tkinter-Oberfläche, Anzeige der Diagnose, Dateidialog für den Wechsel | AP7.5 [geplant] |
-| 18 | E35-Testzahlen (Stand 26.11.2026) und Docstring `src/bridge/__init__.py` veraltet; Detailkonzept nennt `group_value_write` (Kap. 5, 7.3) und «Vermittler (`__main__`)» (Kap. 4.1, 4.2) | E35/Docstring: AP7.4f-3 [geplant]; Detailkonzept bleibt unverändert, ersetzt durch E35 und dieses Protokoll |
+| 18 | E35-Testzahlen (Stand 26.11.2026) und Docstring `src/bridge/__init__.py` veraltet; Detailkonzept nennt `group_value_write` (Kap. 5, 7.3) und «Vermittler (`__main__`)» (Kap. 4.1, 4.2) | E35/Docstring: AP7.4f-3 [geplant]; Detailkonzept bleibt unverändert, ersetzt durch E35 und dieses Protokoll. **Nachtrag 29.11.2026:** E35-Nachtrag und Docstring in AP7.4f-3 erledigt (`3061855`) |
 | 19 | GUI-Selbsttest: eine nicht gesicherte Fundstelle «Traceback»/«Zeitüberschreitung» (6.3) | nicht zugeordnet; Ergebnis 97/97, Exit 0 |
 | 20 | Statusabbild (P-7.4e-10): ohne Frist, Werte der Komponenten bis etwa 1 s alt (ohne laufende Wartung beliebig alt), keine Erkennung einer blockierten oder beendeten KNX-Schleife über das Abbild | genehmigte Abweichung (3.3) |
+| 21 | M1: Steckt Paho gerade in `reconnect()`, während `disconnect()` den Zustand setzt, kann noch eine TCP-Verbindung entstehen, bevor `loop_stop()` greift (aus dem Paho-Quelltext abgeleitet; ein «online» wird dabei nicht gemeldet, der Broker setzt über den Last Will «offline») | offen, **mit echtem Paho in AP7.4f-5 prüfen** |
+| 22 | M1: Bleibt `loop_stop()` hängen, meldet `beenden()` nach der Frist `False`; der Hilfsthread `mqtt-stoppen` kann als Daemon-Thread zurückbleiben, und ob Paho seinen Netzwerkthread noch beendet, ist nicht garantiert | bewusst, gemeldet (`stopp_fehler`, Log) |
+| 23 | M2: Schaltet die laufende Engine auf eine ältere, nicht mehr gemerkte Tabelle zurück, ist der Stand `inkonsistent` (`aktiv` `None`); der heutige Code sieht diese Rückkehr nicht vor | bewusst, erkannt |
+| 24 | M2: `starten()` muss vor `aktivierung_extern()` laufen (Lebenszyklus: Schritte 6 und 9); ein späteres `starten()` würde die Starttabelle nicht nachtragen | bewusst, eingehalten |
+| 25 | N3: `BaseException` (z. B. `SystemExit`, `KeyboardInterrupt`) wird im Verbindungsthread nicht abgefangen | bewusst |
+| 26 | N3: Aufräumen eines bereits gestarteten Paho-Netzwerkthreads nach einer unerwarteten Ausnahme nur mit Fakes geprüft | offen, **mit echtem Paho in AP7.4f-5 prüfen** |
+
+**Für AP7.4f-5 (reale Integrationstests) offen:** Punkte 1, 2, 21 und 26 sowie mit echtem Paho das Beenden im
+verbundenen und im getrennten Zustand, keine Wiederverbindung danach, der Last Will «offline» und das Verhalten
+bei echten Verbindungsfehlern.
 
 ## 8. Ausblick: reale Integrationstests [geplant]
 
@@ -511,3 +656,8 @@ abgenommen; die Korrektur des KNX-Thread-Endes ist umgesetzt und in AP7.4f-1 mit
 abgenommen. Die AP7.4e-Dateien, die Korrektur in `knx_kanal.py`/`test_knx_kanal.py` und dieses Protokoll sind
 **noch nicht versioniert**; nichts ist gestagt. AP7.4f-3 bis AP7.4f-5 und die Versionierung folgen nur nach
 separater Freigabe.
+
+**Nachtrag 29.11.2026:** AP7.4e bis AP7.4f-3 sind mit Commit `3061855` versioniert und in `origin/main`
+enthalten. AP7.4f-4 (technische Gesamtprüfung) ist abgeschlossen. Die Korrekturen AP7.4f-4a und AP7.4f-4b und
+diese Nachführung AP7.4f-4c sind **noch nicht versioniert**; nichts ist gestagt. AP7.4f-5 und die Versionierung
+folgen nur nach separater Freigabe.

@@ -21,6 +21,10 @@ Aufbau:
 - Status (S4): `…/<rel>/status`, QoS 1, retained. Während einer Trennung reiht Paho ein (E-7.4-9: Standard
   behalten); die Zahl der so übergebenen Meldungen wird gezählt.
 
+- Beenden (AP7.4f-4a, M1): beenden() nimmt danach keine Nachrichten mehr an, beendet die Erstverbindung und
+  stoppt den Paho-Netzwerkthread in jedem Zustand (verbunden: «offline» melden und trennen; getrennt: disconnect()
+  gegen die Wiederverbindung und loop_stop()). Jede Wartezeit ist begrenzt; True nur bei tatsächlichem Stopp.
+
 Der Kanal kennt weder Engine noch Sendewerk; der Vermittler (AP7.4e) verbindet ihn.
 """
 
@@ -30,7 +34,7 @@ import time
 from dataclasses import dataclass
 
 from common import topics
-from common.mqtt_hilfe import MqttFehler, MqttVerbindung
+from common.mqtt_hilfe import QOS_STATUS, RETAIN_STATUS, MqttFehler, MqttVerbindung
 
 log = logging.getLogger(__name__)
 
@@ -41,7 +45,7 @@ RETAINED_WEITERGEBEN = "weitergeben"  # nur für Tests und Diagnose
 
 ZAEHLER = ("empfangen", "verworfen_fremd", "verworfen_retained", "uebergeben", "uebergabe_fehlgeschlagen",
            "status_gemeldet", "status_waehrend_trennung", "status_fehlgeschlagen", "verbunden", "getrennt",
-           "erstverbindung_fehlgeschlagen")
+           "erstverbindung_fehlgeschlagen", "erstverbindung_unerwartet", "verworfen_beendet")
 
 
 @dataclass(frozen=True)
@@ -85,6 +89,49 @@ class _KanalVerbindung(MqttVerbindung):
         except Exception:                                  # darf Paho nicht stoppen
             log.exception("Fehler im MQTT-Rückruf für %s", getattr(nachricht, "topic", "?"))
 
+    def stoppen(self, timeout):
+        """
+        Beendet die Verbindung vollständig, auch wenn sie bereits getrennt ist (AP7.4f-4a, M1). Paho 2.2.0 beendet
+        seinen Netzwerkthread nur nach disconnect() (Zustand «getrennt», keine Wiederverbindung) bzw. loop_stop();
+        trennen() aus mqtt_hilfe ruft beides nur im verbundenen Zustand auf. Ablauf:
+            1. verbunden: «offline» (retained) melden und höchstens timeout s auf die Übergabe warten;
+            2. disconnect() immer – im getrennten Zustand beendet das die Wiederverbindungsversuche von Paho;
+            3. verbunden: höchstens timeout s auf die Bestätigung der Trennung warten;
+            4. loop_stop() in einem Hilfsthread, höchstens timeout s (Paho wartet dort ohne Frist auf seinen Thread).
+        Nicht aus einem Paho-Rückruf aufrufen. Rückgabe: Liste der Fehler (leer = vollständig gestoppt).
+        """
+        fehler = []
+        verbunden = self.ist_verbunden
+        if verbunden and self.will_topic:
+            try:
+                info = self._client.publish(self.will_topic, topics.OFFLINE, qos=QOS_STATUS, retain=RETAIN_STATUS)
+                info.wait_for_publish(timeout)
+            except (RuntimeError, ValueError):             # wie trennen(): Übergabe nicht abwartbar
+                pass
+            except Exception as e:                         # noqa: BLE001 – Trennen trotzdem versuchen
+                fehler.append(f"«offline» nicht gemeldet ({type(e).__name__}: {e})")
+        try:
+            self._client.disconnect()
+        except Exception as e:                             # noqa: BLE001 – Netzwerkthread trotzdem stoppen
+            fehler.append(f"disconnect() fehlgeschlagen ({type(e).__name__}: {e})")
+        if verbunden and not self._getrennt.wait(timeout):
+            fehler.append(f"Trennung innert {timeout} s nicht bestätigt")
+        stopp_fehler = []
+
+        def loop_stoppen():
+            try:
+                self._client.loop_stop()
+            except Exception as e:                         # noqa: BLE001
+                stopp_fehler.append(f"loop_stop() fehlgeschlagen ({type(e).__name__}: {e})")
+        stopper = threading.Thread(target=loop_stoppen, name="mqtt-stoppen", daemon=True)
+        stopper.start()
+        stopper.join(timeout)
+        if stopper.is_alive():
+            fehler.append(f"Paho-Netzwerkthread innert {timeout} s nicht beendet")
+        fehler.extend(stopp_fehler)
+        self._verbunden.clear()
+        return fehler
+
 
 class MqttKanal:
     """
@@ -113,6 +160,9 @@ class MqttKanal:
         self._abos = set()                                 # relative Topics
         self._stopp = threading.Event()
         self._verbinder = None
+        self._beenden_sperre = threading.Lock()
+        self._gestoppt = False                             # True: vollständig gestoppt (beenden() erfolgreich)
+        self.stopp_fehler = ()                             # Fehler des letzten beenden() (Diagnose)
         self.verbindung = _KanalVerbindung(self, topics.bridge_client_id(self.team, self.basis), broker, port,
                                            will_topic=topics.online_topic(self.team, "bridge", self.basis),
                                            client_klasse=client_klasse)
@@ -143,13 +193,32 @@ class MqttKanal:
         self._verbinder.start()
 
     def beenden(self, timeout=5):
-        """Beendet die Wiederholung, meldet `offline` und trennt (MqttVerbindung.trennen)."""
-        self._stopp.set()
-        if self._verbinder is not None:
+        """
+        Beendet den Kanal vollständig (AP7.4f-4a, M1): keine neuen Nachrichten mehr annehmen, Erstverbindung
+        beenden, bei bestehender Verbindung «offline» melden und trennen, in jedem Fall den Paho-Netzwerkthread
+        stoppen (keine Wiederverbindung). Jede Wartezeit ist begrenzt.
+        Rückgabe True nur bei tatsächlichem Stopp; sonst False, die Gründe stehen in stopp_fehler (und im Log).
+        Wiederholbar und thread-sicher: nach einem erfolgreichen Stopp sofort True; nach einem gescheiterten wird
+        erneut versucht. Wurde der Kanal nie gestartet, gibt es nichts zu stoppen (True).
+        """
+        with self._beenden_sperre:
+            self._stopp.set()
+            if self._gestoppt:
+                return True
+            if self._verbinder is None:                    # nie gestartet: kein Paho-Thread
+                self._gestoppt, self.stopp_fehler = True, ()
+                return True
+            fehler = []
             self._verbinder.join(self._timeout + timeout)
-        if self.verbindung.ist_verbunden:
-            return self.verbindung.trennen(timeout)
-        return True
+            if self._verbinder.is_alive():
+                fehler.append(f"Erstverbindung innert {self._timeout + timeout} s nicht beendet "
+                              f"(wird nach ihrem Ende selbst gestoppt)")
+            fehler.extend(self.verbindung.stoppen(timeout))
+            self.stopp_fehler = tuple(fehler)
+            self._gestoppt = not fehler
+            for text in fehler:
+                log.warning("MQTT-Kanal beenden: %s", text)
+            return self._gestoppt
 
     def abos_setzen(self, relative_topics):
         """S1: genau die …/set-Topics dieser relativen Topics abonnieren; Unterschied ab- bzw. neu bestellen."""
@@ -185,6 +254,9 @@ class MqttKanal:
     def _paho_nachricht(self, nachricht):
         angenommen = self._uhr()
         self._zaehlen("empfangen")
+        if self._stopp.is_set():                           # nach beenden(): keine neuen Nachrichten (M1)
+            self._zaehlen("verworfen_beendet")
+            return
         info = topics.zerlege(nachricht.topic, self.basis)
         if info is None or info.team != self.team or info.art != "bridge_set":     # S2
             self._zaehlen("verworfen_fremd")
@@ -208,19 +280,52 @@ class MqttKanal:
             self._zaehlen("uebergabe_fehlgeschlagen")
 
     def _erstverbindung(self):
+        """
+        Thread «mqtt-verbinden»: Erstverbindung mit Wiederholung bis Erfolg oder beenden().
+        AP7.4f-4b (N3): Auch eine unerwartete Ausnahme (nicht MqttFehler, z. B. TypeError oder ValueError aus Paho)
+        beendet den Thread nicht still: Sie wird mit Stacktrace protokolliert, gezählt (erstverbindung_fehlgeschlagen
+        und zusätzlich erstverbindung_unerwartet), als MqttZustand an die Diagnose gemeldet, ein womöglich gestarteter
+        Paho-Netzwerkthread wird gestoppt, und nach der üblichen Wartezeit folgt ein neuer Versuch. Nach beenden()
+        gibt es keinen weiteren Versuch.
+        """
         versuch = 0
         while not self._stopp.is_set():
             versuch += 1
             try:
                 self.verbindung.verbinden(timeout=self._timeout)
-                return
             except MqttFehler as e:
                 self._zaehlen("erstverbindung_fehlgeschlagen")
-                self._uebergeben(self._zustand, MqttZustand(
-                    False, self._uhr(),
-                    f"MQTT-Verbindungsversuch {versuch} fehlgeschlagen: {e}; neuer Versuch in {self._wiederholung} s."))
+                self._versuch_melden(f"MQTT-Verbindungsversuch {versuch} fehlgeschlagen: {e}; "
+                                     f"neuer Versuch in {self._wiederholung} s.")
+            except Exception as e:                         # noqa: BLE001 – Thread darf nicht still enden (N3)
+                self._zaehlen("erstverbindung_fehlgeschlagen")
+                self._zaehlen("erstverbindung_unerwartet")
+                log.exception("Unerwarteter Fehler beim MQTT-Verbindungsversuch %d", versuch)
+                self._nach_unerwartetem_fehler_aufraeumen()
+                self._versuch_melden(f"MQTT-Verbindungsversuch {versuch} mit unerwartetem Fehler abgebrochen "
+                                     f"({type(e).__name__}: {e}); neuer Versuch in {self._wiederholung} s.")
+            else:
+                if self._stopp.is_set():                   # beenden() lief während des Verbindens (M1)
+                    for text in self.verbindung.stoppen(self._timeout):
+                        log.warning("MQTT-Kanal nach spätem Verbindungsaufbau gestoppt: %s", text)
+                return
             if self._stopp.wait(self._wiederholung):
                 return
+
+    def _versuch_melden(self, text):
+        """Fehlgeschlagenen Versuch an die Bridge-Schleife melden; ein Fehler dabei beendet den Thread nicht."""
+        try:
+            self._uebergeben(self._zustand, MqttZustand(False, self._uhr(), text))
+        except Exception:                                  # noqa: BLE001
+            log.exception("MQTT-Verbindungsversuch konnte nicht gemeldet werden")
+
+    def _nach_unerwartetem_fehler_aufraeumen(self):
+        """Einen bereits gestarteten Paho-Netzwerkthread beenden, damit kein zweiter neben dem nächsten Versuch läuft."""
+        try:
+            for text in self.verbindung.stoppen(self._timeout):
+                log.warning("MQTT-Verbindung nach unerwartetem Fehler nicht vollständig gestoppt: %s", text)
+        except Exception:                                  # noqa: BLE001
+            log.exception("MQTT-Verbindung nach unerwartetem Fehler nicht gestoppt")
 
     # ------------------------------------------------------------------
     # Bridge-Schleife
