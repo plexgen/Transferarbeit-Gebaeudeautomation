@@ -58,7 +58,7 @@ Tick (AP7.4e-3; E-7.4-12a): eine Aufgabe in der KNX-Schleife ruft engine.tick al
     mit Tabellenvergleich; S3/Option B erzwingt die Engine.
 
 Threads: Worker nur für die Vorbereitung des Wechsels; keine eigenen Sperren. Von aussen dürfen abbild(),
-zaehler, konfiguration_uebernehmen() und stoppen() aufgerufen werden.
+zaehler, konfiguration_uebernehmen() und stoppen() aufgerufen werden, ab AP7.5b auch aktive_konfiguration() (lesend).
 Voraussetzungen (R2, R8): Das Sendewerk arbeitet mit derselben Engine-Tabelle wie die Engine
 (sendewerk.tabelle is engine.tabelle) und mit derselben Uhr (time.monotonic) wie der MQTT-Kanal; die Uhr des
 Vermittlers (Tick, Wechselzeitpunkt) ist dieselbe. Die Verdrahtung im Betrieb folgt in AP7.4e-4.
@@ -120,6 +120,28 @@ class Wechselergebnis:
         return (f"Wechselergebnis(ok={self.ok}, aktiv={self.aktiv}, gespeichert={self.gespeichert}, "
                 f"abos_vollstaendig={self.abos_vollstaendig}, tick_korrekt={self.tick_korrekt}, "
                 f"fehler={self.fehler!r})")
+
+
+class KonfigurationsAbbild:
+    """
+    Unveränderliches, lesendes Abbild der tatsächlich aktiven Konfiguration für die Oberfläche (AP7.5b).
+    konfiguration: eigene Kopie der laufenden MappingKonfiguration (AktiveKonfiguration.aktiv) oder None;
+    herkunft: eigene Kopie der Herkunft oder None; bekannt: False bei unbekannter laufender Tabelle;
+    stand: Vermittler.konfigurationsstand (STAND_*). Änderungen an den Kopien wirken nie auf die Bridge.
+    """
+    __slots__ = ("konfiguration", "herkunft", "bekannt", "stand")
+
+    def __init__(self, *, konfiguration, herkunft, bekannt, stand):
+        for name, wert in (("konfiguration", konfiguration), ("herkunft", herkunft), ("bekannt", bool(bekannt)),
+                           ("stand", stand)):
+            object.__setattr__(self, name, wert)
+
+    def __setattr__(self, name, wert):
+        raise AttributeError("KonfigurationsAbbild ist unveränderlich.")
+
+    def __repr__(self):
+        name = getattr(self.konfiguration, "name", None)
+        return f"KonfigurationsAbbild(name={name!r}, bekannt={self.bekannt}, stand={self.stand!r})"
 
 
 def _beispiele(topics_, anzahl=5):
@@ -209,6 +231,20 @@ class Vermittler:
     def abbild(self):
         """Thread-sicheres Abbild der Diagnose (Werte der Komponenten Stand der letzten wartung())."""
         return self._diagnose.abbild()
+
+    def aktive_konfiguration(self):
+        """
+        Lesend, aus jedem Thread (AP7.5b): KonfigurationsAbbild der tatsächlich aktiven Konfiguration mit eigenen
+        Kopien, oder None, solange keine Konfiguration angebunden ist. Ändert nichts am Zustand der Bridge.
+        """
+        ak = self._aktive_konfig
+        if ak is None:
+            return None
+        konfiguration = getattr(ak, "aktiv", None)                    # AktiveKonfiguration liefert bereits Kopien
+        herkunft = getattr(ak, "herkunft", None)
+        return KonfigurationsAbbild(konfiguration=konfiguration,
+                                    herkunft=dict(herkunft) if isinstance(herkunft, dict) else None,
+                                    bekannt=self._aktiv_bekannt(), stand=self.konfigurationsstand)
 
     # ------------------------------------------------------------------
     # Rückrufe (nur in der KNX-Schleife)
