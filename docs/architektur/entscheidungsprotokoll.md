@@ -4,7 +4,7 @@ Projekt: KI-gestützte Erweiterung der Gebäudeautomation-Lernumgebung
 
 | | |
 |---|---|
-| **Stand** | 29.11.2026 (E36 neu, AP7.4f-5); vorher 28.11.2026 (Nachtrag zu E35, AP7.4f-3), 26.11.2026 (E35 ergänzt, AP7.4c), 25.11.2026 (Nachtrag: Versionierung mit dem ersten AP7-Commit `88bdde0`, V-4 verschoben), 24.11.2026 (E20–E34 ergänzt, AP7.1 C5) und 21.11.2026 |
+| **Stand** | 29.11.2026 (AP7.5f3: E25 als umgesetzt gekennzeichnet, P1/K4 nach der manuellen KNX-Virtual-Abnahme AP7.5e5 differenziert nachgeführt); zuvor am selben Tag E36 neu (AP7.4f-5); vorher 28.11.2026 (Nachtrag zu E35, AP7.4f-3), 26.11.2026 (E35 ergänzt, AP7.4c), 25.11.2026 (Nachtrag: Versionierung mit dem ersten AP7-Commit `88bdde0`, V-4 verschoben), 24.11.2026 (E20–E34 ergänzt, AP7.1 C5) und 21.11.2026 |
 | **Status** | Entscheidungen E1–E36 vom Auftraggeber bestätigt und verbindlich (E7 präzisiert, E14 angepasst, E15–E19 neu, E20–E34 neu aus dem Detailkonzept AP7.0c, E35 neu aus AP7.4c, E36 neu aus AP7.4f-5 und präzisiert E12 für die Bridge – siehe «Änderungsverlauf»); technische Festlegungen T1–T8 aus AP3 umgesetzt (T3 präzisiert, T5 aufgehoben) |
 | **Erarbeitet in** | AP2 (Architekturvorschlag), dokumentiert in AP2.1 |
 | **Zugehörig** | [gesamtarchitektur.md](gesamtarchitektur.md) |
@@ -37,7 +37,7 @@ Projekt: KI-gestützte Erweiterung der Gebäudeautomation-Lernumgebung
 | E22 | Jede Bridge erhält eine eindeutige MQTT-Client-ID mit höchstens 23 Zeichen, je Team eindeutig; ein Hash-Anteil zur Kollisionsvermeidung ist erlaubt. | verbindlich, **neu** (AP7.0c F2; klärt P10 für die Bridge) |
 | E23 | Eine Funktion kann eine Schalt-GA und eine Status-GA verwenden, die auf dasselbe MQTT-Topic abgebildet werden (F3-Paar); bestehende Daten werden nicht stillschweigend inkompatibel. | verbindlich, **neu** (AP7.0c F3) |
 | E24 | Beschattungs-Feedback wird zunächst direkt weitergeleitet; keine Fahrzeit- oder Positionsberechnung in der ersten Umsetzung. | verbindlich, **neu** (AP7.0c F4) |
-| E25 | Erste Oberfläche der Bridge minimal: Verbindungsstatus, Zuordnungsübersicht, Telegrammmonitor. | verbindlich, **neu** (AP7.0c F5) |
+| E25 | Erste Oberfläche der Bridge minimal: Verbindungsstatus, Zuordnungsübersicht, Telegrammmonitor. | verbindlich, **neu** (AP7.0c F5); **umgesetzt** in AP7.5 |
 | E26 | KNX-Leseabfragen beim Start sind standardmässig deaktiviert; Status-GA müssen nicht lesbar sein. | verbindlich, **neu** (AP7.0c F6) |
 | E27 | Keine Änderung am ETS-Testprojekt; die fehlende Testmöglichkeit für DPT 5.003 bleibt dokumentiert. | verbindlich, **neu** (AP7.0c F7) |
 | E28 | Konfigurierbare Begrenzung der Telegrammrate mit Schutz gegen Telegrammfluten, ohne die normale Kommunikation zu beeinträchtigen. | verbindlich, **neu** (AP7.0c F8) |
@@ -73,6 +73,8 @@ Projekt: KI-gestützte Erweiterung der Gebäudeautomation-Lernumgebung
 | 26.11.2026 | E35 | **neu** (AP7.4c): Entscheid des Projektverantwortlichen für Option B beim KNX-Senden; ersetzt im Sendeablauf den im Detailkonzept genannten Aufruf `group_value_write` (Kap. 5, 7.3) |
 | 28.11.2026 | E35 | **Nachtrag** (AP7.4f-3): Testzahlen der Stände AP7.4c und AP7.4f-1 ergänzt, E35-spezifische Prüfungen (9) separat ausgewiesen; Nachweis vom 26.11.2026 und Entscheidung unverändert |
 | 29.11.2026 | E36 | **neu** (AP7.4f-5): Entscheid des Projektverantwortlichen – «broker» in `bridge.json` Pflicht, kein Standardwert `test.mosquitto.org` mehr; beliebiger erreichbarer Broker über IPv4-Adresse oder DNS-Namen. E12 gilt für Simulator und Dozenten-Anwendung unverändert; Zugangsdaten und TLS weiterhin nicht im Grundumfang |
+| 29.11.2026 | E25 | **umgesetzt** in AP7.5 (Commits `16d8a89`, `44e565e`, `39f7c29`, `67a4c10`; nachgeführt in AP7.5f3): Verbindungsstatus, Zuordnungsübersicht und Telegrammmonitor in der Tkinter-Oberfläche `src/bridge/gui/`; Abweichungen vom Detailkonzept, Kapitel 8.5, im Nachtrag bei E25. Entscheidung unverändert |
+| 29.11.2026 | P1 (K4) | **teilweise nachgewiesen** durch die manuelle KNX-Virtual-Abnahme AP7.5e5: Verbindung, Empfang im Monitor, Unterbruch und Wiederverbindung; **offen:** Senden über reale Zuordnungen, GA-Bezeichnungen mit realen Zuordnungen, übrige DPT (P6). Bisheriger Wortlaut von P1 erhalten |
 
 ## Technische Festlegungen aus AP3
 
@@ -448,6 +450,17 @@ Positionsberechnung in der ersten Umsetzung; eine spätere Ergänzung bleibt mö
 
 **Auswirkungen:** Detailkonzept, Kapitel 8.5; weitere Bedienfunktionen später.
 
+**Umsetzung (Nachtrag 29.11.2026, AP7.5f3):** In AP7.5 umgesetzt als eigene Tkinter-Oberfläche
+`src/bridge/gui/` (Start: `python -m bridge.gui --team <N>`). Die drei Bestandteile der Entscheidung sind
+vorhanden: Verbindungsstatus KNX und MQTT (`status.py`, AP7.5b), Zuordnungsübersicht (`zuordnungen.py`,
+AP7.5c) und KNX-Telegrammmonitor mit Diagnoseansicht (`monitor.py`, `diagnoseansicht.py`, AP7.5e).
+Zusätzlich als Bedienfunktion: kontrollierte Übernahme einer Mapping-Datei über den Vermittler
+(`uebernahme.py`, AP7.5d). Gegenüber dem Detailkonzept, Kapitel 8.5, **nicht** umgesetzt: eigene KNX-Adresse,
+Client-ID und eingestellte Sendewerk-Werte im Statusbereich (Zähler des Sendewerks nur in der Diagnoseansicht), «letzter Wert» in der Zuordnungsübersicht,
+dekodierte Werte und Filter im Monitor; ein MQTT-Payload-Monitor ist nicht vorhanden. Im Monitor geprüft mit
+echtem KNX ist nur der Empfang (AP7.5e5, siehe Hinweis zu P1/K4). Belege: Gesamtarchitektur, Kapitel 1.4;
+Protokoll `docs/arbeitspakete/AP7_5_bridge_gui.md`.
+
 ### E26 – Startabfrage (AP7.0c F6)
 
 **Entscheidung:** KNX-Leseabfragen beim Start sind standardmässig deaktiviert; Status-GA müssen nicht lesbar
@@ -654,7 +667,7 @@ werden in den genannten Arbeitspaketen geprüft. Die Nummern gelten auch in der 
 
 | Nr. | Prüfung | Stand | Offen in |
 |---|---|---|---|
-| P1 | Installation und Grundfunktion von `paho-mqtt` und `xknx==3.20.0` unter Python 3.14.4 | **nachgewiesen** in AP1.4 (paho-mqtt 2.2.0, xknx 3.20.0); **offen:** Verbindung zu KNX Virtual (K4) | Team-PC / AP7 |
+| P1 | Installation und Grundfunktion von `paho-mqtt` und `xknx==3.20.0` unter Python 3.14.4 | **nachgewiesen** in AP1.4 (paho-mqtt 2.2.0, xknx 3.20.0); **offen:** Verbindung zu KNX Virtual (K4) – **Nachtrag 29.11.2026:** K4 **teilweise nachgewiesen** in der manuellen Abnahme AP7.5e5 (Python 3.14.10, xknx 3.20.0): Verbindung hergestellt, eingehende Telegramme im Monitor angezeigt, Unterbruch und Wiederverbindung beobachtet; **weiterhin offen:** Senden an KNX über reale Zuordnungen, GA-Bezeichnungen mit realen Zuordnungen, übrige DPT (P6) | Team-PC / AP7; Rest AP7.6 |
 | P2 | EXE-Paketierung (PyInstaller, onedir): Dozenten-Anwendung mit pywebview/pythonnet/WebView2; Bridge mit Tkinter und xknx | **grundsätzlich nachgewiesen** in AP1.4 (Testprogramme); **offen:** eigentliche Anwendungen, andere PCs | AP10 |
 | P3 | Start der Simulator-Prozesse aus der EXE heraus (in einer EXE ist `sys.executable` die EXE selbst) | **nachgewiesen** in AP1.4 mit Testprogramm | AP10 |
 | P4 | Kontrolliertes Beenden des Simulators über stdin unter Windows inkl. sauberem MQTT-Disconnect; erzwungenes Beenden als Rückfall | **nachgewiesen** durch AP4: `stop` und Ende von stdin → `offline`, Trennen, Exit-Code 0; Absturz der Eltern-Anwendung → Simulator beendet sich selbst; harter Abbruch → Last Will `offline` (echter Broker) | – |
@@ -673,3 +686,20 @@ Status-GA der Testanlage antworten nicht auf Leseanfragen.
 Testmittel für K1–K4 ist `tests/ap1_4/knx_test.py` (AP1.4). Eine gesonderte Testausgabe oder ein eigenes
 Protokoll zu diesem Nachweis liegt im Repository nicht vor. Die Telegramme der übrigen DPT (P6) sind weiterhin
 offen.
+
+**Hinweis zu P1 / K4 (Nachtrag 29.11.2026, AP7.5f3):** Der Hinweis vom 24.11.2026 bleibt unverändert. Neu
+liegt eine manuelle Abnahme mit der echten Bridge-GUI und der echten Bridge gegen KNX Virtual vor (AP7.5e5,
+Team 3, keine aktive Mapping-Datei, MQTT bewusst nicht erreichbar). Es handelt sich um eine **manuelle
+Abnahme, keinen automatisierten Test**; Rohprotokolle liegen nicht im Repository. Nach Prüfpunkten:
+
+| Aussage | Stand |
+|---|---|
+| KNX-Verbindung zu KNX Virtual | **nachgewiesen** (nach etwa 1,4 s «verbunden») |
+| Eingehende Telegramme im Monitor | **nachgewiesen** (44 Einträge, GA `0/0/1`–`0/0/8`, Dienst `write`, Nutzdaten roh) |
+| Unterbruch und Wiederverbindung | **beobachtet**; Unterbruch erst nach etwa 80–110 s erkannt, Wiederverbindung beim 13. Versuch |
+| Ausgehende Telegramme | **nicht geprüft**: bewusst nichts gesendet; Sendewerk-Zähler durchgehend 0 |
+| GA-Bezeichnungen im Monitor | **nicht geprüft** mit realen Zuordnungen (keine Zuordnungen aktiv); nur offline getestet |
+| Übrige DPT (P6) | **offen**; die Abnahme dekodiert keine Werte |
+
+K4 ist damit nur **teilweise** nachgewiesen und nicht geschlossen. Einzelheiten:
+`docs/arbeitspakete/AP7_5_bridge_gui.md`, Kapitel 10.

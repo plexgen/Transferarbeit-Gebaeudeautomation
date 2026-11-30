@@ -4,7 +4,7 @@ Projekt: KI-gestützte Erweiterung der Gebäudeautomation-Lernumgebung
 
 | | |
 |---|---|
-| **Stand** | 29.11.2026 (AP7.4f-5: E36 – Broker frei konfigurierbar über IPv4 oder DNS, `broker` Pflicht; reale MQTT-Prüfung mit dem öffentlichen Mosquitto-Testbroker und einer lokalen Mosquitto-Testinstanz); zuvor am selben Tag AP7.4f-4c (E15-Zustände der Bridge sowie Beenden und Erstverbindung des MQTT-Kanals nach AP7.4f-4a/4b nachgeführt); vorher 28.11.2026 (AP7.4f-2: Bridge-Module, Threads und Regeln nach dem umgesetzten Stand von AP7.2–AP7.4 nachgeführt), 25.11.2026 (Nachtrag: Versionierung von Detailkonzept AP7.0c und Testmaterial mit dem ersten AP7-Commit `88bdde0`), 24.11.2026 (AP7.1 C5: Bridge nach E20–E34 nachgeführt) und 20.11.2026 |
+| **Stand** | 29.11.2026 (AP7.5f3: Oberfläche der Bridge nach dem umgesetzten Stand von AP7.5 nachgeführt – Kapitel 1.2, 1.4, 5.1, 5.2, 6.6; erste reale KNX-Prüfung mit KNX Virtual in AP7.5e5); zuvor am selben Tag AP7.4f-5 (E36 – Broker frei konfigurierbar über IPv4 oder DNS, `broker` Pflicht; reale MQTT-Prüfung mit dem öffentlichen Mosquitto-Testbroker und einer lokalen Mosquitto-Testinstanz); zuvor am selben Tag AP7.4f-4c (E15-Zustände der Bridge sowie Beenden und Erstverbindung des MQTT-Kanals nach AP7.4f-4a/4b nachgeführt); vorher 28.11.2026 (AP7.4f-2: Bridge-Module, Threads und Regeln nach dem umgesetzten Stand von AP7.2–AP7.4 nachgeführt), 25.11.2026 (Nachtrag: Versionierung von Detailkonzept AP7.0c und Testmaterial mit dem ersten AP7-Commit `88bdde0`), 24.11.2026 (AP7.1 C5: Bridge nach E20–E34 nachgeführt) und 20.11.2026 |
 | **Status** | verbindlich auf Basis der Entscheidungen E1–E36 (inkl. Präzisierung E7.1; E35 aus AP7.4c; E36 aus AP7.4f-5) |
 | **Entscheidungen** | [entscheidungsprotokoll.md](entscheidungsprotokoll.md) |
 
@@ -58,8 +58,11 @@ und 8.1 (zum Zeitpunkt dieser Ergänzung noch nicht versioniert; mit dem ersten 
 `src/common/` ist in AP3 **umgesetzt** (Kapitel 1.3) und in AP7.1 ergänzt. `src/bridge/` ist in AP7.2–AP7.4
 **umgesetzt** (ohne Oberfläche; Protokolle [AP7_2_engine.md](../arbeitspakete/AP7_2_engine.md),
 [AP7_3_konfiguration.md](../arbeitspakete/AP7_3_konfiguration.md),
-[AP7_4_kanaele_lebenszyklus.md](../arbeitspakete/AP7_4_kanaele_lebenszyklus.md)); `gui/` ist weiterhin
-**Umsetzungsentwurf** für AP7.5. Die übrigen Ordner wie bisher (Umsetzungsentwurf bzw. in AP4–AP6 umgesetzt).
+[AP7_4_kanaele_lebenszyklus.md](../arbeitspakete/AP7_4_kanaele_lebenszyklus.md)); `gui/` ist in AP7.5
+**umgesetzt** (bis AP7.4 Umsetzungsentwurf; Kapitel 1.4, Protokoll
+[AP7_5_bridge_gui.md](../arbeitspakete/AP7_5_bridge_gui.md), Bedienung
+[docs/bedienung/bridge.md](../bedienung/bridge.md)). Die übrigen Ordner wie bisher (Umsetzungsentwurf bzw. in
+AP4–AP6 umgesetzt).
 
 > **Prüfstand der Bridge (28.11.2026):** Der Bridge-Kern ist implementiert und **nur offline mit lokalen Fakes**
 > geprüft. Eine reale MQTT- und KNX-Integration (Broker, KNX Virtual, ETS) ist **noch nicht nachgewiesen**; die
@@ -76,6 +79,14 @@ und 8.1 (zum Zeitpunkt dieser Ergänzung noch nicht versioniert; mit dem ersten 
 > Prozessabsturz) und gegen eine isolierte lokale Mosquitto-Testinstanz (zusätzlich Broker-Neustart, gestoppter
 > Broker, späteres Erreichen; [AP7_4f5_mqtt_integration.md](../arbeitspakete/AP7_4f5_mqtt_integration.md)).
 > **Noch nicht nachgewiesen:** reale KNX-Integration.
+>
+> **Nachtrag 29.11.2026 (AP7.5):** Die Oberfläche (`gui/`) ist umgesetzt und mit Tk-Tests offline geprüft
+> (AP7.5b–e mit `16d8a89`, `44e565e`, `39f7c29`, `67a4c10` versioniert). **KNX** ist erstmals real, aber nur
+> teilweise geprüft – als **manuelle Abnahme** AP7.5e5 mit der echten Bridge und KNX Virtual (ohne
+> MQTT-Broker, ohne aktive Zuordnungen): Verbindung, Empfang und Anzeige eingehender Telegramme, Unterbruch und
+> Wiederverbindung. **Weiterhin nicht nachgewiesen:** Senden an KNX über reale Zuordnungen, der Datenfluss
+> MQTT ↔ KNX Ende zu Ende und die übrigen DPT im echten Verkehr (P6); vorgesehen ab AP7.6
+> ([AP7_5_bridge_gui.md](../arbeitspakete/AP7_5_bridge_gui.md), Kapitel 10).
 
 ```
 src/
@@ -87,7 +98,9 @@ src/
 │                Konfigurationswechsel, Tick) · diagnose (Protokoll, Telegrammmonitor, Zusammenfassung)
 │                einstellungen (bridge.json) · aktive_konfig (E15) · knx_kanal (xknx-Thread, Senden nach E35)
 │                sendewerk (Rate, Warteschlange, Gültigkeit) · mqtt_kanal · engine (Mapping-Engine ohne Ein-/Ausgabe)
-│                bausteine (Funktionsbausteine, E34) · gui/ (Tkinter, E25; Umsetzungsentwurf AP7.5)
+│                bausteine (Funktionsbausteine, E34)
+│                gui/ (Tkinter, E25; umgesetzt in AP7.5): __main__ (Einstieg) · fenster (Hauptfenster, Takt,
+│                Lebenszyklus) · status · zuordnungen · uebernahme · monitor · diagnoseansicht
 ├── dozent/      app (Start pywebview) · api · prozesse · monitor · teams · mappings
 └── web/         index.html · app.js · style.css (Oberfläche der Dozenten-Anwendung)
 config/          Beispielkonfigurationen ohne Zugangsdaten
@@ -112,6 +125,41 @@ Import mit `src` im Suchpfad (`from common import topics`). Details und Schnitts
 | `konfiguration` | JSON laden, atomar speichern, neustartfeste Konfiguration (E15), Bridge-Konfiguration inkl. `startabfrage`, `telegrammrate`, `warteschlange_max`, `gueltigkeit_s` (E26, E28), lokale Pfade (E5) | alle |
 | `import_export` | JSON-Austauschformat Version 1, Prüfung vor Übernahme (E4), aktive Bridge-Konfiguration (E15) | Dozenten-Anwendung, Bridge |
 | `datenbank` | SQLite der Dozenten-Anwendung: Schema, Verbindung pro Aufruf, Transaktionen, Versionsprüfung | nur Dozenten-Anwendung |
+
+### 1.4 Oberfläche der Bridge (umgesetzt in AP7.5, E25)
+
+Einstieg `python -m bridge.gui --team N [--konfig ORDNER]` mit `src` im Suchpfad – gleiche Argumente,
+gleicher Teamordner, gleiche Prüfung von `bridge.json` und gleiche Exit-Codes wie die Konsole
+(`python -m bridge`, unverändert). Bedienung: [docs/bedienung/bridge.md](../bedienung/bridge.md); Entscheide,
+Tests und Abnahmen: [AP7_5_bridge_gui.md](../arbeitspakete/AP7_5_bridge_gui.md).
+
+| Modul (`src/bridge/gui/`) | Verantwortung |
+|---|---|
+| `__main__` | Programmeinstieg; verwendet Argumente, Teamordner, `bridge.json`-Prüfung, Logging, Signalhandler und Exit-Codes der Konsole wieder |
+| `fenster` | Hauptfenster `BridgeFenster`: Statusbereich, Reiter (`ttk.Notebook`), Takt über `root.after` (500 ms), Start und kontrolliertes Beenden |
+| `status` | reine Ableitung der Verbindungszustände KNX/MQTT («unbekannt», «verbindet», «verbunden», «getrennt») und Umrechnung der monotonen Diagnosezeit in Ortszeit, ohne Tkinter |
+| `zuordnungen` | Reiter «Zuordnungen»: Zuordnungsübersicht der **laufenden** Konfiguration, Hinweise H1 und Startmeldungen, nur lesend |
+| `uebernahme` | Knopf «Mapping-Datei übernehmen …»: Dateiwahl, Bestätigung, Übernahme über den Vermittler, Ergebnisanzeige |
+| `monitor` | Reiter «KNX-Monitor»: Telegramme aus dem Diagnose-Monitor, neueste oben, Abgleich nach Monitornummer, Pause und «Ansicht leeren» (nur Anzeige) |
+| `diagnoseansicht` | Reiter «Diagnose»: Verbindungen, Protokoll, Zähler aller Komponenten |
+
+**Schnittstellen zum Kern** (statisch geprüft in `tests/gui/test_statisch.py`): von der Bridge nur `starten()`,
+`beenden()`, `laeuft`, `konfiguration`, `ordner` (Pfad der aktiven Datei) und `vermittler`; vom Vermittler nur
+`abbild()` (unveränderliches `DiagnoseAbbild`), `aktive_konfiguration()` (lesend, `KonfigurationsAbbild` mit
+Kopien; einzige Kernergänzung von AP7.5) und – ausschliesslich in `uebernahme` – `konfiguration_uebernehmen()`.
+Keine direkte Steuerung von Engine, Sendewerk oder Kanälen.
+
+**Datenfluss:** Ein Takt holt genau **ein** `abbild()`; jeder vierte Takt zusätzlich `aktive_konfiguration()`
+(Kopie bis 500 Zuordnungen). Dasselbe Abbild geht an Statusbereich, Zuordnungs-, Monitor- und Diagnoseansicht.
+Die Ansichten bauen Tabellen nur bei Änderungen neu auf bzw. führen einzelne Zeilen nach. Die einzige
+schreibende Aktion der Oberfläche ist die Übernahme einer Mapping-Datei: `konfiguration_uebernehmen(pfad)`
+liefert ein Future, das per `root.after` abgefragt wird; Prüfung, atomares Speichern und Umschaltung bleiben im
+Kern (Kapitel 6.6).
+
+**Grenzen:** kein MQTT-Payload-Monitor, keine dekodierten oder letzten Werte, keine Filter, kein Bearbeiten von
+Zuordnungen, kein Senden aus der Oberfläche. Gegenüber dem Detailkonzept AP7.0c, Kapitel 8.5, fehlen zudem die
+eigene KNX-Adresse, die Client-ID und die eingestellten Sendewerk-Werte im Statusbereich (Entscheide in AP7.5).
+Bekannte Einschränkungen: [AP7_5_bridge_gui.md](../arbeitspakete/AP7_5_bridge_gui.md), Kapitel 11.
 
 ## 2. Kommunikation zwischen Dozenten-PC und Team-PCs
 
@@ -304,7 +352,7 @@ Team-Mappings. Pfade in OneDrive oder auf Netzwerkfreigaben werden abgelehnt.
 |---|---|---|
 | Dozenten-Anwendung | 1 | pywebview im Hauptthread; ein Thread pro API-Aufruf (von pywebview, in AP1.3 beobachtet); ein Paho-Thread für die Überwachung |
 | Hallenbad-Simulator | 1 pro Team, gestartet von der Dozenten-Anwendung (E9) | wie im Original: Simulations-Thread + Paho-Thread; zusätzlich Lesen von stdin (Kapitel 5.3) |
-| Bridge | 1 pro Team-PC (E1) | umgesetzt in AP7.4 (Konsolenbetrieb), nur offline mit lokalen Fakes geprüft, reale MQTT-/KNX-Integration noch nicht nachgewiesen (Kapitel 1.2): Hauptthread (CLI, wartet auf Signal bzw. Ende), Paho-Thread und Thread für die MQTT-Erstverbindung, KNX-Thread mit eigener asyncio-Schleife (darin Vermittler, Mapping-Engine, Sendewerk mit dem einzigen Sendeablauf, Tick und Wartungszyklus), ein Worker für die Vorbereitung von Konfigurationswechseln; Tkinter im Hauptthread ist Umsetzungsentwurf für AP7.5 |
+| Bridge | 1 pro Team-PC (E1) | umgesetzt in AP7.4 (Konsolenbetrieb) und AP7.5 (Oberfläche); Prüfstand siehe Kapitel 1.2 (MQTT real in AP7.4f-5, KNX teilweise real in AP7.5e5): Hauptthread (Konsole: wartet auf Signal bzw. Ende; Oberfläche: Tkinter-Ereignisschleife), Paho-Thread und Thread für die MQTT-Erstverbindung, KNX-Thread mit eigener asyncio-Schleife (darin Vermittler, Mapping-Engine, Sendewerk mit dem einzigen Sendeablauf, Tick und Wartungszyklus), ein Worker für die Vorbereitung von Konfigurationswechseln; nur mit Oberfläche zusätzlich die kurzen Hilfsthreads `gui-start` und `gui-beenden` |
 
 ### 5.2 Regeln für die Threads
 
@@ -312,8 +360,8 @@ Team-Mappings. Pfade in OneDrive oder auf Netzwerkfreigaben werden abgelehnt.
   geschützten Speicher ab. Die Python-API liefert bei der Abfrage im Sekundentakt (E6) eine Kopie.
   Keine Datenbankverbindung wird zwischen Threads geteilt.
 - **Bridge (umgesetzt in AP7.4, Detailkonzept AP7.0c, 4.2):** Übergaben an die KNX-Schleife über
-  `asyncio.run_coroutine_threadsafe` bzw. `loop.call_soon_threadsafe`; an Tkinter über `root.after` ist
-  Umsetzungsentwurf für AP7.5.
+  `asyncio.run_coroutine_threadsafe` bzw. `loop.call_soon_threadsafe`; an Tkinter über `root.after` (umgesetzt
+  in AP7.5, siehe Punkt «Oberfläche» unten).
   - **In der KNX-Schleife:** die Datenflüsse des Vermittlers (MQTT → KNX, KNX → MQTT, Tick, Wartung), die
     Zustandswechsel der Engine im laufenden Betrieb (einschliesslich der Umschaltung der Tabelle bei einem
     Konfigurationswechsel) und alle Zustandswechsel des Sendewerks im Betrieb.
@@ -345,6 +393,18 @@ Team-Mappings. Pfade in OneDrive oder auf Netzwerkfreigaben werden abgelehnt.
   verbindet sie, der Lebenszyklus (`lebenszyklus.py`) baut alles auf und fährt es herunter.
   Die Engine ist frei von Netz-, Datei-, Uhr- und GUI-Zugriffen; die aktive Engine-Tabelle ist
   unveränderlich und wird bei einer Übernahme als Ganzes ersetzt.
+- **Oberfläche der Bridge (umgesetzt in AP7.5, Kapitel 1.4):**
+  - Tkinter ausschliesslich im Hauptthread; alle Aktualisierungen über `root.after` (Takt 500 ms).
+  - `Bridge.starten()` und `Bridge.beenden()` laufen in den Hilfsthreads `gui-start` bzw. `gui-beenden`; diese
+    berühren kein Widget und melden ihr Ergebnis über ein `threading.Event`, das der Hauptthread per
+    `root.after` abfragt. `beenden()` wird höchstens einmal aufgerufen, nach der Rückfrage «Bridge beenden?».
+  - Signalhandler (Ctrl+C) setzen nur ein Ereignis; der Takt beendet daraufhin ohne Rückfrage.
+  - Daten nur aus `abbild()` und `aktive_konfiguration()` (Kopien). Die Übernahme einer Mapping-Datei läuft im
+    Worker des Vermittlers; die Oberfläche fragt das Future nur per `root.after` ab, ohne eigenen Thread und
+    ohne zu blockieren. Beim Beenden wird die Abfrage angehalten; einen laufenden Wechsel schliesst der
+    Lebenszyklus ab (`stoppen()`, `wechsel_abwarten()`).
+  - Rückrufe vom Fenster an Root und Übernahmesteuerung sind schwache Referenzen, damit das Fenster und seine
+    Tk-Variablen nicht über einen Referenzzyklus in einem fremden Thread freigegeben werden.
 
 ### 5.3 Simulator kontrolliert beenden
 
@@ -501,13 +561,17 @@ neue Mapping-Datei laden
   neue Konfiguration aktivieren
 ```
 
-- **Rückmeldung heute (AP7.3/AP7.4):** «Fehler anzeigen» im Ablauf oben ist eine **geplante AP7.5-Funktion**
-  (Oberfläche, E25). Heute meldet die Bridge über Rückgabewerte (`Uebernahme` aus `aktive_konfig.py`,
-  `Wechselergebnis` mit `ok`, `aktiv`, `gespeichert`, `abos_vollstaendig`, `tick_korrekt`, `fehler`, `hinweise`
-  aus `vermittler.py`), über abfragbare Zustände (`AktiveKonfiguration.aktiv`/`gespeichert`,
+- **Rückmeldung (AP7.3/AP7.4; Oberfläche ab AP7.5):** Die Bridge meldet über Rückgabewerte (`Uebernahme` aus
+  `aktive_konfig.py`, `Wechselergebnis` mit `ok`, `aktiv`, `gespeichert`, `abos_vollstaendig`, `tick_korrekt`,
+  `fehler`, `hinweise` aus `vermittler.py`), über abfragbare Zustände (`AktiveKonfiguration.aktiv`/`gespeichert`,
   `Vermittler.konfigurationsstand`, siehe unten), über die Diagnose (Protokoll, Zähler, `abbild()`) und über das
-  Log (Konsole und `bridge.log`). Einen Bedienweg für den Wechsel zur Laufzeit (Oberfläche oder CLI) gibt es noch nicht, nur die
-  Programmschnittstelle `Vermittler.konfiguration_uebernehmen()`.
+  Log (Konsole und `bridge.log`). **Seit AP7.5** gibt es einen Bedienweg in der Oberfläche (Kapitel 1.4,
+  `gui/uebernahme.py`): Dateiwahl, Bestätigung, Aufruf von `Vermittler.konfiguration_uebernehmen()` und Anzeige
+  des `Wechselergebnis` («Fehler anzeigen» im Ablauf oben). Im Konsolenbetrieb gibt es weiterhin keinen
+  Bedienweg für den Wechsel. Bekannter Randfall: Scheitert die Aktivierung in der Bereitstellung erst nach dem
+  Speichern, meldet der Vermittler `gespeichert=False`, obwohl die neue Datei gespeichert ist; die Oberfläche
+  zeigt dann «Speicherzustand unklar» (Erkennung über den Meldungstext; Kernkorrektur nicht freigegeben,
+  [AP7_5_bridge_gui.md](../arbeitspakete/AP7_5_bridge_gui.md), Kapitel 11).
 - **Neustart:** Die Bridge lädt die gespeicherte aktive Konfiguration und validiert sie erneut.
   Ist keine gespeicherte Konfiguration vorhanden oder ist sie nicht lesbar bzw. ungültig (z. B. von
   Hand verändert), startet die Bridge **ohne Zuordnungen**, und der Fehler bleibt sichtbar; es gibt
@@ -542,15 +606,17 @@ neue Mapping-Datei laden
   Ohne `aktivierung_extern()` bleibt das Verhalten von AP7.3 unverändert (die eigene Engine ist die laufende).
   `starten()` muss vor `aktivierung_extern()` laufen. Einzelheiten: Protokoll AP7.4, 2.2 und 4.5.
 
-  Die Anzeige in der Oberfläche (E25) ist eine geplante AP7.5-Funktion.
+  Die Anzeige in der Oberfläche (E25) ist in AP7.5 umgesetzt: Statusbereich (Stand) und Reiter «Zuordnungen»
+  (Hinweis bei `gespeichert_nicht_aktiv`, `aktiv_unvollstaendig` und `inkonsistent`).
 - **Dozenten-Anwendung:** Ein Import wird vollständig geprüft und nur als Ganzes in **einer
   SQLite-Transaktion** übernommen. Ist er ungültig oder scheitert die Transaktion, wird nichts
   gespeichert; der bisherige Stand bleibt. Die SQLite-Datenbank ist dauerhaft (E5).
-- Fehler werden in der Zuordnungsübersicht der Bridge (E25; geplante AP7.5-Funktion, heute Rückgabewerte,
-  Diagnose und Log der Bridge) bzw. in der Dozenten-GUI und im Log angezeigt.
+- Fehler werden in der Oberfläche der Bridge (E25; umgesetzt in AP7.5: Ergebnisanzeige der Übernahme,
+  Reiter «Zuordnungen» und «Diagnose») sowie in Rückgabewerten, Diagnose und Log der Bridge bzw. in der
+  Dozenten-GUI und im Log angezeigt.
 - Zur Prüfung gehören die richtungsabhängigen Topic-Regeln R-T1–R-T4 (Kapitel 6.2). Hinweise H1
   (`mapping.hinweise()`) machen eine Konfiguration nicht ungültig; die Bridge zeigt sie in der
-  Zuordnungsübersicht (geplant, AP7.5) und im Protokoll (beim Start; bei einem Wechsel im `Wechselergebnis`),
+  Zuordnungsübersicht (umgesetzt in AP7.5) und im Protokoll (beim Start; bei einem Wechsel im `Wechselergebnis`),
   die Dozenten-Oberfläche zeigt sie nicht (O-1). Die frühere Prüfung auf Überschneidungen mit eingebauten
   Bridge-Funktionen (P7) ist durch E30 aufgehoben.
 - Das atomare Speichern unter Windows ist in AP3 nachgewiesen, auch bei echtem Prozessabbruch
