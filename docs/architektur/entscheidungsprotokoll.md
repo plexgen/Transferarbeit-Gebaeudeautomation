@@ -4,7 +4,7 @@ Projekt: KI-gestützte Erweiterung der Gebäudeautomation-Lernumgebung
 
 | | |
 |---|---|
-| **Stand** | 29.11.2026 (AP7.5f3: E25 als umgesetzt gekennzeichnet, P1/K4 nach der manuellen KNX-Virtual-Abnahme AP7.5e5 differenziert nachgeführt); zuvor am selben Tag E36 neu (AP7.4f-5); vorher 28.11.2026 (Nachtrag zu E35, AP7.4f-3), 26.11.2026 (E35 ergänzt, AP7.4c), 25.11.2026 (Nachtrag: Versionierung mit dem ersten AP7-Commit `88bdde0`, V-4 verschoben), 24.11.2026 (E20–E34 ergänzt, AP7.1 C5) und 21.11.2026 |
+| **Stand** | 04.12.2026 (AP7.6, K20: P1/K4 und P6 nach den realen Nachweisen aus AP7.6 nachgeführt, P6 nach DPT getrennt; keine neue Entscheidung); zuvor 29.11.2026 (AP7.5f3: E25 als umgesetzt gekennzeichnet, P1/K4 nach der manuellen KNX-Virtual-Abnahme AP7.5e5 differenziert nachgeführt); zuvor am selben Tag E36 neu (AP7.4f-5); vorher 28.11.2026 (Nachtrag zu E35, AP7.4f-3), 26.11.2026 (E35 ergänzt, AP7.4c), 25.11.2026 (Nachtrag: Versionierung mit dem ersten AP7-Commit `88bdde0`, V-4 verschoben), 24.11.2026 (E20–E34 ergänzt, AP7.1 C5) und 21.11.2026 |
 | **Status** | Entscheidungen E1–E36 vom Auftraggeber bestätigt und verbindlich (E7 präzisiert, E14 angepasst, E15–E19 neu, E20–E34 neu aus dem Detailkonzept AP7.0c, E35 neu aus AP7.4c, E36 neu aus AP7.4f-5 und präzisiert E12 für die Bridge – siehe «Änderungsverlauf»); technische Festlegungen T1–T8 aus AP3 umgesetzt (T3 präzisiert, T5 aufgehoben) |
 | **Erarbeitet in** | AP2 (Architekturvorschlag), dokumentiert in AP2.1 |
 | **Zugehörig** | [gesamtarchitektur.md](gesamtarchitektur.md) |
@@ -75,6 +75,7 @@ Projekt: KI-gestützte Erweiterung der Gebäudeautomation-Lernumgebung
 | 29.11.2026 | E36 | **neu** (AP7.4f-5): Entscheid des Projektverantwortlichen – «broker» in `bridge.json` Pflicht, kein Standardwert `test.mosquitto.org` mehr; beliebiger erreichbarer Broker über IPv4-Adresse oder DNS-Namen. E12 gilt für Simulator und Dozenten-Anwendung unverändert; Zugangsdaten und TLS weiterhin nicht im Grundumfang |
 | 29.11.2026 | E25 | **umgesetzt** in AP7.5 (Commits `16d8a89`, `44e565e`, `39f7c29`, `67a4c10`; nachgeführt in AP7.5f3): Verbindungsstatus, Zuordnungsübersicht und Telegrammmonitor in der Tkinter-Oberfläche `src/bridge/gui/`; Abweichungen vom Detailkonzept, Kapitel 8.5, im Nachtrag bei E25. Entscheidung unverändert |
 | 29.11.2026 | P1 (K4) | **teilweise nachgewiesen** durch die manuelle KNX-Virtual-Abnahme AP7.5e5: Verbindung, Empfang im Monitor, Unterbruch und Wiederverbindung; **offen:** Senden über reale Zuordnungen, GA-Bezeichnungen mit realen Zuordnungen, übrige DPT (P6). Bisheriger Wortlaut von P1 erhalten |
+| 04.12.2026 | P1 (K4), P6 | **nachgeführt** nach den realen Prüfungen AP7.6 mit KNX Virtual (Team 3, Testprofil): K4 – Senden über reale Zuordnungen **nachgewiesen** für alle 9 sendenden Zuordnungen, Rest benannt (GA-Bezeichnungen eingehender Telegramme in der GUI nur offline; übrige DPT siehe P6); P6 nach DPT getrennt, weiterhin **teilweise**. Keine neue Entscheidung; die offenen Codierungsfragen zu 1.007 und 3.007 (AP7.6, Kapitel 15) bleiben offen. Bisheriger Wortlaut von P1 und P6 erhalten. Siehe «Hinweis zu P1 / K4 und P6 (Nachtrag 04.12.2026, AP7.6)» |
 
 ## Technische Festlegungen aus AP3
 
@@ -667,12 +668,12 @@ werden in den genannten Arbeitspaketen geprüft. Die Nummern gelten auch in der 
 
 | Nr. | Prüfung | Stand | Offen in |
 |---|---|---|---|
-| P1 | Installation und Grundfunktion von `paho-mqtt` und `xknx==3.20.0` unter Python 3.14.4 | **nachgewiesen** in AP1.4 (paho-mqtt 2.2.0, xknx 3.20.0); **offen:** Verbindung zu KNX Virtual (K4) – **Nachtrag 29.11.2026:** K4 **teilweise nachgewiesen** in der manuellen Abnahme AP7.5e5 (Python 3.14.10, xknx 3.20.0): Verbindung hergestellt, eingehende Telegramme im Monitor angezeigt, Unterbruch und Wiederverbindung beobachtet; **weiterhin offen:** Senden an KNX über reale Zuordnungen, GA-Bezeichnungen mit realen Zuordnungen, übrige DPT (P6) | Team-PC / AP7; Rest AP7.6 |
+| P1 | Installation und Grundfunktion von `paho-mqtt` und `xknx==3.20.0` unter Python 3.14.4 | **nachgewiesen** in AP1.4 (paho-mqtt 2.2.0, xknx 3.20.0); **offen:** Verbindung zu KNX Virtual (K4) – **Nachtrag 29.11.2026:** K4 **teilweise nachgewiesen** in der manuellen Abnahme AP7.5e5 (Python 3.14.10, xknx 3.20.0): Verbindung hergestellt, eingehende Telegramme im Monitor angezeigt, Unterbruch und Wiederverbindung beobachtet; **weiterhin offen:** Senden an KNX über reale Zuordnungen, GA-Bezeichnungen mit realen Zuordnungen, übrige DPT (P6) – **Nachtrag 04.12.2026 (AP7.6):** Senden an KNX über reale Zuordnungen **nachgewiesen** (alle 9 sendenden Zuordnungen des Testprofils, je mit L_DATA_CON); GA-Bezeichnungen nur für ausgehende Monitoreinträge real belegt, Anzeige eingehender Telegramme in der GUI nur offline; übrige DPT siehe P6. Einzelheiten im Hinweis vom 04.12.2026 | Rest: GUI-Bezeichnungen eingehender Telegramme (nur offline); P6 |
 | P2 | EXE-Paketierung (PyInstaller, onedir): Dozenten-Anwendung mit pywebview/pythonnet/WebView2; Bridge mit Tkinter und xknx | **grundsätzlich nachgewiesen** in AP1.4 (Testprogramme); **offen:** eigentliche Anwendungen, andere PCs | AP10 |
 | P3 | Start der Simulator-Prozesse aus der EXE heraus (in einer EXE ist `sys.executable` die EXE selbst) | **nachgewiesen** in AP1.4 mit Testprogramm | AP10 |
 | P4 | Kontrolliertes Beenden des Simulators über stdin unter Windows inkl. sauberem MQTT-Disconnect; erzwungenes Beenden als Rückfall | **nachgewiesen** durch AP4: `stop` und Ende von stdin → `offline`, Trennen, Exit-Code 0; Absturz der Eltern-Anwendung → Simulator beendet sich selbst; harter Abbruch → Last Will `offline` (echter Broker) | – |
 | P5 | ~~Ob die «letzte gültige Konfiguration» der Bridge nur während der Laufzeit gilt oder auch einen Neustart überdauern soll~~ | **entschieden durch E15** (neustartfest) | – |
-| P6 | Umwandlung der sechs DPT bei allgemeinen Zuordnungen über xknx (insbesondere `3.007` und `5.003`) | **teilweise:** lokale Umwandlung und Rundung in AP3 nachgewiesen (T4); **offen:** Telegramme an KNX | AP7 |
+| P6 | Umwandlung der sechs DPT bei allgemeinen Zuordnungen über xknx (insbesondere `3.007` und `5.003`) | **teilweise:** lokale Umwandlung und Rundung in AP3 nachgewiesen (T4); **offen:** Telegramme an KNX – **Nachtrag 04.12.2026 (AP7.6), nach DPT getrennt:** 1.001 (Senden real nur EIN) und 1.008 real nachgewiesen; 1.007 und 3.007 real teilweise (nur die geprüften Werte); 5.001 real nur als Rückmeldung über 0/0/7; 5.003 nicht prüfbar (E27). Weiterhin **teilweise**; Einzelheiten im Hinweis vom 04.12.2026 | 1.007/3.007-Codierung (AP7.6, Kap. 15); 5.003 nicht prüfbar |
 | ~~P7~~ | ~~Erkennung von Überschneidungen zwischen allgemeinen Zuordnungen und den eingebauten Bridge-Funktionen~~ | ~~**umgesetzt** als Validierung in AP3 (T5); **offen:** Verhalten in der laufenden Bridge~~ – **aufgehoben** durch E30 (F10) am 24.11.2026: Es gibt keine eingebauten Bridge-Funktionen mehr; die Prüfung wurde in AP7.1 C1 entfernt | – |
 | P8 | Speicher- und CPU-Bedarf von 10 gleichzeitigen Simulator-Prozessen | **nachgewiesen** durch AP4 (Einzelmessung, 10 Prozesse, Intervall 5 s, MQTT nachgebildet): je Interpreter 31,1–31,6 MB, zusammen 314 MB, zusätzlich je 4,1 MB für das venv-Startprogramm; CPU 0,39 s in 20 s (≈ 2 % eines Kerns); Stopp aller 10 mit Exit-Code 0. Bestätigung mit echtem Broker im Gesamttest | AP9 (Bestätigung) |
 | P9 | Atomares Speichern der aktiven Mapping-Konfiguration unter Windows (E15): bisherige gültige Datei bleibt bei Abbruch während des Speicherns intakt; Laden nach Neustart | **nachgewiesen** in AP3 (inkl. echtem Prozessabbruch) | – |
@@ -703,3 +704,38 @@ Abnahme, keinen automatisierten Test**; Rohprotokolle liegen nicht im Repository
 
 K4 ist damit nur **teilweise** nachgewiesen und nicht geschlossen. Einzelheiten:
 `docs/arbeitspakete/AP7_5_bridge_gui.md`, Kapitel 10.
+
+**Hinweis zu P1 / K4 und P6 (Nachtrag 04.12.2026, AP7.6):** Die Hinweise vom 24.11. und 29.11.2026 bleiben
+unverändert. Grundlage sind reale Prüfungen der echten Bridge (Team 3, Testprofil der Original-Funktionen) mit
+**KNX Virtual** und einem lokalen Mosquitto, je einzeln freigegeben, sowie Sichtkontrollen des Benutzers.
+Rohprotokolle liegen nicht im Repository; die Messdaten sind ausserhalb archiviert. Einzelheiten und Belege:
+`docs/arbeitspakete/AP7_6_testprofil_integration.md`, Kapitel 11 und 16–24. Es handelt sich um eine Nachführung von
+Prüfständen, **nicht** um neue Entscheidungen. Verweise der Form «AP7.6: K…» meinen die Abnahmekriterien des
+AP7.6-Protokolls (Kapitel 11); deren K4 ist nicht identisch mit dem K4-Nachweis aus AP1.4 in P1.
+
+*P1 / K4 – Stand nach AP7.6:*
+
+| Aussage | Stand |
+|---|---|
+| Senden an KNX über reale Zuordnungen | **nachgewiesen** für alle 9 sendenden Zuordnungen des Testprofils (0/0/1, 0/0/3, 0/0/5, 0/0/6, 0/0/8, 0/0/9, 0/0/10, 0/0/12, 0/0/13), je mit L_DATA_CON und stimmiger Sendewerk-Bilanz (AP7.6: K3–K7, K13) |
+| Empfang und Weitergabe an MQTT mit realen Zuordnungen | **nachgewiesen** für 0/0/2, 0/0/4 (1.001) und 0/0/7 (5.001) (AP7.6: K8, K9) |
+| GA-Bezeichnungen mit realen Zuordnungen | **teilweise:** ausgehende Monitoreinträge der Bridge tragen die Bezeichnung der Zuordnung (z. B. «Flur schalten», «Jalousie Schritt/Stopp»); die Auflösung eingehender Telegramme in der GUI-Tabelle wurde real nicht geprüft (Läufe ohne GUI), nur offline |
+| Übrige DPT | siehe P6 unten |
+| Umfang | ein Team, KNX Virtual auf demselben Rechner; keine physische KNX-Anlage, kein Mehrteambetrieb (AP7.7) |
+
+K4 ist damit für das Senden und Empfangen über reale Zuordnungen nachgewiesen; **Rest:** GUI-Bezeichnungen
+eingehender Telegramme (nur offline) und die DPT-Einschränkungen unter P6.
+
+*P6 – nach DPT getrennt (reale Telegramme mit KNX Virtual):*
+
+| DPT | Realer Nachweis | Nur offline oder nicht prüfbar | Stand |
+|---|---|---|---|
+| 1.001 | Senden `ON` → 1 auf 0/0/1, 0/0/3, 0/0/5, 0/0/6; Empfang 0/0/2 (0 und 1) und 0/0/4 (1) → `…/status` | Senden `OFF` → 0 nur offline | **nachgewiesen** (Senden real nur mit dem Wert EIN) |
+| 1.008 | `UP` → 0 und `DOWN` → 1 auf 0/0/9 und 0/0/12, Bewegung per Sichtkontrolle bestätigt | – | **nachgewiesen** |
+| 1.007 | `STOP` → 1 auf 0/0/10 und 0/0/13 nach einem Fahrbefehl; Anhalten zwischen den Endlagen per Sichtkontrolle bestätigt | `STEP_UP`, `STEP_DOWN`, zusätzliche Werte `INCREASE`/`DECREASE` nur offline | **teilweise**; offene Entscheide zu `INCREASE`/`DECREASE` und zur Schreibweise (AP7.6, Kapitel 15, Nr. 2 und 3) |
+| 3.007 | `DOWN:5` → 5 und `STOP` → 0 auf 0/0/8 mit Wirkung (Rückmeldung 0/0/7 von 255 auf 191, Sichtkontrolle etwa 75 %); zusätzlich ein Telegramm mit Rohwert 2 ohne nachgewiesene Wirkung | Richtung `UP` nur offline; absolute Dimmposition mit dem ETS-Projekt nicht einstellbar | **teilweise**; offener Entscheid zur Codierung von `STOP` (0 oder 8 wie im Original, AP7.6, Kapitel 15, Nr. 1) |
+| 5.001 | Empfang 0/0/7: Rohwerte 255 → `100` und 127 → `50` | übrige Rohwerte und Rundung nur offline (T4); 0/0/11 und 0/0/14 mit der Testanlage nicht prüfbar; keine sendende 5.001-Zuordnung im Testprofil | **teilweise** (Empfang über 0/0/7) |
+| 5.003 | – | nicht prüfbar (E27, F7), nur offline | **nicht prüfbar** |
+
+P6 bleibt damit **teilweise**: Die Telegramme an KNX sind für 1.008 mit beiden Werten, für 1.001 mit dem Wert EIN
+und für 1.007 und 3.007 mit den geprüften Werten real belegt; 5.003 ist mit der Testanlage nicht prüfbar.
