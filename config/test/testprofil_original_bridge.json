@@ -1,0 +1,152 @@
+{
+  "format": "transferarbeit-ga-mapping",
+  "format_version": 1,
+  "art": "team",
+  "team": 3,
+  "name": "Testprofil Original-Bridge (Testmaterial, kein Standard)",
+  "zuordnungen": [
+    {
+      "bezeichnung": "Büro schalten",
+      "topic": "Beleuchtung/Erdgeschoss/Buero/EIN_AUS",
+      "gruppenadresse": "0/0/1",
+      "dpt": "1.001",
+      "richtung": "mqtt_zu_knx",
+      "uebersetzung": null,
+      "aktiv": true
+    },
+    {
+      "bezeichnung": "Büro Status",
+      "topic": "Beleuchtung/Erdgeschoss/Buero/EIN_AUS",
+      "gruppenadresse": "0/0/2",
+      "dpt": "1.001",
+      "richtung": "knx_zu_mqtt",
+      "uebersetzung": null,
+      "aktiv": true
+    },
+    {
+      "bezeichnung": "Flur schalten",
+      "topic": "Beleuchtung/Erdgeschoss/Flur/EIN_AUS",
+      "gruppenadresse": "0/0/3",
+      "dpt": "1.001",
+      "richtung": "mqtt_zu_knx",
+      "uebersetzung": null,
+      "aktiv": true
+    },
+    {
+      "bezeichnung": "Flur Status",
+      "topic": "Beleuchtung/Erdgeschoss/Flur/EIN_AUS",
+      "gruppenadresse": "0/0/4",
+      "dpt": "1.001",
+      "richtung": "knx_zu_mqtt",
+      "uebersetzung": null,
+      "aktiv": true
+    },
+    {
+      "bezeichnung": "Hauptschalter",
+      "topic": "Beleuchtung/Erdgeschoss/Hauptschalter/EIN_AUS",
+      "gruppenadresse": "0/0/5",
+      "dpt": "1.001",
+      "richtung": "mqtt_zu_knx",
+      "uebersetzung": null,
+      "aktiv": true
+    },
+    {
+      "bezeichnung": "Dimmen EIN/AUS",
+      "topic": "Beleuchtung/Erdgeschoss/Dimmen/EIN_AUS",
+      "gruppenadresse": "0/0/6",
+      "dpt": "1.001",
+      "richtung": "mqtt_zu_knx",
+      "uebersetzung": null,
+      "aktiv": true
+    },
+    {
+      "bezeichnung": "Dimmen Rückmeldung",
+      "topic": "Beleuchtung/Erdgeschoss/Dimmen/FEEDBACK",
+      "gruppenadresse": "0/0/7",
+      "dpt": "5.001",
+      "richtung": "knx_zu_mqtt",
+      "uebersetzung": null,
+      "aktiv": true
+    },
+    {
+      "bezeichnung": "Dimmen relativ",
+      "topic": "Beleuchtung/Erdgeschoss/Dimmen/CONTROL",
+      "gruppenadresse": "0/0/8",
+      "dpt": "3.007",
+      "richtung": "mqtt_zu_knx",
+      "uebersetzung": null,
+      "aktiv": true
+    },
+    {
+      "bezeichnung": "Rollladen bewegen",
+      "topic": "Beschattung/Rollladen/BEWEGEN",
+      "gruppenadresse": "0/0/9",
+      "dpt": "1.008",
+      "richtung": "mqtt_zu_knx",
+      "uebersetzung": null,
+      "aktiv": true
+    },
+    {
+      "bezeichnung": "Rollladen Schritt/Stopp",
+      "topic": "Beschattung/Rollladen/SCHRITT_STOP",
+      "gruppenadresse": "0/0/10",
+      "dpt": "1.007",
+      "richtung": "mqtt_zu_knx",
+      "uebersetzung": {
+        "STEP_UP": "DECREASE",
+        "STEP_DOWN": "INCREASE",
+        "STOP": "INCREASE"
+      },
+      "aktiv": true
+    },
+    {
+      "bezeichnung": "Rollladen Position",
+      "topic": "Beschattung/Rollladen/POSITION",
+      "gruppenadresse": "0/0/11",
+      "dpt": "5.001",
+      "richtung": "knx_zu_mqtt",
+      "uebersetzung": null,
+      "aktiv": true
+    },
+    {
+      "bezeichnung": "Jalousie bewegen",
+      "topic": "Beschattung/Jalousie/BEWEGEN",
+      "gruppenadresse": "0/0/12",
+      "dpt": "1.008",
+      "richtung": "mqtt_zu_knx",
+      "uebersetzung": null,
+      "aktiv": true
+    },
+    {
+      "bezeichnung": "Jalousie Schritt/Stopp",
+      "topic": "Beschattung/Jalousie/SCHRITT_STOP",
+      "gruppenadresse": "0/0/13",
+      "dpt": "1.007",
+      "richtung": "mqtt_zu_knx",
+      "uebersetzung": {
+        "STEP_UP": "DECREASE",
+        "STEP_DOWN": "INCREASE",
+        "STOP": "INCREASE"
+      },
+      "aktiv": true
+    },
+    {
+      "bezeichnung": "Jalousie Position",
+      "topic": "Beschattung/Jalousie/POSITION",
+      "gruppenadresse": "0/0/14",
+      "dpt": "5.001",
+      "richtung": "knx_zu_mqtt",
+      "uebersetzung": null,
+      "aktiv": true
+    },
+    {
+      "bezeichnung": "Jalousie Lamellenwinkel",
+      "topic": "Beschattung/Jalousie/LAMELLEN_WINKEL",
+      "gruppenadresse": "0/0/15",
+      "dpt": "5.003",
+      "richtung": "bidirektional",
+      "uebersetzung": null,
+      "aktiv": false
+    }
+  ]
+}

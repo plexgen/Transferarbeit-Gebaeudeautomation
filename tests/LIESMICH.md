@@ -1,6 +1,6 @@
 # Tests – Übersicht und Startbefehle
 
-Stand: 30.11.2026 (AP7.5f4: Abschnitt 5 «Separater Online-MQTT-Test» ergänzt, Fälle 3 und 4 angepasst); erstellt 29.11.2026 (AP7.5f3). Zentrale Anleitung für alle Testbereiche unter `tests/`. Für die realen
+Stand: 30.11.2026 (AP7.6c: Offline-Kettentest mit dem Testprofil; AP7.6b: Testprofil-Test; beide in `tests/bridge`, Abschnitt 3.2); zuvor AP7.5f4 (Abschnitt 5 «Separater Online-MQTT-Test» ergänzt, Fälle 3 und 4 angepasst); erstellt 29.11.2026 (AP7.5f3). Zentrale Anleitung für alle Testbereiche unter `tests/`. Für die realen
 MQTT-Integrationstests gilt zusätzlich `tests/integration_mqtt/LIESMICH.md`; diese Anleitung wiederholt deren
 Einzelheiten nicht.
 
@@ -33,7 +33,7 @@ Einzelheiten nicht.
 | Bereich | Ordner | Art | Netz / externe Dienste |
 |---|---|---|---|
 | Grundlagen (`src/common/`) | `tests/grundlagen` | automatisiert (`unittest`) | offline |
-| Bridge-Kern (`src/bridge/`) | `tests/bridge` | automatisiert; Kanäle mit Fakes | offline |
+| Bridge-Kern (`src/bridge/`) | `tests/bridge` | automatisiert; Kanäle mit Fakes; `test_testprofil.py` prüft das Testprofil `config/test/` gegen Original-Bridge und ETS-Projekt (beide nur gelesen); `test_testprofil_kette.py` prüft die ganze Bridge mit dem Testprofil (MQTT → KNX, KNX → MQTT, Rückkopplungsschutz) | offline |
 | Statische Architekturprüfungen der Bridge | `tests/bridge` (Auswahl, Abschnitt 3.3) | automatisiert; Quelltextanalyse | offline |
 | Bridge-GUI (`src/bridge/gui/`) | `tests/gui` | automatisiert mit echter Tk-Instanz und Fake-Bridge; enthält `test_statisch.py` | offline; Bildschirmsitzung nötig |
 | Dozenten-Anwendung (`src/dozent/`) | `tests/dozent` | automatisiert | offline; A20 in `test_prozesse_simulator.py` startet den echten Simulator gegen `127.0.0.1:1` (lokal, absichtlich nicht erreichbar) |
@@ -72,6 +72,14 @@ das Muster nie versehentlich auf `tests/simulator` übertragen wird.
   bekannt, führt nicht zu einem Testfehler und ist nicht behoben (Abschnitt 7).
 - Einige Tests prüfen Meldungstexte mit `test.mosquitto.org` (z. B. Standardwerte des Simulators und der
   Dozenten-Anwendung). Dabei wird nur der Text verglichen; die Verbindung ist durch Fakes ersetzt.
+- `tests/bridge/test_testprofil.py` (AP7.6b) liest die Original-Bridge unter `original/` per AST und das
+  ETS-Projekt `config/test/KNX Virtual Schalter.knxproj` als ZIP im Speicher; beide Dateien werden nicht
+  verändert, der SHA-256 des ETS-Projekts wird geprüft. Die Übernahmeprüfung schreibt nur in einen temporären
+  Ordner. Keine Verbindung zu KNX oder MQTT.
+- `tests/bridge/test_testprofil_kette.py` (AP7.6c) startet die echte Bridge (xknx 3.20.0 echt) mit dem Testprofil
+  und `config/test/beispiel_bridge.json`; ersetzt sind nur KNX/IP-Schnittstelle und Paho-Client (lokal
+  nachgebildet, P-7.4e-11). Die Positionsrückmeldungen 0/0/11 und 0/0/14 sind damit nur in der Software
+  geprüft, nicht im echten Verkehr (AP7.6a).
 
 ### 3.3 Statische Architekturprüfungen
 
@@ -253,8 +261,9 @@ dekodierte Werte der übrigen DPT (P6).
 
 - **Historische Ergebnisse:** Die Testzahlen in den Protokollen unter `docs/arbeitspakete/` gelten für den
   dort genannten Stand und Zeitpunkt. Sie sind keine aktuelle Bestätigung. Die Zahlen der Bridge-GUI-Etappen
-  stehen in `docs/arbeitspakete/AP7_5_bridge_gui.md`, Kapitel 9.3 (Stand 29.11.2026, berichtet); die letzte
-  Offline-Regression (30.11.2026, AP7.5f4, 1114/1114) und die Online-MQTT-Abnahme stehen dort in Kapitel 13.
+  stehen in `docs/arbeitspakete/AP7_5_bridge_gui.md`, Kapitel 9.3 (Stand 29.11.2026, berichtet); die
+  Offline-Regression von AP7.5f4 (30.11.2026, 1114/1114) und die Online-MQTT-Abnahme stehen dort in Kapitel 13.
+  Spätere Läufe mit den AP7.6-Tests: `docs/arbeitspakete/AP7_6_testprofil_integration.md`, Kapitel 8.
 - **Übersprungene Tests** (`skipped`) sind kein Nachweis. Bei den GUI-Tests bedeutet ein Überspringen in der
   Regel, dass keine Bildschirmsitzung vorhanden war; bei `test_mqtt_echt.py` und `tests/integration_mqtt`,
   dass kein Broker erreichbar bzw. keine Umgebungsvariable gesetzt war.
