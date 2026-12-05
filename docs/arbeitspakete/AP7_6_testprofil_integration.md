@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Arbeitspaket** | AP7 KNX-MQTT-Bridge, Schritt 7.6 (Testprofil und Regression, Detailkonzept AP7.0c, Kapitel 12) |
-| **Status** | **AP7.6 FACHLICH ABGESCHLOSSEN – MIT DOKUMENTIERTER REGRESSIONSEINSCHRÄNKUNG** (04.12.2026, Kapitel 25); Versionierung **lokal abgeschlossen, Push offen** (Nachtrag 05.12.2026): dieses Protokoll und das Entscheidungsprotokoll mit Commit `cb36f06` (04.12.2026) versioniert und auf `origin/main` veröffentlicht; die übrigen sechs AP7.6-Dateien mit Commit `07c2743` (05.12.2026) lokal versioniert, noch nicht auf `origin/main` veröffentlicht (Kapitel 10). Verlauf: AP7.6a–AP7.6d durchgeführt und hier dokumentiert; AP7.6e1 (Planung der Fehler- und Wiederanlauftests) durchgeführt, Kapitel 7; AP7.6e2 und AP7.6e3 (E3-1 bis E3-3) durchgeführt, Kapitel 7.8; E3-4 bewusst nicht durchgeführt; AP7.6e4 durch Entscheid des Benutzers vom 04.12.2026 **erlassen, nicht durchgeführt** (Kapitel 24); AP7.6f fachlich abgeschlossen, Versionierung lokal abgeschlossen, Push offen (Kapitel 10, 25). Reale Funktionsprüfungen: R1 und R3a **bestanden** (Kapitel 17), R3c **nicht bestanden** (Kapitel 16); Variante A (passive Rückmeldung 0/0/7) **bestanden** (Kapitel 18.4); R2, R4-A und R4-B **bestanden** (Kapitel 19); R5-A und R5-B **bestanden**, erster R5-A-Versuch vor dem Senden abgebrochen, Lesefix des Werkzeugs (Kapitel 20); K17 erfüllt im definierten Umfang, Messdaten archiviert (Kapitel 21); R3d (Dimmen DOWN mit STOP): erster Versuch **nicht auswertbar**, zweiter Versuch **erfolgreich**, K5 erfüllt (Kapitel 22); Fahr-/STOP-Folgen R4_FS (Rollladen) und R5_FS (Jalousie) technisch erfolgreich und vom Benutzer visuell bestätigt, K7, K10 und K13 erfüllt (Kapitel 23); K15 erfüllt mit ausdrücklichem Verzicht auf AP7.6e4, K20 durch Nachführung des Entscheidungsprotokolls erfüllt (Kapitel 24). Abnahmekriterien am 01.12.2026 verbindlich festgelegt (Kapitel 11): alle Kriterien erfüllt, erfüllt im definierten Umfang, offline belegt oder als nicht prüfbar ausgewiesen; K15 mit einer ausdrücklich dokumentierten Abweichung vom geplanten Testumfang; K18 erfüllt mit dokumentierter Regressionseinschränkung (Kapitel 8). Versionierungsstand: Kapitel 10 |
+| **Status** | **AP7.6 FACHLICH ABGESCHLOSSEN – MIT DOKUMENTIERTER REGRESSIONSEINSCHRÄNKUNG** (04.12.2026, Kapitel 25); Versionierung **vollständig abgeschlossen** (Nachtrag 05.12.2026): dieses Protokoll und das Entscheidungsprotokoll mit Commit `cb36f06` (04.12.2026) versioniert und veröffentlicht; die übrigen sechs AP7.6-Dateien mit Commit `07c2743` (Nachzug) und die AP7.7-0-Nachführungen mit Commit `8091a54` versioniert und am 05.12.2026 auf `origin/main` veröffentlicht (Kapitel 10). Verlauf: AP7.6a–AP7.6d durchgeführt und hier dokumentiert; AP7.6e1 (Planung der Fehler- und Wiederanlauftests) durchgeführt, Kapitel 7; AP7.6e2 und AP7.6e3 (E3-1 bis E3-3) durchgeführt, Kapitel 7.8; E3-4 bewusst nicht durchgeführt; AP7.6e4 durch Entscheid des Benutzers vom 04.12.2026 **erlassen, nicht durchgeführt** (Kapitel 24); AP7.6f fachlich abgeschlossen, Versionierung vollständig abgeschlossen (Kapitel 10, 25). Reale Funktionsprüfungen: R1 und R3a **bestanden** (Kapitel 17), R3c **nicht bestanden** (Kapitel 16); Variante A (passive Rückmeldung 0/0/7) **bestanden** (Kapitel 18.4); R2, R4-A und R4-B **bestanden** (Kapitel 19); R5-A und R5-B **bestanden**, erster R5-A-Versuch vor dem Senden abgebrochen, Lesefix des Werkzeugs (Kapitel 20); K17 erfüllt im definierten Umfang, Messdaten archiviert (Kapitel 21); R3d (Dimmen DOWN mit STOP): erster Versuch **nicht auswertbar**, zweiter Versuch **erfolgreich**, K5 erfüllt (Kapitel 22); Fahr-/STOP-Folgen R4_FS (Rollladen) und R5_FS (Jalousie) technisch erfolgreich und vom Benutzer visuell bestätigt, K7, K10 und K13 erfüllt (Kapitel 23); K15 erfüllt mit ausdrücklichem Verzicht auf AP7.6e4, K20 durch Nachführung des Entscheidungsprotokolls erfüllt (Kapitel 24). Abnahmekriterien am 01.12.2026 verbindlich festgelegt (Kapitel 11): alle Kriterien erfüllt, erfüllt im definierten Umfang, offline belegt oder als nicht prüfbar ausgewiesen; K15 mit einer ausdrücklich dokumentierten Abweichung vom geplanten Testumfang; K18 erfüllt mit dokumentierter Regressionseinschränkung (Kapitel 8). Versionierungsstand: Kapitel 10 |
 | **Datum** | 30.11.2026 (AP7.6a–d); 01.12.2026 (AP7.6e1–e3, R1, R3a, R3c, Variante A, R2); 02.12.2026 (R4-A, R4-B, R5-A, R5-B, Lesefix); 03.12.2026 (K17-Auswertung, Archiv der Messdaten, R3d mit zwei realen Versuchen, R4_FS, R5_FS); 04.12.2026 (Dokumentation R4_FS/R5_FS, Entscheid zu K15, Nachführung Entscheidungsprotokoll, Abschlussprüfung mit Regression, fachlicher Abschluss) |
 | **Ausgangsstand** | `main` = `origin/main` = `8ce8ef8dbaa6e35da0d4ddf67e73eb41617fce7b` (Abschluss AP7.5) |
 | **Grundlage** | [AP7_0c_detailkonzept.md](AP7_0c_detailkonzept.md) (Kapitel 8.1, 10, 12); [Entscheidungsprotokoll](../architektur/entscheidungsprotokoll.md) E15, E16, E20, E27, F7, P1/K4, P6; [config/test/LIESMICH.md](../../config/test/LIESMICH.md); [tests/LIESMICH.md](../../tests/LIESMICH.md) |
@@ -15,7 +15,7 @@ Entwicklungs-PC mit KNX Virtual und – wo angegeben – einem lokalen Mosquitto
 
 | Marke | Bedeutung |
 |---|---|
-| **[Code]** | durch Dateien belegt, die bis zum lokalen Nachzug mit Commit `07c2743` (05.12.2026, Push offen) nur im Arbeitsbaum lagen (Kapitel 10) |
+| **[Code]** | durch versionierte Dateien belegt; bis zum Nachzug mit Commit `07c2743` (05.12.2026, auf `origin/main` veröffentlicht) lagen sie nur im Arbeitsbaum (Kapitel 10) |
 | **[Bericht]** | berichtetes Ergebnis aus dem Gesprächsverlauf vom 30.11. und 01.12.2026; Rohprotokolle liegen nur im flüchtigen Arbeitsordner (Scratchpad), nicht im Repository |
 | **[Benutzer]** | Angabe oder Sichtkontrolle des Benutzers |
 | **[Ableitung]** | Schlussfolgerung aus belegten Daten, nicht direkt gemessen |
@@ -39,7 +39,7 @@ bekannter technischer Schulden ohne eigene Freigabe.
 | AP7.6d | reale Kette: lokaler MQTT-Verbindungstest, erster echter Büro-Befehl, direkte KNX-Beobachtung | Büro-Kette nachgewiesen (Kapitel 6); übrige Funktionen nicht real geprüft |
 | AP7.6e | Fehler und Wiederanlauf an der realen Kette | e1 Planung (Kapitel 7); e2 MQTT-Unterbruch und e3 E3-1 bis E3-3 KNX-Unterbruch durchgeführt (Kapitel 7.8); E3-4 bewusst nicht durchgeführt; e4 durch Entscheid des Benutzers **erlassen, nicht durchgeführt** (Kapitel 24) |
 | Reale Funktionsprüfungen | Testmatrix R1–R5 (Kapitel 14) mit gruppenbezogenem Sendewächter | R1 und R3a bestanden (Kapitel 17); R3c nicht bestanden (Kapitel 16); R2, R4-A (Rollladen AUF) und R4-B (Rollladen AB) bestanden (Kapitel 19); R5-A (Jalousie AUF) und R5-B (Jalousie AB) bestanden (Kapitel 20); R3d (Dimmen DOWN:5 mit STOP) erster Versuch nicht auswertbar, zweiter Versuch erfolgreich (Kapitel 22); Fahr-/STOP-Folgen R4_FS (Rollladen) und R5_FS (Jalousie) technisch erfolgreich und visuell bestätigt (Kapitel 23); R3b nicht freigegeben und nicht durchgeführt; Variante A (passiv) bestanden (Kapitel 18.4) |
-| AP7.6f | Abschluss, Dokumentation, Versionierung | **fachlich abgeschlossen mit dokumentierter Regressionseinschränkung** (04.12.2026, Kapitel 25); Versionierung **lokal abgeschlossen** (`cb36f06`, Nachzug `07c2743`), Push offen (Kapitel 10); Regression und Dokumentationsprüfung am 01.12.2026 (Abschlussbericht AP7.6f) und Abschlussprüfung mit Regression am 04.12.2026 (Kapitel 8) durchgeführt; Abnahmekriterien und Restarbeiten: Kapitel 11–15; Nachführung des Entscheidungsprotokolls (K20) am 04.12.2026 durchgeführt (Kapitel 24.3) |
+| AP7.6f | Abschluss, Dokumentation, Versionierung | **fachlich abgeschlossen mit dokumentierter Regressionseinschränkung** (04.12.2026, Kapitel 25); Versionierung **vollständig abgeschlossen** (`cb36f06`, Nachzug `07c2743`, Nachführung `8091a54`; am 05.12.2026 auf `origin/main` veröffentlicht, Kapitel 10); Regression und Dokumentationsprüfung am 01.12.2026 (Abschlussbericht AP7.6f) und Abschlussprüfung mit Regression am 04.12.2026 (Kapitel 8) durchgeführt; Abnahmekriterien und Restarbeiten: Kapitel 11–15; Nachführung des Entscheidungsprotokolls (K20) am 04.12.2026 durchgeführt (Kapitel 24.3) |
 
 ## 3. AP7.6a – Verhalten von KNX Virtual [Bericht]
 
@@ -500,7 +500,7 @@ XKNX-Clients.
 | 5 | 0/0/6 «Dimmen EIN» real nicht beobachtet | **erledigt** durch R3a: 0/0/6 = 1 wirkt, Rückmeldung 0/0/7 = 0xFF (Kapitel 17.2) |
 | 6 | 0/0/11, 0/0/14 ohne reale Rückmeldung | nur Softwareverarbeitung geprüft |
 | 7 | retained Status-Topics bei Testläufen vollständig bereinigen | Verbesserung für künftige Läufe (6.5) |
-| 8 | AP7.6e4 kombinierter Unterbruch, AP7.6f Abschluss | AP7.6e4 **erlassen** durch Entscheid des Benutzers (04.12.2026), nicht durchgeführt (Kapitel 24.2); AP7.6f **fachlich abgeschlossen** mit dokumentierter Regressionseinschränkung (Kapitel 25); Versionierung lokal abgeschlossen, Push offen (Kapitel 10) |
+| 8 | AP7.6e4 kombinierter Unterbruch, AP7.6f Abschluss | AP7.6e4 **erlassen** durch Entscheid des Benutzers (04.12.2026), nicht durchgeführt (Kapitel 24.2); AP7.6f **fachlich abgeschlossen** mit dokumentierter Regressionseinschränkung (Kapitel 25); Versionierung vollständig abgeschlossen, am 05.12.2026 auf `origin/main` veröffentlicht (Kapitel 10) |
 | 9 | Nachsenden nach KNX-Wiederverbindung innerhalb desselben Bridge-Prozesses | real nicht geprüft, nur offline (T-P2-6), Kapitel 7.8; **entschieden** (04.12.2026): T-P2-6 genügt als Nachweis, kein realer Replay-Test (Kapitel 24.1) |
 | 10 | Last Will bei abruptem Broker-Abbruch nicht beobachtbar | Einschränkung des Testaufbaus, Kapitel 7.8 |
 | 11 | nicht erfüllte Abnahmekriterien K7, K10, K13 (Rest), K15, K20 | **erledigt** (04.12.2026): K7, K10 und K13 erfüllt (Kapitel 23); K15 erfüllt mit ausdrücklichem Verzicht auf AP7.6e4, K20 erfüllt (Kapitel 24); Stand der Kriterien in Kapitel 11 |
@@ -510,7 +510,7 @@ XKNX-Clients.
 
 Bis zum Commit `cb36f06` (04.12.2026) war nichts aus AP7.6 versioniert (Ausgangsstand `main` = `origin/main` = `8ce8ef8`).
 
-**Nachtrag 05.12.2026:** Mit dem Commit `cb36f06` (04.12.2026, «docs(ap7.6): Abschluss und
+**Nachtrag 05.12.2026 (historischer Zwischenstand vor dem Push):** Mit dem Commit `cb36f06` (04.12.2026, «docs(ap7.6): Abschluss und
 Regressionseinschränkung dokumentieren», auf `origin/main` veröffentlicht) sind **nur** dieses Protokoll und das
 Entscheidungsprotokoll versioniert. Die übrigen sechs Dateien waren bis dahin nicht versioniert. Sie sind am
 05.12.2026 mit dem Commit `07c274322d2020857f19abf833bf2157c366c05f` («test(ap7.6): KNX-MQTT-Testprofil und
@@ -520,16 +520,23 @@ AP7.7-0 (Realtest- und Versionsstand in `config/test/LIESMICH.md`, Stand-Zeile i
 Kapitel und F-E im Entscheidungsprotokoll) sind nicht Teil von `07c2743` und werden in einem eigenen Commit
 versioniert. Die Versionierung ist erst mit dem Push vollständig abgeschlossen.
 
-| Datei | Art | Teilpaket | Lokal versioniert (Stand 05.12.2026) |
+**Nachtrag 05.12.2026 (Veröffentlichung):** Die AP7.7-0-Nachführungen sind mit dem Commit
+`8091a5497c17d1a2248a6ab0e2f15c717442edf6` («docs(ap7.7-0): Realtest- und Versionsstand nach AP7.6
+nachführen») versioniert. Beide Nachzüge, `07c2743` und `8091a54`, sind am 05.12.2026 auf `origin/main`
+veröffentlicht worden (danach `origin/main` = `8091a54`). Die Versionierung von AP7.6 ist damit **vollständig
+abgeschlossen**. Der vorstehende Zwischenstand bleibt als historische Angabe stehen; massgebend ist dieser Nachtrag.
+Dieser Veröffentlichungsnachtrag selbst wird in einem eigenen Dokumentations-Commit versioniert.
+
+| Datei | Art | Teilpaket | Versioniert und auf `origin/main` veröffentlicht (Stand 05.12.2026) |
 |---|---|---|---|
 | `config/test/testprofil_original_bridge.json` | neu | 7.6b | ja, `07c2743` (Nachzug) |
 | `config/test/beispiel_bridge.json` | neu | 7.6b | ja, `07c2743` (Nachzug) |
-| `config/test/LIESMICH.md` | geändert | 7.6b, 7.6d (Verweis) | ja, AP7.6-Fassung mit `07c2743` (frühere Fassung seit `88bdde0`); AP7.7-0-Nachführung separat |
+| `config/test/LIESMICH.md` | geändert | 7.6b, 7.6d (Verweis) | ja, AP7.6-Fassung mit `07c2743` (frühere Fassung seit `88bdde0`); AP7.7-0-Nachführung mit `8091a54` |
 | `tests/bridge/test_testprofil.py` | neu | 7.6b | ja, `07c2743` (Nachzug) |
 | `tests/bridge/test_testprofil_kette.py` | neu | 7.6c | ja, `07c2743` (Nachzug) |
-| `tests/LIESMICH.md` | geändert | 7.6b, 7.6c | ja, AP7.6-Fassung mit `07c2743`; AP7.7-0-Nachführung separat |
-| `docs/arbeitspakete/AP7_6_testprofil_integration.md` | neu (dieses Protokoll) | 7.6d, 7.6e | ja, `cb36f06`; Nachtrag 05.12.2026 (AP7.7-0) separat |
-| `docs/architektur/entscheidungsprotokoll.md` | geändert (K20: P1/K4 und P6 nachgeführt, 04.12.2026) | 7.6f (K20) | ja, `cb36f06`; Nachtrag zu F-E (AP7.7-0) separat |
+| `tests/LIESMICH.md` | geändert | 7.6b, 7.6c | ja, AP7.6-Fassung mit `07c2743`; AP7.7-0-Nachführung mit `8091a54` |
+| `docs/arbeitspakete/AP7_6_testprofil_integration.md` | neu (dieses Protokoll) | 7.6d, 7.6e | ja, `cb36f06`; Nachtrag zum lokalen Stand (AP7.7-0) mit `8091a54`; Veröffentlichungsnachtrag in eigenem Commit |
+| `docs/architektur/entscheidungsprotokoll.md` | geändert (K20: P1/K4 und P6 nachgeführt, 04.12.2026) | 7.6f (K20) | ja, `cb36f06`; Nachtrag zu F-E (AP7.7-0) mit `8091a54`; Veröffentlichungsnachtrag in eigenem Commit |
 
 Die Testskripte der realen Läufe (`a76a`, `a76d1`–`a76d3`), das Werkzeug `a76e1` und die Protokolle der Läufe
 (`a76e2`, `a76e3_1`, `a76e3_2` mit `a76e3_2_abbruch1`, `a76e3_3`) liegen nur im flüchtigen Arbeitsordner und sind
@@ -1730,6 +1737,8 @@ Massgebend sind die Einzelangaben in Kapitel 11.
 ### 25.4 Offen
 
 - Versionierung (Commit, Push) der AP7.6-Dateien (Kapitel 10) – nur nach separater ausdrücklicher Freigabe.
-  **Nachtrag 05.12.2026:** lokaler Nachzug erledigt. Protokoll und Entscheidungsprotokoll sind mit `cb36f06`
+  **Nachtrag 05.12.2026 (historischer Zwischenstand vor dem Push):** lokaler Nachzug erledigt. Protokoll und Entscheidungsprotokoll sind mit `cb36f06`
   versioniert und auf `origin/main` veröffentlicht, die übrigen sechs Dateien mit dem Nachzug `07c2743` lokal
   versioniert. Der Push auf `origin/main` ist weiterhin offen (Kapitel 10).
+  **Nachtrag 05.12.2026 (Veröffentlichung): erledigt.** `07c2743` und `8091a54` sind am 05.12.2026 auf
+  `origin/main` veröffentlicht; die Versionierung von AP7.6 ist vollständig abgeschlossen (Kapitel 10).
