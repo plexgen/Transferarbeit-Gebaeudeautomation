@@ -4,7 +4,7 @@ Projekt: KI-gestützte Erweiterung der Gebäudeautomation-Lernumgebung
 
 | | |
 |---|---|
-| **Stand** | 04.12.2026 (AP7.6, K20: P1/K4 und P6 nach den realen Nachweisen aus AP7.6 nachgeführt, P6 nach DPT getrennt; keine neue Entscheidung); zuvor 29.11.2026 (AP7.5f3: E25 als umgesetzt gekennzeichnet, P1/K4 nach der manuellen KNX-Virtual-Abnahme AP7.5e5 differenziert nachgeführt); zuvor am selben Tag E36 neu (AP7.4f-5); vorher 28.11.2026 (Nachtrag zu E35, AP7.4f-3), 26.11.2026 (E35 ergänzt, AP7.4c), 25.11.2026 (Nachtrag: Versionierung mit dem ersten AP7-Commit `88bdde0`, V-4 verschoben), 24.11.2026 (E20–E34 ergänzt, AP7.1 C5) und 21.11.2026 |
+| **Stand** | 05.12.2026 (Nachtrag zu F-E: Versionierungsstand des Testprofils; keine neue Entscheidung); zuvor 04.12.2026 (AP7.6, K20: P1/K4 und P6 nach den realen Nachweisen aus AP7.6 nachgeführt, P6 nach DPT getrennt; keine neue Entscheidung); zuvor 29.11.2026 (AP7.5f3: E25 als umgesetzt gekennzeichnet, P1/K4 nach der manuellen KNX-Virtual-Abnahme AP7.5e5 differenziert nachgeführt); zuvor am selben Tag E36 neu (AP7.4f-5); vorher 28.11.2026 (Nachtrag zu E35, AP7.4f-3), 26.11.2026 (E35 ergänzt, AP7.4c), 25.11.2026 (Nachtrag: Versionierung mit dem ersten AP7-Commit `88bdde0`, V-4 verschoben), 24.11.2026 (E20–E34 ergänzt, AP7.1 C5) und 21.11.2026 |
 | **Status** | Entscheidungen E1–E36 vom Auftraggeber bestätigt und verbindlich (E7 präzisiert, E14 angepasst, E15–E19 neu, E20–E34 neu aus dem Detailkonzept AP7.0c, E35 neu aus AP7.4c, E36 neu aus AP7.4f-5 und präzisiert E12 für die Bridge – siehe «Änderungsverlauf»); technische Festlegungen T1–T8 aus AP3 umgesetzt (T3 präzisiert, T5 aufgehoben) |
 | **Erarbeitet in** | AP2 (Architekturvorschlag), dokumentiert in AP2.1 |
 | **Zugehörig** | [gesamtarchitektur.md](gesamtarchitektur.md) |
@@ -76,6 +76,7 @@ Projekt: KI-gestützte Erweiterung der Gebäudeautomation-Lernumgebung
 | 29.11.2026 | E25 | **umgesetzt** in AP7.5 (Commits `16d8a89`, `44e565e`, `39f7c29`, `67a4c10`; nachgeführt in AP7.5f3): Verbindungsstatus, Zuordnungsübersicht und Telegrammmonitor in der Tkinter-Oberfläche `src/bridge/gui/`; Abweichungen vom Detailkonzept, Kapitel 8.5, im Nachtrag bei E25. Entscheidung unverändert |
 | 29.11.2026 | P1 (K4) | **teilweise nachgewiesen** durch die manuelle KNX-Virtual-Abnahme AP7.5e5: Verbindung, Empfang im Monitor, Unterbruch und Wiederverbindung; **offen:** Senden über reale Zuordnungen, GA-Bezeichnungen mit realen Zuordnungen, übrige DPT (P6). Bisheriger Wortlaut von P1 erhalten |
 | 04.12.2026 | P1 (K4), P6 | **nachgeführt** nach den realen Prüfungen AP7.6 mit KNX Virtual (Team 3, Testprofil): K4 – Senden über reale Zuordnungen **nachgewiesen** für alle 9 sendenden Zuordnungen, Rest benannt (GA-Bezeichnungen eingehender Telegramme in der GUI nur offline; übrige DPT siehe P6); P6 nach DPT getrennt, weiterhin **teilweise**. Keine neue Entscheidung; die offenen Codierungsfragen zu 1.007 und 3.007 (AP7.6, Kapitel 15) bleiben offen. Bisheriger Wortlaut von P1 und P6 erhalten. Siehe «Hinweis zu P1 / K4 und P6 (Nachtrag 04.12.2026, AP7.6)» |
+| 05.12.2026 | F-E | **nachgeführt** (AP7.7-0): Testprofil in AP7.6b erstellt und mit dem Nachzug der AP7.6-Dateien im Commit `07c274322d2020857f19abf833bf2157c366c05f` (05.12.2026) lokal versioniert, Push auf `origin/main` offen; AP7.6-Protokoll und dieses Protokoll mit Commit `cb36f06` (04.12.2026) versioniert und veröffentlicht; keine neue Entscheidung |
 
 ## Technische Festlegungen aus AP3
 
@@ -645,7 +646,7 @@ massgebend ist das Detailkonzept AP7.0c, Fassung 8.
 | F-B | unterschiedliche Übersetzungen in einem F3-Paar ergeben einen Hinweis (H1), keinen Fehler | entschieden | Kap. 2.2, 3.1 |
 | F-C | 23-Zeichen-Regel für Simulator- und Dozenten-Client-IDs separat behandeln, nicht Teil von AP7 | entschieden | Kap. 2.2, 3.4 |
 | F-D | schnelle Prozent-/Winkelfolgen werden nicht zusammengefasst; Erweiterung später möglich | entschieden | Kap. 2.2, 7.3 |
-| F-E | ETS-Testdatei mit dem ersten AP7-Commit, Testprofil spätestens in AP7.6, beides als Testmaterial gekennzeichnet | entschieden; ETS-Testdatei mit dem ersten AP7-Commit `88bdde0` (24.11.2026) versioniert; Testprofil offen (spätestens AP7.6) | Kap. 2.2, 12 |
+| F-E | ETS-Testdatei mit dem ersten AP7-Commit, Testprofil spätestens in AP7.6, beides als Testmaterial gekennzeichnet | entschieden; ETS-Testdatei mit dem ersten AP7-Commit `88bdde0` (24.11.2026) versioniert; Testprofil offen (spätestens AP7.6). **Nachtrag 05.12.2026:** Testprofil in AP7.6b als Testmaterial erstellt (`config/test/testprofil_original_bridge.json`) und mit dem Commit `07c274322d2020857f19abf833bf2157c366c05f` (05.12.2026) lokal versioniert; Push auf `origin/main` offen (AP7.6-Protokoll, Kapitel 10) | Kap. 2.2, 12 |
 | F-F | Client-ID-Format `ga-t<n>-br-<8 Hex>` | entschieden (umgesetzt in AP7.1 C3) | Kap. 2.2, 3.4 |
 | F-G | 20 Telegramme/s und 100 ausstehende Befehle als konfigurierbare Startwerte | entschieden (umgesetzt in AP7.1 C4) | Kap. 2.2, 7.3 |
 | O-1 | Hinweise H1 nicht in der Dozenten-Oberfläche | entschieden | Kap. 2.4, 3.1 |

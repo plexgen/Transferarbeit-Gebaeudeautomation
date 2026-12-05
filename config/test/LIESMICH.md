@@ -50,18 +50,20 @@ Original-Bridge werden damit als Testprofil geprüft.
 
 | Punkt | Stand | Quelle |
 |---|---|---|
-| Kommunikation im echten Verkehr | nachgewiesen für **DPT 1.001**; die übrigen DPT sind damit **nicht** automatisch praktisch nachgewiesen | Detailkonzept AP7.0c, Kapitel 9.1 |
+| Kommunikation im echten Verkehr | vor AP7.6 nur für **DPT 1.001** nachgewiesen. Stand nach AP7.6 (04.12.2026), nach DPT getrennt: 1.001 nachgewiesen (Senden real nur mit dem Wert EIN), 1.008 nachgewiesen; 1.007 und 3.007 **teilweise** (nur die geprüften Werte); 5.001 **teilweise** (nur Empfang über 0/0/7); 5.003 **nicht prüfbar**. Alle Nachweise nur mit KNX Virtual, nicht mit einer physischen KNX-Anlage | Detailkonzept AP7.0c, Kapitel 9.1; Entscheidungsprotokoll P6 (Nachtrag 04.12.2026) |
 | Leseanfragen (GroupValueRead) | die Status-Gruppenadresse **0/0/2** antwortet im Testprojekt nicht auf GroupValueRead (allgemein: Status-GA der Testanlage antworten nicht auf Leseanfragen) | Angabe des Projektverantwortlichen; Detailkonzept AP7.0c, Kapitel 9.2 |
 | Gruppenadresse 0/0/15 | im Testprojekt **nicht vorhanden**; DPT 5.003 (Lamellenwinkel) ist deshalb im echten Verkehr nicht prüfbar | Detailkonzept AP7.0c, Kapitel 0 (GA 0/0/1–0/0/14) und 9.3 |
 | Veränderungen durch die Tests | KNX Virtual und ETS-Projekt wurden im Rahmen der Tests nicht verändert | Angabe des Projektverantwortlichen |
 
 Ein eigenes Protokoll oder eine gesonderte Testausgabe des KNX-Virtual-Nachweises liegt im Repository nicht vor
-(siehe Hinweis zu P1/K4 im Entscheidungsprotokoll).
+(siehe Hinweis zu P1/K4 im Entscheidungsprotokoll). Die realen Prüfungen von AP7.6 sind im Protokoll
+[AP7_6_testprofil_integration.md](../../docs/arbeitspakete/AP7_6_testprofil_integration.md) dokumentiert; deren
+Rohdaten liegen nicht im Repository.
 
 ### Versionierung
 
-Die Datei wird gemäss Entscheid F-E mit dem ersten AP7-Commit ins Repository aufgenommen. Der Commit erfolgt nur
-nach separater Freigabe.
+Die Datei ist gemäss Entscheid F-E mit dem ersten AP7-Commit `88bdde0` (24.11.2026) ins Repository aufgenommen
+worden (Entscheidungsprotokoll, F-E und O-8).
 
 ## Testprofil `testprofil_original_bridge.json` (AP7.6b)
 
@@ -137,12 +139,28 @@ Beschattung (F4); keine Leseabfragen beim Start (F6); Bedienungs-Tabs und eigene
 
 Quelle: Beobachtungsbericht AP7.6a (Gesprächsverlauf, Rohprotokolle nicht im Repository).
 
-Reale Prüfung mit dem Testprofil: Mit KNX Virtual und einem lokalen Broker nachgewiesen sind die Büro-Kette
-(0/0/1 → 0/0/2, AP7.6d), die Flur-Kette (0/0/3 → 0/0/4, R1) und Dimmen EIN (0/0/6 → 0/0/7 = 255 → Status `100`,
-R3a). Ein relatives Dimmtelegramm auf 0/0/8 wurde übertragen, seine Wirkung aber nicht nachgewiesen (R3c, nicht
-bestanden; der Dimmaktor ist im ETS-Projekt auf «8 steps» parametriert). Die übrigen Zuordnungen (0/0/5, 0/0/9,
-0/0/10, 0/0/12, 0/0/13) sind real noch nicht geprüft. Einzelheiten:
-[AP7_6_testprofil_integration.md](../../docs/arbeitspakete/AP7_6_testprofil_integration.md), Kapitel 6, 16 und 17.
+Reale Prüfung mit dem Testprofil (Stand nach AP7.6, 04.12.2026): ausschliesslich mit **KNX Virtual** auf demselben
+Rechner, einem lokalen Broker und Team 3; **keine** physische KNX-Anlage. Nachgewiesen sind:
+
+| Zuordnung | Realer Nachweis | Prüfung |
+|---|---|---|
+| Büro 0/0/1 → 0/0/2 | Kette Befehl → Status | AP7.6d |
+| Flur 0/0/3 → 0/0/4 | Kette Befehl → Status | R1 |
+| Dimmen EIN 0/0/6 → 0/0/7 | 0/0/7 = 255 → Status `100` | R3a |
+| Hauptschalter 0/0/5 | nur `ON`; Rückmeldungen 0/0/2, 0/0/4 und 0/0/7 | R2 |
+| Dimmen relativ 0/0/8 | `DOWN:5` und `STOP` mit Wirkung (0/0/7 von 255 auf 191, Sichtkontrolle etwa 75 %) | R3d, zweiter Versuch |
+| Rollladen 0/0/9 | `UP` und `DOWN`, Bewegung per Sichtkontrolle | R4-A, R4-B |
+| Rollladen 0/0/10 | `STOP` nach einem Fahrbefehl; Anhalten zwischen den Endlagen per Sichtkontrolle | R4_FS |
+| Jalousie 0/0/12 | `UP` und `DOWN`, Bewegung per Sichtkontrolle | R5-A, R5-B |
+| Jalousie 0/0/13 | `STOP` nach einem Fahrbefehl; Anhalten zwischen den Endlagen per Sichtkontrolle | R5_FS |
+
+Nicht real nachgewiesen bleiben: `OFF` beim Senden (1.001, nur offline); `STEP_UP`/`STEP_DOWN` (1.007, nur offline);
+Richtung `UP` bei 0/0/8 (nur offline); die Positionsrückmeldungen 0/0/11 und 0/0/14; 0/0/15 (5.003, nicht prüfbar).
+R3c (Dimmstufe 50 % über 0/0/8) bleibt **nicht bestanden**; eine gezielte absolute Dimmposition ist mit diesem
+ETS-Projekt nicht einstellbar (der Dimmaktor ist auf «8 steps» parametriert). Offene Codierungsfragen zu 3.007
+`STOP` und 1.007 sind im Protokoll, Kapitel 15, aufgeführt. Einzelheiten:
+[AP7_6_testprofil_integration.md](../../docs/arbeitspakete/AP7_6_testprofil_integration.md), Kapitel 6, 16, 17,
+19, 20, 22 und 23.
 
 ## Beispiel-`bridge.json` (AP7.6b)
 

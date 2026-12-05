@@ -1,6 +1,6 @@
 # Tests – Übersicht und Startbefehle
 
-Stand: 30.11.2026 (AP7.6c: Offline-Kettentest mit dem Testprofil; AP7.6b: Testprofil-Test; beide in `tests/bridge`, Abschnitt 3.2); zuvor AP7.5f4 (Abschnitt 5 «Separater Online-MQTT-Test» ergänzt, Fälle 3 und 4 angepasst); erstellt 29.11.2026 (AP7.5f3). Zentrale Anleitung für alle Testbereiche unter `tests/`. Für die realen
+Stand: 05.12.2026 (AP7.7-0: nur Stand-Zeile nachgeführt); zuvor 30.11.2026 (AP7.6c: Offline-Kettentest mit dem Testprofil; AP7.6b: Testprofil-Test; beide in `tests/bridge`, Abschnitt 3.2); zuvor AP7.5f4 (Abschnitt 5 «Separater Online-MQTT-Test» ergänzt, Fälle 3 und 4 angepasst); erstellt 29.11.2026 (AP7.5f3). Zentrale Anleitung für alle Testbereiche unter `tests/`. Für die realen
 MQTT-Integrationstests gilt zusätzlich `tests/integration_mqtt/LIESMICH.md`; diese Anleitung wiederholt deren
 Einzelheiten nicht.
 
