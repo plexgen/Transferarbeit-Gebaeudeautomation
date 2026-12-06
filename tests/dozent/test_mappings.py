@@ -124,7 +124,7 @@ class TestT19TeamsSicherstellen(Basis):
         self.assertEqual(neu, [])
         self.assertEqual(self.schnappschuss(), vorher)
         with self.db.verbindung() as con:
-            self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 1)      # O2
+            self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 2)      # O2 (Schema v2 seit AP5.2)
 
     def test_bestehende_daten_bleiben(self):
         pfad = self.ordner / "alt.db"

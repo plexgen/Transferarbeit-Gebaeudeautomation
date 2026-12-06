@@ -1,8 +1,9 @@
 """
 Herunterfahren der Dozenten-Anwendung (Verwaltung läuft in einem eigenen Prozess):
 - normales Programmende ohne expliziten Aufruf → atexit → keine Simulatoren übrig (auch hängende)
-- harter Abbruch der Verwaltung → reagierende Simulatoren enden über Ende von stdin;
-  hängende bleiben ohne Job Object zurück (D1, bewusste Einschränkung)
+- harter Abbruch der Verwaltung → reagierende Simulatoren enden über Ende von stdin; seit AP5.2 (S3,
+  Job Object mit Kill-on-Close) enden auch hängende Simulatoren (früher D1: blieben zurück).
+  Die ausführlichen Härtetests K-S3-1 bis K-S3-7 stehen in test_windows_job.py.
 """
 
 import subprocess
@@ -34,7 +35,7 @@ def befehl(k):
             "--pid-datei", {ordner!r} + f"/pids{{k.team}}.txt"]
 v = SimulatorVerwaltung(befehl_bauer=befehl, zeiten=Zeiten(stopp_frist=1, terminate_frist=1, start_bestaetigung=0.3))
 for nr in {teams!r}:
-    v.starten({{"team": nr}})
+    v.starten({{"team": nr, "broker": "broker.test"}})
 while not all(s["zustand"] == "laeuft" for s in v.status()["daten"] if s["team"] in {teams!r}):
     time.sleep(0.05)
 print("BEREIT", flush=True)
@@ -80,11 +81,8 @@ class TestHerunterfahren(unittest.TestCase):
         pids = {n: int((self.ordner / f"pids{n}.txt").read_text().split()[0]) for n in (1, 2, 3)}
         p.kill()
         p.wait(10)
-        for team in (1, 2):   # reagierende Simulatoren: Ende von stdin → beenden sich selbst
-            self.assertTrue(warte(lambda pid=pids[team]: not _pfad.pid_laeuft(pids[team]), 10), f"Team {team}")
-        time.sleep(1.0)
-        self.assertTrue(_pfad.pid_laeuft(pids[3]),
-                        "erwartet (D1, kein Job Object): hängender Simulator bleibt nach hartem Abbruch zurück")
+        for team in (1, 2, 3):   # 1, 2 reagieren (Ende von stdin); 3 hängt und wird über das Job Object beendet
+            self.assertTrue(warte(lambda pid=pids[team]: not _pfad.pid_laeuft(pid), 10), f"Team {team} läuft noch")
 
 
 if __name__ == "__main__":

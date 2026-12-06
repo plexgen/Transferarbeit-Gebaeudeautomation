@@ -4,7 +4,7 @@ Projekt: KI-gestützte Erweiterung der Gebäudeautomation-Lernumgebung
 
 | | |
 |---|---|
-| **Stand** | 29.11.2026 (AP7.5f3: Oberfläche der Bridge nach dem umgesetzten Stand von AP7.5 nachgeführt – Kapitel 1.2, 1.4, 5.1, 5.2, 6.6; erste reale KNX-Prüfung mit KNX Virtual in AP7.5e5); zuvor am selben Tag AP7.4f-5 (E36 – Broker frei konfigurierbar über IPv4 oder DNS, `broker` Pflicht; reale MQTT-Prüfung mit dem öffentlichen Mosquitto-Testbroker und einer lokalen Mosquitto-Testinstanz); zuvor am selben Tag AP7.4f-4c (E15-Zustände der Bridge sowie Beenden und Erstverbindung des MQTT-Kanals nach AP7.4f-4a/4b nachgeführt); vorher 28.11.2026 (AP7.4f-2: Bridge-Module, Threads und Regeln nach dem umgesetzten Stand von AP7.2–AP7.4 nachgeführt), 25.11.2026 (Nachtrag: Versionierung von Detailkonzept AP7.0c und Testmaterial mit dem ersten AP7-Commit `88bdde0`), 24.11.2026 (AP7.1 C5: Bridge nach E20–E34 nachgeführt) und 20.11.2026 |
+| **Stand** | 05.12.2026 (AP5.2: Dozenten-Verwaltung – gemeinsamer Broker ohne Voreinstellung, Schema-Version 2, Teamverwaltung, Simulatorsteuerung in der Oberfläche, Einzelinstanz, Job Object (S3), Logdatei (S6); Kapitel 1, 2, 3.3, 4.2, 5, 7 nachgeführt); zuvor 29.11.2026 (AP7.5f3: Oberfläche der Bridge nach dem umgesetzten Stand von AP7.5 nachgeführt – Kapitel 1.2, 1.4, 5.1, 5.2, 6.6; erste reale KNX-Prüfung mit KNX Virtual in AP7.5e5); zuvor am selben Tag AP7.4f-5 (E36 – Broker frei konfigurierbar über IPv4 oder DNS, `broker` Pflicht; reale MQTT-Prüfung mit dem öffentlichen Mosquitto-Testbroker und einer lokalen Mosquitto-Testinstanz); zuvor am selben Tag AP7.4f-4c (E15-Zustände der Bridge sowie Beenden und Erstverbindung des MQTT-Kanals nach AP7.4f-4a/4b nachgeführt); vorher 28.11.2026 (AP7.4f-2: Bridge-Module, Threads und Regeln nach dem umgesetzten Stand von AP7.2–AP7.4 nachgeführt), 25.11.2026 (Nachtrag: Versionierung von Detailkonzept AP7.0c und Testmaterial mit dem ersten AP7-Commit `88bdde0`), 24.11.2026 (AP7.1 C5: Bridge nach E20–E34 nachgeführt) und 20.11.2026 |
 | **Status** | verbindlich auf Basis der Entscheidungen E1–E36 (inkl. Präzisierung E7.1; E35 aus AP7.4c; E36 aus AP7.4f-5) |
 | **Entscheidungen** | [entscheidungsprotokoll.md](entscheidungsprotokoll.md) |
 
@@ -20,7 +20,7 @@ beschreiben die vorgesehene Umsetzung und können sich in den Arbeitspaketen im 
 | **Hallenbad-Simulator** | Dozenten-PC, 1 Prozess pro Team (E9) | Python, Paho MQTT | Simulation des Hallenbads gemäss Original inkl. automatischem Filterfehler; Messwerte und Zustände über MQTT; Steuerung über MQTT |
 | **KNX-MQTT-Bridge** | Team-PC, 1 pro Team (E1) | Python, Tkinter, xknx 3.20.0, Paho MQTT | Generischer Bridge-Kern (E20): führt die MQTT↔KNX-Zuordnungen der aktiven Mapping-Konfiguration aus (JSON, E3, E15) – Gruppenadressen, Topics, DPT und Richtungen sind konfigurierbar; Ratenbegrenzung und Warteschlange (E28, E32). Die Funktionen der Original-Bridge (Licht, Dimmer, Rollladen, Jalousie) sind als Testprofil abbildbar, nicht fest eingebaut (E30) |
 | **KNX Virtual + ETS-Projekt** | Team-PC | extern | KNX-Anlage, erreichbar unter `127.0.0.1:3671` (E1); das aktuelle ETS-Projekt ist Testmaterial (E20, E27) |
-| **MQTT-Broker** | extern | öffentlicher Testbroker (E12); für die Bridge ab E36 kein voreingestellter Broker mehr: jeder erreichbare MQTT-Broker kann über eine IPv4-Adresse oder einen DNS-Namen im Feld `broker` angesprochen werden | Nachrichtenaustausch zwischen Dozenten-PC und Team-PCs |
+| **MQTT-Broker** | extern | **ein gemeinsamer Broker für alle Teams**, ohne Voreinstellung: in der Dozenten-Anwendung (ab AP5.2) und in der Bridge (ab E36) über eine IPv4-Adresse oder einen DNS-Namen konfiguriert; ohne konfigurierten Broker startet kein Simulator. Der öffentliche Testbroker (E12) ist nur noch eine mögliche Einstellung, nie ein stiller Standard | Nachrichtenaustausch zwischen Dozenten-PC und Team-PCs |
 | **Gemeinsame Module** | in beiden Anwendungen | Python (`src/common/`) | Topics, MQTT-Hilfsfunktionen, Mapping-Modell und -Prüfung, DPT und Wertübersetzung, JSON-Import/-Export, Datenbankzugriff, Konfiguration |
 
 ### 1.1 Erhalt der bestehenden Funktionen
@@ -91,6 +91,7 @@ AP4–AP6 umgesetzt).
 ```
 src/
 ├── common/      ergebnis · topics · mqtt_hilfe · dpt · mapping · konfiguration · import_export · datenbank  (AP3, umgesetzt; AP7.1 ergänzt)
+│                broker (Prüfung Host/Port/Topic-Basis) · einzelinstanz (Sperrdatei)  (AP5.2)
 ├── simulator/   hallenbad.py (Kopie des Originals + Startparameter, Stopp, Status)
 ├── bridge/      generischer Bridge-Kern (E20), umgesetzt in AP7.2–AP7.4:
 │                __main__ (CLI und Programmeinstieg: Argumente, Signale, Exit-Codes) · lebenszyklus (Aufbau,
@@ -101,8 +102,9 @@ src/
 │                bausteine (Funktionsbausteine, E34)
 │                gui/ (Tkinter, E25; umgesetzt in AP7.5): __main__ (Einstieg) · fenster (Hauptfenster, Takt,
 │                Lebenszyklus) · status · zuordnungen · uebernahme · monitor · diagnoseansicht
-├── dozent/      app (Start pywebview) · api · prozesse · monitor · teams · mappings
-└── web/         index.html · app.js · style.css (Oberfläche der Dozenten-Anwendung)
+├── dozent/      app (Start, Einzelinstanz, Logdatei) · api · prozesse · windows_job (S3) · teams · mappings
+│                (umgesetzt in AP5, AP5.2 und AP6; monitor folgt in AP5.3)
+└── web/         index.html · app.js (Mappings) · simulatoren.js (Simulatoren, AP5.2) · style.css
 config/          Beispielkonfigurationen ohne Zugangsdaten
 config/test/     Testmaterial der Ebene A: ETS-Projekt (unverändert, per `.gitattributes` als Binärdatei geschützt)
                  und `LIESMICH.md` (erstellt und geprüft, AP7.1 C6); beide mit dem ersten AP7-Commit `88bdde0`
@@ -124,7 +126,9 @@ Import mit `src` im Suchpfad (`from common import topics`). Details und Schnitts
 | `mapping` | Datenmodell Zuordnung/MappingKonfiguration, Validierung, Widersprüche, richtungsabhängige Topic-Regeln R-T1–R-T4 (E23, E30), Hinweise H1 (`hinweise()`), Kopie für Team (E8) | Dozenten-Anwendung, Bridge |
 | `konfiguration` | JSON laden, atomar speichern, neustartfeste Konfiguration (E15), Bridge-Konfiguration inkl. `startabfrage`, `telegrammrate`, `warteschlange_max`, `gueltigkeit_s` (E26, E28), lokale Pfade (E5) | alle |
 | `import_export` | JSON-Austauschformat Version 1, Prüfung vor Übernahme (E4), aktive Bridge-Konfiguration (E15) | Dozenten-Anwendung, Bridge |
-| `datenbank` | SQLite der Dozenten-Anwendung: Schema, Verbindung pro Aufruf, Transaktionen, Versionsprüfung | nur Dozenten-Anwendung |
+| `datenbank` | SQLite der Dozenten-Anwendung: Schema, Verbindung pro Aufruf, Transaktionen, Versionsprüfung, Migration Schema-Version 1 → 2 mit Sicherungskopie (AP5.2) | nur Dozenten-Anwendung |
+| `broker` | Prüfung des gemeinsamen Brokers (AP5.2): Host als IPv4-Adresse oder DNS-Name (IPv6, Schema, Port im Host und Leerzeichen abgelehnt; keine Namensauflösung), Port 1–65535, Topic-Basis höchstens 12 Zeichen und ohne Leerzeichen (AP5.2, B4) | Dozenten-Anwendung |
+| `einzelinstanz` | Einzelinstanz über eine Betriebssystem-Sperre auf einer Sperrdatei (`msvcrt.locking`); Windows gibt sie auch beim harten Ende frei; für die Bridge (S2) wiederverwendbar, dort noch nicht eingebunden | Dozenten-Anwendung (AP5.2) |
 
 ### 1.4 Oberfläche der Bridge (umgesetzt in AP7.5, E25)
 
@@ -168,14 +172,14 @@ Bekannte Einschränkungen: [AP7_5_bridge_gui.md](../arbeitspakete/AP7_5_bridge_g
 │  Dozenten-Anwendung                                               │
 │   web/ (JS) ──Abfrage 1 s (E6)──► Python-API ──► SQLite (E3, E5)  │
 │                                     │      │                      │
-│                       Prozessverwaltung    MQTT-Monitor           │
-│                       │ start/stop (E9)    │ abonniert            │
+│                       Prozessverwaltung    MQTT-Monitor (AP5.3)   │
+│                       │ start/stop (E9)    │ abonniert, nur lesen │
 │        ┌──────────┐ ┌──────────┐   ┌──────────┐                   │
 │        │Sim team1 │ │Sim team2 │ … │Sim teamN │                   │
 │        └────┬─────┘ └────┬─────┘   └────┬─────┘                   │
 └─────────────┼────────────┼──────────────┼──────────────┼──────────┘
               ▼            ▼              ▼              ▼
-        ╔══════════ öffentlicher MQTT-Broker (E12) ══════════╗
+        ╔═══ gemeinsamer MQTT-Broker (konfiguriert, AP5.2) ═══╗
         ╚════════════════════════════════════════════════════╝
               ▲                                   ▲
 ┌─────────────┴── Team-PC 1 ─────────┐   ┌────────┴──── Team-PC N ────┐
@@ -190,7 +194,8 @@ Bekannte Einschränkungen: [AP7_5_bridge_gui.md](../arbeitspakete/AP7_5_bridge_g
 | Verbindung | Inhalt | Weg |
 |---|---|---|
 | Dozenten-Anwendung ↔ Simulator | Start, Stopp | lokal: Prozess starten, Stoppbefehl über stdin (Kapitel 5.3) |
-| Dozenten-Anwendung ↔ Simulator | Messwerte, Steuerbefehle | MQTT |
+| Simulator → Dozenten-Anwendung | Messwerte, Zustände, Online-Status | MQTT, nur lesend (MQTT-Monitor ab AP5.3) |
+| Dozenten-Anwendung → Simulator | **keine** MQTT-Steuerbefehle (AP5.2): Die Steuer-Topics des Simulators (`…/hallenbad/steuerung/…`) bedienen die Teams über ihre Anlage bzw. Bridge | – |
 | Dozenten-Anwendung ↔ Bridge | KNX-Aktorzustände, Online-Status | MQTT (`status`-Topics) |
 | Dozenten-Anwendung → Bridge | Mappings, Konfiguration | JSON-Datei, manuelle Übergabe (E4) |
 | Bridge ↔ KNX Virtual | Telegramme | KNXnet/IP Tunneling `127.0.0.1:3671` |
@@ -275,6 +280,8 @@ P10 ist damit für die Bridge entschieden (E22). Innerhalb einer Basis sind die 
 eindeutig, verschiedene Basen werden über den Hash-Anteil unterschieden. Zwei Bridges desselben Teams mit
 derselben Basis erhalten dieselbe ID und trennen sich gegenseitig (erkennbar, Diagnose in AP7).
 
+**Stand AP5.2:** Die Topic-Basis der Dozenten-Anwendung ist vorerst auf **12 Zeichen** begrenzt (Datenbank-CHECK und `common.broker`). Damit bleibt `<basis>-team10-sim` höchstens 23 Zeichen lang. Die allgemeine Regel für längere Basen (S5) folgt in AP5.3.
+
 **Befund ohne Handlungsbedarf in AP7 (F-C):** Die Client-IDs von Simulator und Dozenten-Anwendung sind mit
 der Standardbasis höchstens 23 Zeichen lang (`B-TGA-23-T-a-team10-sim` = 23), überschreiten die Grenze aber
 bei einer längeren Basis. Das wird separat behandelt. `topics.client_id` bietet weiterhin auch die Rolle
@@ -300,6 +307,7 @@ bei einer längeren Basis. Das wird separat behandelt. `topics.client_id` bietet
 | Ablage | Inhalt | Ort |
 |---|---|---|
 | **SQLite** (nur Dozenten-Anwendung) | Teams, Broker-Einstellungen, Simulator-Startwerte, Mapping-Vorlagen, Team-Mappings | `%LOCALAPPDATA%\Transferarbeit-GA\` |
+| **Sperr- und Logdatei** der Dozenten-Anwendung (AP5.2) | `dozent.lock` (Einzelinstanz), `dozent.log` mit `dozent.log.1` … `.4` (S6) | `%LOCALAPPDATA%\Transferarbeit-GA\dozent\` |
 | **JSON** Bridge-Konfiguration `bridge.json` | `team`, `broker`, `port`, `knx_host`, `knx_port`, `basis` (`broker` ab AP7.4f-5 Pflicht, IPv4-Adresse oder DNS-Name, kein Standardwert, E36); neu (optional, mit Standardwerten): `startabfrage` (`false`, E26), `telegrammrate` (20, 1–50), `warteschlange_max` (100, 1–1000), `gueltigkeit_s` (2,0, 0,5–30 s) (E28; umgesetzt in AP7.1 C4); wirksam erst nach Neustart (Leitplanke 4) | Team-PC, unter `%LOCALAPPDATA%\Transferarbeit-GA\bridge\` (Detailkonzept AP7.0c, 4.1 und 7.1; Umsetzung AP7.3) |
 | **JSON** aktive Mapping-Konfiguration der Bridge | zuletzt gültige, übernommene Zuordnungen (E15); exportierte Team-Datei im Format 1 | Team-PC, unter `%LOCALAPPDATA%\Transferarbeit-GA\bridge\` (Detailkonzept AP7.0c, 7.1; Umsetzung AP7.3) |
 | **JSON** Mapping-Austausch | Vorlagen und Team-Mappings (Import/Export) | Datei |
@@ -310,13 +318,13 @@ bei einer längeren Basis. Das wird separat behandelt. `topics.client_id` bietet
   ohne Fehler, alle Verbindungen geschlossen), Fremdschlüssel pro Verbindung eingeschaltet.
 - Zeitstempel als ISO-Text (AP1.2, T8).
 
-### 4.2 Datenbankschema (in AP3 festgelegt, Schema-Version 1)
+### 4.2 Datenbankschema (in AP3 festgelegt; Schema-Version 2 seit AP5.2)
 
-Umgesetzt in `common.datenbank`; `PRAGMA user_version = 1`.
+Umgesetzt in `common.datenbank`; `PRAGMA user_version = 2` (bis AP6: 1).
 
 ```
 teams(id, nummer UNIQUE CHECK 1–10, name, aktiv CHECK 0/1, sim_startwert, sim_startwerte)
-broker(id, name UNIQUE, host, port CHECK 1–65535)
+broker(id CHECK id = 1, name UNIQUE, host, port CHECK 1–65535, basis CHECK Länge 1–12)   -- höchstens eine Zeile
 mapping_vorlagen(id, name UNIQUE, beschreibung, version, geaendert)
 vorlage_eintraege(id, vorlage_id → mapping_vorlagen ON DELETE CASCADE, position, bezeichnung,
                   richtung CHECK, topic_relativ, ga, dpt CHECK, uebersetzung (JSON), aktiv CHECK 0/1,
@@ -328,14 +336,22 @@ team_eintraege(id, team_mapping_id → team_mappings ON DELETE CASCADE, … wie 
 ```
 
 Gegenüber dem Entwurf ergänzt: `team_mappings.name` und `position` in den Einträgen (Name und
-Reihenfolge bleiben erhalten). Keine Zugangsdaten in der Datenbank (E12). Zeitstempel als ISO-Text (UTC).
+Reihenfolge bleiben erhalten).
+
+**Schema-Version 2 (AP5.2):** Die Tabelle `broker` hält genau den einen gemeinsamen Broker (`id = 1`) samt Topic-Basis. Team-Topics werden nie gespeichert, sondern immer aus Topic-Basis und Teamnummer abgeleitet. Teamnamen sind höchstens 40 Zeichen lang (Prüfung in Python). Eine Datenbank der Version 1 wird beim Start migriert:
+
+1. Sicherungskopie `dozent.db.v1.bak` neben der Datenbank (`sqlite3.backup`, danach `integrity_check` und Versionsprüfung der Kopie); eine vorhandene Sicherung wird nie überschrieben (dann Name mit Zeitstempel).
+2. In **einer** Transaktion (`BEGIN IMMEDIATE`): Tabelle `broker_v2` anlegen, die bisherige Broker-Zeile mit Topic-Basis `B-TGA-23-T-a` übernehmen, alte Tabelle löschen, neue umbenennen, `user_version = 2`.
+3. Bei mehr als einer Broker-Zeile oder einem Fehler: Abbruch, Datenbank unverändert, verständliche Meldung, kein Fenster. Eine höhere Version als 2 wird abgelehnt.
+
+Teams, Vorlagen und Team-Mappings bleiben unverändert (geprüft mit einer echten, vom Code der Version 1 erzeugten Datenbank, Protokoll AP5.2). Keine Zugangsdaten in der Datenbank (E12). Zeitstempel als ISO-Text (UTC).
 
 **Zuständigkeiten:**
 
 | Tabelle | Inhalt | Zuständig |
 |---|---|---|
-| `teams` | Teams 1–10, Simulator-Startwerte | Dozenten-Anwendung (Teamverwaltung, AP5) |
-| `broker` | Broker-Einstellungen ohne Zugangsdaten | Dozenten-Anwendung (AP5) |
+| `teams` | Teams 1–10, Name, aktiv, Simulator-Startwerte | Dozenten-Anwendung (Teamverwaltung, AP5.2) |
+| `broker` | der gemeinsame Broker (Host, Port, Topic-Basis) ohne Zugangsdaten | Dozenten-Anwendung (AP5.2) |
 | `mapping_vorlagen`, `vorlage_eintraege` | gemeinsame Vorlagen mit Version | Dozenten-Anwendung (Mapping-Verwaltung, AP6) |
 | `team_mappings`, `team_eintraege` | genau ein Mapping pro Team (Leitplanke 5), Herkunft aus Vorlage (E8), Version | Dozenten-Anwendung (AP6) |
 
@@ -350,8 +366,8 @@ Team-Mappings. Pfade in OneDrive oder auf Netzwerkfreigaben werden abgelehnt.
 
 | Anwendung | Prozesse | Threads |
 |---|---|---|
-| Dozenten-Anwendung | 1 | pywebview im Hauptthread; ein Thread pro API-Aufruf (von pywebview, in AP1.3 beobachtet); ein Paho-Thread für die Überwachung |
-| Hallenbad-Simulator | 1 pro Team, gestartet von der Dozenten-Anwendung (E9) | wie im Original: Simulations-Thread + Paho-Thread; zusätzlich Lesen von stdin (Kapitel 5.3) |
+| Dozenten-Anwendung | 1, höchstens eine Instanz pro Benutzer (AP5.2) | pywebview im Hauptthread; ein Thread pro API-Aufruf (von pywebview, in AP1.3 beobachtet); pro gestartetem Simulator zwei Threads (`sim-team<n>-steuerung`, `sim-team<n>-ausgabe`); ein Paho-Thread für die Überwachung (ab AP5.3) |
+| Hallenbad-Simulator | 1 pro Team, gestartet von der Dozenten-Anwendung (E9); alle im Job Object der Dozenten-Anwendung (S3, AP5.2). Aus der virtuellen Umgebung entstehen je Simulator drei Prozesse im Job: Startprogramm `python.exe`, `conhost.exe` und Interpreter | wie im Original: Simulations-Thread + Paho-Thread; zusätzlich Lesen von stdin (Kapitel 5.3) |
 | Bridge | 1 pro Team-PC (E1) | umgesetzt in AP7.4 (Konsolenbetrieb) und AP7.5 (Oberfläche); Prüfstand siehe Kapitel 1.2 (MQTT real in AP7.4f-5, KNX teilweise real in AP7.5e5): Hauptthread (Konsole: wartet auf Signal bzw. Ende; Oberfläche: Tkinter-Ereignisschleife), Paho-Thread und Thread für die MQTT-Erstverbindung, KNX-Thread mit eigener asyncio-Schleife (darin Vermittler, Mapping-Engine, Sendewerk mit dem einzigen Sendeablauf, Tick und Wartungszyklus), ein Worker für die Vorbereitung von Konfigurationswechseln; nur mit Oberfläche zusätzlich die kurzen Hilfsthreads `gui-start` und `gui-beenden` |
 
 ### 5.2 Regeln für die Threads
@@ -450,10 +466,30 @@ Schleife; Anzahl und Abstände in AP5).
 - Beim Start über `Scripts\python.exe` der virtuellen Umgebung ist `Popen.pid` die PID des
   Startprogramms, nicht des Interpreters (in der EXE entfällt das Startprogramm).
 
+**Stand nach AP5.2 – Job Object (S3, revidiert AP5-Entscheid D1):** Die Prozessverwaltung legt ein Windows Job Object mit `JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE` an (`dozent/windows_job.py`, nur `ctypes`) und ordnet jeden Simulator unmittelbar nach `Popen` zu. Das Job-Handle ist nicht vererbbar. Endet die Dozenten-Anwendung – auch hart (Task-Manager, Absturz) –, schliesst Windows das Handle und beendet alle Simulatoren, auch hängende; gemessen höchstens 0,009 s (Kriterium 2 s, Protokoll AP5.2). Fremde Python-Prozesse sind nicht betroffen. Das geordnete Beenden über stdin `stop` bleibt der Normalfall. Schlägt die Zuordnung fehl, läuft der Simulator weiter, wird protokolliert und in der Oberfläche als «ohne Absicherung» gekennzeichnet.
+
 ### 5.4 Konfigurationsänderungen
 
 Änderungen an Broker, Port oder KNX-Gateway werden erst nach einem **Neustart** der betreffenden
 Anwendung wirksam (Leitplanke 4). Bei laufenden Simulatoren gilt das pro Simulator-Prozess.
+
+**Dozenten-Anwendung (AP5.2):** Gespeicherte Änderungen an Broker, Topic-Basis, Zufallsstartwert oder Startwerten wirken beim nächsten Start des jeweiligen Simulators. Kein automatischer Neustart: Läuft ein Simulator mit älterer Konfiguration, zeigt die Oberfläche einen Hinweis mit den abweichenden Feldern; «Neu starten» übernimmt den gespeicherten Stand.
+
+### 5.5 Start und Beenden der Dozenten-Anwendung (AP5.2)
+
+1. Argumente lesen, Konsolen-Logging einrichten.
+2. **Einzelinstanz:** Sperre auf `%LOCALAPPDATA%\Transferarbeit-GA\dozent\dozent.lock`. Ist sie belegt: Meldung «Die Dozenten-Anwendung läuft bereits …», Exit-Code 1 – vor Logdatei, Datenbank, Fenster und Simulatoren. Andere Anwendungen und Bridges sind nicht betroffen (eigene Sperrdateien).
+3. Logdatei einrichten (S6), `sys.excepthook` und `threading.excepthook` setzen.
+4. Datenbank öffnen (ggf. Migration 1 → 2), Teams 1–10 sicherstellen, Prozessverwaltung mit Job Object vorbereiten (noch kein Prozess).
+5. Fenster öffnen; Simulatoren starten nur auf ausdrückliche Bedienung. Die Oberfläche übergibt dabei nur die Teamnummer; Broker, Topic-Basis und Startwerte liest Python aus der Datenbank. Ohne gültigen Broker oder für ein inaktives Team wird nichts gestartet.
+6. Nach dem Schliessen des Fensters (auch nach einem Fehler in der Oberfläche): alle Simulatoren geordnet herunterfahren (M5), Ergebnis protokollieren, Hooks und Logdatei zurücksetzen, Sperre freigeben.
+7. Hartes Ende: Windows gibt die Sperre frei und beendet über das Job Object alle Simulatoren.
+
+### 5.6 Protokoll der Dozenten-Anwendung (S6, revidiert AP5-Entscheid D5)
+
+- Datei `%LOCALAPPDATA%\Transferarbeit-GA\dozent\dozent.log`, `RotatingFileHandler` mit 1 MiB und 4 Sicherungen, UTF-8; Stufe INFO, mit `--debug` DEBUG. In der Datei vollständige Tracebacks, auf der Konsole ohne `--debug` keine.
+- Protokolliert werden Start und Ende der Anwendung, Migration, Start und Stopp der Simulatoren, Zustandswechsel, unerwartete Prozessenden, fehlgeschlagene Job-Zuordnungen, Konfigurationsänderungen (nur Feldnamen und Teamnummer) und Fehler.
+- Datenschutz: keine Teamnamen, keine MQTT-Nutzdaten; Benutzerpfade werden durch `%LOCALAPPDATA%`, `%USERPROFILE%`, `%TEMP%` usw. ersetzt.
 
 ## 6. Mapping-Verwaltung
 
@@ -634,7 +670,8 @@ neue Mapping-Datei laden
 | Anzeige | Werte nur als Text (`textContent`), kein HTML aus Daten (AP1.3, T10e) |
 | Mapping-Prüfung | Gruppenadresse, DPT (E13), Richtung, relatives Topic, Übersetzung (E16), eindeutige Bezeichnungen, gleiche GA nur mit gleichem DPT, richtungsabhängige Topic-Regeln R-T1–R-T4 (E23, E30); Hinweise H1 getrennt (`mapping.hinweise()`) |
 | MQTT | automatische Wiederverbindung; Last Will für den Online-Status |
-| Simulator-Prozesse | Doppelstart pro Team wird verhindert; Stopp kontrolliert, erzwungen nur als Rückfall (5.3) |
+| Simulator-Prozesse | Doppelstart pro Team wird verhindert; Stopp kontrolliert, erzwungen nur als Rückfall (5.3); beim harten Ende der Dozenten-Anwendung beendet das Job Object alle Simulatoren (S3, AP5.2) |
+| Dozenten-Anwendung | Einzelinstanz (5.5); unbehandelte Fehler mit Traceback in der Logdatei (5.6) |
 
 ### 7.2 Datensicherheit
 
@@ -642,6 +679,8 @@ neue Mapping-Datei laden
 - Keine Zugangsdaten im Repository, in der Datenbank oder in Exporten (E12; `.gitignore` deckt `.env` und `secrets/` ab).
 
 ### 7.3 Sicherheitsgrenzen des öffentlichen Brokers (E12)
+
+> **Nachtrag AP5.2 (05.12.2026):** Auch die Dozenten-Anwendung und die von ihr gestarteten Simulatoren haben keinen voreingestellten Broker mehr; ohne gespeicherten Broker startet kein Simulator. Der öffentliche Testbroker bleibt als Einstellung möglich; dann gelten die folgenden Grenzen unverändert.
 
 > **Bekanntes und akzeptiertes Risiko im Grundumfang**
 >

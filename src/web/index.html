@@ -5,12 +5,14 @@
   <title>Transferarbeit Gebäudeautomation</title>
   <link rel="stylesheet" href="style.css">
   <script src="app.js" defer></script>
+  <script src="simulatoren.js" defer></script>
 </head>
-<body data-bereit="nein" data-beschaeftigt="nein">
+<body data-bereit="nein" data-beschaeftigt="nein" data-bereich="mappings">
   <header class="kopf">
     <h1>Transferarbeit Gebäudeautomation</h1>
     <nav aria-label="Bereiche">
-      <span class="reiter aktiv" aria-current="page">Mappings</span>
+      <button type="button" class="reiter aktiv" id="reiter-mappings" aria-pressed="true">Mappings</button>
+      <button type="button" class="reiter" id="reiter-simulatoren" aria-pressed="false" disabled>Simulatoren</button>
     </nav>
     <button type="button" id="btn-aktualisieren" data-aktion="aktualisieren" disabled>Aktualisieren</button>
   </header>
@@ -42,6 +44,45 @@
   <main id="hauptbereich" class="haupt" data-zustand="start" aria-live="polite">
     <p class="platzhalter">Daten werden geladen …</p>
   </main>
+
+  <section id="bereich-simulatoren" class="simulatoren" aria-labelledby="titel-simulatoren">
+    <h2 id="titel-simulatoren" class="unsichtbar">Simulatoren</h2>
+
+    <form id="sim-broker" class="sim-broker" autocomplete="off">
+      <fieldset>
+        <legend>Gemeinsamer MQTT-Broker</legend>
+        <label>Broker-Adresse (IPv4 oder DNS-Name)
+          <input type="text" id="sim-host" spellcheck="false" placeholder="z. B. 192.168.1.20"></label>
+        <label>Port <input type="text" id="sim-port" inputmode="numeric" placeholder="1883"></label>
+        <label>Topic-Basis <input type="text" id="sim-basis" spellcheck="false"></label>
+        <button type="submit" id="sim-broker-speichern" disabled>Speichern</button>
+      </fieldset>
+      <div id="sim-broker-fehler" class="sim-broker-fehler fehler-text" role="alert" hidden></div>
+      <p id="sim-broker-status" class="hinweis-text">Wird geladen …</p>
+      <p class="hinweis-text">Änderungen gelten beim nächsten Start eines Simulators. Laufende Simulatoren
+        werden nicht automatisch neu gestartet.</p>
+    </form>
+
+    <div class="abschnitt-kopf">
+      <h3>Teams und Simulatoren</h3>
+      <button type="button" id="sim-alle-stoppen" disabled>Alle stoppen</button>
+    </div>
+    <div class="tabelle-huelle">
+      <table id="sim-tabelle" class="sim-tabelle">
+        <thead>
+          <tr><th scope="col">Team</th><th scope="col">Aktiv</th><th scope="col">Zustand</th>
+            <th scope="col">Laufzeit</th><th scope="col">Neustarts</th><th scope="col">Verwendeter Broker</th>
+            <th scope="col">Meldung</th><th scope="col">Aktionen</th></tr>
+        </thead>
+        <tbody>
+          <tr><td colspan="8" class="leer">Wird geladen …</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <form id="sim-team-formular" class="sim-team-formular" hidden autocomplete="off"></form>
+    <p id="sim-meldung" class="sim-meldung hinweis" role="status" aria-live="polite"></p>
+  </section>
 
   <footer id="meldungen" class="meldungen hinweis" role="status" aria-live="polite">
     <p id="meldung-text">Die Anwendung wird gestartet …</p>

@@ -18,6 +18,10 @@ Sicherheit:
   JavaScript erscheint statt des Pfads nur der Dateiname.
 - Fehlende oder überzählige Argumente aus JavaScript ergeben eine E11-Fehlerantwort (keine TypeError).
 
+AP5.2 (Teams, Broker, Simulatoren): Die Oberfläche übergibt für Simulatoren nur die Teamnummer; Broker,
+Topic-Basis und Startwerte liest Python aus SQLite (dozent.teams). Es gibt keine Methode, die MQTT-Nachrichten
+sendet oder einen frei wählbaren Prozess startet.
+
 Dateidialoge (Machbarkeit AP6 Etappe 4.0): direkt aus dem API-Thread; Filter «JSON Dateien (*.json)»
 (ein Bindestrich in der Bezeichnung wird von pywebview abgelehnt); None = Abbruch; nur ein Dialog
 gleichzeitig. Einschränkung: Ein Fehler innerhalb von ShowDialog wird von pywebview nur protokolliert
@@ -40,8 +44,14 @@ from common.konfiguration import KonfigurationsFehler
 from common.mapping import ValidierungsFehler
 from common.topics import TopicFehler
 
+from simulator import hallenbad
+
 from . import mappings as m
 from .mappings import BestaetigungErforderlich, EingabeFehler, VorlageGeloescht
+from .prozesse import AKTIV as SIM_AKTIV
+from .teams import MAX_SEED, StartNichtMoeglich, TeamVerwaltung
+from common import broker as broker_modul
+from common.datenbank import MAX_TEAMNAME
 
 log = logging.getLogger(__name__)
 
@@ -123,9 +133,11 @@ class DozentenApi:
     Standardwerte, damit fehlende Argumente als E11-Fehler gemeldet werden statt als TypeError.
     """
 
-    def __init__(self, verwaltung, dateidialog=None):
+    def __init__(self, verwaltung, dateidialog=None, teams=None, simulatoren=None):
         self._verwaltung = verwaltung
         self._dateidialog = dateidialog          # Ersatz für Tests: (art, dateiname) → None | str | (str, …)
+        self._teams = teams if teams is not None else TeamVerwaltung(verwaltung.db)     # AP5.2
+        self._simulatoren = simulatoren          # AP5.2: SimulatorVerwaltung (None → Simulatorfunktionen gesperrt)
         self._fenster = None
         self._dialog_sperre = threading.Lock()
 
@@ -141,7 +153,12 @@ class DozentenApi:
         except BestaetigungErforderlich as e:
             return self._fehlerantwort(str(e), {"art": "bestaetigung", "grund": e.grund, "details": e.daten})
         except EingabeFehler as e:
-            return self._fehlerantwort(str(e), {"art": "eingabe"})
+            details = {"art": "eingabe"}
+            if isinstance(e.daten, dict) and isinstance(e.daten.get("fehlerliste"), list):
+                details["fehlerliste"] = e.daten["fehlerliste"]                  # AP5.2: Broker-Prüfung
+            return self._fehlerantwort(str(e), details)
+        except StartNichtMoeglich as e:                   # AP5.2: kein Broker, inaktives Team
+            return self._fehlerantwort(str(e), {"art": "start_nicht_moeglich"})
         except _ApiFehler as e:
             return self._fehlerantwort(str(e), {"art": e.art})
         except VorlageGeloescht as e:                     # vor DatenbankFehler (Unterklasse)
@@ -365,4 +382,95 @@ class DozentenApi:
                                           f"{MAX_VORSCHAU_BYTES} Bytes) – nichts gespeichert."])
             return self._verwaltung.import_uebernehmen(art, daten, ziel_team, erwartete_version, ersetzen,
                                                        unterschiede_verwerfen, anderes_team_bestaetigt)
+        return self._aufruf(f)
+
+    # ------------------------------------------------------------------ AP5.2: Teams, Broker, Simulatoren
+
+    def _sim(self):
+        if self._simulatoren is None:
+            raise _ApiFehler("nicht_verfuegbar", "Die Simulatorsteuerung ist nicht verfügbar.")
+        return self._simulatoren
+
+    @staticmethod
+    def _sim_ergebnis(antwort):
+        if not antwort.get("ok"):
+            raise _ApiFehler("simulator", antwort.get("fehler") or "Unbekannter Fehler der Simulatorsteuerung.")
+        return antwort.get("daten")
+
+    def simulator_stammdaten(self, *zuviel):
+        def f():
+            _keine_zusatzargumente(zuviel)
+            return {"teams": list(range(topics.MIN_TEAM, topics.MAX_TEAM + 1)), "max_teamname": MAX_TEAMNAME,
+                    "max_basis": broker_modul.MAX_BASIS_VORERST, "standard_basis": topics.BASIS_STANDARD,
+                    "standard_port": 1883, "max_seed": MAX_SEED, "startwert_namen": list(hallenbad.STARTWERT_NAMEN),
+                    "standard_startwerte": dict(hallenbad.STARTWERTE),
+                    "startwert_bereiche": {k: list(v) for k, v in hallenbad.STARTWERT_BEREICHE.items()},
+                    "ganzzahlig": list(hallenbad.GANZZAHLIG)}
+        return self._aufruf(f)
+
+    def simulator_einstellungen(self, *zuviel):
+        """Gespeicherter Broker (mit Prüfergebnis) und Teams 1–10 mit Name, aktiv, Zufallsstartwert, Startwerten."""
+        def f():
+            _keine_zusatzargumente(zuviel)
+            return {"broker": self._teams.broker(), "teams": self._teams.teams()}
+        return self._aufruf(f)
+
+    def broker_speichern(self, host=None, port=None, basis=None, *zuviel):
+        return self._aufruf(lambda: self._rufe(zuviel, lambda: self._teams.broker_speichern(host, port, basis)))
+
+    def team_speichern(self, nummer=None, name=None, aktiv=None, seed=None, startwerte=None, *zuviel):
+        return self._aufruf(lambda: self._rufe(
+            zuviel, lambda: self._teams.team_speichern(nummer, name, aktiv, seed, startwerte)))
+
+    def simulatoren_status(self, *zuviel):
+        """Abfrage im Sekundentakt (E6): Prozesszustand aller Teams mit Teamdaten und Konfigurationsabweichungen."""
+        def f():
+            _keine_zusatzargumente(zuviel)
+            sim = self._sim()
+            b = self._teams.broker()
+            teams = {t["nummer"]: t for t in self._teams.teams()}
+            liste = []
+            for s in self._sim_ergebnis(sim.status()):
+                t = teams[s["team"]]
+                laufend = s["zustand"] in {z.value for z in SIM_AKTIV}
+                eintrag = dict(s)
+                eintrag.update({"name": t["name"], "aktiv": t["aktiv"], "seed_einstellung": t["seed"],
+                                "startwerte_anzahl": len(t["startwerte"] or {}),
+                                "abweichungen": TeamVerwaltung.abweichungen(t, b["gespeichert"],
+                                                                            sim.aktive_konfig(s["team"]))
+                                if laufend else [],
+                                "startbar": (not laufend) and t["aktiv"] and b["gueltig"]})
+                liste.append(eintrag)
+            return {"broker": {"gueltig": b["gueltig"], "fehler": b["fehler"], "gespeichert": b["gespeichert"]},
+                    "teams": liste}
+        return self._aufruf(f)
+
+    def simulator_starten(self, nummer=None, *zuviel):
+        def f():
+            _keine_zusatzargumente(zuviel)
+            sim = self._sim()
+            return self._sim_ergebnis(sim.starten(self._teams.simulator_konfig(nummer)))
+        return self._aufruf(f)
+
+    def simulator_neu_starten(self, nummer=None, *zuviel):
+        """Manueller Neustart mit der aktuell gespeicherten Konfiguration (keine automatische Neustartaktion)."""
+        def f():
+            _keine_zusatzargumente(zuviel)
+            sim = self._sim()
+            konfig = self._teams.simulator_konfig(nummer)
+            return self._sim_ergebnis(sim.neu_starten(konfig.team, konfig))
+        return self._aufruf(f)
+
+    def simulator_stoppen(self, nummer=None, *zuviel):
+        def f():
+            _keine_zusatzargumente(zuviel)
+            from .teams import _team
+            return self._sim_ergebnis(self._sim().stoppen(_team(nummer)))
+        return self._aufruf(f)
+
+    def simulatoren_alle_stoppen(self, *zuviel):
+        """Allen Simulatoren den Stopp senden, ohne in der Oberfläche auf das Ende zu warten."""
+        def f():
+            _keine_zusatzargumente(zuviel)
+            return self._sim_ergebnis(self._sim().alle_stoppen(warten=False))
         return self._aufruf(f)

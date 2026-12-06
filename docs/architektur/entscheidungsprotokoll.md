@@ -4,7 +4,7 @@ Projekt: KI-gestützte Erweiterung der Gebäudeautomation-Lernumgebung
 
 | | |
 |---|---|
-| **Stand** | 05.12.2026 (Nachtrag zu F-E: Testprofil und zugehörige AP7.6-Nachweise vollständig versioniert und auf `origin/main` veröffentlicht; zuvor am selben Tag lokaler Zwischenstand; keine neue Entscheidung); zuvor 04.12.2026 (AP7.6, K20: P1/K4 und P6 nach den realen Nachweisen aus AP7.6 nachgeführt, P6 nach DPT getrennt; keine neue Entscheidung); zuvor 29.11.2026 (AP7.5f3: E25 als umgesetzt gekennzeichnet, P1/K4 nach der manuellen KNX-Virtual-Abnahme AP7.5e5 differenziert nachgeführt); zuvor am selben Tag E36 neu (AP7.4f-5); vorher 28.11.2026 (Nachtrag zu E35, AP7.4f-3), 26.11.2026 (E35 ergänzt, AP7.4c), 25.11.2026 (Nachtrag: Versionierung mit dem ersten AP7-Commit `88bdde0`, V-4 verschoben), 24.11.2026 (E20–E34 ergänzt, AP7.1 C5) und 21.11.2026 |
+| **Stand** | 05.12.2026 (AP5.2: Festlegungen des Auftraggebers zur Dozenten-Verwaltung festgehalten – E12 für die Dozenten-Anwendung präzisiert, Revision der AP5-Entscheide D1 und D5 durch S3 und S6; siehe «Festlegungen zu AP5.2»); zuvor am selben Tag (Nachtrag zu F-E: Testprofil und zugehörige AP7.6-Nachweise vollständig versioniert und auf `origin/main` veröffentlicht; zuvor am selben Tag lokaler Zwischenstand; keine neue Entscheidung); zuvor 04.12.2026 (AP7.6, K20: P1/K4 und P6 nach den realen Nachweisen aus AP7.6 nachgeführt, P6 nach DPT getrennt; keine neue Entscheidung); zuvor 29.11.2026 (AP7.5f3: E25 als umgesetzt gekennzeichnet, P1/K4 nach der manuellen KNX-Virtual-Abnahme AP7.5e5 differenziert nachgeführt); zuvor am selben Tag E36 neu (AP7.4f-5); vorher 28.11.2026 (Nachtrag zu E35, AP7.4f-3), 26.11.2026 (E35 ergänzt, AP7.4c), 25.11.2026 (Nachtrag: Versionierung mit dem ersten AP7-Commit `88bdde0`, V-4 verschoben), 24.11.2026 (E20–E34 ergänzt, AP7.1 C5) und 21.11.2026 |
 | **Status** | Entscheidungen E1–E36 vom Auftraggeber bestätigt und verbindlich (E7 präzisiert, E14 angepasst, E15–E19 neu, E20–E34 neu aus dem Detailkonzept AP7.0c, E35 neu aus AP7.4c, E36 neu aus AP7.4f-5 und präzisiert E12 für die Bridge – siehe «Änderungsverlauf»); technische Festlegungen T1–T8 aus AP3 umgesetzt (T3 präzisiert, T5 aufgehoben) |
 | **Erarbeitet in** | AP2 (Architekturvorschlag), dokumentiert in AP2.1 |
 | **Zugehörig** | [gesamtarchitektur.md](gesamtarchitektur.md) |
@@ -24,7 +24,7 @@ Projekt: KI-gestützte Erweiterung der Gebäudeautomation-Lernumgebung
 | E9 | Jeder Hallenbad-Simulator läuft als eigener Prozess. | verbindlich |
 | E10 | Es werden zwei separate Windows-Anwendungen vorgesehen: Dozenten-Anwendung und Bridge. Die EXE-Erstellung erfolgt erst nach den Machbarkeitstests. | verbindlich |
 | E11 | Python-Schnittstellen verwenden ein einheitliches Rückgabeformat mit `ok`, `daten` und `fehler`. | verbindlich |
-| E12 | Im Grundumfang werden keine MQTT-Zugangsdaten vorgesehen. Der öffentliche Testbroker wird verwendet. Das Sicherheitsrisiko ist ausdrücklich zu dokumentieren. | verbindlich |
+| E12 | Im Grundumfang werden keine MQTT-Zugangsdaten vorgesehen. Der öffentliche Testbroker wird verwendet. Das Sicherheitsrisiko ist ausdrücklich zu dokumentieren. | verbindlich; für die Bridge präzisiert durch E36, für die Dozenten-Anwendung und die Simulatoren durch die Festlegungen zu AP5.2 (kein voreingestellter Broker) |
 | E13 | Unterstützt werden die bestehenden sechs DPT: `1.001`, `1.007`, `1.008`, `3.007`, `5.001`, `5.003`. | verbindlich |
 | E14 | Das Gesamtzeitbudget beträgt 15 Arbeitstage. Bisher sind 0,25 Arbeitstage verbraucht, 14,75 Arbeitstage sind verfügbar. | verbindlich, **angepasst** (vorher: 10 Arbeitstage) |
 | E15 | Die letzte gültige Mapping-Konfiguration ist neustartfest: Sie wird nach vollständiger Validierung atomar dauerhaft gespeichert und beim Neustart wieder geladen. | verbindlich, **neu** (klärt P5) |
@@ -78,6 +78,7 @@ Projekt: KI-gestützte Erweiterung der Gebäudeautomation-Lernumgebung
 | 04.12.2026 | P1 (K4), P6 | **nachgeführt** nach den realen Prüfungen AP7.6 mit KNX Virtual (Team 3, Testprofil): K4 – Senden über reale Zuordnungen **nachgewiesen** für alle 9 sendenden Zuordnungen, Rest benannt (GA-Bezeichnungen eingehender Telegramme in der GUI nur offline; übrige DPT siehe P6); P6 nach DPT getrennt, weiterhin **teilweise**. Keine neue Entscheidung; die offenen Codierungsfragen zu 1.007 und 3.007 (AP7.6, Kapitel 15) bleiben offen. Bisheriger Wortlaut von P1 und P6 erhalten. Siehe «Hinweis zu P1 / K4 und P6 (Nachtrag 04.12.2026, AP7.6)» |
 | 05.12.2026 | F-E | **nachgeführt** (AP7.7-0, historischer Zwischenstand vor dem Push): Testprofil in AP7.6b erstellt und mit dem Nachzug der AP7.6-Dateien im Commit `07c274322d2020857f19abf833bf2157c366c05f` (05.12.2026) lokal versioniert, Push auf `origin/main` offen; AP7.6-Protokoll und dieses Protokoll mit Commit `cb36f06` (04.12.2026) versioniert und veröffentlicht; keine neue Entscheidung |
 | 05.12.2026 | F-E | **nachgeführt** (AP7.7-0, Veröffentlichung): Testprofil und zugehörige AP7.6-Nachweise mit den Commits `07c274322d2020857f19abf833bf2157c366c05f` und `8091a5497c17d1a2248a6ab0e2f15c717442edf6` vollständig versioniert und am 05.12.2026 auf `origin/main` veröffentlicht; keine neue Entscheidung |
+| 05.12.2026 | E12, AP5 D1, D5 | **Festlegungen zu AP5.2** (Auftrag des Auftraggebers, siehe Abschnitt «Festlegungen zu AP5.2»): ein gemeinsamer Broker ohne Voreinstellung, in SQLite mit Topic-Basis (vorerst höchstens 12 Zeichen, Schema-Version 2); Team-Topics nur abgeleitet; keine MQTT-Befehle der Dozenten-Anwendung; Einzelinstanz; Abfrage im Sekundentakt (E6) bestätigt; Änderungen wirken beim nächsten Start. Soll-Ziel S3 revidiert D1 (Job Object), S6 revidiert D5 (Logdatei). E12 gilt für die Dozenten-Anwendung nur noch ohne voreingestellten Broker; der bisherige Wortlaut von E12 bleibt erhalten. Eine Nummerierung als E-Entscheide ist nicht vorgenommen (offen, Projektverantwortlicher) |
 
 ## Technische Festlegungen aus AP3
 
@@ -242,6 +243,8 @@ EXE-Paketierung ist noch nicht geprüft.
 ### E12 – Keine MQTT-Zugangsdaten, öffentlicher Testbroker
 
 **Begründung:** Grundumfang für den Unterricht; entspricht den Originalen (`test.mosquitto.org`).
+
+> **Nachtrag 05.12.2026 (AP5.2):** Die Dozenten-Anwendung und die von ihr gestarteten Simulatoren haben keinen > voreingestellten Broker mehr. Der Broker wird einmal für alle Teams in der Dozenten-Anwendung gespeichert; ohne > ihn startet kein Simulator. Der öffentliche Testbroker bleibt als Einstellung möglich; die folgenden > Auswirkungen gelten dann unverändert. Der Standardwert `test.mosquitto.org` des direkt aufgerufenen > Simulator-Skripts (Erhalt des Originalverhaltens) wird über die Dozenten-Anwendung nie wirksam, weil sie > `--broker` immer ausdrücklich übergibt.
 
 **Auswirkungen und Sicherheitsrisiko:**
 - Verbindung ohne Benutzer, Passwort und TLS: Alle Nachrichten sind unverschlüsselt und für
@@ -635,6 +638,23 @@ braucht keine Internetverbindung (nur der gewählte Broker muss erreichbar sein)
 **Umsetzung:** `common/konfiguration.py` (`BridgeKonfiguration.broker` ohne Standardwert, Prüfung «Feld «broker»
 fehlt»). Reale Prüfung mit dem öffentlichen Mosquitto-Testbroker sowie mit einer isolierten lokalen
 Mosquitto-Testinstanz: [AP7_4f5_mqtt_integration.md](../arbeitspakete/AP7_4f5_mqtt_integration.md).
+
+### Festlegungen zu AP5.2 (05.12.2026)
+
+Vom Auftraggeber im Auftrag «AP5.2 – Vollständige Implementierung der Dozenten-Verwaltung» verbindlich freigegeben; umgesetzt und geprüft in AP5.2 ([AP5_2_dozenten_verwaltung.md](../arbeitspakete/AP5_2_dozenten_verwaltung.md)).
+
+| Nr. | Festlegung | Umsetzung |
+|---|---|---|
+| 1 | Ein gemeinsamer Broker für alle Teams; kein voreingestellter öffentlicher Broker; ohne konfigurierten Broker kein Simulatorstart | `common/broker.py`, `dozent/teams.py`, `SimulatorKonfig.broker` ohne Standardwert |
+| 2 | Host (IPv4 oder DNS-Name) und Port in SQLite; Topic-Basis konfigurierbar, gemeinsam gespeichert, vorerst höchstens 12 Zeichen (bis S5) | Schema-Version 2, Migration mit Sicherungskopie |
+| 3 | Team-Topics ausschliesslich aus Topic-Basis und Teamnummer abgeleitet | `common.topics`; die Oberfläche übergibt nur die Teamnummer |
+| 4 | Teamverwaltung in der bestehenden SQLite-Datenbank (Teams 1–10, Name, aktiv, Startwerte) | `common/datenbank.py`, `dozent/teams.py` |
+| 5 | Die Dozenten-Anwendung startet und stoppt Simulatoren, sendet aber keine MQTT-Befehle | `dozent/api.py` ohne MQTT-Funktionen |
+| 6 | Einzelinstanz der Dozenten-Anwendung | `common/einzelinstanz.py`, `dozent/app.py` |
+| 7 | Abfrage der Oberfläche im Sekundentakt (E6 bestätigt) | `web/simulatoren.js` |
+| 8 | Konfigurationsänderungen wirken beim nächsten Start; kein automatischer Neustart | Hinweis und «Neu starten» in der Oberfläche |
+| 9 | Soll-Ziel S3: Windows Job Object mit Kill-on-Close; **revidiert AP5-Entscheid D1** (dort «kein Job Object») | `dozent/windows_job.py` |
+| 10 | Soll-Ziel S6: Logdatei der Dozenten-Anwendung; **revidiert AP5-Entscheid D5** (dort «keine Log-Datei») | `dozent/app.py` |
 
 ### Detailentscheide zu AP7 (nur Verweise)
 

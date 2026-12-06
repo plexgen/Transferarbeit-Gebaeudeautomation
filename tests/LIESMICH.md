@@ -36,7 +36,7 @@ Einzelheiten nicht.
 | Bridge-Kern (`src/bridge/`) | `tests/bridge` | automatisiert; Kanäle mit Fakes; `test_testprofil.py` prüft das Testprofil `config/test/` gegen Original-Bridge und ETS-Projekt (beide nur gelesen); `test_testprofil_kette.py` prüft die ganze Bridge mit dem Testprofil (MQTT → KNX, KNX → MQTT, Rückkopplungsschutz) | offline |
 | Statische Architekturprüfungen der Bridge | `tests/bridge` (Auswahl, Abschnitt 3.3) | automatisiert; Quelltextanalyse | offline |
 | Bridge-GUI (`src/bridge/gui/`) | `tests/gui` | automatisiert mit echter Tk-Instanz und Fake-Bridge; enthält `test_statisch.py` | offline; Bildschirmsitzung nötig |
-| Dozenten-Anwendung (`src/dozent/`) | `tests/dozent` | automatisiert | offline; A20 in `test_prozesse_simulator.py` startet den echten Simulator gegen `127.0.0.1:1` (lokal, absichtlich nicht erreichbar) |
+| Dozenten-Anwendung (`src/dozent/`) | `tests/dozent` | automatisiert; AP5.2: `test_ap5_2_verwaltung.py` (Teams, Broker, Simulatorsteuerung über die API, Einzelinstanz, Logdatei, Weboberfläche statisch), `test_windows_job.py` (Härtetests K-S3-1…7 zum Job Object, startet und beendet echte Testprozesse hart) | offline; A20 in `test_prozesse_simulator.py` startet den echten Simulator gegen `127.0.0.1:1` (lokal, absichtlich nicht erreichbar). Sperr- und Logdatei der App werden in den Tests immer in einen temporären `LOCALAPPDATA`-Ordner umgeleitet |
 | Simulator (`src/simulator/`) | `tests/simulator`, Muster `test_[pst]*.py` | automatisiert; MQTT nachgebildet | offline |
 | Simulator mit öffentlichem Broker | `tests/simulator/test_mqtt_echt.py` | automatisiert, **nicht** Teil der Offline-Regression | **extern:** `test.mosquitto.org:1883` (E12) |
 | Reale MQTT-Integration der Bridge | `tests/integration_mqtt/test_mosquitto.py` | automatisiert, nur mit Umgebungsvariablen | **lokal** (eigene Mosquitto-Instanz) oder **extern** (bestehender Broker) |
@@ -66,8 +66,12 @@ das Muster nie versehentlich auf `tests/simulator` übertragen wird.
 
 ### 3.2 Laufzeiten und Hinweise
 
-- `tests/dozent` dauert deutlich länger als die übrigen Bereiche (historisch etwa 85–90 s), weil echte
-  Prozesse gestartet werden.
+- `tests/dozent` dauert deutlich länger als die übrigen Bereiche (historisch etwa 85–90 s, seit AP5.2 etwa
+  105 s), weil echte Prozesse gestartet werden. `test_windows_job.py` beendet dabei Testprozesse hart und
+  gibt Messwerte als Zeilen `MESSUNG K-S3-…` auf stderr aus; mit der Umgebungsvariable `AP52_MESSUNG=<Datei>`
+  werden sie zusätzlich als JSON gespeichert. Fremde Python-Prozesse werden nie beendet (geprüft).
+- `tests/grundlagen/_altbestand_v1.dozentdb` ist eine mit dem Code der Schema-Version 1 erzeugte Datenbank
+  (Migrationstest AP5.2); sie wird nur in temporäre Ordner kopiert, nie direkt geöffnet.
 - `tests/gui`: Auf der Fehlerausgabe kann die Tcl-Meldung `invalid command name "…_takt"` erscheinen. Sie ist
   bekannt, führt nicht zu einem Testfehler und ist nicht behoben (Abschnitt 7).
 - Einige Tests prüfen Meldungstexte mit `test.mosquitto.org` (z. B. Standardwerte des Simulators und der

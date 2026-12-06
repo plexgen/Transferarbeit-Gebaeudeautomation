@@ -10,6 +10,11 @@
 
 ## Verbindliche Festlegungen (Freigabe)
 
+> **Nachtrag 05.12.2026 (AP5.2):** D1 und D5 sind durch die Soll-Ziele S3 (Windows Job Object) und S6
+> (Logdatei) revidiert; ausserdem gibt es keinen voreingestellten Broker mehr (`SimulatorKonfig.broker` ohne
+> Standardwert) und M5 ist mit der Oberfläche umgesetzt. Der folgende Text beschreibt den Stand von AP5 und bleibt
+> unverändert; aktueller Stand: [AP5_2_dozenten_verwaltung.md](AP5_2_dozenten_verwaltung.md).
+
 | Punkt | Umsetzung |
 |---|---|
 | D1 Job Object | **nicht** umgesetzt (Einschränkung dokumentiert und getestet) |

@@ -54,6 +54,12 @@ class Basis(unittest.TestCase):
         self._tmp = tempfile.TemporaryDirectory(prefix="ap6_app_")
         self.ordner = Path(self._tmp.name)
         self.db_pfad = self.ordner / "dozent.db"
+        # AP5.2: Sperr- und Logdatei der Anwendung in einen eigenen Testordner (nie in die echten Benutzerdaten;
+        # bewusst nicht unter self.ordner, das in test_s4 als OneDrive-Ordner dient)
+        self._appdaten = tempfile.TemporaryDirectory(prefix="ap52_appdaten_")
+        self.appdaten = Path(self._appdaten.name)
+        self._umgebung = mock.patch.dict(os.environ, {"LOCALAPPDATA": str(self.appdaten)})
+        self._umgebung.start()
         # Logging-Zustand sichern (main() richtet Handler ein)
         self._logger_zustand = {n: (list(logging.getLogger(n).handlers), logging.getLogger(n).level,
                                     logging.getLogger(n).propagate) for n in app.EIGENE_LOGGER}
@@ -67,6 +73,8 @@ class Basis(unittest.TestCase):
             logger.propagate = weiter
         for h, f in self._pywebview_formatter:
             h.setFormatter(f)
+        self._umgebung.stop()
+        self._appdaten.cleanup()    # schlägt fehl, falls Sperr- oder Logdatei offen geblieben wäre
         self._tmp.cleanup()     # schlägt unter Windows fehl, falls eine Verbindung offen geblieben wäre
 
     def starten(self, argv, start=None, create_window=None):
@@ -151,12 +159,12 @@ class TestStartfehler(Basis):
     def test_s5_falsche_schema_version(self):
         Datenbank(self.db_pfad).initialisieren()
         con = sqlite3.connect(self.db_pfad)
-        con.execute("PRAGMA user_version = 2")
+        con.execute("PRAGMA user_version = 3")
         con.close()
         code, fehler, cw, st = self.starten(["--db", str(self.db_pfad)])
-        self.pruefe_kein_fenster(code, fehler, cw, st, "Schema-Version 2, erwartet 1")
+        self.pruefe_kein_fenster(code, fehler, cw, st, "Schema-Version 3, erwartet 2")
         con = sqlite3.connect(self.db_pfad)
-        self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 2)        # unverändert
+        self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 3)        # unverändert
         self.assertEqual(con.execute("SELECT COUNT(*) FROM teams").fetchone()[0], 0)  # keine Teams angelegt
         con.close()
 
@@ -197,7 +205,8 @@ class TestStartfehler(Basis):
 
     def test_als_skript_startfehler_ohne_fenster(self):
         # echter Prozess: Pfad-Ergänzung für «python src/dozent/app.py», Startfehler vor jedem Fenster
-        umgebung = dict(os.environ, OneDrive=str(self.ordner), PYTHONIOENCODING="utf-8")
+        umgebung = dict(os.environ, OneDrive=str(self.ordner), PYTHONIOENCODING="utf-8",
+                        LOCALAPPDATA=str(self.appdaten))
         p = subprocess.run([sys.executable, "-B", str(APP_PY), "--db", str(self.ordner / "dozent.db")],
                            capture_output=True, text=True, encoding="utf-8", env=umgebung, timeout=60)
         self.assertEqual(p.returncode, 1, p.stderr)

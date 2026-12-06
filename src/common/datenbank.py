@@ -13,6 +13,13 @@ Vorlage löschen (nur wenn keine Teamkopie sie verwendet), Team-Mapping löschen
 Teams 1–10 idempotent sicherstellen. Löschen verlangt immer die erwartete Version.
 Entscheid F1: Team-Mapping vollständig ersetzen und dabei den Vorlagenbezug entfernen.
 Lesefunktion team_mapping_stand: Version und Änderungszeitpunkt einer Teamkopie.
+
+Schema-Version 2 (AP5.2, 05.12.2026):
+- Tabelle broker: genau ein gemeinsamer Eintrag (id = 1, CHECK), zusätzliche Spalte basis (Topic-Basis).
+- Migration 1 → 2 in initialisieren(): zuerst Sicherungskopie dozent.db.v1.bak (SQLite-Backup, bestehende
+  Sicherungen werden nie überschrieben), danach Umbau der Tabelle broker in einer Transaktion. Scheitert
+  ein Schritt, bleibt die Datenbank unverändert auf Version 1. Alle übrigen Tabellen bleiben unverändert.
+- Teams: Name (höchstens 40 Zeichen), aktiv, Zufallsstartwert und Startwerte speichern (team_speichern).
 """
 
 import json
@@ -21,14 +28,18 @@ from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
+from . import broker as broker_modul
 from . import dpt as dpt_modul
 from . import konfiguration as konf
 from . import mapping
 from . import topics
 
 DATEINAME = "dozent.db"
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 TIMEOUT = 5
+MAX_TEAMNAME = 40
+BROKER_NAME = "Gemeinsamer Broker"
+SICHERUNG_V1 = ".v1.bak"
 
 _DPT_LISTE = ", ".join(f"'{d}'" for d in dpt_modul.UNTERSTUETZTE_DPT)
 _RICHTUNGEN = ", ".join(f"'{r}'" for r in mapping.RICHTUNGEN)
@@ -43,6 +54,15 @@ _EINTRAG_SPALTEN = f"""
     aktiv          INTEGER NOT NULL DEFAULT 1 CHECK (aktiv IN (0, 1))
 """
 
+# Schema-Version 2: genau ein Broker-Eintrag (id = 1); Host, Port und Topic-Basis (AP5.2)
+_BROKER_V2 = ("CREATE TABLE {name} (\n"
+              "    id    INTEGER PRIMARY KEY CHECK (id = 1),\n"
+              "    name  TEXT NOT NULL UNIQUE,\n"
+              "    host  TEXT NOT NULL,\n"
+              "    port  INTEGER NOT NULL CHECK (port BETWEEN 1 AND 65535),\n"
+              f"    basis TEXT NOT NULL CHECK (length(basis) BETWEEN 1 AND {broker_modul.MAX_BASIS_VORERST})\n"
+              ")")
+
 SCHEMA = f"""
 CREATE TABLE teams (
     id             INTEGER PRIMARY KEY,
@@ -52,12 +72,7 @@ CREATE TABLE teams (
     sim_startwert  INTEGER,
     sim_startwerte TEXT
 );
-CREATE TABLE broker (
-    id    INTEGER PRIMARY KEY,
-    name  TEXT NOT NULL UNIQUE,
-    host  TEXT NOT NULL,
-    port  INTEGER NOT NULL CHECK (port BETWEEN 1 AND 65535)
-);
+{_BROKER_V2.format(name="broker")};
 CREATE TABLE mapping_vorlagen (
     id           INTEGER PRIMARY KEY,
     name         TEXT NOT NULL UNIQUE,
@@ -120,6 +135,7 @@ class Datenbank:
         except konf.KonfigurationsFehler as e:
             raise DatenbankFehler(str(e)) from None
         self.pfad.parent.mkdir(parents=True, exist_ok=True)
+        self.migriert = None
 
     # --- Verbindungen und Transaktionen ---
 
@@ -148,7 +164,18 @@ class Datenbank:
                 con.execute("COMMIT")
 
     def initialisieren(self):
-        """Legt das Schema an (falls neu) und prüft die Schema-Version."""
+        """
+        Legt das Schema an (falls neu), migriert Version 1 auf 2 (mit vorheriger Sicherungskopie) und prüft
+        die Schema-Version. self.migriert: None oder der Name der Sicherungskopie nach einer Migration.
+        """
+        self.migriert = None
+        with self.verbindung() as con:
+            version = con.execute("PRAGMA user_version").fetchone()[0]
+        if version == 1:
+            sicherung = self._sicherung_v1()
+            self._migration_1_zu_2()
+            self.migriert = sicherung.name
+            return self
         with self.transaktion() as con:
             version = con.execute("PRAGMA user_version").fetchone()[0]
             if version == 0:
@@ -160,6 +187,66 @@ class Datenbank:
             elif version != SCHEMA_VERSION:
                 raise DatenbankFehler(f"Datenbank hat Schema-Version {version}, erwartet {SCHEMA_VERSION}.")
         return self
+
+    # --- Migration 1 → 2 (AP5.2) ---
+
+    def _sicherungspfad(self):
+        pfad = self.pfad.with_name(self.pfad.name + SICHERUNG_V1)
+        if not pfad.exists():
+            return pfad
+        stempel = datetime.now().strftime("%Y%m%d-%H%M%S")
+        for zusatz in range(1, 1000):
+            pfad = self.pfad.with_name(f"{self.pfad.name}.v1.{stempel}-{zusatz}.bak")
+            if not pfad.exists():
+                return pfad
+        raise DatenbankFehler("Für die Sicherungskopie vor der Migration wurde kein freier Dateiname gefunden.")
+
+    def _sicherung_v1(self):
+        """Vollständige Kopie (SQLite-Backup) vor der Migration; bestehende Sicherungen bleiben unangetastet."""
+        ziel = self._sicherungspfad()
+        try:
+            with self.verbindung() as quelle:
+                kopie = sqlite3.connect(ziel)
+                try:
+                    quelle.backup(kopie)
+                    geprueft = kopie.execute("PRAGMA user_version").fetchone()[0]
+                    ok = kopie.execute("PRAGMA integrity_check").fetchone()[0]
+                finally:
+                    kopie.close()
+        except sqlite3.Error as e:
+            raise DatenbankFehler(f"Sicherungskopie vor der Migration fehlgeschlagen – Datenbank unverändert: {e}") from None
+        if geprueft != 1 or ok != "ok":
+            raise DatenbankFehler("Sicherungskopie vor der Migration ist unvollständig – Datenbank unverändert.")
+        return ziel
+
+    @staticmethod
+    def _migrationsschritt(con, anweisung, parameter=()):
+        return con.execute(anweisung, parameter)
+
+    def _migration_1_zu_2(self):
+        """Tabelle broker auf einen Eintrag mit Topic-Basis umbauen – alles in einer Transaktion."""
+        try:
+            with self.transaktion() as con:
+                version = con.execute("PRAGMA user_version").fetchone()[0]
+                if version != 1:                                 # inzwischen von einem anderen Prozess migriert
+                    if version != SCHEMA_VERSION:
+                        raise DatenbankFehler(f"Datenbank hat Schema-Version {version}, erwartet {SCHEMA_VERSION}.")
+                    return
+                zeilen = con.execute("SELECT host, port FROM broker ORDER BY id").fetchall()
+                if len(zeilen) > 1:
+                    raise DatenbankFehler(f"Migration abgebrochen: Die Tabelle broker enthält {len(zeilen)} Einträge, "
+                                          "erlaubt ist genau ein gemeinsamer Broker. Datenbank unverändert.")
+                schritt = self._migrationsschritt
+                schritt(con, _BROKER_V2.format(name="broker_v2"))
+                for z in zeilen:
+                    schritt(con, "INSERT INTO broker_v2 (id, name, host, port, basis) VALUES (1, ?, ?, ?, ?)",
+                            (BROKER_NAME, z["host"], z["port"], topics.BASIS_STANDARD))
+                schritt(con, "DROP TABLE broker")
+                schritt(con, "ALTER TABLE broker_v2 RENAME TO broker")
+                schritt(con, f"PRAGMA user_version = {SCHEMA_VERSION}")
+        except sqlite3.Error as e:
+            raise DatenbankFehler(f"Migration auf Schema-Version {SCHEMA_VERSION} fehlgeschlagen – "
+                                  f"Datenbank unverändert: {e}") from None
 
     # --- Teams ---
 
@@ -202,6 +289,76 @@ class Datenbank:
                 if cur.rowcount == 1:
                     neu.append(nummer)
         return neu
+
+    @staticmethod
+    def _team_zeile(r):
+        return {"nummer": r["nummer"], "name": r["name"], "aktiv": bool(r["aktiv"]), "seed": r["sim_startwert"],
+                "startwerte": json.loads(r["sim_startwerte"]) if r["sim_startwerte"] else None}
+
+    def teams_details(self):
+        """AP5.2: alle Teams mit Simulator-Parametern: [{nummer, name, aktiv, seed, startwerte}]."""
+        with self.verbindung() as con:
+            return [self._team_zeile(r) for r in con.execute(
+                "SELECT nummer, name, aktiv, sim_startwert, sim_startwerte FROM teams ORDER BY nummer")]
+
+    def team_details(self, nummer):
+        with self.verbindung() as con:
+            self._team_id(con, nummer)
+            return self._team_zeile(con.execute(
+                "SELECT nummer, name, aktiv, sim_startwert, sim_startwerte FROM teams WHERE nummer = ?",
+                (nummer,)).fetchone())
+
+    def team_speichern(self, nummer, name, aktiv, seed, startwerte):
+        """
+        AP5.2: Name, aktiv, Zufallsstartwert (None = zufällig) und Startwerte (dict oder None) genau eines
+        bestehenden Teams speichern – in einer Transaktion. Die Teamnummer selbst ist unveränderlich.
+        Die fachliche Prüfung der Startwerte geschieht vorher (dozent.teams); hier nur Typ und Länge.
+        Gibt (alt, neu) als Dicts zurück.
+        """
+        if not isinstance(name, str) or not name.strip():
+            raise DatenbankFehler("Teamname fehlt.")
+        if name != name.strip():
+            raise DatenbankFehler("Der Teamname darf nicht mit Leerzeichen beginnen oder enden.")
+        if len(name) > MAX_TEAMNAME:
+            raise DatenbankFehler(f"Der Teamname darf höchstens {MAX_TEAMNAME} Zeichen lang sein.")
+        if not isinstance(aktiv, bool):
+            raise DatenbankFehler("«aktiv» muss true oder false sein.")
+        if seed is not None and (isinstance(seed, bool) or not isinstance(seed, int)):
+            raise DatenbankFehler("Der Zufallsstartwert muss eine ganze Zahl sein.")
+        if startwerte is not None and not isinstance(startwerte, dict):
+            raise DatenbankFehler("Startwerte müssen ein Objekt sein.")
+        text = json.dumps(startwerte, ensure_ascii=False, sort_keys=True) if startwerte else None
+        with self.transaktion() as con:
+            team_id = self._team_id(con, nummer)
+            alt = self._team_zeile(con.execute(
+                "SELECT nummer, name, aktiv, sim_startwert, sim_startwerte FROM teams WHERE id = ?",
+                (team_id,)).fetchone())
+            con.execute("UPDATE teams SET name = ?, aktiv = ?, sim_startwert = ?, sim_startwerte = ? WHERE id = ?",
+                        (name, 1 if aktiv else 0, seed, text, team_id))
+        neu = {"nummer": nummer, "name": name, "aktiv": aktiv, "seed": seed, "startwerte": startwerte or None}
+        return alt, neu
+
+    # --- Broker (AP5.2: genau ein gemeinsamer Eintrag) ---
+
+    def broker_laden(self):
+        """Gespeicherte Angaben {host, port, basis} oder None, wenn noch kein Broker gespeichert ist (ungeprüft)."""
+        with self.verbindung() as con:
+            zeile = con.execute("SELECT host, port, basis FROM broker WHERE id = 1").fetchone()
+        return {"host": zeile["host"], "port": zeile["port"], "basis": zeile["basis"]} if zeile else None
+
+    def broker_speichern(self, host, port, basis):
+        """
+        Prüft (common.broker, ohne Namensauflösung) und speichert den gemeinsamen Broker in einer Transaktion.
+        Gibt (alt, neu) zurück; alt ist None beim ersten Speichern. Löst broker.BrokerFehler aus.
+        """
+        neu = broker_modul.pruefe_broker(host, port, basis)
+        with self.transaktion() as con:
+            zeile = con.execute("SELECT host, port, basis FROM broker WHERE id = 1").fetchone()
+            alt = {"host": zeile["host"], "port": zeile["port"], "basis": zeile["basis"]} if zeile else None
+            con.execute("INSERT INTO broker (id, name, host, port, basis) VALUES (1, ?, ?, ?, ?) "
+                        "ON CONFLICT (id) DO UPDATE SET host = excluded.host, port = excluded.port, "
+                        "basis = excluded.basis", (BROKER_NAME, neu.host, neu.port, neu.basis))
+        return alt, neu.als_dict()
 
     # --- Einträge ---
 

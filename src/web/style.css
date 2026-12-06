@@ -312,3 +312,43 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.35); }
 #dialog-text { font-weight: 600; margin: 0 0 0.4rem; overflow-wrap: anywhere; }
 .dialog-knoepfe { display: flex; justify-content: flex-end; gap: 0.6rem; margin-top: 0.8rem; }
 #dialog-abbrechen { background: #ffffff; color: var(--akzent); }
+
+/* AP5.2: Reiter als Schaltflächen und Bereich «Simulatoren» (bewusst schlicht) */
+.kopf nav .reiter { background: transparent; color: var(--text); border: 0; border-bottom: 3px solid transparent;
+                    border-radius: 0; }
+.kopf nav .reiter.aktiv { border-bottom-color: var(--akzent); color: var(--akzent); }
+.kopf nav .reiter:disabled { background: transparent; color: var(--hinweis); }
+.simulatoren { display: none; }
+body[data-bereich="simulatoren"] .seite,
+body[data-bereich="simulatoren"] #hauptbereich,
+body[data-bereich="simulatoren"] #btn-aktualisieren { display: none; }
+body[data-bereich="simulatoren"] .simulatoren { display: block; grid-column: 1 / -1; grid-row: 2; overflow-y: auto;
+                                                 padding: 0.8rem 1.5rem; }
+.unsichtbar { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.sim-broker fieldset, .sim-team-formular fieldset { display: flex; flex-wrap: wrap; align-items: flex-end;
+                                                    gap: 0.6rem 1.2rem; border: 1px solid var(--rand); margin: 0 0 0.4rem; }
+.sim-broker label, .sim-team-formular label { display: flex; flex-direction: column; font-size: 0.9rem; gap: 0.15rem; }
+.sim-broker input, .sim-team-formular input[type="text"] { font: inherit; padding: 0.25rem 0.4rem; }
+#sim-host { width: 18rem; }
+#sim-port { width: 6rem; }
+#sim-basis { width: 10rem; }
+.sim-team-formular .startwerte input { width: 7rem; }
+.sim-tabelle { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+.sim-tabelle th, .sim-tabelle td { text-align: left; padding: 0.3rem 0.4rem; border-bottom: 1px solid var(--rand);
+                                    vertical-align: top; }
+.sim-tabelle th { font-weight: 600; background: var(--flaeche); }
+.sim-meldungstext { overflow-wrap: anywhere; max-width: 18rem; }
+.sim-tabelle td:nth-child(6) { overflow-wrap: anywhere; max-width: 13rem; }
+/* B1 (AP5.2-Abnahme): Aktionen als 2×2-Raster statt einer langen Zeile, damit die Spalte im Fenster sichtbar bleibt */
+.sim-aktionen { display: grid; grid-template-columns: repeat(2, max-content); gap: 0.25rem; }
+.sim-aktionen button { padding: 0.2rem 0.5rem; margin: 0; white-space: nowrap; }
+.sim-broker-fehler { margin: 0.2rem 0 0.4rem; font-weight: 600; }
+.sim-broker-fehler ul { margin: 0.2rem 0 0; padding-left: 1.4rem; font-weight: normal; }
+.zustand-laeuft { color: var(--ok); font-weight: 600; }
+.zustand-fehler { color: var(--fehler); font-weight: 600; }
+.zustand-neustart_geplant, .zustand-startet, .zustand-stoppt { color: var(--warnung); }
+.ok-text { color: var(--ok); }
+.fehler-text, .sim-meldung.fehler { color: var(--fehler); }
+.warnung-text { color: var(--warnung); }
+.sim-meldung.ok { color: var(--ok); }
+.sim-meldung ul { margin: 0.3rem 0 0; padding-left: 1.4rem; }

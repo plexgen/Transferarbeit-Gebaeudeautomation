@@ -26,12 +26,18 @@ from dozent import mappings as m
 from dozent.api import DozentenApi
 from dozent.mappings import MappingVerwaltung
 
-OEFFENTLICH = {
+OEFFENTLICH_MAPPINGS = {
     "stammdaten", "vorlagen_liste", "vorlage_laden", "pruefen", "vorlage_speichern", "vorlage_loeschen",
     "teams_uebersicht", "team_mapping_laden", "team_mapping_speichern", "team_mapping_loeschen", "vergleich",
     "zuweisen_vorschau", "vorlage_zuweisen", "vorlage_uebernehmen", "auf_vorlage_zuruecksetzen",
     "export_vorlage", "export_team", "import_lesen", "import_uebernehmen",
 }
+# AP5.2: Teams, Broker und Simulatorsteuerung (Erfolgs- und Fehlerfälle in test_ap5_2_verwaltung.py)
+OEFFENTLICH_SIMULATOREN = {
+    "simulator_stammdaten", "simulator_einstellungen", "broker_speichern", "team_speichern", "simulatoren_status",
+    "simulator_starten", "simulator_neu_starten", "simulator_stoppen", "simulatoren_alle_stoppen",
+}
+OEFFENTLICH = OEFFENTLICH_MAPPINGS | OEFFENTLICH_SIMULATOREN
 GEHEIM = "GEHEIMER-INTERNER-TEXT-4711"
 
 
@@ -160,7 +166,7 @@ class TestA_E11(Basis):
         ]
 
     def test_jede_methode_erfolg_und_fehler(self):
-        self.assertEqual({f[0] for f in self.faelle()}, OEFFENTLICH)
+        self.assertEqual({f[0] for f in self.faelle()}, OEFFENTLICH_MAPPINGS)
         for name, gut, schlecht, art in self.faelle():
             with self.subTest(methode=name):
                 self.dialog.antworten = [str(self.export)]
@@ -233,7 +239,7 @@ class TestB_Sichtbarkeit(Basis):
                               or "datei" in p.lower()], (name, parameter))
 
     def test_fehlende_und_ueberzaehlige_argumente(self):
-        for name in OEFFENTLICH - {"stammdaten", "vorlagen_liste", "teams_uebersicht", "pruefen"}:
+        for name in OEFFENTLICH_MAPPINGS - {"stammdaten", "vorlagen_liste", "teams_uebersicht", "pruefen"}:
             with self.subTest(methode=name):
                 vorher = self.schnappschuss()
                 self.fehler(getattr(self.api, name)(), "eingabe")

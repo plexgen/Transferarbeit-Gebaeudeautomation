@@ -18,6 +18,9 @@ from dozent.prozesse import SimulatorKonfig, SimulatorVerwaltung, Zeiten
 # stabil_nach bewusst lang: Ein Python-Start kann auf einem langsamen Rechner unter Last ≥ 1 s dauern;
 # mit kurzer Frist würde der Zähler auch bei «sofort» scheiternden Testprozessen zurückgesetzt.
 # Die Rücksetzung selbst prüft test_zaehler_nach_stabilem_lauf_zurueckgesetzt mit eigener Frist.
+# AP5.2: kein voreingestellter Broker mehr – die Tests geben einen nie kontaktierten Namen an (Fake-Simulator)
+B = "broker.test"
+
 KURZ = Zeiten(neustart_wartezeiten=(0.2, 0.4, 0.6), team_versatz=0.05, stabil_nach=30.0,
               stopp_frist=3.0, terminate_frist=2.0, start_bestaetigung=0.6, takt=0.02)
 
@@ -64,7 +67,7 @@ class Basis(unittest.TestCase):
         return self.v.status()["daten"][team - 1]
 
     def starten(self, team, **k):
-        e = self.v.starten({"team": team, **k})
+        e = self.v.starten({"team": team, "broker": B, **k})
         self.assertTrue(e["ok"], e)
         return e
 
@@ -79,7 +82,7 @@ class TestStartUndStopp(Basis):
         self.assertEqual(e["daten"]["zustand"], "startet")
         self.warte_zustand(1, "laeuft")
         s = self.st(1)
-        self.assertEqual((s["seed"], s["starts"], s["broker"]), (1001, 1, "test.mosquitto.org"))
+        self.assertEqual((s["seed"], s["starts"], s["broker"]), (1001, 1, B))
         self.assertTrue(self.v.stoppen(1)["ok"])
         self.warte_zustand(1, "gestoppt")
         s = self.st(1)
@@ -138,7 +141,7 @@ class TestNeustartstrategie(Basis):
         dauer = time.perf_counter() - t0
         s = self.st(2)
         self.assertEqual((s["starts"], s["exit_code"], s["versuch"]), (4, 2, 3))
-        self.assertIn("Nach 3 Versuchen keine Verbindung zum MQTT-Broker test.mosquitto.org:1883", s["meldung"])
+        self.assertIn("Nach 3 Versuchen keine Verbindung zum MQTT-Broker broker.test:1883", s["meldung"])
         self.assertIn("manuell neu starten", s["meldung"])
         texte = " | ".join(b["meldung"] for b in beobachtet)
         for n, w in ((1, "0.25"), (2, "0.45"), (3, "0.65")):
@@ -240,20 +243,24 @@ class TestAblehnungen(Basis):
         self.modi[1] = ("langsam", ["--dauer", "0.8"])
         self.starten(1)
         self.warte_zustand(1, "laeuft")
-        e = self.v.starten({"team": 1})
+        e = self.v.starten({"team": 1, "broker": B})
         self.assertEqual(e, {"ok": False, "fehler": "Simulator für Team 1 läuft bereits."})
         self.v.stoppen(1)
         self.assertEqual(self.st(1)["zustand"], "stoppt")
-        self.assertIn("wird gerade gestoppt", self.v.starten({"team": 1})["fehler"])
+        self.assertIn("wird gerade gestoppt", self.v.starten({"team": 1, "broker": B})["fehler"])
         self.assertIn("wird gerade gestoppt", self.v.neu_starten(1)["fehler"])
         self.warte_zustand(1, "gestoppt")
         self.assertFalse(self.st(1)["erzwungen_beendet"])              # A12: langsam, aber innerhalb der Frist
 
     def test_ungueltige_konfiguration_ohne_prozessstart(self):            # A10
-        faelle = [({"team": 11}, "Teamnummer"), ({"team": 1, "port": 0}, "Port"),
-                  ({"team": 1, "startwerte": {"co2": 10}}, "ausserhalb"), ({"team": 1, "farbe": "rot"}, "Unbekannte"),
-                  ({"team": 1, "broker": "a b"}, "Broker"), ({"team": 1, "intervall": 0}, "Intervall"),
-                  ({"team": 1, "seed": "x"}, "Zufallsstartwert"), ({"team": 1, "basis": "a/b"}, "Basis"), ("x", "Objekt")]
+        faelle = [({"team": 11, "broker": B}, "Teamnummer"), ({"team": 1, "broker": B, "port": 0}, "Port"),
+                  ({"team": 1, "broker": B, "startwerte": {"co2": 10}}, "ausserhalb"),
+                  ({"team": 1, "broker": B, "farbe": "rot"}, "Unbekannte"),
+                  ({"team": 1, "broker": "a b"}, "Broker"), ({"team": 1, "broker": B, "intervall": 0}, "Intervall"),
+                  ({"team": 1, "broker": B, "seed": "x"}, "Zufallsstartwert"),
+                  ({"team": 1, "broker": B, "basis": "a/b"}, "Basis"), ("x", "Objekt"),
+                  ({"team": 1}, "Kein MQTT-Broker konfiguriert"),                      # AP5.2: kein Standardbroker
+                  ({"team": 1, "broker": None}, "Kein MQTT-Broker konfiguriert")]
         for konfig, teil in faelle:
             with self.subTest(konfig=konfig):
                 e = self.v.starten(konfig)

@@ -1,5 +1,6 @@
 """
-AP6, Etappe 1: additive Funktionen in common.datenbank (Schema-Version 1 unverändert).
+AP6, Etappe 1: additive Funktionen in common.datenbank (Schema-Version 1 unverändert; seit AP5.2 Version 2,
+nur Tabelle broker geändert).
 
 - teams_sicherstellen() / teams_liste()      (O5, T19)
 - vorlagen_liste()                           (F1)
@@ -34,6 +35,10 @@ SCHEMA_V1_SPALTEN = {
                        "uebersetzung", "aktiv"],
 }
 
+# AP5.2 (05.12.2026): Schema-Version 2 ändert nur die Tabelle broker (genau ein Eintrag, Spalte basis);
+# alle Tabellen und Spalten der Mapping-Verwaltung bleiben wie in Version 1.
+SCHEMA_V2_SPALTEN = dict(SCHEMA_V1_SPALTEN, broker=["id", "name", "host", "port", "basis"])
+
 
 def zuordnungen(n=2, praefix="Licht"):
     return [Zuordnung(f"{praefix} {i}", f"{praefix}/Raum{i}", f"1/0/{i}", "1.001", "mqtt_zu_knx")
@@ -56,13 +61,13 @@ class Basis(unittest.TestCase):
 class TestSchemaUnveraendert(Basis):
     def test_schema_version_und_spalten(self):
         self.db.teams_sicherstellen()
-        self.assertEqual(datenbank.SCHEMA_VERSION, 1)
+        self.assertEqual(datenbank.SCHEMA_VERSION, 2)
         with self.db.verbindung() as con:
-            self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 1)
+            self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 2)
             tabellen = sorted(r[0] for r in con.execute(
                 "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'"))
-            self.assertEqual(tabellen, sorted(SCHEMA_V1_SPALTEN))
-            for tabelle, spalten in SCHEMA_V1_SPALTEN.items():
+            self.assertEqual(tabellen, sorted(SCHEMA_V2_SPALTEN))
+            for tabelle, spalten in SCHEMA_V2_SPALTEN.items():
                 self.assertEqual([r["name"] for r in con.execute(f"PRAGMA table_info({tabelle})")], spalten, tabelle)
 
     def test_initialisieren_legt_keine_teams_an(self):
@@ -554,10 +559,10 @@ class TestA2Altbestand(Basis):
                 self.assertIs(mapping.validiere(k), k)
                 self.assertEqual(k.als_dict(), teams_vorher[t][2].als_dict())
         with db2.verbindung() as con:
-            self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 1)
-            for tabelle, spalten in SCHEMA_V1_SPALTEN.items():
+            self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 2)
+            for tabelle, spalten in SCHEMA_V2_SPALTEN.items():
                 self.assertEqual([r["name"] for r in con.execute(f"PRAGMA table_info({tabelle})")], spalten)
-        self.assertEqual(datenbank.SCHEMA_VERSION, 1)
+        self.assertEqual(datenbank.SCHEMA_VERSION, 2)
 
 
 class TestA3F3PaarDatenbank(Basis):

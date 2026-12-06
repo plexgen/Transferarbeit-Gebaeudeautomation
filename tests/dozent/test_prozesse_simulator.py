@@ -42,7 +42,7 @@ class TestEchterSimulator(unittest.TestCase):
                                 zeiten=Zeiten(start_bestaetigung=2.0, takt=0.05))
         try:
             for nr in range(1, 11):
-                self.assertTrue(v.starten({"team": nr, "intervall": 0.2, "seed": nr})["ok"])
+                self.assertTrue(v.starten({"team": nr, "broker": "broker.test", "intervall": 0.2, "seed": nr})["ok"])
             self.assertTrue(warte(lambda: all(s["zustand"] == "laeuft" for s in v.status()["daten"]), 30))
             # Die Startzeile mit dem Zufallsstartwert kann bei 10 gleichzeitigen Starts später kommen
             # als die (im Test verkürzte) Bestätigungsfrist von 2 s – darauf warten statt sofort prüfen.

@@ -10,7 +10,11 @@ Konzept: docs/arbeitspakete/AP5_konzept_prozessverwaltung.md (Entscheide D1–D6
 - begrenzte automatische Neustarts: 3 Versuche nach dem ursprünglichen Start,
   Wartezeiten 5/15/30 s + 0,5 s × (Team − 1), Rücksetzung nach 120 s stabilem Lauf
 - geordneter Stopp: «stop» + Ende von stdin, Frist 12 s, danach terminate() mit 3 s Nachfrist
-- kein Windows Job Object (D1), keine Log-Datei (D5): Python-Logging + Ringpuffer (200 Zeilen)
+- AP5.2 (S3, revidiert D1): Windows Job Object mit Kill-on-Close (dozent.windows_job), ein Job pro
+  Verwaltung; jeder Simulator wird direkt nach Popen zugeordnet. Scheitert die Zuordnung, läuft der
+  Simulator weiter, der Status meldet «ohne Absicherung» und das Log eine Warnung.
+- AP5.2 (S6, revidiert D5): Python-Logging (Datei durch dozent.app) + Ringpuffer (200 Zeilen)
+- AP5.2: kein voreingestellter Broker mehr (E12 angepasst) – ohne Broker wird kein Simulator gestartet
 - Exit-Code 0 ohne angeforderten Stopp gilt als unerwartetes Ende (D6)
 - öffentliche Methoden liefern {ok, daten | fehler} (E11)
 
@@ -38,6 +42,7 @@ if str(_SRC) not in sys.path:
     sys.path.insert(0, str(_SRC))
 
 from common import ergebnis, topics  # noqa: E402
+from dozent import windows_job  # noqa: E402
 from simulator import hallenbad  # noqa: E402
 
 log = logging.getLogger("dozent.prozesse")
@@ -84,7 +89,7 @@ KONFIG_FELDER = ("team", "broker", "port", "basis", "seed", "intervall", "startw
 @dataclass(frozen=True)
 class SimulatorKonfig:
     team: int
-    broker: str = hallenbad.BROKER_STANDARD
+    broker: str | None = None       # AP5.2: kein voreingestellter (öffentlicher) Broker mehr
     port: int = hallenbad.PORT_STANDARD
     basis: str = topics.BASIS_STANDARD
     seed: int | None = None
@@ -111,6 +116,8 @@ class SimulatorKonfig:
     def pruefen(self):
         """Prüft vor dem Start mit denselben Regeln wie der Simulator (ohne ihn zu ändern)."""
         topics.pruefe_team(self.team)
+        if self.broker is None:
+            raise ValueError("Kein MQTT-Broker konfiguriert – der Simulator wird nicht gestartet.")
         if not isinstance(self.broker, str) or not self.broker.strip() or any(c.isspace() for c in self.broker):
             raise ValueError("Broker muss ein Hostname ohne Leerzeichen sein.")
         if isinstance(self.port, bool) or not isinstance(self.port, int) or not 1 <= self.port <= 65535:
@@ -192,8 +199,11 @@ _SEED_MUSTER = re.compile(r"Zufallsstartwert:\s*(\d+)")
 class TeamProzess:
     """Simulator genau eines Teams. Alle Zustandsänderungen unter self._lock."""
 
-    def __init__(self, team, befehl_bauer, zeiten, ausgabe_zeilen=AUSGABE_ZEILEN):
+    def __init__(self, team, befehl_bauer, zeiten, ausgabe_zeilen=AUSGABE_ZEILEN, job=None):
         self.team = team
+        self._job = job
+        self.abgesichert = None             # True/False nach dem Start (Job Object), None vor dem ersten Start
+        self._gestartet_mono = None
         self._befehl_bauer = befehl_bauer
         self._z = zeiten
         self._lock = threading.RLock()
@@ -346,12 +356,22 @@ class TeamProzess:
         except (OSError, ValueError, RuntimeError) as e:
             self._setze(Zustand.FEHLER, f"Simulator konnte nicht gestartet werden: {e}")
             return False
+        abgesichert, code = self._job.zuordnen(popen.pid) if self._job is not None else (False, None)
         with self._lock:
             self._popen = popen            # dauerhaft gehalten bis zum nächsten Start
             self.pid_starter = popen.pid
             self.starts += 1
             self.erzwungen_beendet = False
+            self.abgesichert = abgesichert
+            self._gestartet_mono = time.monotonic()
             self._notiz(f"Prozess gestartet (Popen.pid {popen.pid}, Start Nr. {self.starts}).")
+            if not abgesichert:
+                self._notiz("Ohne Absicherung: Zuordnung zum Job Object fehlgeschlagen.")
+        log.info("Team %s: Simulator gestartet (Start Nr. %s, PID Startprogramm %s, Job Object: %s).",
+                 self.team, self.starts, popen.pid, "zugeordnet" if abgesichert else "ohne Absicherung")
+        if not abgesichert:
+            log.warning("Team %s: Simulator läuft ohne Absicherung – Zuordnung zum Job Object fehlgeschlagen "
+                        "(Windows-Fehler %s).", self.team, code)
         self._lese_thread = threading.Thread(target=self._lesen, args=(popen,),
                                              name=f"sim-team{self.team}-ausgabe", daemon=True)
         self._lese_thread.start()
@@ -462,6 +482,8 @@ class TeamProzess:
                 self._setze(Zustand.GESTOPPT, text)
                 return False
             wiederholbar, art, grund = einordnen(exit_code, self._ausgabe_text(), self.konfig)
+            log.warning("Team %s: unerwartetes Prozessende (Exit-Code %s, Einordnung %s): %s",
+                        self.team, exit_code, art, grund)
             if not wiederholbar:
                 self._setze(Zustand.FEHLER, f"Team {self.team}: {grund}")
                 return False
@@ -508,6 +530,9 @@ class TeamProzess:
             if self._naechster_versuch is not None:
                 naechster = round(max(0.0, self._naechster_versuch - time.monotonic()), 1)
             k = self.konfig
+            laufzeit = None
+            if self._gestartet_mono is not None and self.zustand in (Zustand.STARTET, Zustand.LAEUFT, Zustand.STOPPT):
+                laufzeit = round(time.monotonic() - self._gestartet_mono, 1)
             return {
                 "team": self.team,
                 "zustand": self.zustand.value,
@@ -525,6 +550,8 @@ class TeamProzess:
                 "broker": k.broker if k else None,
                 "port": k.port if k else None,
                 "basis": k.basis if k else None,
+                "abgesichert": self.abgesichert,
+                "laufzeit_s": laufzeit,
             }
 
     def ausgabe(self, zeilen):
@@ -540,8 +567,9 @@ class SimulatorVerwaltung:
     """Verwaltet bis zu zehn Simulatoren. Alle öffentlichen Methoden liefern E11-Ergebnisse."""
 
     def __init__(self, befehl_bauer=simulator_befehl, zeiten=None, ausgabe_zeilen=AUSGABE_ZEILEN,
-                 atexit_registrieren=True):
+                 atexit_registrieren=True, job=None):
         self._befehl_bauer = befehl_bauer
+        self.job = job if job is not None else windows_job.SimulatorJob()     # S3: ein Job pro Verwaltung
         self._z = zeiten or Zeiten()
         self._ausgabe_zeilen = ausgabe_zeilen
         self._lock = threading.Lock()
@@ -555,7 +583,7 @@ class SimulatorVerwaltung:
         with self._lock:
             tp = self._teams.get(nr)
             if tp is None and anlegen:
-                tp = self._teams[nr] = TeamProzess(nr, self._befehl_bauer, self._z, self._ausgabe_zeilen)
+                tp = self._teams[nr] = TeamProzess(nr, self._befehl_bauer, self._z, self._ausgabe_zeilen, self.job)
             return tp
 
     @staticmethod
@@ -625,6 +653,11 @@ class SimulatorVerwaltung:
             return ergebnis.ok(liste)
         return self._sicher(f)
 
+    def aktive_konfig(self, team):
+        """SimulatorKonfig, mit der das Team zuletzt gestartet wurde (oder None) – nur für Python, nicht für JS."""
+        tp = self._team(team, anlegen=False)
+        return tp.konfig if tp is not None else None
+
     def ausgabe(self, team, zeilen=50):
         def f():
             tp = self._team(team, anlegen=False)
@@ -633,11 +666,15 @@ class SimulatorVerwaltung:
         return self._sicher(f)
 
     def alle_stoppen(self, warten=True):
-        """Allen Teams gleichzeitig den Stopp senden und gemeinsam auf das Ende warten."""
+        """
+        Allen Teams gleichzeitig den Stopp senden und gemeinsam auf das Ende warten.
+        Das Ergebnis nennt nur Teams, deren Simulator beim Aufruf noch aktiv war (AP5.2, Befund B5).
+        """
         def f():
             with self._lock:
-                teams = list(self._teams.values())
-            for tp in teams:
+                alle = list(self._teams.values())
+            teams = [tp for tp in alle if tp.zustand in AKTIV]
+            for tp in alle:
                 tp.stoppen()
             nicht_beendet = []
             if warten:
