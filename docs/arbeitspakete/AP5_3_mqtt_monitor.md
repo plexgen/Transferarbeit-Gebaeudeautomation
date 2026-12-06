@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Datum** | 06.12.2026 |
-| **Status** | **abgeschlossen und lokal versioniert** (Commit «AP5.3: MQTT-Monitor und S5 abschliessen», Kapitel 11) – Push zu `origin` nicht freigegeben, ausstehend |
+| **Status** | **abgeschlossen und versioniert** (Commit «AP5.3: MQTT-Monitor und S5 abschliessen», Kapitel 11); nach Freigabe zu `origin/main` gepusht (`47ec7d3`, Fast-Forward von `e8f95fe`) |
 | **Auftrag** | «AP5.3 – MQTT-Monitor und S5 umsetzen»; Rückfragen vom 06.12.2026 beantwortet (Kapitel 2) |
 | **Grundlagen** | Gesamtarchitektur 3.3, 3.4, 4.2, 5.1; Entscheidungsprotokoll E6, E11, E22/F-F, F-C, «Festlegungen zu AP5.2» und «Festlegungen zu AP5.3» |
 | **Nicht im Umfang** | OA-3 (Online-Meldung an die Prozessverwaltung), reale KNX-Tests, Änderungen an AP5.2 und AP7.7 |
@@ -249,9 +249,9 @@ Prüfung durch den Auftraggeber (Bedienung von Hand, Skalierung) ist **nicht** e
 | E6 | Mosquitto unter Windows wird im realen Test mit `terminate()` beendet (ohne Persistenz, nur Testinstanz). |
 | OA-3 | bleibt offen (Entscheid Nr. 4). |
 | OP-1 | Manuelle Bedienprüfung des Reiters durch den Auftraggeber (inkl. S4, Skalierung) ausstehend. **Nachtrag:** für den MQTT-Monitor einschliesslich Fenstergrössen erledigt (Kapitel 10, 6/6); S4 bleibt offen. |
-| OP-2 | `docs/bedienung/dozent.md` beschreibt nur Broker und MQTT-Monitor; Mappings und Simulatoren sind noch nicht beschrieben. |
+| OP-2 | `docs/bedienung/dozent.md` beschreibt nur Broker und MQTT-Monitor; Mappings und Simulatoren sind noch nicht beschrieben. **Nachtrag:** erledigt; Anleitung vervollständigt und versioniert (Commit `b43f8f9c98f49dfcfe4b71b8221b145a30a1f857`, gepusht). |
 | OP-3 | README-Projektstand und Budgetangaben in README/CLAUDE.md nicht nachgeführt (nur nach Freigabe). |
-| OP-4 | Versionierung (Commit, Push) erst nach Review und gesonderter Freigabe. **Nachtrag:** Review und lokaler Commit freigegeben und durchgeführt (Kapitel 11); Push weiterhin nicht freigegeben. |
+| OP-4 | Versionierung (Commit, Push) erst nach Review und gesonderter Freigabe. **Nachtrag:** Review und lokaler Commit freigegeben und durchgeführt (Kapitel 11); Push nach gesonderter Freigabe als Fast-Forward von `e8f95fe` auf `47ec7d3` durchgeführt. **Nachtrag:** Push nach gesonderter Freigabe durchgeführt (`e8f95fe..47ec7d3`). |
 
 ## 8. Aufwand
 
