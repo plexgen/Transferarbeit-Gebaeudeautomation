@@ -20,6 +20,13 @@ Schema-Version 2 (AP5.2, 05.12.2026):
   Sicherungen werden nie überschrieben), danach Umbau der Tabelle broker in einer Transaktion. Scheitert
   ein Schritt, bleibt die Datenbank unverändert auf Version 1. Alle übrigen Tabellen bleiben unverändert.
 - Teams: Name (höchstens 40 Zeichen), aktiv, Zufallsstartwert und Startwerte speichern (team_speichern).
+
+Schema-Version 3 (AP5.3, S5, 06.12.2026):
+- Tabelle broker: Topic-Basis höchstens 32 statt 12 Zeichen (CHECK). SQLite kann einen CHECK nicht ändern;
+  die Tabelle broker wird deshalb wie bei Version 2 neu angelegt und der Eintrag unverändert übernommen.
+- Migration 2 → 3: zuerst Sicherungskopie dozent.db.v2.bak, danach Umbau in einer Transaktion.
+- Migration 1 → 3: wie bisher Sicherungskopie dozent.db.v1.bak, danach direkt in einer Transaktion auf
+  Version 3 (Topic-Basis = Standard). Scheitert ein Schritt, bleibt die Datenbank auf ihrer Version.
 """
 
 import json
@@ -35,11 +42,11 @@ from . import mapping
 from . import topics
 
 DATEINAME = "dozent.db"
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 TIMEOUT = 5
 MAX_TEAMNAME = 40
 BROKER_NAME = "Gemeinsamer Broker"
-SICHERUNG_V1 = ".v1.bak"
+MIGRIERBAR = (1, 2)                     # ältere Schema-Versionen, die initialisieren() migriert
 
 _DPT_LISTE = ", ".join(f"'{d}'" for d in dpt_modul.UNTERSTUETZTE_DPT)
 _RICHTUNGEN = ", ".join(f"'{r}'" for r in mapping.RICHTUNGEN)
@@ -55,12 +62,13 @@ _EINTRAG_SPALTEN = f"""
 """
 
 # Schema-Version 2: genau ein Broker-Eintrag (id = 1); Host, Port und Topic-Basis (AP5.2)
-_BROKER_V2 = ("CREATE TABLE {name} (\n"
+# Schema-Version 3: Topic-Basis höchstens 32 Zeichen (S5, AP5.3)
+_BROKER = ("CREATE TABLE {name} (\n"
               "    id    INTEGER PRIMARY KEY CHECK (id = 1),\n"
               "    name  TEXT NOT NULL UNIQUE,\n"
               "    host  TEXT NOT NULL,\n"
               "    port  INTEGER NOT NULL CHECK (port BETWEEN 1 AND 65535),\n"
-              f"    basis TEXT NOT NULL CHECK (length(basis) BETWEEN 1 AND {broker_modul.MAX_BASIS_VORERST})\n"
+              f"    basis TEXT NOT NULL CHECK (length(basis) BETWEEN 1 AND {broker_modul.MAX_BASIS})\n"
               ")")
 
 SCHEMA = f"""
@@ -72,7 +80,7 @@ CREATE TABLE teams (
     sim_startwert  INTEGER,
     sim_startwerte TEXT
 );
-{_BROKER_V2.format(name="broker")};
+{_BROKER.format(name="broker")};
 CREATE TABLE mapping_vorlagen (
     id           INTEGER PRIMARY KEY,
     name         TEXT NOT NULL UNIQUE,
@@ -136,6 +144,7 @@ class Datenbank:
             raise DatenbankFehler(str(e)) from None
         self.pfad.parent.mkdir(parents=True, exist_ok=True)
         self.migriert = None
+        self.migriert_von = None
 
     # --- Verbindungen und Transaktionen ---
 
@@ -165,16 +174,18 @@ class Datenbank:
 
     def initialisieren(self):
         """
-        Legt das Schema an (falls neu), migriert Version 1 auf 2 (mit vorheriger Sicherungskopie) und prüft
-        die Schema-Version. self.migriert: None oder der Name der Sicherungskopie nach einer Migration.
+        Legt das Schema an (falls neu), migriert Version 1 oder 2 auf 3 (mit vorheriger Sicherungskopie) und
+        prüft die Schema-Version. self.migriert: None oder der Name der Sicherungskopie nach einer Migration;
+        self.migriert_von: None oder die Schema-Version vor der Migration.
         """
         self.migriert = None
+        self.migriert_von = None
         with self.verbindung() as con:
             version = con.execute("PRAGMA user_version").fetchone()[0]
-        if version == 1:
-            sicherung = self._sicherung_v1()
-            self._migration_1_zu_2()
-            self.migriert = sicherung.name
+        if version in MIGRIERBAR:
+            sicherung = self._sicherung(version)
+            self._migration(version)
+            self.migriert, self.migriert_von = sicherung.name, version
             return self
         with self.transaktion() as con:
             version = con.execute("PRAGMA user_version").fetchone()[0]
@@ -188,22 +199,22 @@ class Datenbank:
                 raise DatenbankFehler(f"Datenbank hat Schema-Version {version}, erwartet {SCHEMA_VERSION}.")
         return self
 
-    # --- Migration 1 → 2 (AP5.2) ---
+    # --- Migration 1 → 3 (AP5.2, seit AP5.3 direkt auf 3) und 2 → 3 (AP5.3) ---
 
-    def _sicherungspfad(self):
-        pfad = self.pfad.with_name(self.pfad.name + SICHERUNG_V1)
+    def _sicherungspfad(self, von=1):
+        pfad = self.pfad.with_name(f"{self.pfad.name}.v{von}.bak")
         if not pfad.exists():
             return pfad
         stempel = datetime.now().strftime("%Y%m%d-%H%M%S")
         for zusatz in range(1, 1000):
-            pfad = self.pfad.with_name(f"{self.pfad.name}.v1.{stempel}-{zusatz}.bak")
+            pfad = self.pfad.with_name(f"{self.pfad.name}.v{von}.{stempel}-{zusatz}.bak")
             if not pfad.exists():
                 return pfad
         raise DatenbankFehler("Für die Sicherungskopie vor der Migration wurde kein freier Dateiname gefunden.")
 
-    def _sicherung_v1(self):
+    def _sicherung(self, von):
         """Vollständige Kopie (SQLite-Backup) vor der Migration; bestehende Sicherungen bleiben unangetastet."""
-        ziel = self._sicherungspfad()
+        ziel = self._sicherungspfad(von)
         try:
             with self.verbindung() as quelle:
                 kopie = sqlite3.connect(ziel)
@@ -215,7 +226,7 @@ class Datenbank:
                     kopie.close()
         except sqlite3.Error as e:
             raise DatenbankFehler(f"Sicherungskopie vor der Migration fehlgeschlagen – Datenbank unverändert: {e}") from None
-        if geprueft != 1 or ok != "ok":
+        if geprueft != von or ok != "ok":
             raise DatenbankFehler("Sicherungskopie vor der Migration ist unvollständig – Datenbank unverändert.")
         return ziel
 
@@ -223,26 +234,33 @@ class Datenbank:
     def _migrationsschritt(con, anweisung, parameter=()):
         return con.execute(anweisung, parameter)
 
-    def _migration_1_zu_2(self):
-        """Tabelle broker auf einen Eintrag mit Topic-Basis umbauen – alles in einer Transaktion."""
+    def _migration(self, von):
+        """
+        Tabelle broker auf die aktuelle Form umbauen – alles in einer Transaktion.
+        Version 1: Host und Port übernehmen, Topic-Basis = Standard. Version 2: Eintrag unverändert übernehmen.
+        """
         try:
             with self.transaktion() as con:
                 version = con.execute("PRAGMA user_version").fetchone()[0]
-                if version != 1:                                 # inzwischen von einem anderen Prozess migriert
+                if version != von:                               # inzwischen von einem anderen Prozess migriert
                     if version != SCHEMA_VERSION:
                         raise DatenbankFehler(f"Datenbank hat Schema-Version {version}, erwartet {SCHEMA_VERSION}.")
                     return
-                zeilen = con.execute("SELECT host, port FROM broker ORDER BY id").fetchall()
-                if len(zeilen) > 1:
-                    raise DatenbankFehler(f"Migration abgebrochen: Die Tabelle broker enthält {len(zeilen)} Einträge, "
-                                          "erlaubt ist genau ein gemeinsamer Broker. Datenbank unverändert.")
+                if von == 1:
+                    zeilen = con.execute("SELECT host, port FROM broker ORDER BY id").fetchall()
+                    if len(zeilen) > 1:
+                        raise DatenbankFehler(f"Migration abgebrochen: Die Tabelle broker enthält {len(zeilen)} "
+                                              "Einträge, erlaubt ist genau ein gemeinsamer Broker. Datenbank unverändert.")
+                    werte = [(BROKER_NAME, z["host"], z["port"], topics.BASIS_STANDARD) for z in zeilen]
+                else:
+                    werte = [(z["name"], z["host"], z["port"], z["basis"])
+                             for z in con.execute("SELECT name, host, port, basis FROM broker WHERE id = 1")]
                 schritt = self._migrationsschritt
-                schritt(con, _BROKER_V2.format(name="broker_v2"))
-                for z in zeilen:
-                    schritt(con, "INSERT INTO broker_v2 (id, name, host, port, basis) VALUES (1, ?, ?, ?, ?)",
-                            (BROKER_NAME, z["host"], z["port"], topics.BASIS_STANDARD))
+                schritt(con, _BROKER.format(name="broker_neu"))
+                for w in werte:
+                    schritt(con, "INSERT INTO broker_neu (id, name, host, port, basis) VALUES (1, ?, ?, ?, ?)", w)
                 schritt(con, "DROP TABLE broker")
-                schritt(con, "ALTER TABLE broker_v2 RENAME TO broker")
+                schritt(con, "ALTER TABLE broker_neu RENAME TO broker")
                 schritt(con, f"PRAGMA user_version = {SCHEMA_VERSION}")
         except sqlite3.Error as e:
             raise DatenbankFehler(f"Migration auf Schema-Version {SCHEMA_VERSION} fehlgeschlagen – "

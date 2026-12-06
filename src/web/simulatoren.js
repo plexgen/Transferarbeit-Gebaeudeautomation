@@ -83,10 +83,11 @@
 
   function bereichZeigen(name) {
     document.body.dataset.bereich = name;
-    $("reiter-mappings").classList.toggle("aktiv", name === "mappings");
-    $("reiter-simulatoren").classList.toggle("aktiv", name === "simulatoren");
-    $("reiter-mappings").setAttribute("aria-pressed", String(name === "mappings"));
-    $("reiter-simulatoren").setAttribute("aria-pressed", String(name === "simulatoren"));
+    for (const reiter of document.querySelectorAll(".kopf nav .reiter")) {      // AP5.3: auch «MQTT-Monitor»
+      const aktiv = reiter.id === "reiter-" + name;
+      reiter.classList.toggle("aktiv", aktiv);
+      reiter.setAttribute("aria-pressed", String(aktiv));
+    }
     clearTimeout(sim.timer);
     if (name === "simulatoren") {
       einstellungenLaden();
@@ -382,6 +383,7 @@
     sim.stammdaten = a.daten;
     $("reiter-mappings").addEventListener("click", () => bereichZeigen("mappings"));
     $("reiter-simulatoren").addEventListener("click", () => bereichZeigen("simulatoren"));
+    $("reiter-monitor").addEventListener("click", () => bereichZeigen("monitor"));        // AP5.3
     $("sim-broker").addEventListener("submit", brokerSpeichern);
     $("sim-alle-stoppen").addEventListener("click", () => aktion("simulatoren_alle_stoppen", null,
                                                                  "Stopp an alle laufenden Simulatoren gesendet."));

@@ -14,6 +14,7 @@ import unittest
 from pathlib import Path
 
 import _pfad
+from common import topics  # noqa: E402  AP5.3 (S5): Client-ID
 
 PYTHON = sys.executable
 
@@ -145,7 +146,7 @@ class TestZehnTeams(Basis):
             fremd = [x["topic"] for x in e if "topic" in x and f"/team{nr}/" not in x["topic"]]
             self.assertEqual(fremd, [], f"Team {nr} nutzt fremde Topics")
             reihen[nr] = tuple(x["payload"] for x in e if x.get("topic", "").endswith("/wetter/temp"))[:5]
-        self.assertEqual(ids, {f"B-TGA-23-T-a-team{nr}-sim" for nr in range(1, 11)})
+        self.assertEqual(ids, {topics.simulator_client_id(nr, "B-TGA-23-T-a") for nr in range(1, 11)})  # AP5.3 (S5): Client-ID
         self.assertEqual(len(set(reihen.values())), 10, "Simulationswerte nicht unabhängig")
 
 

@@ -352,3 +352,32 @@ body[data-bereich="simulatoren"] .simulatoren { display: block; grid-column: 1 /
 .warnung-text { color: var(--warnung); }
 .sim-meldung.ok { color: var(--ok); }
 .sim-meldung ul { margin: 0.3rem 0 0; padding-left: 1.4rem; }
+
+/* AP5.3: MQTT-Monitor (eigener Bereich wie «Simulatoren») */
+.monitor { display: none; }
+body[data-bereich="monitor"] .seite,
+body[data-bereich="monitor"] #hauptbereich,
+body[data-bereich="monitor"] #btn-aktualisieren { display: none; }
+body[data-bereich="monitor"] .monitor { display: block; grid-column: 1 / -1; grid-row: 2; overflow-y: auto;
+  padding: 1rem 1.5rem; }
+.mon-status { display: grid; grid-template-columns: max-content 1fr; gap: 0.15rem 1rem; margin: 0.4rem 0;
+  font-size: 0.9rem; }
+.mon-status dt { font-weight: 600; }
+.mon-status dd { margin: 0; overflow-wrap: anywhere; }
+.mon-status .zustand-verbunden { color: var(--ok); font-weight: 600; }
+.mon-status .zustand-verbindet, .mon-status .zustand-unterbrochen { color: var(--warnung); font-weight: 600; }
+.mon-status .zustand-aus, .mon-status .zustand-gestoppt { color: var(--hinweis); font-weight: 600; }
+#mon-pause[aria-pressed="true"] { background: var(--warnung); color: #fff; }
+.mon-tabelle { width: 100%; border-collapse: collapse; font-size: 0.9rem; table-layout: fixed; }
+.mon-tabelle th, .mon-tabelle td { text-align: left; padding: 0.2rem 0.4rem; border-bottom: 1px solid var(--rand);
+  vertical-align: top; }
+.mon-tabelle th { font-weight: 600; background: var(--flaeche); position: sticky; top: 0; }
+.mon-tabelle th:nth-child(1) { width: 7.5rem; }
+.mon-tabelle th:nth-child(2) { width: 4rem; }
+.mon-tabelle th:nth-child(3) { width: 7rem; }
+.mon-tabelle th:nth-child(4) { width: 34%; }
+.mon-tabelle th:nth-child(6) { width: 3rem; }
+.mon-tabelle th:nth-child(7) { width: 5rem; }
+.mon-tabelle td:nth-child(4), .mon-tabelle td:nth-child(5) { overflow-wrap: anywhere; white-space: pre-wrap;
+  font-family: Consolas, "Courier New", monospace; }
+.mon-tabelle .payload-binaer, .mon-tabelle .payload-leer { color: var(--hinweis); }

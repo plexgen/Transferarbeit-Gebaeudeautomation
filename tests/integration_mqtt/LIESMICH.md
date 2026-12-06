@@ -14,6 +14,11 @@ nie im Code, sondern nur in der Umgebung. Zugangsdaten gibt es keine (E12, E36).
 | `BRIDGE_IT_ZWISCHENHALT` | lokale Loopback-Adresse des TCP-Zwischenhalts für Netzabbrüche (bei eigener Testinstanz Standard `BRIDGE_IT_HOST`) |
 | `BRIDGE_IT_BERICHT` | optional: gibt die Zustände des Wettlauf-Tests aus |
 
+Seit AP5.3 liegt hier zusätzlich `test_ap5_3_monitor_mosquitto.py` (MQTT-Monitor der Dozenten-Anwendung). Er
+läuft nur mit `AP53_IT_MOSQUITTO` und ausschliesslich gegen eine eigene Instanz auf `127.0.0.1:1883`; ohne diese
+Variable wird er übersprungen, auch wenn die Befehle unten ihn erfassen. Anleitung: `tests/LIESMICH.md`,
+Abschnitt 4.4.
+
 ## Lokal mit isolierter Testinstanz (Windows)
 
 Mosquitto als Dienst bleibt gestoppt; die Tests starten und beenden ihre Instanzen selbst. Alle Fälle laufen.

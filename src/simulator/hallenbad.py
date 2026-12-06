@@ -347,7 +347,7 @@ class SimulatorProzess:
         self.grund = {"text": ""}
         kw = {"client_klasse": client_klasse} if client_klasse else {}
         self.mqtt = verbindung_klasse(
-            topics.client_id("sim", self.team, self.basis), broker, port,
+            topics.simulator_client_id(self.team, self.basis), broker, port,               # S5 (AP5.3)
             will_topic=topics.online_topic(self.team, "simulator", self.basis), **kw)
         self.schritte = 0
 

@@ -74,7 +74,7 @@ class TestBrokerUndTeams(DbBasis):
     def test_ungueltiger_broker_wird_nicht_gespeichert(self):
         for host, port, basis in (("::1", 1883, "Kurs"), ("[fe80::1]", 1883, "Kurs"), ("mqtt://x", 1883, "Kurs"),
                                   ("a b", 1883, "Kurs"), ("host:1883", 1883, "Kurs"), ("300.1.1.1", 1883, "Kurs"),
-                                  ("broker.schule", 0, "Kurs"), ("broker.schule", 1883, "x" * 13),
+                                  ("broker.schule", 0, "Kurs"), ("broker.schule", 1883, "x" * 33),  # AP5.3 (S5): Grenze 32
                                   ("broker.schule", 1883, "a/b"), ("broker.schule", 1883, "Abnahme 2"),
                                   ("", None, "")):
             with self.subTest(host=host, port=port, basis=basis):
@@ -282,7 +282,7 @@ class TestApiSimulatoren(DbBasis):
         self.assertEqual(e["broker"]["gespeichert"], {"host": "10.0.0.5", "port": 1883, "basis": "Kurs"})
         self.assertEqual(e["teams"][0]["name"], "Neu")
         st = self.api.simulator_stammdaten()["daten"]
-        self.assertEqual((st["teams"], st["max_basis"], st["max_teamname"]), (list(range(1, 11)), 12, 40))
+        self.assertEqual((st["teams"], st["max_basis"], st["max_teamname"]), (list(range(1, 11)), 32, 40))  # AP5.3 (S5): Grenze 32
 
     def test_api_ohne_mqtt_und_ohne_freie_befehle(self):
         namen = [n for n in dir(self.api) if not n.startswith("_")]
@@ -426,7 +426,7 @@ class TestLogdatei(AppBasis):
         code, _, _, _ = self.starten(["--db", str(self.ordner / "dozent.db")])
         self.assertEqual(code, 0)
         text = self.log_text()
-        for teil in ("INFO dozent.app [MainThread]: Dozenten-Anwendung gestartet (Schema-Version 2",
+        for teil in ("INFO dozent.app [MainThread]: Dozenten-Anwendung gestartet (Schema-Version 3",  # AP5.3 (S5): Schema-Version 3
                      "Teams angelegt: 1, 2, 3", "Fenster geschlossen.", "Dozenten-Anwendung beendet (Exit-Code 0)"):
             self.assertIn(teil, text)
         self.assertNotIn("DEBUG", text)

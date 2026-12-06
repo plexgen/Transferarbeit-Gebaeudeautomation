@@ -6,6 +6,7 @@
   <link rel="stylesheet" href="style.css">
   <script src="app.js" defer></script>
   <script src="simulatoren.js" defer></script>
+  <script src="monitor.js" defer></script>
 </head>
 <body data-bereit="nein" data-beschaeftigt="nein" data-bereich="mappings">
   <header class="kopf">
@@ -13,6 +14,7 @@
     <nav aria-label="Bereiche">
       <button type="button" class="reiter aktiv" id="reiter-mappings" aria-pressed="true">Mappings</button>
       <button type="button" class="reiter" id="reiter-simulatoren" aria-pressed="false" disabled>Simulatoren</button>
+      <button type="button" class="reiter" id="reiter-monitor" aria-pressed="false" disabled>MQTT-Monitor</button>
     </nav>
     <button type="button" id="btn-aktualisieren" data-aktion="aktualisieren" disabled>Aktualisieren</button>
   </header>
@@ -82,6 +84,36 @@
 
     <form id="sim-team-formular" class="sim-team-formular" hidden autocomplete="off"></form>
     <p id="sim-meldung" class="sim-meldung hinweis" role="status" aria-live="polite"></p>
+  </section>
+
+  <section id="bereich-monitor" class="monitor" aria-labelledby="titel-monitor">
+    <div class="abschnitt-kopf">
+      <h2 id="titel-monitor">MQTT-Monitor</h2>
+      <button type="button" id="mon-pause" aria-pressed="false" disabled>Pause</button>
+    </div>
+    <p class="hinweis-text">Zeigt alle Nachrichten der Topic-Basis (alle Teams) an. Der Monitor beobachtet nur und
+      sendet nichts. Nachrichten werden nicht gespeichert und beim Beenden verworfen.</p>
+    <dl id="mon-status" class="mon-status">
+      <dt>Verbindung</dt><dd id="mon-zustand" class="zustand-aus">Wird geladen …</dd>
+      <dt>Broker</dt><dd id="mon-broker">–</dd>
+      <dt>Abonnement</dt><dd id="mon-abo">–</dd>
+      <dt>Client-ID</dt><dd id="mon-client">–</dd>
+      <dt>Verbindungen</dt><dd id="mon-verbindungen">–</dd>
+      <dt>Puffer</dt><dd id="mon-puffer">–</dd>
+    </dl>
+    <p id="mon-fehler" class="fehler-text" role="alert" hidden></p>
+    <p id="mon-hinweis" class="hinweis-text" role="status" aria-live="polite"></p>
+    <div class="tabelle-huelle">
+      <table id="mon-tabelle" class="mon-tabelle">
+        <thead>
+          <tr><th scope="col">Zeit</th><th scope="col">Team</th><th scope="col">Art</th><th scope="col">Topic</th>
+            <th scope="col">Payload</th><th scope="col">QoS</th><th scope="col">Retained</th></tr>
+        </thead>
+        <tbody>
+          <tr class="leer-zeile"><td colspan="7" class="leer">Noch keine Nachrichten.</td></tr>
+        </tbody>
+      </table>
+    </div>
   </section>
 
   <footer id="meldungen" class="meldungen hinweis" role="status" aria-live="polite">

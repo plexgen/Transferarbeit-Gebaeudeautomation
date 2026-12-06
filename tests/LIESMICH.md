@@ -1,6 +1,6 @@
 # Tests – Übersicht und Startbefehle
 
-Stand: 06.12.2026 (AP7.7: neue Offline-Tests `test_ap7_7_*.py` in `tests/grundlagen`, `tests/bridge` und `tests/gui`, Abschnitt 3.2); zuvor 05.12.2026 (AP7.7-0: nur Stand-Zeile nachgeführt); zuvor 30.11.2026 (AP7.6c: Offline-Kettentest mit dem Testprofil; AP7.6b: Testprofil-Test; beide in `tests/bridge`, Abschnitt 3.2); zuvor AP7.5f4 (Abschnitt 5 «Separater Online-MQTT-Test» ergänzt, Fälle 3 und 4 angepasst); erstellt 29.11.2026 (AP7.5f3). Zentrale Anleitung für alle Testbereiche unter `tests/`. Für die realen
+Stand: 06.12.2026 (AP5.3: neue Offline-Tests `tests/grundlagen/test_ap5_3_s5.py` und `tests/dozent/test_ap5_3_monitor.py`, Testdatenbank `_altbestand_v2.dozentdb`, realer Monitor-Test `tests/integration_mqtt/test_ap5_3_monitor_mosquitto.py`, Abschnitte 2, 3.2 und 4.4); zuvor am selben Tag (AP7.7: neue Offline-Tests `test_ap7_7_*.py` in `tests/grundlagen`, `tests/bridge` und `tests/gui`, Abschnitt 3.2); zuvor 05.12.2026 (AP7.7-0: nur Stand-Zeile nachgeführt); zuvor 30.11.2026 (AP7.6c: Offline-Kettentest mit dem Testprofil; AP7.6b: Testprofil-Test; beide in `tests/bridge`, Abschnitt 3.2); zuvor AP7.5f4 (Abschnitt 5 «Separater Online-MQTT-Test» ergänzt, Fälle 3 und 4 angepasst); erstellt 29.11.2026 (AP7.5f3). Zentrale Anleitung für alle Testbereiche unter `tests/`. Für die realen
 MQTT-Integrationstests gilt zusätzlich `tests/integration_mqtt/LIESMICH.md`; diese Anleitung wiederholt deren
 Einzelheiten nicht.
 
@@ -36,10 +36,11 @@ Einzelheiten nicht.
 | Bridge-Kern (`src/bridge/`) | `tests/bridge` | automatisiert; Kanäle mit Fakes; `test_testprofil.py` prüft das Testprofil `config/test/` gegen Original-Bridge und ETS-Projekt (beide nur gelesen); `test_testprofil_kette.py` prüft die ganze Bridge mit dem Testprofil (MQTT → KNX, KNX → MQTT, Rückkopplungsschutz) | offline |
 | Statische Architekturprüfungen der Bridge | `tests/bridge` (Auswahl, Abschnitt 3.3) | automatisiert; Quelltextanalyse | offline |
 | Bridge-GUI (`src/bridge/gui/`) | `tests/gui` | automatisiert mit echter Tk-Instanz und Fake-Bridge; enthält `test_statisch.py` | offline; Bildschirmsitzung nötig |
-| Dozenten-Anwendung (`src/dozent/`) | `tests/dozent` | automatisiert; AP5.2: `test_ap5_2_verwaltung.py` (Teams, Broker, Simulatorsteuerung über die API, Einzelinstanz, Logdatei, Weboberfläche statisch), `test_windows_job.py` (Härtetests K-S3-1…7 zum Job Object, startet und beendet echte Testprozesse hart) | offline; A20 in `test_prozesse_simulator.py` startet den echten Simulator gegen `127.0.0.1:1` (lokal, absichtlich nicht erreichbar). Sperr- und Logdatei der App werden in den Tests immer in einen temporären `LOCALAPPDATA`-Ordner umgeleitet |
+| Dozenten-Anwendung (`src/dozent/`) | `tests/dozent` | automatisiert; AP5.2: `test_ap5_2_verwaltung.py` (Teams, Broker, Simulatorsteuerung über die API, Einzelinstanz, Logdatei, Weboberfläche statisch), `test_windows_job.py` (Härtetests K-S3-1…7 zum Job Object, startet und beendet echte Testprozesse hart); AP5.3: `test_ap5_3_monitor.py` (MQTT-Monitor mit nachgebildetem Paho-Client, API, App-Start und -Ende, Oberfläche statisch; ein Fall mit echtem Paho gegen `127.0.0.1:1`) | offline; A20 in `test_prozesse_simulator.py` startet den echten Simulator gegen `127.0.0.1:1` (lokal, absichtlich nicht erreichbar). Sperr- und Logdatei der App werden in den Tests immer in einen temporären `LOCALAPPDATA`-Ordner umgeleitet |
 | Simulator (`src/simulator/`) | `tests/simulator`, Muster `test_[pst]*.py` | automatisiert; MQTT nachgebildet | offline |
 | Simulator mit öffentlichem Broker | `tests/simulator/test_mqtt_echt.py` | automatisiert, **nicht** Teil der Offline-Regression | **extern:** `test.mosquitto.org:1883` (E12) |
 | Reale MQTT-Integration der Bridge | `tests/integration_mqtt/test_mosquitto.py` | automatisiert, nur mit Umgebungsvariablen | **lokal** (eigene Mosquitto-Instanz) oder **extern** (bestehender Broker) |
+| Realer Test des MQTT-Monitors der Dozenten-Anwendung (AP5.3) | `tests/integration_mqtt/test_ap5_3_monitor_mosquitto.py` | automatisiert, nur mit `AP53_IT_MOSQUITTO` (Abschnitt 4.4) | **lokal:** eigene Mosquitto-Instanz ausschliesslich auf `127.0.0.1:1883` |
 | Separater Online-MQTT-Test der Bridge | `tests/integration_mqtt/online_test_mosquitto_org.py` | automatisiert, nur nach Freigabe über Umgebungsvariable; von keinem `test*`-Muster erfasst (Abschnitt 5) | **extern:** `test.mosquitto.org:1883` |
 | Dozenten-GUI-Selbsttest | `tests/dozent/gui_selbsttest.py` | halbautomatisch; öffnet ein pywebview-Fenster; bewusst kein `test_*.py` | offline |
 | Machbarkeitstests AP1.4 | `tests/ap1_4/` (`knx_test.py`, `mqtt_test.py`, `exe_test.py`) | Einzelskripte, keine Suite | `knx_test`: KNX Virtual `127.0.0.1:3671` (nur verbinden, nichts senden); `mqtt_test`: **extern** `test.mosquitto.org`; `exe_test`: baut EXE unter `%TEMP%` |
@@ -72,6 +73,9 @@ das Muster nie versehentlich auf `tests/simulator` übertragen wird.
   werden sie zusätzlich als JSON gespeichert. Fremde Python-Prozesse werden nie beendet (geprüft).
 - `tests/grundlagen/_altbestand_v1.dozentdb` ist eine mit dem Code der Schema-Version 1 erzeugte Datenbank
   (Migrationstest AP5.2); sie wird nur in temporäre Ordner kopiert, nie direkt geöffnet.
+- `tests/grundlagen/_altbestand_v2.dozentdb` (AP5.3) ist entsprechend eine mit dem Code der Schema-Version 2 aus
+  dem v1-Altbestand migrierte Datenbank mit Broker-Port 1884 und Topic-Basis `Kurs-2026-AB` (Migrationstest 2 → 3,
+  `test_ap5_3_s5.py`); ebenfalls nur in temporäre Ordner kopiert.
 - `tests/gui`: Auf der Fehlerausgabe kann die Tcl-Meldung `invalid command name "…_takt"` erscheinen. Sie ist
   bekannt, führt nicht zu einem Testfehler und ist nicht behoben (Abschnitt 7).
 - Einige Tests prüfen Meldungstexte mit `test.mosquitto.org` (z. B. Standardwerte des Simulators und der
@@ -147,6 +151,27 @@ Sitzung verwenden, damit spätere Läufe nicht unbeabsichtigt extern verbinden.
 `tests/ap1_4/mqtt_test.py` verbindet sich mit `test.mosquitto.org`; `tests/ap1_4/knx_test.py` versucht eine
 Verbindung zu KNX Virtual auf `127.0.0.1:3671` (ohne zu senden; fehlt KNX Virtual, meldet es K4 als offen).
 Beide sind Nachweise aus AP1.4, keine Regressionstests. Start und Ablauf stehen jeweils im Kopf der Datei.
+
+### 4.4 Realer Test des MQTT-Monitors (AP5.3)
+
+Nicht Teil der Offline-Regression. Ohne `AP53_IT_MOSQUITTO` wird das Modul übersprungen; es wird deshalb auch vom
+Befehl in `tests/integration_mqtt/LIESMICH.md` erfasst, läuft dort aber nur mit dieser Variable.
+
+- Ausschliesslich `127.0.0.1:1883` mit einer eigenen Mosquitto-Instanz (nur Loopback, anonym, ohne Persistenz,
+  Konfiguration und Log im Temp-Ordner, `log_type all`). Ist der Port belegt, wird übersprungen; ein fremder
+  Broker wird nie verwendet. Der Mosquitto-Dienst bleibt gestoppt.
+- Eigene, zufällige Topic-Basis `AP53-IT-<hex>` (damit eigene Client-ID `ga-dz-<8 Hex>`), Sender
+  `ap53-it-pub-<hex>`; keine Steuer-Topics (`…/set`, `…/steuerung/…`). Retained Testmeldungen werden gelöscht,
+  die Instanz am Ende beendet.
+- Fälle: R1 Empfang (QoS 0/1/2, retained, ungewöhnliche Payloads, Team-Zuordnung), R2 Unterbruch und
+  Wiederverbindung (Broker beendet und neu gestartet), R3 keine Veröffentlichung des Monitors (Mosquitto-Log),
+  R4 sauberes Beenden.
+
+```powershell
+$env:AP53_IT_MOSQUITTO = "$env:ProgramFiles\mosquitto\mosquitto.exe"
+C:\Users\<Benutzer>\venvs\transferarbeit\Scripts\python.exe -B -W error::DeprecationWarning -m unittest discover -s tests/integration_mqtt -t tests/integration_mqtt -p "test_ap5_3_monitor_mosquitto.py" -v
+Remove-Item Env:AP53_IT_MOSQUITTO
+```
 
 ## 5. Separater Online-MQTT-Test (nicht Teil der Offline-Regression)
 

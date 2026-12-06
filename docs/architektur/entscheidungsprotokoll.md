@@ -4,7 +4,7 @@ Projekt: KI-gestützte Erweiterung der Gebäudeautomation-Lernumgebung
 
 | | |
 |---|---|
-| **Stand** | 06.12.2026 (AP7.7: Festlegungen des Auftraggebers zum Mehrteambetrieb, zur Einrichtung (S1) und zur Einzelinstanz der Bridge (S2) festgehalten; siehe «Festlegungen zu AP7.7»; keine Änderung an E1–E36); zuvor 05.12.2026 (AP5.2: Festlegungen des Auftraggebers zur Dozenten-Verwaltung festgehalten – E12 für die Dozenten-Anwendung präzisiert, Revision der AP5-Entscheide D1 und D5 durch S3 und S6; siehe «Festlegungen zu AP5.2»); zuvor am selben Tag (Nachtrag zu F-E: Testprofil und zugehörige AP7.6-Nachweise vollständig versioniert und auf `origin/main` veröffentlicht; zuvor am selben Tag lokaler Zwischenstand; keine neue Entscheidung); zuvor 04.12.2026 (AP7.6, K20: P1/K4 und P6 nach den realen Nachweisen aus AP7.6 nachgeführt, P6 nach DPT getrennt; keine neue Entscheidung); zuvor 29.11.2026 (AP7.5f3: E25 als umgesetzt gekennzeichnet, P1/K4 nach der manuellen KNX-Virtual-Abnahme AP7.5e5 differenziert nachgeführt); zuvor am selben Tag E36 neu (AP7.4f-5); vorher 28.11.2026 (Nachtrag zu E35, AP7.4f-3), 26.11.2026 (E35 ergänzt, AP7.4c), 25.11.2026 (Nachtrag: Versionierung mit dem ersten AP7-Commit `88bdde0`, V-4 verschoben), 24.11.2026 (E20–E34 ergänzt, AP7.1 C5) und 21.11.2026 |
+| **Stand** | 06.12.2026 (AP5.3: Festlegungen des Auftraggebers zu S5 und zum MQTT-Monitor festgehalten; siehe «Festlegungen zu AP5.3»; F-C mit S5 erledigt; keine Änderung an E1–E36); zuvor am selben Tag (AP7.7: Festlegungen des Auftraggebers zum Mehrteambetrieb, zur Einrichtung (S1) und zur Einzelinstanz der Bridge (S2) festgehalten; siehe «Festlegungen zu AP7.7»; keine Änderung an E1–E36); zuvor 05.12.2026 (AP5.2: Festlegungen des Auftraggebers zur Dozenten-Verwaltung festgehalten – E12 für die Dozenten-Anwendung präzisiert, Revision der AP5-Entscheide D1 und D5 durch S3 und S6; siehe «Festlegungen zu AP5.2»); zuvor am selben Tag (Nachtrag zu F-E: Testprofil und zugehörige AP7.6-Nachweise vollständig versioniert und auf `origin/main` veröffentlicht; zuvor am selben Tag lokaler Zwischenstand; keine neue Entscheidung); zuvor 04.12.2026 (AP7.6, K20: P1/K4 und P6 nach den realen Nachweisen aus AP7.6 nachgeführt, P6 nach DPT getrennt; keine neue Entscheidung); zuvor 29.11.2026 (AP7.5f3: E25 als umgesetzt gekennzeichnet, P1/K4 nach der manuellen KNX-Virtual-Abnahme AP7.5e5 differenziert nachgeführt); zuvor am selben Tag E36 neu (AP7.4f-5); vorher 28.11.2026 (Nachtrag zu E35, AP7.4f-3), 26.11.2026 (E35 ergänzt, AP7.4c), 25.11.2026 (Nachtrag: Versionierung mit dem ersten AP7-Commit `88bdde0`, V-4 verschoben), 24.11.2026 (E20–E34 ergänzt, AP7.1 C5) und 21.11.2026 |
 | **Status** | Entscheidungen E1–E36 vom Auftraggeber bestätigt und verbindlich (E7 präzisiert, E14 angepasst, E15–E19 neu, E20–E34 neu aus dem Detailkonzept AP7.0c, E35 neu aus AP7.4c, E36 neu aus AP7.4f-5 und präzisiert E12 für die Bridge – siehe «Änderungsverlauf»); technische Festlegungen T1–T8 aus AP3 umgesetzt (T3 präzisiert, T5 aufgehoben) |
 | **Erarbeitet in** | AP2 (Architekturvorschlag), dokumentiert in AP2.1 |
 | **Zugehörig** | [gesamtarchitektur.md](gesamtarchitektur.md) |
@@ -669,6 +669,22 @@ Vom Auftraggeber im Auftrag «AP7.7 – Umsetzung starten» auf Grundlage der En
 | 5 | S1 (Variante B): `python -m bridge --einrichten --team --broker --knx`; fehlende oder ungültige Pflichtangaben Exit 2 ohne Datei; atomares Schreiben; kein Überschreiben ohne `--ersetzen` | `bridge/__main__.py`, `common/konfiguration.py` |
 | 6 | S2 (Variante A): Einzelinstanz je Teamordner mit `msvcrt.locking`; zweiter Start Exit 2 vor jeder MQTT- oder KNX-Verbindung; andere Teamordner parallel; Freigabe nach hartem Prozessende; die Oberfläche verwendet dieselbe Sperre | `bridge/__main__.py`, `bridge/gui/__main__.py`, `common/einzelinstanz.py` (AP5.2, unverändert) |
 
+### Festlegungen zu AP5.3 (06.12.2026)
+
+Vom Auftraggeber im Auftrag «AP5.3 – MQTT-Monitor und S5 umsetzen» und in der Rückfrage vom 06.12.2026 verbindlich
+vorgegeben; umgesetzt und geprüft in AP5.3 ([AP5_3_mqtt_monitor.md](../arbeitspakete/AP5_3_mqtt_monitor.md)).
+S5 (Soll-Ziel) umfasst nach den Projektunterlagen die Client-ID-Regel für Simulator und Dozenten-Anwendung
+(F-C, Nachfolge der vorläufigen 12-Zeichen-Grenze aus AP5.2, Festlegung 2).
+
+| Nr. | Festlegung | Umsetzung |
+|---|---|---|
+| 1 | S5: Client-IDs analog zur Bridge (F-F): Simulator `ga-t<n>-sim-<8 Hex>` (18/19 Zeichen), Dozenten-Anwendung `ga-dz-<8 Hex>` (14 Zeichen); `<8 Hex>` = erste 8 Hex-Zeichen von SHA-256 über die Basis | `common/topics.py` (`simulator_client_id`, `dozent_client_id`, `basis_hash`); `simulator/hallenbad.py` |
+| 2 | Topic-Basis höchstens 32 Zeichen in `common.broker` und im CHECK der Datenbank; dafür Schema-Version 3 mit Migration und Sicherungskopie wie in AP5.2 | `common/broker.py` (`MAX_BASIS`), `common/datenbank.py` (Migration 1 → 3 und 2 → 3) |
+| 3 | MQTT-Monitor verbindet sich automatisch beim Start, sobald ein gültiger Broker gespeichert ist; nach dem Speichern eines anderen Brokers oder einer anderen Basis sofort trennen, Puffer leeren und neu verbinden; zusätzlich «Pause», die nur die Anzeige anhält | `dozent/monitor.py`, `dozent/api.py`, `dozent/app.py`, `web/monitor.js` |
+| 4 | OA-3 nicht in AP5.3: Der Monitor bleibt rein beobachtend (keine `online_meldung` an die Prozessverwaltung); OA-3 bleibt offen | `dozent/monitor.py` ohne Kopplung an `dozent/prozesse.py` |
+| 5 | Monitor-Vorgaben aus dem Auftrag: Paho mit `loop_start()`, Ringpuffer `deque` mit höchstens 2000 Nachrichten, Abfrage im Sekundentakt (E6), höchstens 500 Nachrichten pro API-Aufruf, keine Sendefunktion, kein Zugriff auf die Oberfläche aus dem Paho-Thread, Nachrichten nicht auf Datenträger | `dozent/monitor.py`, `web/monitor.js` |
+| 6 | Bestehende Tests, die die frühere Anforderung (12 Zeichen, Schema-Version 2, alte Simulator-ID, Liste der öffentlichen API-Methoden) festschreiben, werden gezielt an die geänderte Anforderung angepasst und einzeln dokumentiert | Protokoll AP5.3, Kapitel 5.3 |
+
 ### Detailentscheide zu AP7 (nur Verweise)
 
 Die folgenden Detailentscheide und freigegebenen Vorschläge werden gemäss V-3 nicht einzeln nummeriert;
@@ -678,7 +694,7 @@ massgebend ist das Detailkonzept AP7.0c, Fassung 8.
 |---|---|---|---|
 | F-A | Aufnahme von F0–F10 ins Entscheidungsprotokoll, Nummerierung mit C5 | entschieden (umgesetzt als E20–E30) | Kap. 2.2 |
 | F-B | unterschiedliche Übersetzungen in einem F3-Paar ergeben einen Hinweis (H1), keinen Fehler | entschieden | Kap. 2.2, 3.1 |
-| F-C | 23-Zeichen-Regel für Simulator- und Dozenten-Client-IDs separat behandeln, nicht Teil von AP7 | entschieden | Kap. 2.2, 3.4 |
+| F-C | 23-Zeichen-Regel für Simulator- und Dozenten-Client-IDs separat behandeln, nicht Teil von AP7 | entschieden; mit S5 in AP5.3 umgesetzt («Festlegungen zu AP5.3», Nr. 1 und 2) | Kap. 2.2, 3.4 |
 | F-D | schnelle Prozent-/Winkelfolgen werden nicht zusammengefasst; Erweiterung später möglich | entschieden | Kap. 2.2, 7.3 |
 | F-E | ETS-Testdatei mit dem ersten AP7-Commit, Testprofil spätestens in AP7.6, beides als Testmaterial gekennzeichnet | entschieden; ETS-Testdatei mit dem ersten AP7-Commit `88bdde0` (24.11.2026) versioniert; Testprofil offen (spätestens AP7.6). **Nachtrag 05.12.2026:** Testprofil in AP7.6b als Testmaterial erstellt (`config/test/testprofil_original_bridge.json`) und mit dem Commit `07c274322d2020857f19abf833bf2157c366c05f` (Nachzug) versioniert, AP7.7-0-Nachführungen mit dem Commit `8091a5497c17d1a2248a6ab0e2f15c717442edf6`; beide am 05.12.2026 auf `origin/main` veröffentlicht; Testprofil und zugehörige Nachweise damit vollständig versioniert (AP7.6-Protokoll, Kapitel 10) | Kap. 2.2, 12 |
 | F-F | Client-ID-Format `ga-t<n>-br-<8 Hex>` | entschieden (umgesetzt in AP7.1 C3) | Kap. 2.2, 3.4 |

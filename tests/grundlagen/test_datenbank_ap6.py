@@ -61,9 +61,9 @@ class Basis(unittest.TestCase):
 class TestSchemaUnveraendert(Basis):
     def test_schema_version_und_spalten(self):
         self.db.teams_sicherstellen()
-        self.assertEqual(datenbank.SCHEMA_VERSION, 2)
+        self.assertEqual(datenbank.SCHEMA_VERSION, 3)  # AP5.3 (S5): Spalten unverändert, nur CHECK der Basis
         with self.db.verbindung() as con:
-            self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 2)
+            self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 3)  # AP5.3 (S5): Schema-Version 3
             tabellen = sorted(r[0] for r in con.execute(
                 "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'"))
             self.assertEqual(tabellen, sorted(SCHEMA_V2_SPALTEN))
@@ -559,10 +559,10 @@ class TestA2Altbestand(Basis):
                 self.assertIs(mapping.validiere(k), k)
                 self.assertEqual(k.als_dict(), teams_vorher[t][2].als_dict())
         with db2.verbindung() as con:
-            self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 2)
+            self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 3)  # AP5.3 (S5): Schema-Version 3
             for tabelle, spalten in SCHEMA_V2_SPALTEN.items():
                 self.assertEqual([r["name"] for r in con.execute(f"PRAGMA table_info({tabelle})")], spalten)
-        self.assertEqual(datenbank.SCHEMA_VERSION, 2)
+        self.assertEqual(datenbank.SCHEMA_VERSION, 3)  # AP5.3 (S5): Schema-Version 3
 
 
 class TestA3F3PaarDatenbank(Basis):

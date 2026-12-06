@@ -159,12 +159,12 @@ class TestStartfehler(Basis):
     def test_s5_falsche_schema_version(self):
         Datenbank(self.db_pfad).initialisieren()
         con = sqlite3.connect(self.db_pfad)
-        con.execute("PRAGMA user_version = 3")
+        con.execute("PRAGMA user_version = 4")  # AP5.3 (S5): 3 ist jetzt die aktuelle Version
         con.close()
         code, fehler, cw, st = self.starten(["--db", str(self.db_pfad)])
-        self.pruefe_kein_fenster(code, fehler, cw, st, "Schema-Version 3, erwartet 2")
+        self.pruefe_kein_fenster(code, fehler, cw, st, "Schema-Version 4, erwartet 3")
         con = sqlite3.connect(self.db_pfad)
-        self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 3)        # unverändert
+        self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 4)        # unverändert
         self.assertEqual(con.execute("SELECT COUNT(*) FROM teams").fetchone()[0], 0)  # keine Teams angelegt
         con.close()
 

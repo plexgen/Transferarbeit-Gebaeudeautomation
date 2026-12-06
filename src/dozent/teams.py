@@ -2,7 +2,7 @@
 Team- und Brokerverwaltung der Dozenten-Anwendung (AP5.2; Modul «teams» der Gesamtarchitektur).
 
 - Teams 1–10 aus SQLite: Name (höchstens 40 Zeichen), aktiv, Zufallsstartwert, Startwerte (E19).
-- Ein gemeinsamer Broker: Host (IPv4 oder DNS), Port und Topic-Basis (höchstens 12 Zeichen bis S5).
+- Ein gemeinsamer Broker: Host (IPv4 oder DNS), Port und Topic-Basis (höchstens 32 Zeichen, S5).
 - Simulator-Konfiguration entsteht ausschliesslich hier aus der Datenbank: Die Oberfläche übergibt nur die
   Teamnummer. Team-Topics werden immer aus Topic-Basis und Teamnummer abgeleitet (common.topics); es gibt
   keine frei konfigurierbaren Team-Topics.

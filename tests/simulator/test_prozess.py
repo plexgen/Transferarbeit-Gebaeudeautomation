@@ -78,7 +78,8 @@ class TestKonfiguration(unittest.TestCase):
             praefixe.add(p.praefix)
             wills.add(p.mqtt._client.will)
             self.assertEqual(p.praefix, f"B-TGA-23-T-a/team{nr}/hallenbad")
-            self.assertEqual(p.mqtt.client_id, f"B-TGA-23-T-a-team{nr}-sim")
+            self.assertEqual(p.mqtt.client_id, topics.simulator_client_id(nr, "B-TGA-23-T-a"))  # AP5.3 (S5): Client-ID
+            self.assertRegex(p.mqtt.client_id, rf"^ga-t{nr}-sim-[0-9a-f]{{8}}$")
             self.assertEqual(p.mqtt._client.will, (f"B-TGA-23-T-a/team{nr}/simulator/status", "offline", 1, True))
         self.assertEqual((len(ids), len(praefixe), len(wills)), (10, 10, 10))
 

@@ -8,13 +8,17 @@ Ablauf:
    Anwendung bereits: Meldung, Exit-Code 1 – vor jedem Fenster, jeder Datenbankänderung und jedem Simulator.
 2. Logdatei %LOCALAPPDATA%\\Transferarbeit-GA\\dozent\\dozent.log einrichten (S6, revidiert D5): 1 MiB,
    4 Sicherungen, UTF-8, vollständige Tracebacks, Benutzerpfade anonymisiert; INFO, mit --debug DEBUG.
-3. Datenbank öffnen über MappingVerwaltung.oeffnen(): initialisieren() (ggf. Migration 1 → 2 mit
-   Sicherungskopie) → danach teams_sicherstellen()
+3. Datenbank öffnen über MappingVerwaltung.oeffnen(): initialisieren() (ggf. Migration 1 oder 2 → 3 mit
+   Sicherungskopie, AP5.3) → danach teams_sicherstellen()
 4. DozentenApi mit Mapping-, Team- und Simulatorverwaltung erzeugen
 5. pywebview-Fenster mit dieser API erstellen, danach api._fenster_setzen(fenster)
 6. webview.start() – blockiert, bis das Fenster geschlossen ist
 7. Danach (M5): alle Simulatoren geordnet herunterfahren, Ende protokollieren, Sperre freigeben → Exit-Code 0.
    Bei hartem Abbruch beendet das Job Object die Simulatoren (S3) und Windows gibt die Sperre frei.
+
+AP5.3: Vor dem Fenster startet der MQTT-Monitor, sofern ein gültiger Broker gespeichert ist (verbindet im
+Hintergrund, blockiert nicht). Nach dem Schliessen wird er vor den Simulatoren beendet; seine Nachrichten
+werden verworfen.
 
 Fehler:
 - Startfehler (Datenordner, Datenbank, Schema, beschädigte Datei) → verständliche Meldung, Exit-Code 1,
@@ -46,6 +50,7 @@ from common.einzelinstanz import Einzelinstanz, InstanzBereitsAktiv  # noqa: E40
 from common.konfiguration import KonfigurationsFehler  # noqa: E402
 from dozent.api import DozentenApi  # noqa: E402
 from dozent.mappings import MappingVerwaltung  # noqa: E402
+from dozent.monitor import MqttMonitor  # noqa: E402
 from dozent.prozesse import SimulatorVerwaltung  # noqa: E402
 from dozent.teams import TeamVerwaltung  # noqa: E402
 
@@ -203,19 +208,21 @@ def _startfehler_text(fehler):
     return UNERWARTET
 
 
-def vorbereiten(db_pfad=None, simulatoren=None):
+def vorbereiten(db_pfad=None, simulatoren=None, monitor=None):
     """
     Datenbank und API ohne Fenster vorbereiten.
     MappingVerwaltung.oeffnen() ruft Datenbank.initialisieren() (ggf. Migration) und danach
-    teams_sicherstellen() auf. Die Simulatorverwaltung startet erst auf Anforderung Prozesse.
+    teams_sicherstellen() auf. Die Simulatorverwaltung startet erst auf Anforderung Prozesse; der MQTT-Monitor
+    wird nur erzeugt und erst mit monitor_starten() verbunden (AP5.3).
     Gibt (verwaltung, api, neu_angelegte_teams) zurück.
     """
     verwaltung, neu_angelegt = MappingVerwaltung.oeffnen(db_pfad)
     if verwaltung.db.migriert:
-        log.info("Datenbank von Schema-Version 1 auf %s migriert; Sicherungskopie «%s».", SCHEMA_VERSION,
-                 verwaltung.db.migriert)
+        log.info("Datenbank von Schema-Version %s auf %s migriert; Sicherungskopie «%s».",
+                 verwaltung.db.migriert_von, SCHEMA_VERSION, verwaltung.db.migriert)
     simulatoren = simulatoren if simulatoren is not None else SimulatorVerwaltung()
-    api = DozentenApi(verwaltung, teams=TeamVerwaltung(verwaltung.db), simulatoren=simulatoren)
+    monitor = monitor if monitor is not None else MqttMonitor()
+    api = DozentenApi(verwaltung, teams=TeamVerwaltung(verwaltung.db), simulatoren=simulatoren, monitor=monitor)
     return verwaltung, api, neu_angelegt
 
 
@@ -230,6 +237,20 @@ def simulatoren_herunterfahren(api):
                  e["daten"]["erzwungen"], e["daten"]["nicht_beendet"])
     elif not e["ok"]:
         log.error("Herunterfahren der Simulatoren fehlgeschlagen: %s", e["fehler"])
+
+
+def monitor_starten(api):
+    """AP5.3: Monitor mit dem gespeicherten, gültigen Broker verbinden (im Hintergrund); ohne Broker aus."""
+    api._monitor_aktualisieren()
+
+
+def monitor_herunterfahren(api):
+    """AP5.3: Monitor trennen und Nachrichten verwerfen; Fehler nur protokollieren."""
+    try:
+        if not api._monitor_stoppen():
+            log.warning("MQTT-Monitor: Paho-Thread wurde nicht rechtzeitig beendet (endet mit dem Prozess).")
+    except Exception:
+        log.error("Beenden des MQTT-Monitors fehlgeschlagen", exc_info=True)
 
 
 def fenster_erstellen(api):
@@ -296,14 +317,17 @@ def _ausfuehren(args):
         import webview
         _pywebview_logging_anpassen(args.debug)
         fenster_erstellen(api)
+        monitor_starten(api)
         log.info("Fenster wird geöffnet.")
         webview.start(debug=False)
     except Exception:
         log.error("Unerwarteter Fehler in der Oberfläche", exc_info=True)
         print(f"Dozenten-Anwendung wurde wegen eines Fehlers beendet: {UNERWARTET}", file=sys.stderr)
+        monitor_herunterfahren(api)
         simulatoren_herunterfahren(api)
         return 1
     log.info("Fenster geschlossen.")
+    monitor_herunterfahren(api)
     simulatoren_herunterfahren(api)
     return 0
 

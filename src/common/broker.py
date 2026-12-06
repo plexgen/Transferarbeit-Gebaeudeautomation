@@ -6,9 +6,10 @@ Entscheide (05.12.2026, Entscheidungsgrundlage AP5.2/AP5.3):
 - Kein voreingestellter öffentlicher Broker: Ohne gültige Angaben startet kein Simulator (E12 angepasst).
 - Host: IPv4-Adresse oder DNS-Name (RFC 1123). IPv6, URLs, Port im Hostfeld und Leerzeichen werden
   abgelehnt. Beim Prüfen wird **kein** Name aufgelöst (kein Netzzugriff).
-- Topic-Basis: Regeln von topics.pruefe_basis und vorerst höchstens 12 Zeichen, damit die Client-IDs
-  von Simulator und Dozenten-Anwendung (<basis>-team10-sim) bis zur Umsetzung von S5 höchstens 23
-  Zeichen lang sind (MQTT 3.1.1).
+- Topic-Basis: Regeln von topics.pruefe_basis, keine Leerzeichen und höchstens 32 Zeichen (S5, AP5.3).
+  Die Client-IDs hängen seit S5 nicht mehr von der Länge der Basis ab (ga-t<n>-sim-<8 Hex>,
+  ga-dz-<8 Hex>, ga-t<n>-br-<8 Hex>, höchstens 19 Zeichen, MQTT 3.1.1: höchstens 23).
+  Bis AP5.2 galten vorerst höchstens 12 Zeichen.
 """
 
 import ipaddress
@@ -17,7 +18,7 @@ from dataclasses import dataclass
 
 from . import topics
 
-MAX_BASIS_VORERST = 12          # bis S5 (AP5.3)
+MAX_BASIS = 32                  # S5 (AP5.3); bis AP5.2 vorerst 12
 MAX_HOST = 253
 MAX_LABEL = 63
 _LABEL = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?$")
@@ -89,8 +90,8 @@ def basis_fehler(basis):
         return str(e)
     if any(zeichen.isspace() for zeichen in basis):       # AP5.2, Befund B4: auch nicht im Inneren
         return "Die Topic-Basis darf keine Leerzeichen enthalten."
-    if len(basis) > MAX_BASIS_VORERST:
-        return f"Die Topic-Basis darf vorerst höchstens {MAX_BASIS_VORERST} Zeichen lang sein."
+    if len(basis) > MAX_BASIS:
+        return f"Die Topic-Basis darf höchstens {MAX_BASIS} Zeichen lang sein."
     return None
 
 

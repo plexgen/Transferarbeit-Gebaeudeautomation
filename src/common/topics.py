@@ -7,6 +7,8 @@ Grundlagen (Architektur, Kapitel 3):
 - Bestehende Simulator-Topics bleiben unverändert              (E7.1)
 - Online-Status: <basis>/team<n>/simulator/status bzw. .../bridge/status
 - Bridge-Client-ID: ga-t<n>-br-<8 Hex> (AP7.0c, F2/F-F), höchstens 23 Zeichen
+- Simulator- und Dozenten-Client-ID (S5, AP5.3): ga-t<n>-sim-<8 Hex> bzw. ga-dz-<8 Hex>,
+  höchstens 19 Zeichen, unabhängig von der Länge der Topic-Basis
 """
 
 import hashlib
@@ -238,6 +240,9 @@ def client_id(rolle, team=None, basis=BASIS_STANDARD, zusatz=""):
     Eindeutige MQTT-Client-ID (Architektur 3.3):
         <basis>-team<n>-sim, <basis>-team<n>-bridge, <basis>-dozent
     zusatz: optionales Suffix (z. B. für Tests), nur [A-Za-z0-9-].
+    Seit S5 (AP5.3) verwenden Simulator, Bridge und Dozenten-Anwendung simulator_client_id,
+    bridge_client_id bzw. dozent_client_id. Diese Funktion bleibt unverändert für bestehende
+    Hilfs- und Testclients erhalten; ihre Länge hängt von der Basis ab.
     """
     pruefe_basis(basis)
     if zusatz and not all(c.isalnum() or c == "-" for c in zusatz):
@@ -266,10 +271,38 @@ def bridge_client_id(team, basis):
     Die Länge beträgt 17 bzw. 18 Zeichen, unabhängig von der Länge der Basis, also
     immer höchstens 23 (MQTT 3.1.1). Innerhalb einer Basis eindeutig über die
     Teamnummer; verschiedene Basen werden über den Hash-Anteil unterschieden.
-    Die bestehende Funktion client_id() bleibt für Simulator und Dozenten-Anwendung
-    unverändert (F-C).
+    Simulator und Dozenten-Anwendung verwenden seit S5 (AP5.3) dasselbe Schema
+    (simulator_client_id, dozent_client_id).
     """
     nr = pruefe_team(team)
+    return f"ga-t{nr}-br-{basis_hash(basis)}"
+
+
+def basis_hash(basis):
+    """Erste 8 Hex-Zeichen (klein) von SHA-256 über die geprüfte Basis (UTF-8), wie F-F."""
     pruefe_basis(basis)
-    h = hashlib.sha256(basis.encode("utf-8")).hexdigest()[:BRIDGE_CLIENT_ID_HEX]
-    return f"ga-t{nr}-br-{h}"
+    return hashlib.sha256(basis.encode("utf-8")).hexdigest()[:BRIDGE_CLIENT_ID_HEX]
+
+
+def simulator_client_id(team, basis):
+    """
+    MQTT-Client-ID des Simulators (S5, AP5.3; Schema analog zur Bridge, F-F):
+
+        ga-t<n>-sim-<h>
+
+    Länge 18 bzw. 19 Zeichen, unabhängig von der Länge der Basis (MQTT 3.1.1: höchstens 23).
+    """
+    nr = pruefe_team(team)
+    return f"ga-t{nr}-sim-{basis_hash(basis)}"
+
+
+def dozent_client_id(basis):
+    """
+    MQTT-Client-ID der Dozenten-Anwendung (MQTT-Monitor, S5, AP5.3):
+
+        ga-dz-<h>
+
+    Immer 14 Zeichen. Die Einzelinstanz-Sperre (AP5.2) stellt sicher, dass pro Rechner nur eine
+    Dozenten-Anwendung läuft.
+    """
+    return f"ga-dz-{basis_hash(basis)}"

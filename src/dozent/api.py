@@ -22,6 +22,10 @@ AP5.2 (Teams, Broker, Simulatoren): Die Oberfläche übergibt für Simulatoren n
 Topic-Basis und Startwerte liest Python aus SQLite (dozent.teams). Es gibt keine Methode, die MQTT-Nachrichten
 sendet oder einen frei wählbaren Prozess startet.
 
+AP5.3 (MQTT-Monitor): monitor_abrufen liefert Nachrichten aus dem Ringpuffer (höchstens 500 pro Aufruf) und den
+Verbindungszustand. Der Monitor ist rein beobachtend; nach dem Speichern eines geänderten Brokers verbindet er
+sich sofort neu (Puffer wird geleert). Auch hier gibt es keine Methode, die etwas veröffentlicht.
+
 Dateidialoge (Machbarkeit AP6 Etappe 4.0): direkt aus dem API-Thread; Filter «JSON Dateien (*.json)»
 (ein Bindestrich in der Bezeichnung wird von pywebview abgelehnt); None = Abbruch; nur ein Dialog
 gleichzeitig. Einschränkung: Ein Fehler innerhalb von ShowDialog wird von pywebview nur protokolliert
@@ -47,6 +51,7 @@ from common.topics import TopicFehler
 from simulator import hallenbad
 
 from . import mappings as m
+from . import monitor as monitor_modul
 from .mappings import BestaetigungErforderlich, EingabeFehler, VorlageGeloescht
 from .prozesse import AKTIV as SIM_AKTIV
 from .teams import MAX_SEED, StartNichtMoeglich, TeamVerwaltung
@@ -133,11 +138,12 @@ class DozentenApi:
     Standardwerte, damit fehlende Argumente als E11-Fehler gemeldet werden statt als TypeError.
     """
 
-    def __init__(self, verwaltung, dateidialog=None, teams=None, simulatoren=None):
+    def __init__(self, verwaltung, dateidialog=None, teams=None, simulatoren=None, monitor=None):
         self._verwaltung = verwaltung
         self._dateidialog = dateidialog          # Ersatz für Tests: (art, dateiname) → None | str | (str, …)
         self._teams = teams if teams is not None else TeamVerwaltung(verwaltung.db)     # AP5.2
         self._simulatoren = simulatoren          # AP5.2: SimulatorVerwaltung (None → Simulatorfunktionen gesperrt)
+        self._monitor = monitor                  # AP5.3: MqttMonitor (None → Monitor nicht verfügbar)
         self._fenster = None
         self._dialog_sperre = threading.Lock()
 
@@ -401,7 +407,7 @@ class DozentenApi:
         def f():
             _keine_zusatzargumente(zuviel)
             return {"teams": list(range(topics.MIN_TEAM, topics.MAX_TEAM + 1)), "max_teamname": MAX_TEAMNAME,
-                    "max_basis": broker_modul.MAX_BASIS_VORERST, "standard_basis": topics.BASIS_STANDARD,
+                    "max_basis": broker_modul.MAX_BASIS, "standard_basis": topics.BASIS_STANDARD,
                     "standard_port": 1883, "max_seed": MAX_SEED, "startwert_namen": list(hallenbad.STARTWERT_NAMEN),
                     "standard_startwerte": dict(hallenbad.STARTWERTE),
                     "startwert_bereiche": {k: list(v) for k, v in hallenbad.STARTWERT_BEREICHE.items()},
@@ -416,7 +422,12 @@ class DozentenApi:
         return self._aufruf(f)
 
     def broker_speichern(self, host=None, port=None, basis=None, *zuviel):
-        return self._aufruf(lambda: self._rufe(zuviel, lambda: self._teams.broker_speichern(host, port, basis)))
+        def f():
+            _keine_zusatzargumente(zuviel)
+            neu = self._teams.broker_speichern(host, port, basis)
+            self._monitor_aktualisieren()                # AP5.3: anderer Broker → sofort neu verbinden
+            return neu
+        return self._aufruf(f)
 
     def team_speichern(self, nummer=None, name=None, aktiv=None, seed=None, startwerte=None, *zuviel):
         return self._aufruf(lambda: self._rufe(
@@ -473,4 +484,39 @@ class DozentenApi:
         def f():
             _keine_zusatzargumente(zuviel)
             return self._sim_ergebnis(self._sim().alle_stoppen(warten=False))
+        return self._aufruf(f)
+
+    # ------------------------------------------------------------------ AP5.3: MQTT-Monitor
+
+    def _monitor_aktualisieren(self):
+        """
+        Monitor auf den gespeicherten, gültigen Broker einstellen (beim Start und nach broker_speichern).
+        Fehler des Monitors werden nur protokolliert: Das Speichern des Brokers bleibt gültig.
+        """
+        if self._monitor is None:
+            return
+        try:
+            b = self._teams.broker()
+            self._monitor.konfigurieren(b["gespeichert"] if b["gueltig"] else None)
+        except Exception:
+            log.exception("MQTT-Monitor konnte nicht auf den gespeicherten Broker eingestellt werden")
+
+    def _monitor_stoppen(self, timeout=monitor_modul.STOPP_WARTEN_S):
+        if self._monitor is None:
+            return True
+        return self._monitor.stoppen(timeout)
+
+    def monitor_abrufen(self, seit=0, max_anzahl=monitor_modul.ABRUF_MAX, *zuviel):
+        """
+        Abfrage im Sekundentakt (E6): Nachrichten mit id > seit (höchstens 500, älteste zuerst) und Zustand.
+        max_anzahl = 0: nur Zustand (Pause der Anzeige).
+        """
+        def f():
+            _keine_zusatzargumente(zuviel)
+            if self._monitor is None:
+                raise _ApiFehler("nicht_verfuegbar", "Der MQTT-Monitor ist nicht verfügbar.")
+            try:
+                return self._monitor.abrufen(seit, max_anzahl)
+            except monitor_modul.AbrufFehler as e:
+                raise EingabeFehler(str(e)) from None
         return self._aufruf(f)

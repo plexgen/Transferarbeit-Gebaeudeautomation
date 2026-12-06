@@ -85,8 +85,8 @@ class TestBrokerPruefung(unittest.TestCase):
 
     def test_basis(self):
         self.assertIsNone(broker.basis_fehler(topics.BASIS_STANDARD))       # 12 Zeichen
-        self.assertEqual(len(topics.BASIS_STANDARD), broker.MAX_BASIS_VORERST)
-        for basis, teil in (("A" * 13, "höchstens 12"), ("", "leer"), ("a/b", "«/»"), ("a+b", "+"), (" ab", "Leerzeichen"),
+        self.assertLessEqual(len(topics.BASIS_STANDARD), broker.MAX_BASIS)  # AP5.3 (S5): Grenze 32 statt 12
+        for basis, teil in (("A" * 33, "höchstens 32"), ("", "leer"), ("a/b", "«/»"), ("a+b", "+"), (" ab", "Leerzeichen"),
                             (None, "leer")):
             with self.subTest(basis=basis):
                 self.assertIn(teil, broker.basis_fehler(basis))
@@ -108,7 +108,7 @@ class TestBrokerPruefung(unittest.TestCase):
 
     def test_alle_fehler_gesammelt(self):
         with self.assertRaises(broker.BrokerFehler) as cm:
-            broker.pruefe_broker("::1", 0, "A" * 13)
+            broker.pruefe_broker("::1", 0, "A" * 33)  # AP5.3 (S5): Grenze 32 statt 12
         self.assertEqual(len(cm.exception.fehler), 3)
         self.assertEqual(broker.pruefe_broker("10.1.2.3", 1883, "Basis").als_dict(),
                          {"host": "10.1.2.3", "port": 1883, "basis": "Basis"})
@@ -142,7 +142,7 @@ class TestMigration(unittest.TestCase):
     def test_migration_erhaelt_alle_daten(self):
         db = Datenbank(self.pfad).initialisieren()
         self.assertEqual(db.migriert, "dozent.db.v1.bak")
-        self.assertEqual(user_version(self.pfad), 2)
+        self.assertEqual(user_version(self.pfad), 3)  # AP5.3 (S5): Migration 1 → 3
         self.assertEqual(inhalt(self.pfad), self.vorher)                    # alle übrigen Tabellen identisch
         # bisheriger Broker übernommen, Topic-Basis = Standard
         self.assertEqual(db.broker_laden(), {"host": "broker.schule.local", "port": 1883,
@@ -197,12 +197,12 @@ class TestMigration(unittest.TestCase):
         self.assertEqual(inhalt(self.pfad), self.vorher)
         con = sqlite3.connect(self.pfad)
         self.assertEqual([r[1] for r in con.execute("PRAGMA table_info(broker)")], ["id", "name", "host", "port"])
-        self.assertEqual(con.execute("SELECT name FROM sqlite_master WHERE name = 'broker_v2'").fetchall(), [])
+        self.assertEqual(con.execute("SELECT name FROM sqlite_master WHERE name = 'broker_neu'").fetchall(), [])  # AP5.3 (S5): Name der Hilfstabelle
         con.close()
         self.assertEqual(self.pfad.read_bytes(), roh_vorher)                # Datei byte-gleich
         # danach gelingt die Migration (bestehende Sicherung bleibt, neue mit Zeitstempel)
         db = Datenbank(self.pfad).initialisieren()
-        self.assertEqual(user_version(self.pfad), 2)
+        self.assertEqual(user_version(self.pfad), 3)  # AP5.3 (S5): Migration 1 → 3
         self.assertNotEqual(db.migriert, "dozent.db.v1.bak")
 
     def test_mehrere_broker_eintraege_brechen_ab(self):
@@ -227,11 +227,11 @@ class TestMigration(unittest.TestCase):
 
     def test_unbekannte_version(self):
         con = sqlite3.connect(self.pfad)
-        con.execute("PRAGMA user_version = 3")
+        con.execute("PRAGMA user_version = 4")  # AP5.3 (S5): 3 ist jetzt die aktuelle Version
         con.close()
         with self.assertRaises(DatenbankFehler) as cm:
             Datenbank(self.pfad).initialisieren()
-        self.assertIn("Schema-Version 3, erwartet 2", str(cm.exception))
+        self.assertIn("Schema-Version 4, erwartet 3", str(cm.exception))
         self.assertFalse((self.ordner / "dozent.db.v1.bak").exists())
 
 
@@ -249,7 +249,7 @@ class TestBrokerUndTeams(unittest.TestCase):
     def test_neue_datenbank_ohne_broker(self):
         self.assertIsNone(self.db.broker_laden())
         with self.db.verbindung() as con:
-            self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 2)
+            self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 3)  # AP5.3 (S5): Schema-Version 3
 
     def test_broker_speichern_und_ersetzen(self):
         alt, neu = self.db.broker_speichern("10.0.0.5", 1883, "B-TGA-23-T-a")
@@ -263,7 +263,7 @@ class TestBrokerUndTeams(unittest.TestCase):
 
     def test_ungueltiger_broker_wird_nicht_gespeichert(self):
         self.db.broker_speichern("10.0.0.5", 1883, "B")
-        for host, port, basis in (("::1", 1883, "B"), ("x", 0, "B"), ("x", 1883, "A" * 13)):
+        for host, port, basis in (("::1", 1883, "B"), ("x", 0, "B"), ("x", 1883, "A" * 33)):  # AP5.3 (S5): Grenze 32
             with self.assertRaises(broker.BrokerFehler):
                 self.db.broker_speichern(host, port, basis)
         self.assertEqual(self.db.broker_laden()["host"], "10.0.0.5")
@@ -273,7 +273,7 @@ class TestBrokerUndTeams(unittest.TestCase):
             with self.assertRaises(sqlite3.IntegrityError):
                 con.execute("INSERT INTO broker (id, name, host, port, basis) VALUES (2, 'x', 'h', 1, 'b')")
             with self.assertRaises(sqlite3.IntegrityError):
-                con.execute("INSERT INTO broker (id, name, host, port, basis) VALUES (1, 'x', 'h', 1, ?)", ("A" * 13,))
+                con.execute("INSERT INTO broker (id, name, host, port, basis) VALUES (1, 'x', 'h', 1, ?)", ("A" * 33,))  # AP5.3 (S5): CHECK 32
 
     def test_team_speichern(self):
         alt, neu = self.db.team_speichern(4, "Blau", False, 12, {"ph": 7.0})
