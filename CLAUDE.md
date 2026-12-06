@@ -99,14 +99,19 @@ Stand 06.12.2026 (Vorgaben des Auftraggebers vom 05.12.2026, ergänzt um den Auf
 
 ## 8. Projektstand
 
-Stand 06.12.2026, `main` = `origin/main` = `918d3c6`. Einzelheiten im README
-(Abschnitt «Projektstand») und in den Protokollen unter `docs/arbeitspakete/`.
+AP6-Abschlussbasis: Commit 97ced3f (main, origin/main zum AP6-Abschluss).
+Einzelheiten im README (Abschnitt «Projektstand») und in den Protokollen unter
+`docs/arbeitspakete/`.
 
-- **Abgeschlossen und gepusht (Auswahl der letzten Pakete):** AP5.2, AP5.3,
-  AP7.5, AP7.6 (mit dokumentierter Regressionseinschränkung), AP7.7 (mit
-  dokumentierter Einschränkung G1), OP-2 (Bedienungsanleitung
-  `docs/bedienung/dozent.md`).
+- **Abgeschlossen und gepusht (Auswahl der letzten Pakete):** AP6
+  (Mapping-Verwaltung; 5c-4 entfällt gemäss E-1; A6 behoben; A7 akzeptiertes
+  Restrisiko; manuelle Abnahme G-M1–G-M9 bestätigt; Protokoll
+  `docs/arbeitspakete/AP6_mapping_verwaltung.md`), AP5.2, AP5.3, AP7.5, AP7.6
+  (mit dokumentierter Regressionseinschränkung), AP7.7 (mit dokumentierter
+  Einschränkung G1), OP-2 (Bedienungsanleitung `docs/bedienung/dozent.md`),
+  OP-3 (Projektdokumentation und AP5.3-Nachweise).
 - **Offen:** AP8, AP9, AP11, AP12; AP5 (M5, Abschlussfreigabe); Soll-Ziel S4
   (OP-1); OA-1, OA-3, OA-4; aktuelle Bildschirmaufnahmen der Dozenten-Anwendung
-  (Reiter «Mappings», Zuweisen, Import, Bearbeiten einer Zuordnung).
+  (Reiter «Mappings», Zuweisen, Import, Bearbeiten einer Zuordnung; bei der
+  AP6-Abnahme wurden keine erstellt).
 - **Zurückgestellt:** AP10 (Kann-Ziel).
