@@ -1,10 +1,22 @@
-# Dozenten-Anwendung – Broker und MQTT-Monitor
+# Dozenten-Anwendung – Bedienungsanleitung
 
-Anleitung für Lehrpersonen. Sie beschreibt im Stand nach AP5.3 (06.12.2026) den gemeinsamen MQTT-Broker und den
-Reiter «MQTT-Monitor». Die Reiter «Mappings» und «Simulatoren» sind hier noch nicht vollständig beschrieben.
-Entwicklerdetails, Entscheide und Testnachweise stehen im [Protokoll AP5.3](../arbeitspakete/AP5_3_mqtt_monitor.md),
-im [Protokoll AP5.2](../arbeitspakete/AP5_2_dozenten_verwaltung.md) und in der
-[Gesamtarchitektur](../architektur/gesamtarchitektur.md).
+Anleitung für Lehrpersonen, auch ohne Programmierkenntnisse. Sie beschreibt die Dozenten-Anwendung im Stand nach
+AP5.3 (06.12.2026): die Reiter «Mappings», «Simulatoren» und «MQTT-Monitor» sowie das Zusammenspiel mit der
+KNX-MQTT-Bridge. Entwicklerdetails, Entscheide und Testnachweise stehen im
+[Protokoll AP5.3](../arbeitspakete/AP5_3_mqtt_monitor.md), im
+[Protokoll AP5.2](../arbeitspakete/AP5_2_dozenten_verwaltung.md) und in der
+[Gesamtarchitektur](../architektur/gesamtarchitektur.md). Die Bridge selbst ist in der
+[Bedienungsanleitung der Bridge](bridge.md) beschrieben.
+
+**Inhalt**
+
+1. Start
+2. Überblick: Bestandteile und Zusammenspiel der Reiter
+3. Gemeinsamer MQTT-Broker
+4. Reiter «Mappings»
+5. Reiter «Simulatoren»
+6. Reiter «MQTT-Monitor»
+7. Fehlerbehebung
 
 ## 1. Start
 
@@ -17,8 +29,93 @@ C:\Users\<Benutzer>\venvs\transferarbeit\Scripts\python.exe -B src\dozent\app.py
 - Eine Datenbank aus einem älteren Stand wird beim Start automatisch aktualisiert (Schema-Version 3). Vorher entsteht
   daneben eine Sicherungskopie `dozent.db.v1.bak` bzw. `dozent.db.v2.bak`; eine vorhandene Sicherung wird nie
   überschrieben.
+- Das Fenster hat oben drei Reiter: **«Mappings»**, **«Simulatoren»**, **«MQTT-Monitor»**. Die Schaltfläche
+  **«Aktualisieren»** rechts oben lädt die Vorlagen und Teamkopien im Reiter «Mappings» neu.
+- **Schliessen:** Beim Schliessen des Fensters fragt die Anwendung immer nach: «Dozenten-Anwendung schliessen?
+  Ungespeicherte Änderungen gehen verloren.» Danach trennt sie den MQTT-Monitor und beendet alle laufenden
+  Simulatoren geordnet (Kapitel 5.4).
 
-## 2. Gemeinsamer MQTT-Broker (Reiter «Simulatoren»)
+## 2. Überblick: Bestandteile und Zusammenspiel der Reiter
+
+### 2.1 Begriffe
+
+| Begriff | Erklärung |
+|---|---|
+| **MQTT** | Nachrichtenprotokoll. Programme senden Nachrichten an einen Vermittler (Broker) und abonnieren dort Nachrichten anderer Programme. |
+| **MQTT-Broker** | Der Vermittler aller MQTT-Nachrichten, z. B. Mosquitto auf einem Schulrechner. Alle Teams verwenden denselben Broker. |
+| **Topic** | «Adresse» einer MQTT-Nachricht, z. B. `B-TGA-23-T-a/team3/hallenbad/wasser/ph`. Ebenen werden mit `/` getrennt. |
+| **Payload** | Inhalt einer MQTT-Nachricht, z. B. `ON` oder `7.2`. |
+| **Topic-Basis** | Erste Ebene aller Topics, gemeinsam für alle Teams (Standard `B-TGA-23-T-a`). |
+| **Gruppenadresse (GA)** | Adresse im KNX-System, dreistufig, z. B. `0/0/1`. |
+| **DPT** | Datenpunkttyp in KNX. Er legt fest, welche Werte eine GA kennt, z. B. DPT 1.001 «Schalten» mit `ON`/`OFF`. |
+| **Mapping** | Liste von Zuordnungen. Eine Zuordnung verbindet ein MQTT-Topic mit einer GA (Kapitel 4). |
+| **Vorlage** | Mapping, das die Lehrperson vorbereitet und an Teams verteilt. |
+| **Teamkopie** | Mapping eines einzelnen Teams; eine Kopie einer Vorlage oder importiert. |
+
+### 2.2 Die fünf Bestandteile
+
+| Bestandteil | Was es ist | Wer startet es | Wo |
+|---|---|---|---|
+| **Dozenten-Anwendung** | Dieses Programm: Mappings verwalten, Simulatoren steuern, MQTT-Verkehr beobachten | Lehrperson | Dozenten-PC |
+| **Simulatorprozess** | Simuliert das Hallenbad eines Teams und sendet Messwerte über MQTT; ein eigenes Programm pro Team | die Dozenten-Anwendung, Reiter «Simulatoren» | Dozenten-PC (im Hintergrund, ohne Fenster) |
+| **KNX-MQTT-Bridge** | Verbindet für **ein** Team den KNX-Bus mit MQTT gemäss Mapping | **von Hand**, eigenes Programm ([Anleitung](bridge.md)) | Rechner, der KNX erreicht |
+| **KNX Virtual** | KNX-Testanlage als Software (Ersatz für einen echten KNX-Bus) | von Hand | Testrechner |
+| **MQTT-Broker** | Vermittelt alle MQTT-Nachrichten | separat eingerichteter Dienst | Schulnetz |
+
+> **Wichtig:** Die Dozenten-Anwendung startet **keine** KNX-MQTT-Bridge und überträgt kein Mapping automatisch an
+> eine Bridge. Ein Mapping gelangt so zur Bridge: in der Dozenten-Anwendung **exportieren** (Kapitel 4.6), dann in
+> der Bridge-Oberfläche mit **«Mapping-Datei übernehmen …»** einlesen ([Bridge-Anleitung, Kapitel 7.3](bridge.md)).
+> Die Simulatoren verwenden kein Mapping.
+
+### 2.3 Arbeitsablauf
+
+| Schritt | Reiter / Ort | Tätigkeit | Kapitel |
+|---|---|---|---|
+| 1 | «Simulatoren», Formular «Gemeinsamer MQTT-Broker» | Broker-Adresse, Port und Topic-Basis speichern | 3 |
+| 2 | «Simulatoren», Tabelle | Teams benennen, aktiv oder inaktiv setzen | 5.3 |
+| 3 | «Mappings» | Vorlage erstellen oder importieren, an Teams zuweisen, Teamkopien anpassen, exportieren | 4 |
+| 4 | «Simulatoren», Tabelle | Simulatoren der aktiven Teams starten | 5.3 |
+| 5 | (Bridge, ausserhalb der Anwendung) | Bridge pro Team starten, exportiertes Mapping übernehmen | [bridge.md](bridge.md) |
+| 6 | «MQTT-Monitor» | Prüfen, ob Nachrichten von Simulatoren und Bridges ankommen | 6 |
+| 7 | alle | Fehler beheben | 7 |
+
+### 2.4 Topics eines Teams
+
+Alle Topics eines Teams beginnen mit `<Topic-Basis>/team<n>/`. Die Anwendung setzt diesen Anfang automatisch; er wird
+nirgends von Hand eingetragen. Beispiel für Team 3 mit der Standard-Basis `B-TGA-23-T-a`:
+
+| Art | Topic | Herkunft |
+|---|---|---|
+| Messwert des Simulators | `B-TGA-23-T-a/team3/hallenbad/wasser/ph` | Simulator |
+| Steuerung des Simulators | `B-TGA-23-T-a/team3/hallenbad/steuerung/pumpe` | von aussen (z. B. Lernende); die Anwendung sendet keine Steuerbefehle |
+| Online-Status Simulator | `B-TGA-23-T-a/team3/simulator/status` (Payload `online` / `offline`) | Simulator |
+| Online-Status Bridge | `B-TGA-23-T-a/team3/bridge/status` (Payload `online` / `offline`) | Bridge |
+| Befehl an die Bridge | `B-TGA-23-T-a/team3/<Mapping-Topic>/set` | von aussen; die Bridge empfängt |
+| Meldung der Bridge | `B-TGA-23-T-a/team3/<Mapping-Topic>/status` | Bridge |
+
+`<Mapping-Topic>` ist das relative Topic aus der Spalte «MQTT-Topic» des Mappings (Kapitel 4.2).
+
+### 2.5 Wo Topics angezeigt werden
+
+Die Anwendung hat **keine eigene Topic-Ansicht** (keinen Reiter und keine Liste aller Topics eines Teams). Topics
+erscheinen an drei Stellen mit unterschiedlichem Zweck:
+
+| | Reiter «Mappings» | Reiter «MQTT-Monitor» | Reiter «Simulatoren» |
+|---|---|---|---|
+| Was ist zu sehen | relative Topics der Zuordnungen (Spalte «MQTT-Topic») | vollständige Topics der empfangenen Nachrichten mit Team und Art | nur die Topic-Basis (Formular und Spalte «Verwendeter Broker») |
+| Datenquelle | gespeicherte Vorlagen und Teamkopien (Datenbank) | MQTT-Broker, Abonnement `<Topic-Basis>/+/#` | gespeicherte Broker-Einstellung bzw. Konfiguration des laufenden Simulators |
+| Aktualisierung | beim Laden, Speichern und mit «Aktualisieren» | im Sekundentakt, solange der Reiter sichtbar ist | im Sekundentakt, solange der Reiter sichtbar ist |
+| Zeigt Topics an, die tatsächlich verwendet werden | nein, nur konfigurierte | ja, nur tatsächlich gesendete | nein |
+| Bearbeitbar | ja | nein (nur beobachten) | Topic-Basis ja |
+| `/set` und `/status` | nicht sichtbar (werden automatisch ergänzt) | als Art «Bridge set» / «Bridge status» | – |
+
+Wechsel zwischen den Bereichen: über die drei Reiter oben. Es gibt keine direkten Sprünge zwischen den Reitern;
+beim Zurückwechseln behält jeder Reiter seinen Stand. Den Reiter «Mappings» nur verlassen, wenn Änderungen
+gespeichert sind; ungespeicherte Änderungen bleiben zwar im Editor stehen, gelten aber noch nirgends.
+
+## 3. Gemeinsamer MQTT-Broker
+
+Das Formular «Gemeinsamer MQTT-Broker» steht oben im Reiter «Simulatoren».
 
 | Feld | Regel |
 |---|---|
@@ -26,8 +123,14 @@ C:\Users\<Benutzer>\venvs\transferarbeit\Scripts\python.exe -B src\dozent\app.py
 | Port | 1–65535, üblich 1883 |
 | Topic-Basis | **höchstens 32 Zeichen**, keine Leerzeichen, kein `/`, `+`, `#`, nicht mit `$` beginnend; Standard `B-TGA-23-T-a` |
 
+1. Felder ausfüllen.
+2. «Speichern» klicken.
+3. Erfolg: grüne Zeile «Gespeichert: <Adresse>:<Port>, Topic-Basis «…».» Fehler: rote Meldung «Nicht gespeichert: …»
+   mit der Liste der Fehler direkt beim Formular.
+
 Alle Teams verwenden denselben Broker und dieselbe Topic-Basis. Die Team-Topics entstehen automatisch:
-`<Topic-Basis>/team<n>/…`.
+`<Topic-Basis>/team<n>/…`. Ohne gültig gespeicherten Broker lässt sich kein Simulator starten, und der
+MQTT-Monitor bleibt aus.
 
 **Client-IDs (S5):** Jede Verbindung erhält automatisch eine eindeutige, kurze Client-ID. Sie hängt nicht von der
 Länge der Topic-Basis ab:
@@ -37,12 +140,378 @@ Länge der Topic-Basis ab:
 
 `<8 Hex>` ist ein Kennzeichen der Topic-Basis. Gleiche Basis ergibt bei allen Komponenten dasselbe Kennzeichen.
 
-Ein geänderter Broker gilt für Simulatoren erst beim nächsten Start (Hinweis in der Tabelle, «Neu starten»). Der
-MQTT-Monitor wechselt dagegen **sofort** (Kapitel 3.3).
+> **Achtung:** Ein geänderter Broker gilt für Simulatoren erst beim nächsten Start. Laufende Simulatoren werden
+> nicht automatisch neu gestartet; die Tabelle weist darauf hin («Neu starten», Kapitel 5.3). Der MQTT-Monitor
+> wechselt dagegen **sofort** (Kapitel 6.3). Die Bridges erhalten den Broker nicht aus der Dozenten-Anwendung; er
+> wird dort separat eingerichtet ([bridge.md](bridge.md)).
 
-## 3. Reiter «MQTT-Monitor»
+## 4. Reiter «Mappings»
 
-### 3.1 Zweck
+![Reiter «Mappings» ohne Vorlagen](../arbeitspakete/nachweise/AP5.2/AP5.2_G01_start_reiter_mappings.png)
+
+*Abbildung 1: Reiter «Mappings» nach dem ersten Start, noch ohne Vorlagen. Aufnahme aus der AP5.2-Abnahme; der
+später ergänzte Reiter «MQTT-Monitor» und die Schaltfläche «Aktualisieren» fehlen darin.*
+
+### 4.1 Zweck
+
+Ein **Mapping** legt fest, welche MQTT-Nachrichten die KNX-MQTT-Bridge eines Teams in KNX-Telegramme umsetzt und
+umgekehrt. Jede **Zuordnung** (eine Zeile) verbindet:
+
+| Angabe | Bedeutung |
+|---|---|
+| MQTT-Topic | relatives Topic, z. B. `Beleuchtung/Erdgeschoss/Buero/EIN_AUS` |
+| Gruppenadresse | KNX-Adresse, z. B. `0/0/1` |
+| DPT | Datenpunkttyp, legt die gültigen Werte fest |
+| Richtung | «MQTT → KNX», «KNX → MQTT» oder «bidirektional» |
+
+**Vorlagen und Teamkopien:**
+
+- Eine **Vorlage** bereitet die Lehrperson einmal vor. Sie gehört keinem Team.
+- Eine **Teamkopie** ist das Mapping eines Teams (höchstens eine pro Team). Sie entsteht durch Zuweisen einer Vorlage
+  oder durch Import einer Datei.
+- Die Bridge eines Teams arbeitet mit der exportierten Teamkopie dieses Teams.
+
+### 4.2 Aufbau des Reiters
+
+**Linke Seite:**
+
+| Bereich | Inhalt |
+|---|---|
+| «Vorlagen» mit «Neu» und «Importieren …» | Liste der Vorlagen mit Name, Version (`v1`, `v2` …), Anzahl Zuordnungen und Anzahl Teams, die sie verwenden |
+| «Teamkopien» | Tabelle Team 1–10 mit Spalten «Team», «Mapping», «Status» |
+
+**Status der Teamkopien:**
+
+| Zeichen | Status | Bedeutung |
+|---|---|---|
+| – | kein Mapping | Team hat noch keine Teamkopie |
+| ○ | ohne Vorlage | Teamkopie importiert, ohne Verbindung zu einer Vorlage |
+| ● | entspricht Vorlage v… | Teamkopie gleicht der aktuellen Vorlage |
+| ✎ | eigene Änderungen (Vorlage v…) | Teamkopie wurde nach dem Zuweisen verändert |
+| ▲ | neue Vorlagenversion v… | Vorlage wurde nach dem Zuweisen geändert; Teamkopie ist älter |
+
+**Rechte Seite (Editor):** Ein Klick auf eine Vorlage oder ein Team öffnet sie im Editor. Oben steht
+**«VORLAGE»** oder **«TEAMKOPIE»**. Ungespeicherte Änderungen zeigt **«● geändert»** an.
+
+**Zuordnungstabelle im Editor:**
+
+| Spalte | Eingabe |
+|---|---|
+| Nr. | laufende Nummer |
+| Bezeichnung | frei wählbarer Name, Pflichtfeld |
+| Richtung | Auswahl «MQTT → KNX», «KNX → MQTT», «bidirektional» |
+| MQTT-Topic | relatives Topic, **ohne** Topic-Basis, **ohne** `team<n>`, **ohne** `/set` bzw. `/status` |
+| Gruppenadresse | z. B. `0/0/1` |
+| DPT | Auswahl aus den erlaubten DPT |
+| Übersetzung | «▸ keine» oder «▸ n Werte»; aufklappen, um Wertpaare zu bearbeiten |
+| Aktiv | Häkchen; inaktive Zeilen bleiben gespeichert, werden aber nicht verwendet |
+| ✕ | Zeile entfernen |
+
+### 4.3 Vorlage anlegen und bearbeiten
+
+1. Links bei «Vorlagen» auf **«Neu»** klicken.
+2. **Name** eingeben. Der Name ist eindeutig und kann später **nicht** geändert werden.
+3. Optional **Beschreibung** eingeben (höchstens 1000 Zeichen; ein Zähler zeigt die Länge).
+4. Mit **«Zeile +»** eine Zuordnung hinzufügen. Neue Zeilen beginnen mit Richtung «MQTT → KNX», dem ersten DPT der
+   Liste und «Aktiv».
+5. Felder ausfüllen.
+6. **«Prüfen»** klicken (optional): prüft ohne zu speichern. Erfolg: «Prüfung bestanden: n Zuordnungen gültig.»
+7. **«Speichern»** klicken. Die Anwendung prüft erneut. Nur ein fehlerfreies Mapping wird gespeichert; die
+   Version steigt um 1.
+
+Weitere Schaltflächen im Editor einer Vorlage:
+
+| Schaltfläche | Wirkung |
+|---|---|
+| «Verwerfen» | ungespeicherte Änderungen verwerfen (mit Rückfrage) |
+| «Zuweisen an Teams …» | Vorlage an Teams verteilen (Kapitel 4.5) |
+| «Exportieren …» | gespeicherten Stand als JSON-Datei speichern (Kapitel 4.6) |
+| «Löschen» | Vorlage löschen (mit Rückfrage). Nicht möglich, solange Teams sie verwenden: «Löschen nicht möglich: wird von … verwendet.» |
+
+Der Infoblock zeigt «Version», «Geändert», «Zuordnungen» und «Verwendet von».
+
+**Übersetzung:** Eine Übersetzung ersetzt eigene Wörter durch Standardwerte des DPT, z. B. `ein` → `ON`.
+
+1. In der Spalte «Übersetzung» auf «▸ keine» klicken.
+2. Mit **«Paar +»** ein Wertpaar «MQTT-Wert → Standardwert» hinzufügen. Der Hinweis «Gültige Standardwerte für …»
+   nennt die erlaubten Werte.
+3. Doppelte MQTT-Werte in einer Übersetzung sind nicht erlaubt; die Anwendung sendet dann nichts und meldet
+   «Doppelte MQTT-Werte in einer Übersetzung – bitte bereinigen. Es wurde nichts gesendet.»
+
+> **Hinweis:** Wechselt man zu einer anderen Vorlage oder einem Team, während «● geändert» angezeigt wird, fragt die
+> Anwendung: «Ungespeicherte Änderungen verwerfen?»
+
+**Gleichzeitige Änderung:** Wurde die Vorlage inzwischen anderweitig gespeichert, erscheint «Diese Vorlage wurde
+inzwischen geändert…» mit der Schaltfläche «Neu laden (eigene Änderungen verwerfen)». Nichts wird überschrieben.
+
+### 4.4 Teamkopie bearbeiten
+
+1. Links in «Teamkopien» auf das Team klicken. Der Editor zeigt «TEAMKOPIE» und «Team n – Name».
+2. Zuordnungen wie in Kapitel 4.3 ändern («Zeile +», Felder, «Prüfen»).
+3. **«Speichern»** klicken.
+
+Infoblock: «Mapping», «Eigene Version», «Geändert», «Zuordnungen», «Herkunft», «Aktuelle Vorlage», «Status».
+
+Schaltflächen: «Zeile +», «Prüfen», «Speichern», «Verwerfen», «Exportieren …», «Importieren …», «Löschen». Beim
+Löschen bestätigt die Rückfrage, dass das Team danach kein Mapping hat und die Vorlage unverändert bleibt.
+
+**Vergleich mit Vorlage:** Der aufklappbare Bereich «Vergleich mit Vorlage «…» (Version n)» vergleicht den
+**gespeicherten** Stand der Teamkopie mit der aktuellen Vorlage. Er zählt Zuordnungen, die gleich sind, geändert
+sind, nur in der Teamkopie oder nur in der Vorlage vorkommen, und eine geänderte Reihenfolge. Die Tabelle markiert
+Unterschiede mit `≠` (geändert), `−` und `+`.
+
+**Team ohne Teamkopie:** Der Editor zeigt «Team n hat noch keine Teamkopie.» mit den Schaltflächen
+«Vorlage zuweisen …» und «Importieren …».
+
+### 4.5 Vorlage an Teams zuweisen
+
+1. Vorlage öffnen und **«Zuweisen an Teams …»** klicken (oder bei einem Team ohne Kopie «Vorlage zuweisen …»).
+2. **Schritt 1:** Vorlage und Teams auswählen. Die Liste zeigt den Status jedes Teams. «Vorschau» klicken.
+3. **Schritt 2 – Vorschau:** Für jedes Team steht, ob eine Teamkopie neu entsteht oder eine bestehende ersetzt
+   wird, und welche Unterschiede verloren gehen.
+   - Bei bestehender Teamkopie das Häkchen **«Ersetzen der Teamkopie bestätigen»** setzen.
+   - Hat die Teamkopie eigene Änderungen, zusätzlich **«Unterschiede verwerfen (eigene Änderungen gehen verloren)»**
+     setzen.
+4. **«Zuweisen (n Teams)»** klicken und die Schlussfrage bestätigen.
+5. **Schritt 3 – Ergebnis:** pro Team erfolgreich oder fehlgeschlagen. Jedes Team wird einzeln gespeichert; ein
+   Fehler bei einem Team macht die anderen nicht rückgängig. «Neue Vorschau für nicht erfolgreiche Teams» wiederholt
+   nur die fehlgeschlagenen. «Fertig» schliesst.
+
+Abbrechen vor der Schlussfrage: «Zuweisen abgebrochen – es wurde nichts gespeichert.»
+
+### 4.6 Export und Import (JSON-Dateien)
+
+**Export** (Vorlage oder Teamkopie):
+
+1. Im Editor «Exportieren …» klicken.
+2. Speicherort im Dateidialog wählen.
+
+Exportiert wird immer der **gespeicherte** Stand. Bei ungespeicherten Änderungen ist der Export gesperrt: «Export
+gesperrt: Bitte zuerst speichern oder Änderungen verwerfen.» Die exportierte Teamkopie ist die Datei, die in der
+Bridge übernommen wird.
+
+**Import einer Teamkopie:**
+
+1. Team wählen, «Importieren …» klicken, Datei wählen.
+2. Die Vorschau zeigt Ziel, Datei, Mapping, Zuordnungen, Team in der Datei und Herkunft.
+3. Je nach Fall die Häkchen setzen: Datei gehört zu einem **anderen Team**, bestehende Teamkopie **ersetzen**,
+   eigene Änderungen **verwerfen**.
+4. Bestätigen.
+
+> **Hinweis:** Nach dem Import hat die Teamkopie keine Verbindung zu einer Vorlage mehr (Status «○ ohne Vorlage»).
+
+**Import einer Vorlage** (links «Importieren …»):
+
+| Fall | Verhalten |
+|---|---|
+| Name noch nicht vorhanden | neue Vorlage |
+| Name vorhanden | Ersatz der Vorlage nach Rückfrage; betroffene Teams werden aufgelistet; die Beschreibung bleibt erhalten |
+| Name unterscheidet sich nur in Gross-/Kleinschreibung von einer vorhandenen Vorlage | Import gesperrt (kein Umbenennen) |
+
+**Fehlerhafte Importdateien:** Die Datei wird vollständig geprüft, bevor etwas gespeichert wird. Abgelehnt werden
+unter anderem:
+
+| Problem | Meldung (Beispiel) |
+|---|---|
+| grösser als 1 MB | «Datei ist zu gross …» |
+| nicht UTF-8 | «Datei ist nicht in UTF-8 gespeichert …» |
+| falsche Art | «Die Datei enthält eine Teamkopie, erwartet wird eine Vorlage.» bzw. umgekehrt |
+| mehr als 500 Zuordnungen, ungültige Zuordnungen | Fehlerliste wie beim Speichern (Kapitel 4.7) |
+
+Schlägt die Übernahme fehl, ist die Vorschau verbraucht; mit «Datei erneut wählen …» neu beginnen.
+
+### 4.7 Prüfregeln
+
+Die Anwendung prüft beim «Prüfen», beim «Speichern» und beim Import. Fehlerhafte Zeilen werden markiert, die
+Meldungszeile nennt die Fehler («n Fehler gefunden: …»). **Gespeichert wird nur ein vollständig fehlerfreies
+Mapping.**
+
+| Feld | Regel |
+|---|---|
+| Name (Vorlage) | Pflicht, höchstens 100 Zeichen, eindeutig |
+| Bezeichnung | Pflicht, höchstens 100 Zeichen, innerhalb des Mappings eindeutig (Gross-/Kleinschreibung zählt nicht) |
+| Anzahl Zuordnungen | höchstens 500 |
+| Gruppenadresse | dreistufig `Haupt/Mittel/Unter`: 0–31 / 0–7 / 0–255, nur Ziffern; `0/0/0` ist nicht erlaubt |
+| DPT | nur die Werte der Tabelle unten |
+| Richtung | «MQTT → KNX», «KNX → MQTT» oder «bidirektional» |
+| MQTT-Topic | nicht leer; kein `/` am Anfang oder Ende; keine leere Ebene (`//`); keine Leerzeichen am Rand einer Ebene; kein `+`, `#`; nicht mit `$` beginnend |
+| MQTT-Topic, verboten | `team<n>` am Anfang (wird automatisch ergänzt); erste Ebene `hallenbad`, `simulator` oder `bridge` (reserviert); Ende `/set` oder `/status` (wird automatisch ergänzt) |
+
+**Erlaubte DPT und Standardwerte:**
+
+| DPT | Bedeutung | Standardwerte |
+|---|---|---|
+| 1.001 | Schalten | `ON`, `OFF` |
+| 1.007 | Schritt | `INCREASE`, `DECREASE` |
+| 1.008 | Auf/Ab | `UP`, `DOWN` |
+| 3.007 | Dimmen relativ | `UP:1` … `UP:7`, `DOWN:1` … `DOWN:7`, `UP`, `DOWN`, `STOP` |
+| 5.001 | Prozent | 0–100 |
+| 5.003 | Winkel | 0–360 |
+
+**Eindeutigkeit von Topics und Gruppenadressen** (nur aktive Zuordnungen):
+
+| Regel | Erlaubt / verboten |
+|---|---|
+| Pro Topic höchstens eine Zuordnung «MQTT → KNX» | zweite gleiche → Fehler |
+| Pro Topic höchstens eine Zuordnung «KNX → MQTT» | zweite gleiche → Fehler |
+| Ein Paar aus «MQTT → KNX» und «KNX → MQTT» auf demselben Topic | erlaubt, wenn beide denselben DPT haben |
+| «bidirektional» | belegt das Topic allein |
+| Dieselbe Gruppenadresse mehrfach | nur mit demselben DPT |
+
+Inaktive Zuordnungen werden bei diesen Regeln nicht berücksichtigt.
+
+**Übersetzung:**
+
+- Jeder Zielwert muss ein gültiger Standardwert des DPT sein.
+- Bei «KNX → MQTT» und «bidirektional» muss die Übersetzung eindeutig umkehrbar sein (zwei MQTT-Werte dürfen nicht auf
+  denselben Standardwert zeigen). Bei «MQTT → KNX» ist das erlaubt.
+- Ist ein MQTT-Wert selbst ein Standardwert, muss er auf sich selbst zeigen.
+- Eine leere Übersetzung ist ein Fehler; dann «keine» lassen.
+- Werte, die nicht in der Übersetzung stehen, gelten als Standardwerte.
+- Ein Paar auf demselben Topic darf unterschiedliche Übersetzungen haben (kein Fehler). Die Dozenten-Anwendung zeigt
+  dazu keinen Hinweis; die Bridge meldet es bei der Übernahme der Mapping-Datei als Hinweis H1.
+
+### 4.8 Teams sind getrennt
+
+- Vorlagen sind gemeinsam; jede Teamkopie ist **unabhängig**. Eine Änderung an Team 2 betrifft Team 3 nie.
+- Es gibt **keine automatische Synchronisation**. Wird eine Vorlage geändert und gespeichert, bleiben alle
+  Teamkopien unverändert. Sie zeigen danach «▲ neue Vorlagenversion». Der Editor der Vorlage weist darauf hin.
+- Um die neue Version zu übernehmen, die Vorlage erneut zuweisen (Kapitel 4.5). Eigene Änderungen der Teamkopie gehen
+  dabei verloren; die Vorschau zeigt sie vorher.
+- Auch eine gespeicherte Teamkopie wirkt erst in der Bridge, wenn sie exportiert und dort übernommen wurde.
+
+### 4.9 Beispiele aus den Testdaten
+
+Die folgenden Zuordnungen stammen aus der Testdatei `config/test/testprofil_original_bridge.json` (Team 3,
+Testanlage KNX Virtual). Sie sind **Testmaterial und kein Standard** für Lernende
+([config/test/LIESMICH.md](../../config/test/LIESMICH.md)).
+
+| Bezeichnung | Richtung | MQTT-Topic | Gruppenadresse | DPT |
+|---|---|---|---|---|
+| Büro schalten | MQTT → KNX | `Beleuchtung/Erdgeschoss/Buero/EIN_AUS` | `0/0/1` | 1.001 |
+| Büro Status | KNX → MQTT | `Beleuchtung/Erdgeschoss/Buero/EIN_AUS` | `0/0/2` | 1.001 |
+
+Wirkung mit Topic-Basis `B-TGA-23-T-a`:
+
+- **MQTT → KNX:** Eine Nachricht `ON` auf `B-TGA-23-T-a/team3/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set` schaltet die
+  GA `0/0/1` ein.
+- **KNX → MQTT:** Ein Telegramm auf der GA `0/0/2` erscheint als `ON` oder `OFF` auf
+  `B-TGA-23-T-a/team3/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/status`.
+
+Beide Zeilen haben dasselbe Topic. Das ist erlaubt, weil sie ein Paar aus «MQTT → KNX» und «KNX → MQTT» mit gleichem
+DPT bilden (Kapitel 4.7). Eine dritte aktive Zeile «MQTT → KNX» auf diesem Topic wäre ein Fehler.
+
+## 5. Reiter «Simulatoren»
+
+![Reiter «Simulatoren» mit drei laufenden Simulatoren](../arbeitspakete/nachweise/AP5.2/AP5.2_G13_drei_teams_laufen.png)
+
+*Abbildung 2: Reiter «Simulatoren» mit gespeichertem Broker; Teams 1, 2 und 4 laufen, Team 3 ist inaktiv. Aufnahme
+aus der AP5.2-Abnahme (Topic-Basis zu Testzwecken «Abnahme 2»); der später ergänzte Reiter «MQTT-Monitor» fehlt
+darin. Die Spalte «Aktionen» liegt rechts ausserhalb des Bildausschnitts.*
+
+### 5.1 Zweck
+
+- Für jedes Team 1–10 kann die Anwendung **einen** Hallenbad-Simulator starten. Er läuft als eigener Prozess im
+  Hintergrund auf dem Dozenten-PC, ohne Fenster.
+- Jeder Simulator verbindet sich mit dem gemeinsamen Broker und sendet Messwerte unter
+  `<Topic-Basis>/team<n>/hallenbad/…`. Seinen Online-Status sendet er auf `<Topic-Basis>/team<n>/simulator/status`.
+- Die Teams sind voneinander unabhängig: Start, Stopp oder Absturz eines Teams betrifft die anderen nicht.
+
+### 5.2 Aufbau
+
+Oben das Formular «Gemeinsamer MQTT-Broker» (Kapitel 3), darunter «Teams und Simulatoren» mit der Schaltfläche
+**«Alle stoppen»** und der Tabelle. Die Tabelle wird im Sekundentakt aktualisiert, solange der Reiter sichtbar ist.
+
+| Spalte | Inhalt |
+|---|---|
+| Team | Teamnummer und Teamname |
+| Aktiv | `ja` / `nein` |
+| Zustand | Prozesszustand (Tabelle unten) |
+| Laufzeit | seit dem letzten Start, `hh:mm:ss` |
+| Neustarts | automatische Neustartversuche, z. B. `0/3`; während einer Wartezeit `1/3 (in 5 s)` |
+| Verwendeter Broker | `Adresse:Port · Topic-Basis`, mit dem der Simulator gestartet wurde |
+| Meldung | letzte Meldung und Hinweise |
+| Aktionen | «Start», «Stopp» bzw. «Quittieren», «Neu starten», «Bearbeiten» |
+
+**Zustände:**
+
+| Anzeige | Bedeutung |
+|---|---|
+| gestoppt | kein Prozess |
+| startet … | Prozess gestartet, Verbindungsaufbau läuft |
+| läuft | Prozess läuft seit mindestens 20 Sekunden |
+| wird gestoppt … | Stopp gesendet, Prozess endet |
+| Neustart geplant | Prozess unerwartet beendet; automatischer Neustart nach Wartezeit |
+| Fehler | Prozess beendet und kein automatischer Neustart mehr; «Quittieren» setzt auf «gestoppt» |
+
+> **Wichtig:** Der Zustand ist der **Prozesszustand** auf dem Dozenten-PC. «läuft» heisst: Das Programm läuft. Ob
+> der Simulator gerade mit dem Broker verbunden ist, zeigt die Tabelle nicht. Das zeigt der Online-Status im
+> MQTT-Monitor (Art «Online-Status», Topic `…/team<n>/simulator/status`, Payload `online` oder `offline`).
+
+### 5.3 Bedienung
+
+**Team bearbeiten:**
+
+1. In der Zeile des Teams «Bearbeiten» klicken.
+2. Im Formular «Team n bearbeiten» ausfüllen:
+   - **Teamname** (Pflicht, höchstens 40 Zeichen);
+   - **Aktiv** («inaktive Teams können nicht gestartet werden»);
+   - **Zufallsstartwert** (leer = zufällig; sonst ganze Zahl);
+   - **Startwerte** der Simulation (leer = Standardwert; der erlaubte Bereich steht beim Feld).
+3. «Speichern». Änderungen gelten beim nächsten Start des Simulators. «Abbrechen» schliesst ohne Speichern.
+
+**Starten:**
+
+1. «Start» klicken. Meldung «Team n: Start angefordert.»
+2. Der Zustand wechselt auf «startet …» und nach etwa 20 Sekunden auf «läuft».
+
+«Start» ist nur aktiv, wenn alle drei Bedingungen erfüllt sind:
+
+| Bedingung | Sonst |
+|---|---|
+| gültiger Broker gespeichert | «Start» gesperrt |
+| Team aktiv | «Start» gesperrt; ein Start wird abgelehnt: «Team n ist inaktiv – der Simulator wird nicht gestartet.» |
+| Simulator läuft noch nicht | «Start» gesperrt. Es gibt nie zwei Simulatoren für dasselbe Team («Simulator für Team n läuft bereits.») |
+
+**Stoppen:** «Stopp» klicken. Der Simulator erhält einen geordneten Stoppbefehl, meldet sich beim Broker mit
+`offline` ab und endet. Reagiert er nicht innerhalb von 12 Sekunden, beendet ihn die Anwendung zwangsweise.
+
+**Alle stoppen:** sendet allen laufenden Simulatoren den Stopp.
+
+**Neu starten:** Stoppt einen laufenden Simulator und startet ihn sofort mit der **aktuell gespeicherten**
+Konfiguration (Broker, Topic-Basis, Startwerte). Nötig, wenn die Meldung «Läuft noch mit älterer Konfiguration
+(…) – «Neu starten», um sie zu übernehmen.» erscheint. In der Wartezeit eines automatischen Neustarts startet
+«Neu starten» sofort.
+
+**Quittieren:** Im Zustand «Fehler» heisst die Schaltfläche «Stopp» «Quittieren». Sie setzt das Team auf «gestoppt»;
+danach kann es wieder gestartet werden.
+
+### 5.4 Prozessverwaltung
+
+| Thema | Verhalten |
+|---|---|
+| Start | Die Anwendung startet das Simulatorprogramm mit Teamnummer, Broker, Topic-Basis, Startwerten und Zufallsstartwert. |
+| Eine Instanz pro Team | Ein zweiter Start desselben Teams wird abgelehnt. |
+| Unerwartetes Ende | Endet ein Simulator ohne Stoppbefehl (auch ohne Fehlercode), gilt das als unerwartet. |
+| Automatischer Neustart | höchstens 3 Versuche, Wartezeit 5, 15 und 30 Sekunden (je Team um 0,5 s × (Team − 1) versetzt). Läuft der Simulator danach 120 Sekunden stabil, beginnt die Zählung neu. |
+| Kein Neustart | bei ungültiger Konfiguration sofort «Fehler»; nach 3 erfolglosen Versuchen «Fehler» mit Hinweis «Manuell neu starten». |
+| Geordneter Stopp | Stoppbefehl, 12 s warten, dann zwangsweise beenden (nach weiteren 3 s endgültig). |
+| Anwendung schliessen | Alle laufenden Simulatoren werden geordnet gestoppt, bevor die Anwendung endet. |
+| Absturz der Anwendung | Die Simulatoren sind an ein **Windows Job Object** gebunden: Endet die Anwendung unerwartet (z. B. Absturz, Task-Manager), beendet Windows alle ihre Simulatoren automatisch. Es bleiben keine verwaisten Simulatoren zurück. |
+| Ohne Absicherung | Gelingt die Bindung an das Job Object nicht, läuft der Simulator trotzdem; die Meldung zeigt «Ohne Absicherung (Job Object).» Nach einem Absturz der Anwendung muss er dann von Hand beendet werden (Kapitel 7). |
+| Protokoll | Starts, Stopps und Fehler stehen in `%LOCALAPPDATA%\Transferarbeit-GA\dozent\dozent.log`. |
+
+**Prozessstatus und MQTT-Online-Status unterscheiden:**
+
+| | Prozesszustand (Reiter «Simulatoren») | Online-Status (Reiter «MQTT-Monitor») |
+|---|---|---|
+| Quelle | Prozessverwaltung der Anwendung | Nachricht des Simulators an den Broker |
+| Aussage | Programm läuft / läuft nicht | Simulator mit dem Broker verbunden (`online`) oder abgemeldet bzw. Verbindung verloren (`offline`) |
+| Beispiel | «läuft» bei kurz unterbrochener Netzverbindung | gleichzeitig `offline` möglich, bis die Verbindung wieder steht |
+
+## 6. Reiter «MQTT-Monitor»
+
+### 6.1 Zweck
 
 Der Monitor zeigt alle MQTT-Nachrichten der eingestellten Topic-Basis an, für alle Teams: Messwerte und Zustände der
 Simulatoren, Online-Status von Simulator und Bridge, `…/set`- und `…/status`-Topics der Bridges.
@@ -50,7 +519,7 @@ Simulatoren, Online-Status von Simulator und Bridge, `…/set`- und `…/status`
 Er **beobachtet nur**: Er sendet keine Nachrichten, keine Befehle und keinen Online-Status. Nachrichten werden nur im
 Arbeitsspeicher gehalten (höchstens 2000), nie in eine Datei geschrieben und beim Beenden verworfen.
 
-### 3.2 Anzeige
+### 6.2 Anzeige
 
 **Statusblock:**
 
@@ -78,7 +547,7 @@ automatisch». Der Monitor versucht es selbständig erneut, im Abstand von 1 bis
 | QoS | 0, 1 oder 2, wie vom Sender veröffentlicht |
 | Retained | `ja` nur für gespeicherte Meldungen, die der Broker beim Verbinden ausliefert; live weitergeleitete Nachrichten zeigen immer `nein` |
 
-### 3.3 Bedienung
+### 6.3 Bedienung
 
 - **Start:** Der Monitor verbindet sich beim Öffnen der Anwendung automatisch, sobald ein gültiger Broker gespeichert
   ist. Ohne Broker zeigt er «aus».
@@ -90,10 +559,41 @@ automatisch». Der Monitor versucht es selbständig erneut, im Abstand von 1 bis
 - Die Anzeige wird nur aktualisiert, solange der Reiter sichtbar ist (im Sekundentakt). Beim Zurückwechseln werden die
   inzwischen eingetroffenen Nachrichten nachgeladen.
 
-### 3.4 Grenzen
+### 6.4 Grenzen
 
 - Kommen dauerhaft mehr als etwa 500 Nachrichten pro Sekunde an, kann die Anzeige nicht mithalten; die ältesten
   Nachrichten werden überschrieben und als «nicht angezeigt» gezählt.
 - Keine Filter, keine Suche, kein Export.
 - Zwei Dozenten-Anwendungen mit derselben Topic-Basis auf verschiedenen Rechnern erhalten dieselbe Client-ID und
   trennen sich gegenseitig.
+
+## 7. Fehlerbehebung
+
+### 7.1 Simulatoren
+
+| Problem | Erkennbar an | Massnahme |
+|---|---|---|
+| Broker nicht erreichbar | Zustand «startet …», dann «Neustart geplant» mit «Keine Verbindung zum MQTT-Broker …»; nach 3 Versuchen «Fehler»: «Nach 3 Versuchen keine Verbindung zum MQTT-Broker … Broker-Einstellungen prüfen und manuell neu starten.» Der MQTT-Monitor zeigt ebenfalls einen Verbindungsfehler. | Broker-Adresse und Port prüfen (Kapitel 3); prüfen, ob der Broker-Dienst läuft und das Netz ihn erreicht; dann «Quittieren» und «Start». |
+| Simulator startet nicht, «Start» gesperrt | – | Prüfen: Broker gültig gespeichert? Team «Aktiv: ja»? Läuft das Team schon? |
+| Team inaktiv | Spalte «Aktiv» = `nein`, «Start» gesperrt | «Bearbeiten», Häkchen «Aktiv» setzen, «Speichern». |
+| Ungültige Konfiguration | «Fehler» mit «Ungültige Simulator-Konfiguration: …» | Teamdaten («Bearbeiten») korrigieren, «Quittieren», «Start». |
+| Unerwartetes Prozessende | «Neustart geplant» mit «Simulator unerwartet beendet (Exit-Code …)» oder «Simulator hat sich ohne Stoppbefehl beendet.» | Abwarten (automatischer Neustart). Bei «Fehler»: Meldung und `dozent.log` lesen, «Quittieren», «Start». |
+| Zustand bleibt bei «startet …» | Die ersten bis zu 20 Sekunden sind normal. Ohne Verbindung zum Broker gibt der Simulator nach etwa 15 Sekunden auf; danach folgt «Neustart geplant». | Abwarten; dann wie «Broker nicht erreichbar». |
+| MQTT-Verbindung unterbrochen | Zustand bleibt «läuft»; im MQTT-Monitor fehlen neue Messwerte, eventuell `offline` auf `…/simulator/status` | Der Simulator verbindet sich selbständig neu (Abstand 1–30 s). Bleibt er getrennt: Broker und Netz prüfen, «Neu starten». |
+| «Läuft noch mit älterer Konfiguration» | Hinweis in der Meldung | «Neu starten». |
+| «Ohne Absicherung (Job Object).» | Hinweis in der Meldung | Simulator funktioniert. Nach einem Absturz der Anwendung im Task-Manager prüfen, ob noch Python-Prozesse eines Simulators laufen, und sie beenden. |
+| Mehrere Instanzen | – | Pro Team verhindert die Anwendung eine zweite Instanz. Eine zweite Dozenten-Anwendung lässt sich nicht starten. |
+| Verwaiste Prozesse | Simulatordaten im MQTT-Monitor, obwohl die Tabelle «gestoppt» zeigt | Nur möglich ohne Job-Object-Absicherung oder wenn ein Simulator ausserhalb der Anwendung gestartet wurde. Im Task-Manager beenden. |
+
+### 7.2 Mappings
+
+| Problem | Massnahme |
+|---|---|
+| «Speichern» meldet Fehler | Markierte Zeilen und die Fehlerliste lesen, korrigieren, «Prüfen», dann «Speichern» (Kapitel 4.7). |
+| Topic abgelehnt | Topic **ohne** Topic-Basis, `team<n>`, `/set` oder `/status` eintragen; nicht mit `hallenbad`, `simulator` oder `bridge` beginnen. |
+| Doppeltes Topic | Kapitel 4.7, Eindeutigkeit: höchstens ein Paar «MQTT → KNX» / «KNX → MQTT» mit gleichem DPT. |
+| Export gesperrt | Zuerst «Speichern» oder «Verwerfen». |
+| Vorlage lässt sich nicht löschen | Sie wird noch von Teams verwendet; deren Teamkopien zuerst löschen oder durch Import ersetzen. |
+| Teamkopie zeigt «▲ neue Vorlagenversion» | Kein Fehler. Bei Bedarf Vorlage erneut zuweisen (Kapitel 4.5). |
+| Import abgelehnt | Meldung lesen (Kapitel 4.6): Grösse, Zeichensatz, Art der Datei, Inhalt. |
+| Bridge verhält sich nicht wie das Mapping | Teamkopie gespeichert? Exportiert? In der Bridge übernommen ([bridge.md](bridge.md))? |

@@ -114,7 +114,7 @@ Exit-Codes, Bedienung der Reiter «Zuordnungen», «KNX-Monitor» und «Diagnose
 | Dokument | Inhalt |
 |---|---|
 | [docs/bedienung/bridge.md](docs/bedienung/bridge.md) | Start und Bedienung der Bridge (Konsole und Oberfläche) |
-| [docs/bedienung/dozent.md](docs/bedienung/dozent.md) | Dozenten-Anwendung: gemeinsamer Broker und MQTT-Monitor (AP5.3) |
+| [docs/bedienung/dozent.md](docs/bedienung/dozent.md) | Bedienungsanleitung Dozenten-Anwendung: Mappings, Simulatoren, Broker, MQTT-Monitor, Fehlerbehebung |
 | [docs/arbeitspakete/AP7_5_bridge_gui.md](docs/arbeitspakete/AP7_5_bridge_gui.md) | Protokoll AP7.5: Umsetzung, Regression, Online-MQTT-Abnahme, bekannte Einschränkungen |
 | [docs/architektur/gesamtarchitektur.md](docs/architektur/gesamtarchitektur.md) | Gesamtarchitektur, Kapitel 1.4: Oberfläche der Bridge |
 | [docs/architektur/entscheidungsprotokoll.md](docs/architektur/entscheidungsprotokoll.md) | Entscheidungen und offene technische Prüfungen |
