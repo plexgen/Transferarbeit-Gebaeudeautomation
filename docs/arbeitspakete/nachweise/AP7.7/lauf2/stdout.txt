@@ -1,0 +1,8 @@
+SELBSTTEST OK
+G1 abgeschlossen: Modus parallel
+T1_TEAM1_BUERO_ON: bestanden []
+Tunnel connection closed. auto_reconnect is disabled.
+Could not send CEMI frame: Sending TunnellingRequest failed twice. No reconnect. for <CEMIFrame code="L_DATA_REQ" info="CEMIInfo("")" data="CEMILData(src_addr="IndividualAddress("1.0.255")" dst_addr="GroupAddress("0/0/1")" flags="1011110011100000" tpci="TDataGroup()" payload="<GroupValueWrite value="<DPTBinary value="True" />" />")" />
+Sending request of type 'Disconnect' failed: Transport not connected
+Tunnel disconnect failed (communication_channel: 113) - no response from device (timeout)
+Tunnel disconnect failed (communication_channel: 113) - no response from device (timeout)

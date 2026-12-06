@@ -1,0 +1,28 @@
+{
+  "format": "transferarbeit-ga-mapping",
+  "format_version": 1,
+  "art": "team",
+  "team": 1,
+  "name": "Mehrteamtest V3 Team 1 (Testmaterial, kein Standard)",
+  "exportiert": "2026-12-06T08:42:19.259+00:00",
+  "zuordnungen": [
+    {
+      "bezeichnung": "Büro schalten",
+      "topic": "Beleuchtung/Erdgeschoss/Buero/EIN_AUS",
+      "gruppenadresse": "0/0/1",
+      "dpt": "1.001",
+      "richtung": "mqtt_zu_knx",
+      "uebersetzung": null,
+      "aktiv": true
+    },
+    {
+      "bezeichnung": "Büro Status",
+      "topic": "Beleuchtung/Erdgeschoss/Buero/EIN_AUS",
+      "gruppenadresse": "0/0/2",
+      "dpt": "1.001",
+      "richtung": "knx_zu_mqtt",
+      "uebersetzung": null,
+      "aktiv": true
+    }
+  ]
+}

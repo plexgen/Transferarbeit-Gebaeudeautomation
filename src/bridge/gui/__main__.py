@@ -7,12 +7,13 @@ Gleiche Argumente, gleicher Teamordner, gleiche Prüfung von bridge.json und gle
 (python -m bridge); dafür werden deren Funktionen wiederverwendet (parser, teamordner, Konsolen-Logging,
 Signalhandler, Fehlerkette). Die Konsole selbst bleibt unverändert.
 
-Ablauf: Argumente → Teamordner → bridge.json → Konsolen-Logging → Signale → Hauptfenster → Bridge.starten() im
-Hilfsthread → Tk-Ereignisschleife → Fenster schliessen (Rückfrage) bzw. Ctrl+C → Bridge.beenden() im Hilfsthread →
-Fenster schliessen → Signale und Logging wiederherstellen.
+Ablauf: Argumente → Teamordner → bridge.json → Einzelinstanz (AP7.7, S2: dieselbe Sperre bridge.lock im Teamordner
+wie die Konsole) → Konsolen-Logging → Signale → Hauptfenster → Bridge.starten() im Hilfsthread → Tk-Ereignisschleife
+→ Fenster schliessen (Rückfrage) bzw. Ctrl+C → Bridge.beenden() im Hilfsthread → Fenster schliessen → Sperre
+freigeben → Signale und Logging wiederherstellen. --einrichten gibt es nur in der Konsole.
 
 Exit-Codes: 0 regulär beendet; 1 Start-, Laufzeit- oder Shutdown-Fehler, KNX-Thread unerwartet beendet;
-2 ungültige Argumente, Pfade oder bridge.json; 3 inkompatible xknx-Version.
+2 ungültige Argumente, Pfade oder bridge.json, Bridge im selben Teamordner läuft bereits; 3 inkompatible xknx-Version.
 """
 
 import logging
@@ -22,10 +23,12 @@ import tkinter as tk
 from tkinter import messagebox
 
 from common import konfiguration as konf
+from common.einzelinstanz import InstanzBereitsAktiv
 
 from .. import einstellungen
 from ..__main__ import (EXIT_FEHLER, EXIT_KONFIGURATION, EXIT_XKNX, _fehlerkette, _konsole_abschliessen,
-                        _konsole_einrichten, _signale_setzen, _signale_wiederherstellen, parser, teamordner)
+                        _konsole_einrichten, _signale_setzen, _signale_wiederherstellen, instanz_sperren, parser,
+                        teamordner)
 from ..knx_kanal import KnxVersionFehler
 from ..lebenszyklus import Bridge
 from .fenster import TAKT_MS, BridgeFenster
@@ -44,7 +47,7 @@ def main(argv=None, *, bridge_klasse=Bridge, bridge_optionen=None, tk_fabrik=Non
     Programmeinstieg; gibt den Exit-Code zurück. bridge_klasse, bridge_optionen, tk_fabrik, fragen, melden,
     konsole, takt_ms und nach_aufbau(fenster) nur für Tests.
     """
-    p = parser()
+    p = parser(mit_einrichten=False)
     p.prog = "python -m bridge.gui"
     try:
         args = p.parse_args(argv)
@@ -67,6 +70,24 @@ def _ausfuehren(args, bridge_klasse, bridge_optionen, tk_fabrik, fragen, melden,
         log.error("Konfiguration ungültig: %s", e)
         _melden_ohne_fenster(melden, tk_fabrik, "Konfiguration ungültig", str(e))
         return EXIT_KONFIGURATION
+    try:
+        sperre = instanz_sperren(args.team, ordner)           # S2: vor Fenster, MQTT- und KNX-Verbindung
+    except InstanzBereitsAktiv as e:
+        log.error("%s", e)
+        _melden_ohne_fenster(melden, tk_fabrik, "Bridge läuft bereits", str(e))
+        return EXIT_KONFIGURATION
+    except konf.KonfigurationsFehler as e:
+        log.error("%s", e)
+        _melden_ohne_fenster(melden, tk_fabrik, "Start nicht möglich", str(e))
+        return EXIT_KONFIGURATION
+    try:
+        return _betreiben(args, geladen, ordner, bridge_klasse, bridge_optionen, tk_fabrik, fragen, melden, takt_ms,
+                          nach_aufbau)
+    finally:
+        sperre.freigeben()
+
+
+def _betreiben(args, geladen, ordner, bridge_klasse, bridge_optionen, tk_fabrik, fragen, melden, takt_ms, nach_aufbau):
     ende = threading.Event()
     signale_vorher = _signale_setzen(ende)
     root = fenster = bridge = None

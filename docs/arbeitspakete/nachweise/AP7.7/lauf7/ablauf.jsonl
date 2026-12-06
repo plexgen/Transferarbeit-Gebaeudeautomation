@@ -1,0 +1,123 @@
+{"zeit": "11:23:52.252", "typ": "vorpruefung", "pruefsummen_ok": true, "port_1883_belegt": false, "knx_virtual": true}
+{"zeit": "11:23:52.767", "typ": "ausgangszustand", "werte": null, "buero": 0, "quelle": "Benutzer: Sichtprüfung KNX Virtual, Büro und Flur AUS"}
+{"zeit": "11:23:53.853", "typ": "broker", "text": "gestartet", "instanz": 1, "pid": 2876}
+{"zeit": "11:23:54.182", "typ": "einrichten", "team": 1, "exit": 0, "meldung": "INFO bridge.main: bridge.json für Team 1 geschrieben (Teamordner «team1»): Broker 127.0.0.1:1883, KNX 127.0.0.1:3671, Topic-Basis B-TGA-23-T-a. Start mit: python -m bridge --team 1 --konfig …"}
+{"zeit": "11:23:54.185", "typ": "mapping", "team": 1, "ok": true, "name": "Mehrteamtest V3 Team 1 (Testmaterial, kein Standard)", "fehler": []}
+{"zeit": "11:23:54.500", "typ": "einrichten", "team": 2, "exit": 0, "meldung": "INFO bridge.main: bridge.json für Team 2 geschrieben (Teamordner «team2»): Broker 127.0.0.1:1883, KNX 127.0.0.1:3671, Topic-Basis B-TGA-23-T-a. Start mit: python -m bridge --team 2 --konfig …"}
+{"zeit": "11:23:54.503", "typ": "mapping", "team": 2, "ok": true, "name": "Mehrteamtest V3 Team 2 (Testmaterial, kein Standard)", "fehler": []}
+{"zeit": "11:23:54.531", "typ": "client", "client": "beobachter", "text": "verbunden"}
+{"zeit": "11:23:54.547", "typ": "client", "client": "sender", "text": "verbunden"}
+{"zeit": "11:23:54.547", "typ": "modus", "modus": "einzeln"}
+{"zeit": "11:23:54.750", "typ": "befehl", "zeile": "merke Fortsetzung 06.12.2026 Test 1: P-B1 Team 1 (nur Bridge 1, ein Tunnel)", "art": "merke", "args": ["Fortsetzung 06.12.2026 Test 1: P-B1 Team 1 (nur Bridge 1, ein Tunnel)"]}
+{"zeit": "11:23:54.750", "typ": "befehl", "zeile": "bridge_starten 1", "art": "bridge_starten", "args": ["1"]}
+{"zeit": "11:23:54.763", "typ": "bridge", "team": 1, "text": "gestartet", "ohne_knx": false, "client_id": "ga-t1-br-53475435"}
+{"zeit": "11:23:54.764", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/bridge/status", "payload": "online", "retain": false}
+{"zeit": "11:23:57.764", "typ": "tunnel", "team": 1, "text": "verbunden", "dauer_s": 0.0, "tunnel": {"adresse": "1.0.255", "kanal": 113, "zustand": "XknxConnectionState.CONNECTED"}, "verbindungen": 1, "versuche": 1, "stabil_3s": true}
+{"zeit": "11:23:57.764", "typ": "befehl", "zeile": "schritt G0_BUERO_AUS", "art": "schritt", "args": ["G0_BUERO_AUS"]}
+{"zeit": "11:23:57.765", "typ": "schritt", "schritt": "G0_BUERO_AUS", "text": "übersprungen: Büro gelesen nicht EIN", "ausgang": {"werte": null, "buero": 0, "quelle": "Benutzer: Sichtprüfung KNX Virtual, Büro und Flur AUS"}}
+{"zeit": "11:23:57.765", "typ": "befehl", "zeile": "schritt T1_TEAM1_BUERO_ON", "art": "schritt", "args": ["T1_TEAM1_BUERO_ON"]}
+{"zeit": "11:23:57.766", "typ": "schritt", "schritt": "T1_TEAM1_BUERO_ON", "text": "Beginn", "erwartet": [[1, "0/0/1", 1]]}
+{"zeit": "11:23:57.768", "typ": "gesendet_mqtt", "topic": "B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set", "payload": "ON", "retain": false}
+{"zeit": "11:23:57.769", "typ": "waechter", "text": "freigegeben", "team": 1, "ga": "0/0/1", "roh": 1}
+{"zeit": "11:23:57.769", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set", "payload": "ON", "retain": false}
+{"zeit": "11:23:57.852", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/status", "payload": "ON", "retain": false}
+{"zeit": "11:23:59.771", "typ": "schritt", "schritt": "T1_TEAM1_BUERO_ON", "text": "Ende", "ergebnis": "bestanden", "grund": [], "gesendet": [[1, "0/0/1", 1]], "nicht_gesendet": [], "mqtt_fenster": [{"topic": "B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set", "payload": "ON", "retain": false}, {"topic": "B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/status", "payload": "ON", "retain": false}], "zaehler": {"1": {"eingegangen": 1, "angenommen": 1, "abgelehnt_ueberlast": 0, "abgelehnt_getrennt": 0, "abgelehnt_beenden": 0, "ausgefuehrt": 1, "sendefehler": 0, "abgelaufen": 0, "verworfen_abhaengig": 0, "verworfen_unterbruch": 0, "verworfen_konfigwechsel": 0, "verworfen_beenden": 0, "wartend": 0}}, "tunnel": {"1": {"adresse": "1.0.255", "kanal": 113, "zustand": "XknxConnectionState.CONNECTED"}}}
+{"zeit": "11:23:59.773", "typ": "befehl", "zeile": "schritt T1_TEAM1_BUERO_OFF", "art": "schritt", "args": ["T1_TEAM1_BUERO_OFF"]}
+{"zeit": "11:23:59.773", "typ": "schritt", "schritt": "T1_TEAM1_BUERO_OFF", "text": "Beginn", "erwartet": [[1, "0/0/1", 0]]}
+{"zeit": "11:23:59.774", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set", "payload": "OFF", "retain": false}
+{"zeit": "11:23:59.775", "typ": "gesendet_mqtt", "topic": "B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set", "payload": "OFF", "retain": false}
+{"zeit": "11:23:59.776", "typ": "waechter", "text": "freigegeben", "team": 1, "ga": "0/0/1", "roh": 0}
+{"zeit": "11:23:59.870", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/status", "payload": "OFF", "retain": false}
+{"zeit": "11:24:01.778", "typ": "schritt", "schritt": "T1_TEAM1_BUERO_OFF", "text": "Ende", "ergebnis": "bestanden", "grund": [], "gesendet": [[1, "0/0/1", 0]], "nicht_gesendet": [], "mqtt_fenster": [{"topic": "B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set", "payload": "OFF", "retain": false}, {"topic": "B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/status", "payload": "OFF", "retain": false}], "zaehler": {"1": {"eingegangen": 2, "angenommen": 2, "abgelehnt_ueberlast": 0, "abgelehnt_getrennt": 0, "abgelehnt_beenden": 0, "ausgefuehrt": 2, "sendefehler": 0, "abgelaufen": 0, "verworfen_abhaengig": 0, "verworfen_unterbruch": 0, "verworfen_konfigwechsel": 0, "verworfen_beenden": 0, "wartend": 0}}, "tunnel": {"1": {"adresse": "1.0.255", "kanal": 113, "zustand": "XknxConnectionState.CONNECTED"}}}
+{"zeit": "11:24:01.779", "typ": "befehl", "zeile": "bridge_stoppen 1", "art": "bridge_stoppen", "args": ["1"]}
+{"zeit": "11:24:01.779", "typ": "diagnose", "team": 1, "nr": 1, "stufe": "hinweis", "quelle": "Lebenszyklus", "text": "Mapping-Konfiguration «Mehrteamtest V3 Team 1 (Testmaterial, kein Standard)» aktiv (2 Zuordnungen)."}
+{"zeit": "11:24:01.780", "typ": "diagnose", "team": 1, "nr": 2, "stufe": "hinweis", "quelle": "Sendewerk", "text": "Hinweis: Die Warteschlange (100) ist grösser als die Zahl der Befehle, die innerhalb der Gültigkeitsdauer gesendet werden können (etwa 40). Bei Stau verfallen Befehle."}
+{"zeit": "11:24:01.780", "typ": "diagnose", "team": 1, "nr": 3, "stufe": "hinweis", "quelle": "Sendewerk", "text": "Sendewerk: 20 Telegramme/s, Warteschlange 100, Gültigkeit 2 s; Überlast-Ablehnungen bei Stössen über 100 Befehle oder dauerhaft ab etwa 50 Befehlen/s."}
+{"zeit": "11:24:01.780", "typ": "diagnose", "team": 1, "nr": 4, "stufe": "hinweis", "quelle": "Lebenszyklus", "text": "Bridge Team 1 gestartet."}
+{"zeit": "11:24:01.780", "typ": "diagnose", "team": 1, "nr": 5, "stufe": "hinweis", "quelle": "KNX", "text": "KNX verbunden."}
+{"zeit": "11:24:01.780", "typ": "diagnose", "team": 1, "nr": 6, "stufe": "hinweis", "quelle": "MQTT", "text": "MQTT verbunden."}
+{"zeit": "11:24:01.781", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/bridge/status", "payload": "offline", "retain": false}
+{"zeit": "11:24:01.784", "typ": "bridge", "team": 1, "text": "beendet", "ok": true, "fehler": [], "dauer_s": 0.0, "tunnel_vorher": {"adresse": "1.0.255", "kanal": 113, "zustand": "XknxConnectionState.CONNECTED"}, "tunnel_nachher": {"adresse": "1.0.255", "kanal": null, "zustand": "XknxConnectionState.DISCONNECTED"}, "knx_verbunden": false}
+{"zeit": "11:24:01.784", "typ": "befehl", "zeile": "pause 10", "art": "pause", "args": ["10"]}
+{"zeit": "11:24:11.785", "typ": "befehl", "zeile": "merke Test 2: P-B1 Team 2 (nur Bridge 2, ein Tunnel) inkl. Flur, T3 aus den Rückmeldungen", "art": "merke", "args": ["Test 2: P-B1 Team 2 (nur Bridge 2, ein Tunnel) inkl. Flur, T3 aus den Rückmeldungen"]}
+{"zeit": "11:24:11.787", "typ": "befehl", "zeile": "bridge_starten 2", "art": "bridge_starten", "args": ["2"]}
+{"zeit": "11:24:11.795", "typ": "bridge", "team": 2, "text": "gestartet", "ohne_knx": false, "client_id": "ga-t2-br-53475435"}
+{"zeit": "11:24:11.797", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/bridge/status", "payload": "online", "retain": false}
+{"zeit": "11:24:14.796", "typ": "tunnel", "team": 2, "text": "verbunden", "dauer_s": 0.0, "tunnel": {"adresse": "1.0.255", "kanal": 113, "zustand": "XknxConnectionState.CONNECTED"}, "verbindungen": 1, "versuche": 1, "stabil_3s": true}
+{"zeit": "11:24:14.797", "typ": "befehl", "zeile": "schritt T1_TEAM2_BUERO_ON", "art": "schritt", "args": ["T1_TEAM2_BUERO_ON"]}
+{"zeit": "11:24:14.798", "typ": "schritt", "schritt": "T1_TEAM2_BUERO_ON", "text": "Beginn", "erwartet": [[2, "0/0/1", 1]]}
+{"zeit": "11:24:14.799", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/Licht/Buero/SCHALTEN/set", "payload": "ON", "retain": false}
+{"zeit": "11:24:14.799", "typ": "gesendet_mqtt", "topic": "B-TGA-23-T-a/team2/Licht/Buero/SCHALTEN/set", "payload": "ON", "retain": false}
+{"zeit": "11:24:14.800", "typ": "waechter", "text": "freigegeben", "team": 2, "ga": "0/0/1", "roh": 1}
+{"zeit": "11:24:14.902", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/Licht/Buero/SCHALTEN/status", "payload": "ON", "retain": false}
+{"zeit": "11:24:16.802", "typ": "schritt", "schritt": "T1_TEAM2_BUERO_ON", "text": "Ende", "ergebnis": "bestanden", "grund": [], "gesendet": [[2, "0/0/1", 1]], "nicht_gesendet": [], "mqtt_fenster": [{"topic": "B-TGA-23-T-a/team2/Licht/Buero/SCHALTEN/set", "payload": "ON", "retain": false}, {"topic": "B-TGA-23-T-a/team2/Licht/Buero/SCHALTEN/status", "payload": "ON", "retain": false}], "zaehler": {"2": {"eingegangen": 1, "angenommen": 1, "abgelehnt_ueberlast": 0, "abgelehnt_getrennt": 0, "abgelehnt_beenden": 0, "ausgefuehrt": 1, "sendefehler": 0, "abgelaufen": 0, "verworfen_abhaengig": 0, "verworfen_unterbruch": 0, "verworfen_konfigwechsel": 0, "verworfen_beenden": 0, "wartend": 0}}, "tunnel": {"2": {"adresse": "1.0.255", "kanal": 113, "zustand": "XknxConnectionState.CONNECTED"}}}
+{"zeit": "11:24:16.803", "typ": "befehl", "zeile": "schritt T1_TEAM2_BUERO_OFF", "art": "schritt", "args": ["T1_TEAM2_BUERO_OFF"]}
+{"zeit": "11:24:16.804", "typ": "schritt", "schritt": "T1_TEAM2_BUERO_OFF", "text": "Beginn", "erwartet": [[2, "0/0/1", 0]]}
+{"zeit": "11:24:16.805", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/Licht/Buero/SCHALTEN/set", "payload": "OFF", "retain": false}
+{"zeit": "11:24:16.805", "typ": "waechter", "text": "freigegeben", "team": 2, "ga": "0/0/1", "roh": 0}
+{"zeit": "11:24:16.806", "typ": "gesendet_mqtt", "topic": "B-TGA-23-T-a/team2/Licht/Buero/SCHALTEN/set", "payload": "OFF", "retain": false}
+{"zeit": "11:24:16.929", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/Licht/Buero/SCHALTEN/status", "payload": "OFF", "retain": false}
+{"zeit": "11:24:18.809", "typ": "schritt", "schritt": "T1_TEAM2_BUERO_OFF", "text": "Ende", "ergebnis": "bestanden", "grund": [], "gesendet": [[2, "0/0/1", 0]], "nicht_gesendet": [], "mqtt_fenster": [{"topic": "B-TGA-23-T-a/team2/Licht/Buero/SCHALTEN/set", "payload": "OFF", "retain": false}, {"topic": "B-TGA-23-T-a/team2/Licht/Buero/SCHALTEN/status", "payload": "OFF", "retain": false}], "zaehler": {"2": {"eingegangen": 2, "angenommen": 2, "abgelehnt_ueberlast": 0, "abgelehnt_getrennt": 0, "abgelehnt_beenden": 0, "ausgefuehrt": 2, "sendefehler": 0, "abgelaufen": 0, "verworfen_abhaengig": 0, "verworfen_unterbruch": 0, "verworfen_konfigwechsel": 0, "verworfen_beenden": 0, "wartend": 0}}, "tunnel": {"2": {"adresse": "1.0.255", "kanal": 113, "zustand": "XknxConnectionState.CONNECTED"}}}
+{"zeit": "11:24:18.810", "typ": "befehl", "zeile": "schritt T1_TEAM2_FLUR_ON", "art": "schritt", "args": ["T1_TEAM2_FLUR_ON"]}
+{"zeit": "11:24:18.810", "typ": "schritt", "schritt": "T1_TEAM2_FLUR_ON", "text": "Beginn", "erwartet": [[2, "0/0/3", 1]]}
+{"zeit": "11:24:18.811", "typ": "gesendet_mqtt", "topic": "B-TGA-23-T-a/team2/Licht/Flur/SCHALTEN/set", "payload": "ON", "retain": false}
+{"zeit": "11:24:18.812", "typ": "waechter", "text": "freigegeben", "team": 2, "ga": "0/0/3", "roh": 1}
+{"zeit": "11:24:18.812", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/Licht/Flur/SCHALTEN/set", "payload": "ON", "retain": false}
+{"zeit": "11:24:18.892", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/Licht/Flur/SCHALTEN/status", "payload": "ON", "retain": false}
+{"zeit": "11:24:20.814", "typ": "schritt", "schritt": "T1_TEAM2_FLUR_ON", "text": "Ende", "ergebnis": "bestanden", "grund": [], "gesendet": [[2, "0/0/3", 1]], "nicht_gesendet": [], "mqtt_fenster": [{"topic": "B-TGA-23-T-a/team2/Licht/Flur/SCHALTEN/set", "payload": "ON", "retain": false}, {"topic": "B-TGA-23-T-a/team2/Licht/Flur/SCHALTEN/status", "payload": "ON", "retain": false}], "zaehler": {"2": {"eingegangen": 3, "angenommen": 3, "abgelehnt_ueberlast": 0, "abgelehnt_getrennt": 0, "abgelehnt_beenden": 0, "ausgefuehrt": 3, "sendefehler": 0, "abgelaufen": 0, "verworfen_abhaengig": 0, "verworfen_unterbruch": 0, "verworfen_konfigwechsel": 0, "verworfen_beenden": 0, "wartend": 0}}, "tunnel": {"2": {"adresse": "1.0.255", "kanal": 113, "zustand": "XknxConnectionState.CONNECTED"}}}
+{"zeit": "11:24:20.815", "typ": "befehl", "zeile": "schritt T1_TEAM2_FLUR_OFF", "art": "schritt", "args": ["T1_TEAM2_FLUR_OFF"]}
+{"zeit": "11:24:20.816", "typ": "schritt", "schritt": "T1_TEAM2_FLUR_OFF", "text": "Beginn", "erwartet": [[2, "0/0/3", 0]]}
+{"zeit": "11:24:20.817", "typ": "waechter", "text": "freigegeben", "team": 2, "ga": "0/0/3", "roh": 0}
+{"zeit": "11:24:20.818", "typ": "gesendet_mqtt", "topic": "B-TGA-23-T-a/team2/Licht/Flur/SCHALTEN/set", "payload": "OFF", "retain": false}
+{"zeit": "11:24:20.818", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/Licht/Flur/SCHALTEN/set", "payload": "OFF", "retain": false}
+{"zeit": "11:24:20.918", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/Licht/Flur/SCHALTEN/status", "payload": "OFF", "retain": false}
+{"zeit": "11:24:22.820", "typ": "schritt", "schritt": "T1_TEAM2_FLUR_OFF", "text": "Ende", "ergebnis": "bestanden", "grund": [], "gesendet": [[2, "0/0/3", 0]], "nicht_gesendet": [], "mqtt_fenster": [{"topic": "B-TGA-23-T-a/team2/Licht/Flur/SCHALTEN/set", "payload": "OFF", "retain": false}, {"topic": "B-TGA-23-T-a/team2/Licht/Flur/SCHALTEN/status", "payload": "OFF", "retain": false}], "zaehler": {"2": {"eingegangen": 4, "angenommen": 4, "abgelehnt_ueberlast": 0, "abgelehnt_getrennt": 0, "abgelehnt_beenden": 0, "ausgefuehrt": 4, "sendefehler": 0, "abgelaufen": 0, "verworfen_abhaengig": 0, "verworfen_unterbruch": 0, "verworfen_konfigwechsel": 0, "verworfen_beenden": 0, "wartend": 0}}, "tunnel": {"2": {"adresse": "1.0.255", "kanal": 113, "zustand": "XknxConnectionState.CONNECTED"}}}
+{"zeit": "11:24:22.821", "typ": "befehl", "zeile": "bridge_stoppen 2", "art": "bridge_stoppen", "args": ["2"]}
+{"zeit": "11:24:22.821", "typ": "diagnose", "team": 2, "nr": 1, "stufe": "hinweis", "quelle": "Lebenszyklus", "text": "Mapping-Konfiguration «Mehrteamtest V3 Team 2 (Testmaterial, kein Standard)» aktiv (4 Zuordnungen)."}
+{"zeit": "11:24:22.821", "typ": "diagnose", "team": 2, "nr": 2, "stufe": "hinweis", "quelle": "Sendewerk", "text": "Hinweis: Die Warteschlange (100) ist grösser als die Zahl der Befehle, die innerhalb der Gültigkeitsdauer gesendet werden können (etwa 40). Bei Stau verfallen Befehle."}
+{"zeit": "11:24:22.821", "typ": "diagnose", "team": 2, "nr": 3, "stufe": "hinweis", "quelle": "Sendewerk", "text": "Sendewerk: 20 Telegramme/s, Warteschlange 100, Gültigkeit 2 s; Überlast-Ablehnungen bei Stössen über 100 Befehle oder dauerhaft ab etwa 50 Befehlen/s."}
+{"zeit": "11:24:22.821", "typ": "diagnose", "team": 2, "nr": 4, "stufe": "hinweis", "quelle": "Lebenszyklus", "text": "Bridge Team 2 gestartet."}
+{"zeit": "11:24:22.821", "typ": "diagnose", "team": 2, "nr": 5, "stufe": "hinweis", "quelle": "KNX", "text": "KNX verbunden."}
+{"zeit": "11:24:22.822", "typ": "diagnose", "team": 2, "nr": 6, "stufe": "hinweis", "quelle": "MQTT", "text": "MQTT verbunden."}
+{"zeit": "11:24:22.823", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/bridge/status", "payload": "offline", "retain": false}
+{"zeit": "11:24:22.825", "typ": "bridge", "team": 2, "text": "beendet", "ok": true, "fehler": [], "dauer_s": 0.0, "tunnel_vorher": {"adresse": "1.0.255", "kanal": 113, "zustand": "XknxConnectionState.CONNECTED"}, "tunnel_nachher": {"adresse": "1.0.255", "kanal": null, "zustand": "XknxConnectionState.DISCONNECTED"}, "knx_verbunden": false}
+{"zeit": "11:24:22.826", "typ": "befehl", "zeile": "pause 10", "art": "pause", "args": ["10"]}
+{"zeit": "11:24:32.827", "typ": "befehl", "zeile": "merke Test 3: T4 nur MQTT (nur Bridge 2 ohne KNX)", "art": "merke", "args": ["Test 3: T4 nur MQTT (nur Bridge 2 ohne KNX)"]}
+{"zeit": "11:24:32.828", "typ": "befehl", "zeile": "bridge_starten 2 ohne_knx", "art": "bridge_starten", "args": ["2", "ohne_knx"]}
+{"zeit": "11:24:32.833", "typ": "bridge", "team": 2, "text": "gestartet", "ohne_knx": true, "client_id": "ga-t2-br-53475435"}
+{"zeit": "11:24:32.833", "typ": "befehl", "zeile": "pause 3", "art": "pause", "args": ["3"]}
+{"zeit": "11:24:32.852", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/bridge/status", "payload": "online", "retain": false}
+{"zeit": "11:24:35.835", "typ": "befehl", "zeile": "schritt T4_NUR_MQTT", "art": "schritt", "args": ["T4_NUR_MQTT"]}
+{"zeit": "11:24:35.837", "typ": "schritt", "schritt": "T4_NUR_MQTT", "text": "Beginn", "erwartet": [[1, "0/0/1", 1], [2, "0/0/1", 0]]}
+{"zeit": "11:24:35.856", "typ": "client", "client": "sender1", "text": "verbunden"}
+{"zeit": "11:24:35.871", "typ": "client", "client": "sender2", "text": "verbunden"}
+{"zeit": "11:24:35.872", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set", "payload": "ON", "retain": false}
+{"zeit": "11:24:35.873", "typ": "gesendet_mqtt", "topic": "B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set", "payload": "ON", "retain": false}
+{"zeit": "11:24:35.873", "typ": "gesendet_mqtt", "topic": "B-TGA-23-T-a/team2/Licht/Buero/SCHALTEN/set", "payload": "OFF", "retain": false}
+{"zeit": "11:24:35.874", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/Licht/Buero/SCHALTEN/set", "payload": "OFF", "retain": false}
+{"zeit": "11:24:35.875", "typ": "client", "client": "sender1", "text": "getrennt: Normal disconnection"}
+{"zeit": "11:24:35.875", "typ": "client", "client": "sender2", "text": "getrennt: Normal disconnection"}
+{"zeit": "11:24:37.878", "typ": "schritt", "schritt": "T4_NUR_MQTT", "text": "Ende", "ergebnis": "bestanden", "grund": [], "gesendet": [], "nicht_gesendet": [[1, "0/0/1", 1], [2, "0/0/1", 0]], "mqtt_fenster": [{"topic": "B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set", "payload": "ON", "retain": false}, {"topic": "B-TGA-23-T-a/team2/Licht/Buero/SCHALTEN/set", "payload": "OFF", "retain": false}], "zaehler": {"2": {"eingegangen": 1, "angenommen": 0, "abgelehnt_ueberlast": 0, "abgelehnt_getrennt": 1, "abgelehnt_beenden": 0, "ausgefuehrt": 0, "sendefehler": 0, "abgelaufen": 0, "verworfen_abhaengig": 0, "verworfen_unterbruch": 0, "verworfen_konfigwechsel": 0, "verworfen_beenden": 0, "wartend": 0}}, "tunnel": {}}
+{"zeit": "11:24:37.879", "typ": "befehl", "zeile": "bridge_stoppen 2", "art": "bridge_stoppen", "args": ["2"]}
+{"zeit": "11:24:37.879", "typ": "diagnose", "team": 2, "nr": 7, "stufe": "fehler", "quelle": "KNX", "text": "KNX-Verbindungsversuch 2 fehlgeschlagen: P-B1: Bridge ohne KNX-Verbindung (Werkzeug, kein Tunnelversuch); neuer Versuch in 3 s."}
+{"zeit": "11:24:37.879", "typ": "diagnose", "team": 2, "nr": 8, "stufe": "hinweis", "quelle": "Sendewerk", "text": "Befehl «Bürolicht» abgelehnt: KNX getrennt."}
+{"zeit": "11:24:37.881", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/bridge/status", "payload": "offline", "retain": false}
+{"zeit": "11:24:37.882", "typ": "bridge", "team": 2, "text": "beendet", "ok": true, "fehler": [], "dauer_s": 0.0, "tunnel_vorher": null, "tunnel_nachher": null, "knx_verbunden": false}
+{"zeit": "11:24:37.883", "typ": "befehl", "zeile": "schliessen", "art": "schliessen", "args": []}
+{"zeit": "11:24:38.084", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/status", "payload": "", "retain": false}
+{"zeit": "11:24:38.084", "typ": "gesendet_mqtt", "topic": "B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/status", "payload": "", "retain": true}
+{"zeit": "11:24:38.086", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/bridge/status", "payload": "", "retain": false}
+{"zeit": "11:24:38.086", "typ": "gesendet_mqtt", "topic": "B-TGA-23-T-a/team1/bridge/status", "payload": "", "retain": true}
+{"zeit": "11:24:38.087", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/Licht/Buero/SCHALTEN/status", "payload": "", "retain": false}
+{"zeit": "11:24:38.087", "typ": "gesendet_mqtt", "topic": "B-TGA-23-T-a/team2/Licht/Buero/SCHALTEN/status", "payload": "", "retain": true}
+{"zeit": "11:24:38.087", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/Licht/Flur/SCHALTEN/status", "payload": "", "retain": false}
+{"zeit": "11:24:38.087", "typ": "gesendet_mqtt", "topic": "B-TGA-23-T-a/team2/Licht/Flur/SCHALTEN/status", "payload": "", "retain": true}
+{"zeit": "11:24:38.088", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/bridge/status", "payload": "", "retain": false}
+{"zeit": "11:24:38.088", "typ": "gesendet_mqtt", "topic": "B-TGA-23-T-a/team2/bridge/status", "payload": "", "retain": true}
+{"zeit": "11:24:39.102", "typ": "client", "client": "pruefer", "text": "verbunden"}
+{"zeit": "11:24:40.603", "typ": "bereinigung", "retained_rest": []}
+{"zeit": "11:24:40.604", "typ": "client", "client": "pruefer", "text": "getrennt: Normal disconnection"}
+{"zeit": "11:24:40.606", "typ": "client", "client": "beobachter", "text": "getrennt: Normal disconnection"}
+{"zeit": "11:24:40.606", "typ": "client", "client": "sender", "text": "getrennt: Normal disconnection"}
+{"zeit": "11:24:40.610", "typ": "broker", "text": "abrupt beendet", "instanz": 1}
+{"zeit": "11:24:41.121", "typ": "ende", "port_1883_belegt": false, "pruefsummen_ok": true, "waechter_erlaubt": 6, "waechter_verweigert": 0, "abbruch": null}

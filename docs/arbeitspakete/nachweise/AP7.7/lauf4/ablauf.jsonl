@@ -1,0 +1,51 @@
+{"zeit": "09:49:22.846", "typ": "vorpruefung", "pruefsummen_ok": true, "port_1883_belegt": false, "knx_virtual": true}
+{"zeit": "09:49:24.436", "typ": "broker", "text": "gestartet", "instanz": 1, "pid": 14600}
+{"zeit": "09:49:24.767", "typ": "einrichten", "team": 1, "exit": 0, "meldung": "INFO bridge.main: bridge.json für Team 1 geschrieben (Teamordner «team1»): Broker 127.0.0.1:1883, KNX 127.0.0.1:3671, Topic-Basis B-TGA-23-T-a. Start mit: python -m bridge --team 1 --konfig …"}
+{"zeit": "09:49:24.769", "typ": "mapping", "team": 1, "ok": true, "name": "Mehrteamtest V3 Team 1 (Testmaterial, kein Standard)", "fehler": []}
+{"zeit": "09:49:25.101", "typ": "einrichten", "team": 2, "exit": 0, "meldung": "INFO bridge.main: bridge.json für Team 2 geschrieben (Teamordner «team2»): Broker 127.0.0.1:1883, KNX 127.0.0.1:3671, Topic-Basis B-TGA-23-T-a. Start mit: python -m bridge --team 2 --konfig …"}
+{"zeit": "09:49:25.104", "typ": "mapping", "team": 2, "ok": true, "name": "Mehrteamtest V3 Team 2 (Testmaterial, kein Standard)", "fehler": []}
+{"zeit": "09:49:25.108", "typ": "client", "client": "beobachter", "text": "verbunden"}
+{"zeit": "09:49:25.130", "typ": "client", "client": "sender", "text": "verbunden"}
+{"zeit": "09:49:25.141", "typ": "bridge", "team": 1, "text": "gestartet", "ohne_knx": false, "client_id": "ga-t1-br-53475435"}
+{"zeit": "09:49:25.160", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/bridge/status", "payload": "online", "retain": false}
+{"zeit": "09:50:25.194", "typ": "ABBRUCH", "grund": "P-B1: Bridge 1 innert 60 s nicht mit KNX Virtual verbunden"}
+{"zeit": "09:50:25.194", "typ": "modus", "modus": null}
+{"zeit": "09:50:25.194", "typ": "diagnose", "team": 1, "nr": 1, "stufe": "hinweis", "quelle": "Lebenszyklus", "text": "Mapping-Konfiguration «Mehrteamtest V3 Team 1 (Testmaterial, kein Standard)» aktiv (2 Zuordnungen)."}
+{"zeit": "09:50:25.195", "typ": "diagnose", "team": 1, "nr": 2, "stufe": "hinweis", "quelle": "Sendewerk", "text": "Hinweis: Die Warteschlange (100) ist grösser als die Zahl der Befehle, die innerhalb der Gültigkeitsdauer gesendet werden können (etwa 40). Bei Stau verfallen Befehle."}
+{"zeit": "09:50:25.195", "typ": "diagnose", "team": 1, "nr": 3, "stufe": "hinweis", "quelle": "Sendewerk", "text": "Sendewerk: 20 Telegramme/s, Warteschlange 100, Gültigkeit 2 s; Überlast-Ablehnungen bei Stössen über 100 Befehle oder dauerhaft ab etwa 50 Befehlen/s."}
+{"zeit": "09:50:25.195", "typ": "diagnose", "team": 1, "nr": 4, "stufe": "hinweis", "quelle": "Lebenszyklus", "text": "Bridge Team 1 gestartet."}
+{"zeit": "09:50:25.195", "typ": "diagnose", "team": 1, "nr": 5, "stufe": "hinweis", "quelle": "MQTT", "text": "MQTT verbunden."}
+{"zeit": "09:50:25.195", "typ": "diagnose", "team": 1, "nr": 6, "stufe": "fehler", "quelle": "KNX", "text": "KNX-Verbindungsversuch 1 fehlgeschlagen: Tunnel connection could not be established; neuer Versuch in 3 s."}
+{"zeit": "09:50:25.195", "typ": "diagnose", "team": 1, "nr": 7, "stufe": "fehler", "quelle": "KNX", "text": "KNX-Verbindungsversuch 2 fehlgeschlagen: Tunnel connection could not be established; neuer Versuch in 3 s."}
+{"zeit": "09:50:25.195", "typ": "diagnose", "team": 1, "nr": 8, "stufe": "fehler", "quelle": "KNX", "text": "KNX-Verbindungsversuch 3 fehlgeschlagen: Tunnel connection could not be established; neuer Versuch in 3 s."}
+{"zeit": "09:50:25.196", "typ": "diagnose", "team": 1, "nr": 9, "stufe": "fehler", "quelle": "KNX", "text": "KNX-Verbindungsversuch 4 fehlgeschlagen: Tunnel connection could not be established; neuer Versuch in 3 s."}
+{"zeit": "09:50:25.196", "typ": "diagnose", "team": 1, "nr": 10, "stufe": "fehler", "quelle": "KNX", "text": "KNX-Verbindungsversuch 5 fehlgeschlagen: Tunnel connection could not be established; neuer Versuch in 3 s."}
+{"zeit": "09:50:25.196", "typ": "diagnose", "team": 1, "nr": 11, "stufe": "fehler", "quelle": "KNX", "text": "KNX-Verbindungsversuch 6 fehlgeschlagen: Tunnel connection could not be established; neuer Versuch in 3 s."}
+{"zeit": "09:50:25.196", "typ": "diagnose", "team": 1, "nr": 12, "stufe": "fehler", "quelle": "KNX", "text": "KNX-Verbindungsversuch 7 fehlgeschlagen: Tunnel connection could not be established; neuer Versuch in 3 s."}
+{"zeit": "09:50:25.196", "typ": "diagnose", "team": 1, "nr": 13, "stufe": "fehler", "quelle": "KNX", "text": "KNX-Verbindungsversuch 8 fehlgeschlagen: Tunnel connection could not be established; neuer Versuch in 3 s."}
+{"zeit": "09:50:25.196", "typ": "diagnose", "team": 1, "nr": 14, "stufe": "fehler", "quelle": "KNX", "text": "KNX-Verbindungsversuch 9 fehlgeschlagen: Tunnel connection could not be established; neuer Versuch in 3 s."}
+{"zeit": "09:50:25.196", "typ": "diagnose", "team": 1, "nr": 15, "stufe": "fehler", "quelle": "KNX", "text": "KNX-Verbindungsversuch 10 fehlgeschlagen: Tunnel connection could not be established; neuer Versuch in 3 s."}
+{"zeit": "09:50:25.196", "typ": "diagnose", "team": 1, "nr": 16, "stufe": "fehler", "quelle": "KNX", "text": "KNX-Verbindungsversuch 11 fehlgeschlagen: Tunnel connection could not be established; neuer Versuch in 3 s."}
+{"zeit": "09:50:25.197", "typ": "diagnose", "team": 1, "nr": 17, "stufe": "fehler", "quelle": "KNX", "text": "KNX-Verbindungsversuch 12 fehlgeschlagen: Tunnel connection could not be established; neuer Versuch in 3 s."}
+{"zeit": "09:50:25.197", "typ": "diagnose", "team": 1, "nr": 18, "stufe": "fehler", "quelle": "KNX", "text": "KNX-Verbindungsversuch 13 fehlgeschlagen: Tunnel connection could not be established; neuer Versuch in 3 s."}
+{"zeit": "09:50:25.197", "typ": "diagnose", "team": 1, "nr": 19, "stufe": "fehler", "quelle": "KNX", "text": "KNX-Verbindungsversuch 14 fehlgeschlagen: Tunnel connection could not be established; neuer Versuch in 3 s."}
+{"zeit": "09:50:25.197", "typ": "diagnose", "team": 1, "nr": 20, "stufe": "fehler", "quelle": "KNX", "text": "KNX-Verbindungsversuch 15 fehlgeschlagen: Tunnel connection could not be established; neuer Versuch in 3 s."}
+{"zeit": "09:50:25.198", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/bridge/status", "payload": "offline", "retain": false}
+{"zeit": "09:50:25.200", "typ": "bridge", "team": 1, "text": "beendet", "ok": true, "fehler": []}
+{"zeit": "09:50:25.200", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/status", "payload": "", "retain": false}
+{"zeit": "09:50:25.201", "typ": "gesendet_mqtt", "topic": "B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/status", "payload": "", "retain": true}
+{"zeit": "09:50:25.201", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/bridge/status", "payload": "", "retain": false}
+{"zeit": "09:50:25.201", "typ": "gesendet_mqtt", "topic": "B-TGA-23-T-a/team1/bridge/status", "payload": "", "retain": true}
+{"zeit": "09:50:25.202", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/Licht/Buero/SCHALTEN/status", "payload": "", "retain": false}
+{"zeit": "09:50:25.202", "typ": "gesendet_mqtt", "topic": "B-TGA-23-T-a/team2/Licht/Buero/SCHALTEN/status", "payload": "", "retain": true}
+{"zeit": "09:50:25.202", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/Licht/Flur/SCHALTEN/status", "payload": "", "retain": false}
+{"zeit": "09:50:25.202", "typ": "gesendet_mqtt", "topic": "B-TGA-23-T-a/team2/Licht/Flur/SCHALTEN/status", "payload": "", "retain": true}
+{"zeit": "09:50:25.203", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/bridge/status", "payload": "", "retain": false}
+{"zeit": "09:50:25.203", "typ": "gesendet_mqtt", "topic": "B-TGA-23-T-a/team2/bridge/status", "payload": "", "retain": true}
+{"zeit": "09:50:26.229", "typ": "client", "client": "pruefer", "text": "verbunden"}
+{"zeit": "09:50:27.729", "typ": "bereinigung", "retained_rest": []}
+{"zeit": "09:50:27.731", "typ": "client", "client": "pruefer", "text": "getrennt: Normal disconnection"}
+{"zeit": "09:50:27.732", "typ": "client", "client": "beobachter", "text": "getrennt: Normal disconnection"}
+{"zeit": "09:50:27.732", "typ": "client", "client": "sender", "text": "getrennt: Normal disconnection"}
+{"zeit": "09:50:27.736", "typ": "broker", "text": "abrupt beendet", "instanz": 1}
+{"zeit": "09:50:28.250", "typ": "ende", "port_1883_belegt": false, "pruefsummen_ok": true, "waechter_erlaubt": 0, "waechter_verweigert": 0, "abbruch": "P-B1: Bridge 1 innert 60 s nicht mit KNX Virtual verbunden"}

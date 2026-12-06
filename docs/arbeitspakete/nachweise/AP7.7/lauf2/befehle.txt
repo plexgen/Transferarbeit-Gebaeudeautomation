@@ -1,0 +1,3 @@
+schritt T1_TEAM1_BUERO_ON
+merke ANHALTEN: unklare Tunnelzuordnung nach T1_TEAM1_BUERO_ON (Sendefehler Tunnel 1, Status nur bei Team 2)
+schliessen

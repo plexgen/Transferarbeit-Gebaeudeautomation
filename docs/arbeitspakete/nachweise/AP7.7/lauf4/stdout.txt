@@ -1,0 +1,3 @@
+SELBSTTEST OK
+ABBRUCH: P-B1: Bridge 1 innert 60 s nicht mit KNX Virtual verbunden
+G1 abgeschlossen: Modus None

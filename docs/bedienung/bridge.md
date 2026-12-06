@@ -2,8 +2,10 @@
 
 Anleitung für Lehrpersonen und technisch versierte Anwenderinnen und Anwender der Transferarbeitsumgebung.
 Sie beschreibt den Konsolenbetrieb und die Tkinter-Oberfläche der Bridge im Stand nach AP7.5e
-(Commit `67a4c10`). Entwicklerdetails, Entscheide und Testnachweise stehen im
-[Protokoll AP7.5](../arbeitspakete/AP7_5_bridge_gui.md) und in der
+(Commit `67a4c10`), ergänzt um AP7.7 (Einrichtung mit `--einrichten`, Kapitel 4.5; Einzelinstanz je Teamordner,
+Kapitel 5.2). Entwicklerdetails, Entscheide und Testnachweise stehen im
+[Protokoll AP7.5](../arbeitspakete/AP7_5_bridge_gui.md), im
+[Protokoll AP7.7](../arbeitspakete/AP7_7_mehrteambetrieb.md) und in der
 [Gesamtarchitektur](../architektur/gesamtarchitektur.md).
 
 ## 1. Zweck und Funktionsumfang
@@ -79,13 +81,14 @@ Im Teamordner liegen:
 
 | Datei | Inhalt | Entsteht durch |
 |---|---|---|
-| `bridge.json` | Einstellungen der Bridge | **von Hand anlegen** (kein Programmteil erzeugt sie) |
+| `bridge.json` | Einstellungen der Bridge | `python -m bridge --einrichten` (Kapitel 4.5) oder von Hand |
 | `aktive_konfiguration.json` | aktive Mapping-Konfiguration, wird beim Start geladen | Übernahme einer Mapping-Datei (Kapitel 7.3) |
 | `bridge.log` (+ bis zu 4 Sicherungen) | Protokoll, rotierend je 1 MB | die Bridge selbst |
+| `bridge.lock` | Sperrdatei der Einzelinstanz (Kapitel 5.2), leer | die Bridge beim Start; bleibt liegen und darf liegen bleiben |
 
 Der Teamordner darf **nicht** in OneDrive und nicht auf einer Netzwerkfreigabe liegen; sonst bricht der Start
-mit Exit-Code 2 ab («Ablage in OneDrive ist nicht erlaubt» bzw. «… auf einer Netzwerkfreigabe …»). Ohne
-`--konfig` wird der Ordner nicht automatisch angelegt.
+mit Exit-Code 2 ab («Ablage in OneDrive ist nicht erlaubt» bzw. «… auf einer Netzwerkfreigabe …»). Beim
+normalen Start wird der Teamordner nicht automatisch angelegt; `--einrichten` legt ihn bei Bedarf an.
 
 ### 4.2 Felder
 
@@ -131,6 +134,45 @@ Meldung nennt alle Fehler auf einmal, ohne vollständige Pfade, zum Beispiel:
 
 In der GUI erscheint dazu das Dialogfenster «Konfiguration ungültig»; das Hauptfenster öffnet sich nicht.
 
+### 4.5 `bridge.json` mit `--einrichten` erzeugen (AP7.7)
+
+```powershell
+# Broker und KNX Virtual auf demselben PC (Standardports 1883 und 3671)
+python -m bridge --einrichten --team 3 --broker 127.0.0.1 --knx 127.0.0.1
+
+# eigener Port bzw. DNS-Name; anderes Stammverzeichnis
+python -m bridge --einrichten --team 3 --broker broker.schule.local:1884 --knx 127.0.0.1:3671 --konfig D:\Bridge-Konfig
+
+# bestehende bridge.json ausdrücklich ersetzen
+python -m bridge --einrichten --team 3 --broker 127.0.0.1 --knx 127.0.0.1 --ersetzen
+```
+
+| Argument | Bedeutung |
+|---|---|
+| `--einrichten` | `bridge.json` erzeugen und beenden; die Bridge startet **nicht** und baut keine Verbindung auf |
+| `--team N` | Pflicht, 1–10 |
+| `--broker ADRESSE[:PORT]` | Pflicht: MQTT-Broker als IPv4-Adresse oder DNS-Name, Port Standard 1883; ohne `mqtt://`, keine IPv6-Adresse |
+| `--knx ADRESSE[:PORT]` | Pflicht: KNX/IP-Schnittstelle, z. B. KNX Virtual; Port Standard 3671 |
+| `--konfig ORDNER` | optional wie beim Start (Kapitel 4.1) |
+| `--ersetzen` | optional: eine bestehende `bridge.json` überschreiben |
+
+Verhalten:
+
+- Die erzeugte Datei enthält `team`, `broker`, `port`, `knx_host`, `knx_port`, `basis` (immer die Standardbasis
+  `B-TGA-23-T-a`) und `startabfrage: false`; die übrigen Felder gelten mit ihren Standardwerten (Kapitel 4.2).
+  Die Datei wird nach dem Schreiben mit demselben Prüfer geladen wie beim Start; sie startet ohne Nacharbeit.
+- Fehlende oder ungültige Angaben: **Exit-Code 2**, alle Fehler in einer Meldung, **keine Datei geschrieben**,
+  zum Beispiel «Angaben für bridge.json ungültig: --broker (MQTT-Broker): Bitte nur die Adresse ohne «mqtt://»
+  oder «tcp://» angeben; --knx (KNX/IP-Gateway): Port muss eine ganze Zahl zwischen 1 und 65535 sein («99999»).
+  Keine Datei geschrieben.»
+- Eine bestehende `bridge.json` bleibt ohne `--ersetzen` **unverändert** (Exit 2, «… besteht bereits und bleibt
+  unverändert; zum Überschreiben --ersetzen angeben.»).
+- Geschrieben wird atomar (temporäre Datei, dann Umbenennen); ein Schreibfehler hinterlässt keine halbe Datei.
+- Läuft die Bridge im selben Teamordner, wird `bridge.json` nicht verändert (Exit 2).
+- OneDrive und Netzwerkfreigaben werden wie beim Start abgelehnt (Exit 2).
+- `--broker`, `--knx` und `--ersetzen` ohne `--einrichten` sind ein Fehler (Exit 2). Die Oberfläche
+  (`python -m bridge.gui`) kennt `--einrichten` nicht.
+
 ## 5. Bridge starten
 
 ### 5.1 Befehle
@@ -157,18 +199,25 @@ Relative Angaben bei `--konfig` beziehen sich auf das aktuelle Arbeitsverzeichni
 ### 5.2 Was beim Start passiert
 
 1. `bridge.json` wird geladen und geprüft.
-2. Die aktive Mapping-Konfiguration (`aktive_konfiguration.json`) wird geladen. Fehlt sie, startet die Bridge
+2. **Einzelinstanz:** Die Bridge sperrt `bridge.lock` im Teamordner (Betriebssystem-Sperre, gehalten bis zum
+   Prozessende). Läuft im selben Teamordner bereits eine Bridge – Konsole oder Oberfläche –, endet der zweite
+   Start mit Exit-Code 2 und der Meldung «Die Bridge für Team N läuft bereits (Teamordner «teamN»); ein zweiter
+   Start ist nicht möglich.», **bevor** eine MQTT- oder KNX-Verbindung aufgebaut wird (Oberfläche: Dialog
+   «Bridge läuft bereits», kein Hauptfenster). Andere Teamordner (anderes Team oder anderes `--konfig`) laufen
+   parallel. Nach einem Absturz oder harten Beenden gibt Windows die Sperre frei; die liegen gebliebene Datei
+   blockiert keinen Neustart. Nicht abgedeckt: dasselbe Team auf zwei verschiedenen PCs.
+3. Die aktive Mapping-Konfiguration (`aktive_konfiguration.json`) wird geladen. Fehlt sie, startet die Bridge
    **ohne Zuordnungen** mit einem Hinweis; ist sie ungültig, ebenfalls ohne Zuordnungen, mit Fehlermeldung.
    Die Datei wird dabei nicht verändert.
-3. KNX und MQTT verbinden im Hintergrund; nach einem fehlgeschlagenen Versuch folgt nach 3 s der nächste.
+4. KNX und MQTT verbinden im Hintergrund; nach einem fehlgeschlagenen Versuch folgt nach 3 s der nächste.
 
 ### 5.3 Exit-Codes
 
 | Code | Bedeutung |
 |---|---|
-| 0 | regulär beendet, Herunterfahren ohne Fehler |
+| 0 | regulär beendet, Herunterfahren ohne Fehler; `--einrichten`: `bridge.json` geschrieben |
 | 1 | Start-, Laufzeit- oder Shutdown-Fehler; KNX-Kanal unerwartet beendet |
-| 2 | ungültige Argumente, Pfade oder `bridge.json` (fehlt, ungültig, anderes Team) |
+| 2 | ungültige Argumente, Pfade oder `bridge.json` (fehlt, ungültig, anderes Team); Bridge im selben Teamordner läuft bereits; `--einrichten`: fehlende oder ungültige Angaben, `bridge.json` besteht ohne `--ersetzen` |
 | 3 | inkompatible xknx-Version |
 
 ### 5.4 Typische Startfehler
@@ -176,7 +225,8 @@ Relative Angaben bei `--konfig` beziehen sich auf das aktuelle Arbeitsverzeichni
 | Meldung bzw. Verhalten | Ursache | Abhilfe |
 |---|---|---|
 | `error: argument --team: Teamnummer 1–10 erwartet` (Exit 2) | Teamnummer fehlt oder ausserhalb 1–10 | `--team` korrekt angeben |
-| «Datei nicht gefunden: bridge.json» (Exit 2) | Teamordner oder `bridge.json` fehlt | Datei nach Kapitel 4 anlegen |
+| «Datei nicht gefunden: bridge.json» (Exit 2) | Teamordner oder `bridge.json` fehlt | Datei mit `--einrichten` erzeugen (Kapitel 4.5) oder nach Kapitel 4 anlegen |
+| «Die Bridge für Team N läuft bereits …» (Exit 2); GUI: «Bridge läuft bereits» | im selben Teamordner läuft schon eine Bridge (Konsole oder Oberfläche) | laufende Bridge verwenden oder zuerst beenden |
 | «Ablage in OneDrive ist nicht erlaubt» (Exit 2) | `--konfig` zeigt in einen OneDrive-Ordner | lokalen Ordner verwenden |
 | «xknx … ist installiert, geprüft und unterstützt ist nur xknx 3.20.0» (Exit 3) | falsche xknx-Version | xknx 3.20.0 gemäss `requirements.txt` |
 | `ModuleNotFoundError: No module named 'bridge'` | `src` nicht im Modulpfad | Kapitel 3, Schritt 3 |
@@ -345,11 +395,13 @@ Details und Nachweise: [Protokoll AP7.5, Kapitel 11](../arbeitspakete/AP7_5_brid
 - **`bridge.json`, `aktive_konfiguration.json` und `bridge.log` nicht unbedacht löschen:** ohne
   `bridge.json` startet die Bridge nicht; ohne `aktive_konfiguration.json` startet sie ohne Zuordnungen;
   `bridge.log` ist das Protokoll für die Fehlersuche.
-- **Eine Bridge je Team:** zwei Bridges mit demselben Teamordner gleichzeitig zu starten ist nicht vorgesehen.
+- **Eine Bridge je Team:** Ein zweiter Start im selben Teamordner wird abgewiesen (Kapitel 5.2). Dasselbe
+  Team auf zwei verschiedenen PCs wird nicht erkannt und ist zu vermeiden.
 
 ## 11. Weiterführende Dokumente
 
 - [Protokoll AP7.5 – Tkinter-Oberfläche der Bridge](../arbeitspakete/AP7_5_bridge_gui.md)
+- [Protokoll AP7.7 – Mehrteambetrieb, Einrichtung und Einzelinstanz](../arbeitspakete/AP7_7_mehrteambetrieb.md)
 - [AP7.4 – Kanäle, Sendewerk, Vermittler und Lebenszyklus](../arbeitspakete/AP7_4_kanaele_lebenszyklus.md)
 - [AP7.4f-5 – Reale MQTT-Integration mit Mosquitto](../arbeitspakete/AP7_4f5_mqtt_integration.md)
 - [Gesamtarchitektur](../architektur/gesamtarchitektur.md)

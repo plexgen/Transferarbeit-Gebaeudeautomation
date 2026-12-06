@@ -1,6 +1,6 @@
 # Tests – Übersicht und Startbefehle
 
-Stand: 05.12.2026 (AP7.7-0: nur Stand-Zeile nachgeführt); zuvor 30.11.2026 (AP7.6c: Offline-Kettentest mit dem Testprofil; AP7.6b: Testprofil-Test; beide in `tests/bridge`, Abschnitt 3.2); zuvor AP7.5f4 (Abschnitt 5 «Separater Online-MQTT-Test» ergänzt, Fälle 3 und 4 angepasst); erstellt 29.11.2026 (AP7.5f3). Zentrale Anleitung für alle Testbereiche unter `tests/`. Für die realen
+Stand: 06.12.2026 (AP7.7: neue Offline-Tests `test_ap7_7_*.py` in `tests/grundlagen`, `tests/bridge` und `tests/gui`, Abschnitt 3.2); zuvor 05.12.2026 (AP7.7-0: nur Stand-Zeile nachgeführt); zuvor 30.11.2026 (AP7.6c: Offline-Kettentest mit dem Testprofil; AP7.6b: Testprofil-Test; beide in `tests/bridge`, Abschnitt 3.2); zuvor AP7.5f4 (Abschnitt 5 «Separater Online-MQTT-Test» ergänzt, Fälle 3 und 4 angepasst); erstellt 29.11.2026 (AP7.5f3). Zentrale Anleitung für alle Testbereiche unter `tests/`. Für die realen
 MQTT-Integrationstests gilt zusätzlich `tests/integration_mqtt/LIESMICH.md`; diese Anleitung wiederholt deren
 Einzelheiten nicht.
 
@@ -84,6 +84,18 @@ das Muster nie versehentlich auf `tests/simulator` übertragen wird.
   und `config/test/beispiel_bridge.json`; ersetzt sind nur KNX/IP-Schnittstelle und Paho-Client (lokal
   nachgebildet, P-7.4e-11). Die Positionsrückmeldungen 0/0/11 und 0/0/14 sind damit nur in der Software
   geprüft, nicht im echten Verkehr (AP7.6a).
+- AP7.7 (alle offline, keine Verbindung zu MQTT oder KNX):
+  - `tests/grundlagen/test_ap7_7_konfiguration.py`: atomares Schreiben ohne Überschreiben
+    (`speichere_json_atomar(..., ueberschreiben=False)`), auch mit zwei gleichzeitigen Schreibern.
+  - `tests/bridge/test_ap7_7_einrichten.py`: `python -m bridge --einrichten` (S1): gültige und ungültige Angaben,
+    Exit 2 ohne Datei, keine Änderung ohne `--ersetzen`, OneDrive und Netzwerkfreigabe, erzeugte Datei startet die
+    echte Bridge (KNX/IP-Schnittstelle und Paho-Client nachgebildet).
+  - `tests/bridge/test_ap7_7_einzelinstanz.py`: Einzelinstanz (S2) im Prozess und mit **echten Python-Prozessen**:
+    zweiter Start Exit 2, paralleler Betrieb anderer Teamordner, Freigabe der Sperre nach hartem Beenden
+    (`TerminateProcess` auf den eigenen Testprozess; fremde Prozesse werden nie beendet). Dauer einige Sekunden.
+  - `tests/bridge/test_ap7_7_mehrteam.py`: zwei echte Bridges mit den V3-Mapping-Dateien aus `config/test/`,
+    gemeinsamer nachgebildeter KNX-Bus und nachgebildeter Broker (Teamtrennung T1–T5 und Plan B P-B1).
+  - `tests/gui/test_ap7_7_sperre.py`: die Oberfläche respektiert dieselbe Sperre (echte Tk-Instanz).
 
 ### 3.3 Statische Architekturprüfungen
 

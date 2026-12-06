@@ -1,0 +1,19 @@
+2026-12-06 09:42:19,735 INFO bridge.lebenszyklus: Lebenszyklus: Mapping-Konfiguration «Mehrteamtest V3 Team 2 (Testmaterial, kein Standard)» aktiv (4 Zuordnungen).
+2026-12-06 09:42:19,735 INFO bridge.lebenszyklus: Sendewerk: Hinweis: Die Warteschlange (100) ist grösser als die Zahl der Befehle, die innerhalb der Gültigkeitsdauer gesendet werden können (etwa 40). Bei Stau verfallen Befehle.
+2026-12-06 09:42:19,735 INFO bridge.lebenszyklus: Sendewerk: Sendewerk: 20 Telegramme/s, Warteschlange 100, Gültigkeit 2 s; Überlast-Ablehnungen bei Stössen über 100 Befehle oder dauerhaft ab etwa 50 Befehlen/s.
+2026-12-06 09:42:19,741 INFO bridge.lebenszyklus: Lebenszyklus: Bridge Team 2 gestartet.
+2026-12-06 09:42:19,742 INFO bridge.lebenszyklus: KNX: KNX verbunden.
+2026-12-06 09:42:19,760 INFO bridge.lebenszyklus: MQTT: MQTT verbunden.
+2026-12-06 09:42:39,706 WARNING bridge.lebenszyklus: Sendewerk: KNX getrennt: 0 ausstehende Befehle verworfen.
+2026-12-06 09:42:39,707 WARNING bridge.lebenszyklus: KNX: KNX-Verbindung unterbrochen (DISCONNECTED).
+2026-12-06 09:42:39,707 WARNING bridge.lebenszyklus: Sendewerk: Befehl «Büro schalten»: Sendefehler (Kommunikationsfehler: Sending TunnellingRequest failed twice. No reconnect.) – keine Wiederholung.
+2026-12-06 09:42:42,719 INFO bridge.lebenszyklus: KNX: KNX verbunden.
+2026-12-06 09:43:09,512 INFO bridge.lebenszyklus: Sendewerk: Beenden: 0 ausstehende Befehle verworfen.
+2026-12-06 09:43:09,512 INFO bridge.lebenszyklus: Sendewerk: Sendewerk beendet, Zählerstand: eingegangen 1, angenommen 1, abgelehnt_ueberlast 0, abgelehnt_getrennt 0, abgelehnt_beenden 0, ausgefuehrt 0, sendefehler 1, abgelaufen 0, verworfen_abhaengig 0, verworfen_unterbruch 0, verworfen_konfigwechsel 0, verworfen_beenden 0, wartend 0.
+2026-12-06 09:43:09,514 WARNING bridge.lebenszyklus: MQTT: MQTT getrennt: Normal disconnection
+2026-12-06 09:43:09,514 WARNING bridge.lebenszyklus: Sendewerk: KNX getrennt: 0 ausstehende Befehle verworfen.
+2026-12-06 09:43:09,515 WARNING bridge.lebenszyklus: KNX: KNX getrennt.
+2026-12-06 09:43:09,516 INFO bridge.lebenszyklus: Lebenszyklus: Bridge beendet.
+2026-12-06 09:43:09,517 WARNING bridge.lebenszyklus: MQTT: MQTT getrennt: Normal disconnection
+2026-12-06 09:43:09,518 WARNING bridge.lebenszyklus: Sendewerk: KNX getrennt: 0 ausstehende Befehle verworfen.
+2026-12-06 09:43:09,518 WARNING bridge.lebenszyklus: KNX: KNX getrennt.

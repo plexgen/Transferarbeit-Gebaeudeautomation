@@ -7,8 +7,10 @@
 | `KNX Virtual Schalter.knxproj` | ETS-Projekt der Testanlage (unverändert, siehe unten) | AP7.1 C6 |
 | `testprofil_original_bridge.json` | Testprofil: Funktionen der Original-Bridge als Mapping-Datei (Format 1, Team 3) | AP7.6b, 30.11.2026 |
 | `beispiel_bridge.json` | Beispiel-`bridge.json` für Team 3, lokale Testumgebung | AP7.6b, 30.11.2026 |
+| `mehrteam_v3_team1.json` | Mehrteamtest V3: Mapping-Datei Team 1 (Büro, nur DPT 1.001) | AP7.7, 06.12.2026 |
+| `mehrteam_v3_team2.json` | Mehrteamtest V3: Mapping-Datei Team 2 (Büro anders benannt, zusätzlich Flur; nur DPT 1.001) | AP7.7, 06.12.2026 |
 
-Alle drei Dateien sind **Testmaterial** für die Prüfung der generischen Bridge mit KNX Virtual. Sie sind keine
+Alle Dateien sind **Testmaterial** für die Prüfung der generischen Bridge mit KNX Virtual. Sie sind keine
 Standard- oder Produktionskonfiguration und dürfen nicht als Vorlage für Lernende übernommen werden (E20).
 
 ## ETS-Projekt
@@ -172,3 +174,33 @@ keine Felder, E12/E36). Das Format erlaubt keine zusätzlichen Felder (unbekannt
 Verwendung (nur für Tests): Die Bridge liest `bridge.json` aus dem Teamordner (`…\team3\bridge.json`, siehe
 `docs/bedienung/bridge.md`, Kapitel 4). Die Datei dazu dorthin **kopieren** und unter dem Namen `bridge.json`
 ablegen; die Vorlage hier nicht verändern.
+
+## Mehrteamtest V3 (AP7.7)
+
+`mehrteam_v3_team1.json` und `mehrteam_v3_team2.json` sind Mapping-Dateien (Format 1, `art` `team`) für den
+Mehrteamtest nach der Festlegung F1 (Variante V3): zwei Bridges, Team 1 und Team 2, ein gemeinsamer KNX Virtual
+als **vorübergehender Testbehelf**. Zielarchitektur bleibt E1: jedes Team hat KNX Virtual auf dem eigenen PC.
+
+| Team | Bezeichnung | Topic (relativ) | GA | Richtung |
+|---|---|---|---|---|
+| 1 | Büro schalten | `Beleuchtung/Erdgeschoss/Buero/EIN_AUS` | 0/0/1 | MQTT → KNX |
+| 1 | Büro Status | `Beleuchtung/Erdgeschoss/Buero/EIN_AUS` | 0/0/2 | KNX → MQTT |
+| 2 | Bürolicht | `Licht/Buero/SCHALTEN` | 0/0/1 | MQTT → KNX |
+| 2 | Bürolicht Rückmeldung | `Licht/Buero/SCHALTEN` | 0/0/2 | KNX → MQTT |
+| 2 | Flurlicht | `Licht/Flur/SCHALTEN` | 0/0/3 | MQTT → KNX |
+| 2 | Flurlicht Rückmeldung | `Licht/Flur/SCHALTEN` | 0/0/4 | KNX → MQTT |
+
+- Nur DPT 1.001; die offenen Fragen zu 3.007 `STOP` und 1.007 (F2, F3) sind bewusst nicht Teil des Tests.
+- Büro: dieselben GA bei beiden Teams, aber verschieden benannte Topics (Teamtrennung über Topic-Präfix und
+  Benennung). Flur: nur Team 2.
+- **Bus-Grenze des Testbehelfs:** Auf dem gemeinsamen Bus erscheint die Büro-Rückmeldung 0/0/2 bei **beiden**
+  Teams; das ist eine Eigenschaft des gemeinsamen KNX-Busses, keine fehlende Teamtrennung. Die Flur-Rückmeldung
+  erscheint nur bei Team 2.
+- Verwendung: in der Bridge-Oberfläche des jeweiligen Teams mit «Mapping-Datei übernehmen» (Kapitel 7.3 der
+  Bedienungsanleitung); `bridge.json` dazu mit `python -m bridge --einrichten` erzeugen. Die Dateien hier nicht
+  verändern.
+- Offline geprüft in `tests/bridge/test_ap7_7_mehrteam.py`. Real mit KNX Virtual am 06.12.2026 geprüft
+  ([AP7_7_mehrteambetrieb.md](../../docs/arbeitspakete/AP7_7_mehrteambetrieb.md), Kapitel 4.1 und 6.5–6.8):
+  zwei gleichzeitige Tunnel auf dem gemeinsamen KNX Virtual **nicht zuverlässig** (G1 nicht bestanden); mit je
+  einem Tunnel nacheinander bestanden. Die gleichzeitige Verteilung der Büro-Rückmeldung an beide Teams
+  (Bus-Grenze) ist deshalb real nicht nachgewiesen, nur offline.

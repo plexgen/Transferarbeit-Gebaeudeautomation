@@ -1,0 +1,5 @@
+grundlagen rc=0 dauer=8s Ran 289 tests in 7.451s OK
+bridge rc=0 dauer=55s Ran 539 tests in 54.310s OK
+gui rc=0 dauer=9s Ran 146 tests in 8.314s OK
+dozent rc=0 dauer=103s Ran 221 tests in 102.646s OK
+simulator rc=0 dauer=17s Ran 36 tests in 17.080s OK

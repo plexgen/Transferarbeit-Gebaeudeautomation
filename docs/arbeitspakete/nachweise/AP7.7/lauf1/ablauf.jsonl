@@ -1,0 +1,14 @@
+{"zeit": "09:41:31.985", "typ": "vorpruefung", "pruefsummen_ok": true, "port_1883_belegt": false, "knx_virtual": true}
+{"zeit": "09:41:33.593", "typ": "broker", "text": "gestartet", "instanz": 1, "pid": 10180}
+{"zeit": "09:41:33.922", "typ": "client", "client": "aufraeumen", "text": "verbunden"}
+{"zeit": "09:41:33.923", "typ": "gesendet_mqtt", "topic": "B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/status", "payload": "", "retain": true}
+{"zeit": "09:41:33.923", "typ": "gesendet_mqtt", "topic": "B-TGA-23-T-a/team1/bridge/status", "payload": "", "retain": true}
+{"zeit": "09:41:33.924", "typ": "gesendet_mqtt", "topic": "B-TGA-23-T-a/team2/Licht/Buero/SCHALTEN/status", "payload": "", "retain": true}
+{"zeit": "09:41:33.924", "typ": "gesendet_mqtt", "topic": "B-TGA-23-T-a/team2/Licht/Flur/SCHALTEN/status", "payload": "", "retain": true}
+{"zeit": "09:41:33.925", "typ": "gesendet_mqtt", "topic": "B-TGA-23-T-a/team2/bridge/status", "payload": "", "retain": true}
+{"zeit": "09:41:34.946", "typ": "client", "client": "pruefer", "text": "verbunden"}
+{"zeit": "09:41:36.447", "typ": "bereinigung", "retained_rest": []}
+{"zeit": "09:41:36.449", "typ": "client", "client": "pruefer", "text": "getrennt: Normal disconnection"}
+{"zeit": "09:41:36.453", "typ": "client", "client": "aufraeumen", "text": "getrennt: Unspecified error"}
+{"zeit": "09:41:36.453", "typ": "broker", "text": "abrupt beendet", "instanz": 1}
+{"zeit": "09:41:36.969", "typ": "ende", "port_1883_belegt": false, "pruefsummen_ok": true, "waechter_erlaubt": 0, "waechter_verweigert": 0, "abbruch": null}

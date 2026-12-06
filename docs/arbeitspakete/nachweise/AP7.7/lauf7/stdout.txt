@@ -1,0 +1,9 @@
+SELBSTTEST OK
+G1 abgeschlossen: Modus einzeln
+T1_TEAM1_BUERO_ON: bestanden []
+T1_TEAM1_BUERO_OFF: bestanden []
+T1_TEAM2_BUERO_ON: bestanden []
+T1_TEAM2_BUERO_OFF: bestanden []
+T1_TEAM2_FLUR_ON: bestanden []
+T1_TEAM2_FLUR_OFF: bestanden []
+T4_NUR_MQTT: bestanden []

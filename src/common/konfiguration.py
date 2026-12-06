@@ -34,6 +34,10 @@ class KonfigurationsFehler(RuntimeError):
     """Konfiguration kann nicht gelesen, geprüft oder gespeichert werden."""
 
 
+class DateiBestehtBereits(KonfigurationsFehler):
+    """Zieldatei besteht schon; speichere_json_atomar(..., ueberschreiben=False) hat nichts verändert (AP7.7)."""
+
+
 # ------------------------------------------------------------------
 # Lokale Pfade (E5)
 # ------------------------------------------------------------------
@@ -103,11 +107,15 @@ def lade_json(pfad):
         raise KonfigurationsFehler(f"Datei enthält kein gültiges JSON (Zeile {e.lineno}, Spalte {e.colno}): {pfad}") from None
 
 
-def speichere_json_atomar(pfad, daten):
+def speichere_json_atomar(pfad, daten, ueberschreiben=True):
     """
     Speichert JSON so, dass die bisherige Datei bei einem Abbruch unbeschädigt bleibt:
     1. in temporäre Datei im selben Ordner schreiben, 2. flush + fsync, 3. os.replace.
     Bei Fehlern wird die temporäre Datei entfernt und KonfigurationsFehler ausgelöst.
+
+    ueberschreiben=False (AP7.7, --einrichten): Schritt 3 legt die Datei nur an, wenn sie noch nicht besteht –
+    ohne Lücke zwischen Prüfen und Anlegen (Windows: os.rename schlägt bei bestehendem Ziel fehl; sonst
+    os.link). Besteht sie, bleibt sie unverändert und DateiBestehtBereits wird ausgelöst.
     """
     pfad = Path(pfad)
     pfad.parent.mkdir(parents=True, exist_ok=True)
@@ -121,7 +129,19 @@ def speichere_json_atomar(pfad, daten):
             f.write(text)
             f.flush()
             os.fsync(f.fileno())
-        os.replace(tmp, pfad)
+        if ueberschreiben:
+            os.replace(tmp, pfad)
+        elif os.name == "nt":
+            os.rename(tmp, pfad)                   # Windows: FileExistsError, wenn das Ziel besteht
+        else:                                      # pragma: no cover – Projekt läuft unter Windows
+            os.link(tmp, pfad)
+            os.remove(tmp)
+    except FileExistsError:
+        try:
+            os.remove(tmp)
+        except OSError:
+            pass
+        raise DateiBestehtBereits(f"Datei besteht bereits und wurde nicht verändert: {pfad}") from None
     except OSError as e:
         try:
             os.remove(tmp)

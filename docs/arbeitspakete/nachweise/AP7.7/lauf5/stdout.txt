@@ -1,0 +1,3 @@
+SELBSTTEST OK
+G1 abgeschlossen: Modus nur_mqtt
+T2_FREMDE_TOPICS: bestanden []

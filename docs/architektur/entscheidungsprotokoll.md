@@ -4,7 +4,7 @@ Projekt: KI-gestützte Erweiterung der Gebäudeautomation-Lernumgebung
 
 | | |
 |---|---|
-| **Stand** | 05.12.2026 (AP5.2: Festlegungen des Auftraggebers zur Dozenten-Verwaltung festgehalten – E12 für die Dozenten-Anwendung präzisiert, Revision der AP5-Entscheide D1 und D5 durch S3 und S6; siehe «Festlegungen zu AP5.2»); zuvor am selben Tag (Nachtrag zu F-E: Testprofil und zugehörige AP7.6-Nachweise vollständig versioniert und auf `origin/main` veröffentlicht; zuvor am selben Tag lokaler Zwischenstand; keine neue Entscheidung); zuvor 04.12.2026 (AP7.6, K20: P1/K4 und P6 nach den realen Nachweisen aus AP7.6 nachgeführt, P6 nach DPT getrennt; keine neue Entscheidung); zuvor 29.11.2026 (AP7.5f3: E25 als umgesetzt gekennzeichnet, P1/K4 nach der manuellen KNX-Virtual-Abnahme AP7.5e5 differenziert nachgeführt); zuvor am selben Tag E36 neu (AP7.4f-5); vorher 28.11.2026 (Nachtrag zu E35, AP7.4f-3), 26.11.2026 (E35 ergänzt, AP7.4c), 25.11.2026 (Nachtrag: Versionierung mit dem ersten AP7-Commit `88bdde0`, V-4 verschoben), 24.11.2026 (E20–E34 ergänzt, AP7.1 C5) und 21.11.2026 |
+| **Stand** | 06.12.2026 (AP7.7: Festlegungen des Auftraggebers zum Mehrteambetrieb, zur Einrichtung (S1) und zur Einzelinstanz der Bridge (S2) festgehalten; siehe «Festlegungen zu AP7.7»; keine Änderung an E1–E36); zuvor 05.12.2026 (AP5.2: Festlegungen des Auftraggebers zur Dozenten-Verwaltung festgehalten – E12 für die Dozenten-Anwendung präzisiert, Revision der AP5-Entscheide D1 und D5 durch S3 und S6; siehe «Festlegungen zu AP5.2»); zuvor am selben Tag (Nachtrag zu F-E: Testprofil und zugehörige AP7.6-Nachweise vollständig versioniert und auf `origin/main` veröffentlicht; zuvor am selben Tag lokaler Zwischenstand; keine neue Entscheidung); zuvor 04.12.2026 (AP7.6, K20: P1/K4 und P6 nach den realen Nachweisen aus AP7.6 nachgeführt, P6 nach DPT getrennt; keine neue Entscheidung); zuvor 29.11.2026 (AP7.5f3: E25 als umgesetzt gekennzeichnet, P1/K4 nach der manuellen KNX-Virtual-Abnahme AP7.5e5 differenziert nachgeführt); zuvor am selben Tag E36 neu (AP7.4f-5); vorher 28.11.2026 (Nachtrag zu E35, AP7.4f-3), 26.11.2026 (E35 ergänzt, AP7.4c), 25.11.2026 (Nachtrag: Versionierung mit dem ersten AP7-Commit `88bdde0`, V-4 verschoben), 24.11.2026 (E20–E34 ergänzt, AP7.1 C5) und 21.11.2026 |
 | **Status** | Entscheidungen E1–E36 vom Auftraggeber bestätigt und verbindlich (E7 präzisiert, E14 angepasst, E15–E19 neu, E20–E34 neu aus dem Detailkonzept AP7.0c, E35 neu aus AP7.4c, E36 neu aus AP7.4f-5 und präzisiert E12 für die Bridge – siehe «Änderungsverlauf»); technische Festlegungen T1–T8 aus AP3 umgesetzt (T3 präzisiert, T5 aufgehoben) |
 | **Erarbeitet in** | AP2 (Architekturvorschlag), dokumentiert in AP2.1 |
 | **Zugehörig** | [gesamtarchitektur.md](gesamtarchitektur.md) |
@@ -655,6 +655,19 @@ Vom Auftraggeber im Auftrag «AP5.2 – Vollständige Implementierung der Dozent
 | 8 | Konfigurationsänderungen wirken beim nächsten Start; kein automatischer Neustart | Hinweis und «Neu starten» in der Oberfläche |
 | 9 | Soll-Ziel S3: Windows Job Object mit Kill-on-Close; **revidiert AP5-Entscheid D1** (dort «kein Job Object») | `dozent/windows_job.py` |
 | 10 | Soll-Ziel S6: Logdatei der Dozenten-Anwendung; **revidiert AP5-Entscheid D5** (dort «keine Log-Datei») | `dozent/app.py` |
+
+### Festlegungen zu AP7.7 (06.12.2026)
+
+Vom Auftraggeber im Auftrag «AP7.7 – Umsetzung starten» auf Grundlage der Entscheidungsrunde AP7.7-0 verbindlich vorgegeben; umgesetzt und geprüft in AP7.7 ([AP7_7_mehrteambetrieb.md](../arbeitspakete/AP7_7_mehrteambetrieb.md)). F2 (DPT 3.007 `STOP`), F3 (DPT 1.007) und D5 (`bewertung/`) sind damit **nicht** entschieden.
+
+| Nr. | Festlegung | Umsetzung |
+|---|---|---|
+| 1 | F1: Teamtrennung mit Mapping V3 (Büro bei beiden Teams verschieden benannt, Flur nur Team 2); erster Testumfang nur DPT 1.001 | `config/test/mehrteam_v3_team1.json`, `…_team2.json` (Testmaterial) |
+| 2 | Zielarchitektur bleibt E1 (KNX Virtual auf jedem Team-PC); ein gemeinsamer KNX Virtual ist nur ein vorübergehender Testbehelf | Testplan AP7.7; Bus-Grenze bei gemeinsamen GA dokumentiert |
+| 3 | F4: Testbroker A ist ein lokaler Mosquitto auf `127.0.0.1:1883`; die temporäre Testkonfiguration wird nicht versioniert | Testwerkzeug im Arbeitsordner |
+| 4 | Abbruchpunkt zweiter KNX-Tunnel: 60 s, höchstens ein weiterer Versuch nach 30 s, danach Plan B P-B1 (nacheinander bzw. Bridge 2 ohne KNX) | Testplan AP7.7, Schritt G1 |
+| 5 | S1 (Variante B): `python -m bridge --einrichten --team --broker --knx`; fehlende oder ungültige Pflichtangaben Exit 2 ohne Datei; atomares Schreiben; kein Überschreiben ohne `--ersetzen` | `bridge/__main__.py`, `common/konfiguration.py` |
+| 6 | S2 (Variante A): Einzelinstanz je Teamordner mit `msvcrt.locking`; zweiter Start Exit 2 vor jeder MQTT- oder KNX-Verbindung; andere Teamordner parallel; Freigabe nach hartem Prozessende; die Oberfläche verwendet dieselbe Sperre | `bridge/__main__.py`, `bridge/gui/__main__.py`, `common/einzelinstanz.py` (AP5.2, unverändert) |
 
 ### Detailentscheide zu AP7 (nur Verweise)
 

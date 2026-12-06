@@ -7,3 +7,6 @@ original/** -text
 
 # ETS-Projekte sind ZIP-Archive: nie als Text behandeln
 *.knxproj binary
+
+# Rohdaten-Archiv AP7.7 byte-genau speichern (Prüfsummen in SHA256SUMS.txt, keine Zeilenendenumwandlung)
+docs/arbeitspakete/nachweise/AP7.7/** -text

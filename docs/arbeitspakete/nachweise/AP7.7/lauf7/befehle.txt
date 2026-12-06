@@ -1,0 +1,21 @@
+merke Fortsetzung 06.12.2026 Test 1: P-B1 Team 1 (nur Bridge 1, ein Tunnel)
+bridge_starten 1
+schritt G0_BUERO_AUS
+schritt T1_TEAM1_BUERO_ON
+schritt T1_TEAM1_BUERO_OFF
+bridge_stoppen 1
+pause 10
+merke Test 2: P-B1 Team 2 (nur Bridge 2, ein Tunnel) inkl. Flur, T3 aus den Rückmeldungen
+bridge_starten 2
+schritt T1_TEAM2_BUERO_ON
+schritt T1_TEAM2_BUERO_OFF
+schritt T1_TEAM2_FLUR_ON
+schritt T1_TEAM2_FLUR_OFF
+bridge_stoppen 2
+pause 10
+merke Test 3: T4 nur MQTT (nur Bridge 2 ohne KNX)
+bridge_starten 2 ohne_knx
+pause 3
+schritt T4_NUR_MQTT
+bridge_stoppen 2
+schliessen

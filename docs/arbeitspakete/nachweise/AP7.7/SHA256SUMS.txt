@@ -1,0 +1,124 @@
+# AP7.7 – Manifest der archivierten Rohdaten und Werkzeuge (reale Läufe 1–8 vom 06.12.2026)
+# Format: SHA-256 <zwei Leerzeichen> Grösse in Bytes <zwei Leerzeichen> relativer Pfad (Archivfassung)
+# Dateien: 96, Gesamtgrösse Archivfassung: 510383 Bytes (Quellbestand: 512771 Bytes). Diese Datei selbst ist nicht aufgeführt.
+# 77 Dateien sind bytegleich zur Quelle; in 19 Dateien sind lokale Pfadanfänge durch
+# Platzhalter ersetzt (<ARBEITSORDNER>, <PROJEKT>, <VENV>, <PYTHON>; siehe LIESMICH.md und Abschnitt am Ende).
+
+a43589b13dfd5f8440b7b5b99ea57a60f0582ec6044e3c93c88d6e810f43c951  1595  lauf1/ablauf.jsonl
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  0  lauf1/befehle.txt
+3908c9cfd9f3d7d252bc57a8b06ee0fb58dd23b60dd47b1e35fec4a6b0e27844  179  lauf1/mosquitto_1.conf
+1f2a4a178d800509f7f204454c4d17aceb4ef0d3cbf11144bf1edd2613e3e82e  2254  lauf1/mosquitto_1.log
+75e80e7c75c78d0459f307834bd3b7a67be503f96b3eeb3b7e2cd6d03beb9c89  1174  lauf1/stdout.txt
+a7ddf1e6377388a06fb00d75af57064f69fcfae077c55a79e70d6aabd17a0b73  155  lauf1/teams/team1/bridge.json
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  0  lauf1/teams/team1/bridge.lock
+b934b13343ab87a8b1192578e64908ce4b9d78ad64514ced9deb20b2ca9b01e4  49899  lauf2/ablauf.jsonl
+21640223777fea1be82f8e10e5b95658ecdab1168747b00228aab2674c7b03e4  146  lauf2/befehle.txt
+66f2932cfe7c8056719307a57687093470c83d08460a94fed96ab072602d15a3  179  lauf2/mosquitto_1.conf
+150857514959d0630a0cf73a9a0dd7b5637fc018d1a6a53b0384a8b22e3c7cef  8648  lauf2/mosquitto_1.log
+5d5cf0f53ef97055fc4d7653bba4269b22174daa1b71c6864d3abe614431fc7e  728  lauf2/stdout.txt
+4baac444c5d0bd77c355da280e4339a8de061177067dfc2ea755caf85fedd99c  720  lauf2/teams/team1/aktive_konfiguration.json
+a7ddf1e6377388a06fb00d75af57064f69fcfae077c55a79e70d6aabd17a0b73  155  lauf2/teams/team1/bridge.json
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  0  lauf2/teams/team1/bridge.lock
+ec3223ac73e9e3bc8f9e577bc3e43df0813b464ccf237726282c89e03cb2b4b6  3000  lauf2/teams/team1/bridge.log
+912ebea7502e3d7a24c3d69cdfe70cc732b56c953d01fefb10dfaab1a11af282  1148  lauf2/teams/team2/aktive_konfiguration.json
+f774bec3183ad06d202c75446fd5543e562c51a03debd1bfec2bd7944949cd06  155  lauf2/teams/team2/bridge.json
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  0  lauf2/teams/team2/bridge.lock
+bfc673d4ec00cd33c2e4038b555cc69ffc7d3dc41eabfbc414a2d878afb02ad1  2430  lauf2/teams/team2/bridge.log
+503e909d03c0427e71bd6386500e55283b0587a99cb1c1c52dd82bb6a185d9a3  8520  lauf3/ablauf.jsonl
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  0  lauf3/befehle.txt
+cb20b5cd89a72f05e209325b55adb9f237c8f086e6e8ebbdd50086cbefdc105d  179  lauf3/mosquitto_1.conf
+b8d22928093b208a58cd5a1c758c0f3aa69871c9f60cd73d09a58a9ea05387b0  5715  lauf3/mosquitto_1.log
+17eda7a312f8ca4eeb6f530bfd1699f30d6fb37c8d4b79ee6ddfda888614f8e7  112  lauf3/stdout.txt
+bdad2e333d88ef32b2be2bcd3eb81acfc2c336b57fe100add87f1ed45e4691bc  720  lauf3/teams/team1/aktive_konfiguration.json
+a7ddf1e6377388a06fb00d75af57064f69fcfae077c55a79e70d6aabd17a0b73  155  lauf3/teams/team1/bridge.json
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  0  lauf3/teams/team1/bridge.lock
+0c34d41bdc808508d2bba91c4123d9c77da53877306e44a966434de198245d52  3897  lauf3/teams/team1/bridge.log
+7038a7a729a9b66c383ca6be6b4e6c948abe836024455c761fe3dc1f0017cc0d  1148  lauf3/teams/team2/aktive_konfiguration.json
+f774bec3183ad06d202c75446fd5543e562c51a03debd1bfec2bd7944949cd06  155  lauf3/teams/team2/bridge.json
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  0  lauf3/teams/team2/bridge.lock
+9c5214c1f46f0ba4f4b5020cc23a61841a6b69533817894b6f5b5f2c5e685a99  8524  lauf4/ablauf.jsonl
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  0  lauf4/befehle.txt
+4dd5d72d6a64a8842b40060ded3a70fcc112cc4caf71cd55135fa754e13c6a3b  179  lauf4/mosquitto_1.conf
+954fd13ebb80f9c4611a888b987f963a87fe3e55a8213fa7803b6434ff5f0c46  5715  lauf4/mosquitto_1.log
+bb4ea85ab68e936606d73073c8af3b3f1e234ad15bc32550e79547e6cc2fe49e  114  lauf4/stdout.txt
+2e88c43bc1f6e3ebcf380770e3e5c41e3082ff314c2a4801f4c4a8d8815be17b  720  lauf4/teams/team1/aktive_konfiguration.json
+a7ddf1e6377388a06fb00d75af57064f69fcfae077c55a79e70d6aabd17a0b73  155  lauf4/teams/team1/bridge.json
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  0  lauf4/teams/team1/bridge.lock
+c43dcc6e84d55f2b47b846dfd90de6bc7b6fa5b1e48e2e669746ceb3b8837edd  3897  lauf4/teams/team1/bridge.log
+77d892ac6bc5b8348ddb3aa477dba1ff4ea7a861b6c548004c4d0fae62f4ec6f  1148  lauf4/teams/team2/aktive_konfiguration.json
+f774bec3183ad06d202c75446fd5543e562c51a03debd1bfec2bd7944949cd06  155  lauf4/teams/team2/bridge.json
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  0  lauf4/teams/team2/bridge.lock
+bf3dc08e42bfb95c182f2212a5984b30eb7931465b2b078695c0557a1ac96cb8  47702  lauf5/ablauf.jsonl
+52e72c0e48d69d5718883730c791d131b6c7c044a7f17a4c50721664352f183f  79  lauf5/befehle.txt
+936b78d14dd84b4991a404f7d2192f81c3f37aeece61780d6033424b5c347c81  179  lauf5/mosquitto_1.conf
+ea5a330621b573fa35602ff1aaa630ba3c970ab17438dbd062f30a93fdc75a94  5626  lauf5/mosquitto_1.log
+4a72b1ef5e8df958433081554bac96c6b8f549fd4ac7f4db626599c7731cbc52  179  lauf5/mosquitto_2.conf
+12f473e2a3c6dac8c304346c86d82f7984cc6eea61e4512548fa738d032287d0  6872  lauf5/mosquitto_2.log
+0324b3ea7a2d171e93eb3d10bfa7f2e5ac86c31036d5dc12aafeca8c81ae3774  81  lauf5/stdout.txt
+d8809748ecc30b7c13f698665331fa319b35311fe72be4bd186131f03d5e0d66  720  lauf5/teams/team1/aktive_konfiguration.json
+a7ddf1e6377388a06fb00d75af57064f69fcfae077c55a79e70d6aabd17a0b73  155  lauf5/teams/team1/bridge.json
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  0  lauf5/teams/team1/bridge.lock
+ee637f826d99596529ddfa996fb273db9b2c4ae17384f76a9421f17f50d44504  7007  lauf5/teams/team1/bridge.log
+b08e6c71904370dd0af9dbcb7096cd98c987f1f65955b74e54519575ef36a39d  1148  lauf5/teams/team2/aktive_konfiguration.json
+f774bec3183ad06d202c75446fd5543e562c51a03debd1bfec2bd7944949cd06  155  lauf5/teams/team2/bridge.json
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  0  lauf5/teams/team2/bridge.lock
+1c70670c814aa1206ece18802f772b668c8537d7f1c84297b940f4476df22c6a  6209  lauf5/teams/team2/bridge.log
+aebe05508ae228b8e9c26de3a33f6a4f953fda959684463cb18eb54848e68a05  1617  lauf6/ablauf.jsonl
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  0  lauf6/befehle.txt
+5caf3c8fb8ab79cf5b64c4105b912b8aff1d1e19440a55ca3590a466ce9432a5  80  lauf6/stdout.txt
+c45d4889407ffe270aa83271fb21fe27d7d14447d5551c9349cefb7347325075  22909  lauf7/ablauf.jsonl
+72ff21f13044524c373132f1e52389bccccff04d83b3995beb323c8cba1def38  563  lauf7/befehle.txt
+cbd7b207806efa363be6e840dada9e8ad4e07806c48cedd4967d7991519c7ed5  179  lauf7/mosquitto_1.conf
+8745c524a95954edbd5e2d4a2def15d7654fca0564c1c4d875910df325c004a9  16227  lauf7/mosquitto_1.log
+4be858db3203724c6d8b853c70f2e299f91a11374c513790e2ae99110b4c0242  274  lauf7/stdout.txt
+1400fe27b519ff0258608a260eea91f79900e1c0d1c33da4bedfcde09f2e7254  720  lauf7/teams/team1/aktive_konfiguration.json
+a7ddf1e6377388a06fb00d75af57064f69fcfae077c55a79e70d6aabd17a0b73  155  lauf7/teams/team1/bridge.json
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  0  lauf7/teams/team1/bridge.lock
+72645c0e62d207cf2416810bafb0836a33c4512a1d5a71dc118c285302cba6e1  1657  lauf7/teams/team1/bridge.log
+a21b60e5e7bd2c3c6679f1b851b8140684e986054e83c20fac7fb5a281d61f0a  1148  lauf7/teams/team2/aktive_konfiguration.json
+f774bec3183ad06d202c75446fd5543e562c51a03debd1bfec2bd7944949cd06  155  lauf7/teams/team2/bridge.json
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  0  lauf7/teams/team2/bridge.lock
+d476f81cac54565657374003ed2d2d9148c2b2750d5cab048f81f58c47ef8ede  3541  lauf7/teams/team2/bridge.log
+ba06c4d3766faca025f3a2777a6cf099f9a7fdf6604615e3a91f440aea7b6af6  111489  lauf8/ablauf.jsonl
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  0  lauf8/befehle.txt
+6f97f264c2c78bbfb1bee89dcd5c1c5f0dd7ebcb4dc191360ecd68a613eee811  179  lauf8/mosquitto_1.conf
+425f754e29ee75478e44c1a286aa9cbf2a4271858cb4f100deea3992d6825cbe  7145  lauf8/mosquitto_1.log
+300d811360e6f6d69eba1666176531c91243c91ae055de04765c7eb691d64a97  131  lauf8/stdout.txt
+79f352f0da8ef471a774f59713caaf2a738bb0d3ae7b11768d99a014ff1abf94  1148  lauf8/teams/team2/aktive_konfiguration.json
+f774bec3183ad06d202c75446fd5543e562c51a03debd1bfec2bd7944949cd06  155  lauf8/teams/team2/bridge.json
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  0  lauf8/teams/team2/bridge.lock
+30176f0e8e462b2be517074fc0f17fea27bd1faacd8e314574dd53d28d440b15  3214  lauf8/teams/team2/bridge.log
+7d01cdf97029ab77f4dc77a8c65d3a0b3fb7c6c8d36c938f8debb180f0338234  2470  regression/messung_regression.json
+5a253dd318161135bbfb1f746e576a3084cb03c7cbeafd0c1a1461b04ead44e7  645  regression/reg_bridge.log
+157c4fa75fcdc4cee15e730788563af905a7ca4ae7d14042866aeaaa86b74f2d  2112  regression/reg_dozent.log
+e2c977d6a5e85b15c67ddf5101c0614dd84b250cc9865a4d39fc2b097b921d19  394  regression/reg_grundlagen.log
+e59aa18b7f6f976c8fee196de16b98f9dca6b8fc68ffcd0c92af38a4a3a3be63  2195  regression/reg_gui.log
+67e25af3fc97063a55c61e02a957ad87b51d54aa8730ef14dead7c986435305d  141  regression/reg_simulator.log
+2318c492b46f46f23bd6f70f4d7d50edd96070b24f4a455d81d61682c8cd7d1d  251  regression/zusammenfassung.txt
+b654799f2f20b9e2b7835103317d6217b931f345c6740a83f8d912fa6f4c8ced  1057  werkzeuge/lauf6_steuerung.sh
+7e625da9049e926362799f22f8361c719c924e244c2c610010120c6633e24537  1082  werkzeuge/lauf7_steuerung.sh
+b6b598a3e50d7ba60b01a57b924972e356d5d7c65ae2896dfbe826fea4bc6b50  55026  werkzeuge/werkzeug_mehrteam.py
+be63765613bb49e7b47f6774b9575e760bbc0033983293db4748b22f1d80fe80  35266  werkzeuge/werkzeug_mehrteam_vor_einzeln.py
+fb01327fd68e88b058efeedc2c1f9e931a3c1352719e67b0b5b01f82357bd2ea  47173  werkzeuge/werkzeug_mehrteam_vor_t5.py
+
+# Dateien mit Platzhaltern: relativer Pfad, SHA-256 und Grösse des Originals (vor der Ersetzung), Ersetzungen
+# Format: # ORIGINAL <Pfad>  <SHA-256 Original>  <Grösse Original>  <Platzhalter=Anzahl,…>
+# ORIGINAL lauf1/mosquitto_1.conf  0cce2a63bf0db1144004867d367c2624bd76550950b2eacce065c8ec62b3b1f6  273  <ARBEITSORDNER>=1
+# ORIGINAL lauf1/mosquitto_1.log  ec72d8236fec809319a2e4e02f114f1d44668b50d719a217eb00c34037d3aa47  2348  <ARBEITSORDNER>=1
+# ORIGINAL lauf1/stdout.txt  746fa6c2c154f907a8b43efab04e823267c05d96badb7cf719afc046954d7c00  1594  <ARBEITSORDNER>=3,<PYTHON>=3
+# ORIGINAL lauf2/mosquitto_1.conf  234ba83d37f8bb80309d7532ddd3833ab1434ef506cb46c9d7d995eea5c48928  273  <ARBEITSORDNER>=1
+# ORIGINAL lauf2/mosquitto_1.log  dd237f2c2a5a11e52bf5da5f73209a27f97a13eec4646059f539d830e27a6c65  8742  <ARBEITSORDNER>=1
+# ORIGINAL lauf3/mosquitto_1.conf  2cd1a98857addb29d986b271e41c59f5ecaf809dfbb40ec8053b8e4be3d2ca5e  273  <ARBEITSORDNER>=1
+# ORIGINAL lauf3/mosquitto_1.log  b30d5c27f092f6fe211cbff13843cf5045d6c1dfbfc80e59d21491167e70c54f  5809  <ARBEITSORDNER>=1
+# ORIGINAL lauf4/mosquitto_1.conf  c8f898b97869f67cbbc123fbb6e1639c961424b4739af64c04c1a8f49a4cf9b9  273  <ARBEITSORDNER>=1
+# ORIGINAL lauf4/mosquitto_1.log  805d2fd4fae7c3c44b46a76a8056fa8818a552fdb591ce5bc811ed540fdda22a  5809  <ARBEITSORDNER>=1
+# ORIGINAL lauf5/mosquitto_1.conf  bbdc4208d60cedfba3569d76a288ceaddf187066e76d3e26676bf210fe7e0300  273  <ARBEITSORDNER>=1
+# ORIGINAL lauf5/mosquitto_1.log  c2e995c165c743b707175bcf1625b4c4d0898835cde480392551ec38058e5bdb  5720  <ARBEITSORDNER>=1
+# ORIGINAL lauf5/mosquitto_2.conf  3a8702b82608e4f74c2da0d2e2a92d26f343f8ebb92543de12fbb4243d870176  273  <ARBEITSORDNER>=1
+# ORIGINAL lauf5/mosquitto_2.log  79f76dfe77e01baa5dddbce48f841d85b200a9ce778f0949249ecc37daf3cc65  6966  <ARBEITSORDNER>=1
+# ORIGINAL lauf7/mosquitto_1.conf  0b039ec75e344565d65f5edcefa3da3249224f76c71735cae48b8c908433158a  273  <ARBEITSORDNER>=1
+# ORIGINAL lauf7/mosquitto_1.log  fbf36ab21a358133cb2d3ad1c9a40efb45c2ff4e799fbc24ce1b29ce0a1d8d14  16321  <ARBEITSORDNER>=1
+# ORIGINAL lauf8/mosquitto_1.conf  3e6a9858623937e4345af3194bface141d8a52d222964f42c36727a40e552952  273  <ARBEITSORDNER>=1
+# ORIGINAL lauf8/mosquitto_1.log  2433c34e1ada0de7e1bbf4ef7dab426d8dbb5391619bd57bdccdf4ba64e914c2  7239  <ARBEITSORDNER>=1
+# ORIGINAL werkzeuge/lauf6_steuerung.sh  3ff2df77525a8d1148c2d25dc5ff72c001b7aeddcfd8bf3a82239298fdbc0434  1289  <ARBEITSORDNER>=1,<PROJEKT>=1,<VENV>=1
+# ORIGINAL werkzeuge/lauf7_steuerung.sh  d404bf5bf476403a9994df681222e2fccb3b3b538c68a70d4fab1282ad40eaa5  1314  <ARBEITSORDNER>=1,<PROJEKT>=1,<VENV>=1

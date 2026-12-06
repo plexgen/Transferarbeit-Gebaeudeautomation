@@ -1,0 +1,11 @@
+{"zeit": "11:22:00.465", "typ": "vorpruefung", "pruefsummen_ok": true, "port_1883_belegt": false, "knx_virtual": true}
+{"zeit": "11:22:00.992", "typ": "lesen", "text": "Tunnel verbunden", "dauer_s": 0.01, "tunnel": {"adresse": "1.0.255", "kanal": 113, "zustand": "XknxConnectionState.CONNECTED"}}
+{"zeit": "11:22:03.998", "typ": "xknx_warnung", "logger": "xknx.log", "stufe": "WARNING", "text": "Error: KNX bus did not respond in time (3.0 secs) to GroupValueRead request for: 0/0/1"}
+{"zeit": "11:22:03.999", "typ": "lesen", "ga": "0/0/1", "text": "keine Antwort innert 3 s"}
+{"zeit": "11:22:07.002", "typ": "xknx_warnung", "logger": "xknx.log", "stufe": "WARNING", "text": "Error: KNX bus did not respond in time (3.0 secs) to GroupValueRead request for: 0/0/2"}
+{"zeit": "11:22:07.007", "typ": "lesen", "ga": "0/0/2", "text": "keine Antwort innert 3 s"}
+{"zeit": "11:22:10.022", "typ": "xknx_warnung", "logger": "xknx.log", "stufe": "WARNING", "text": "Error: KNX bus did not respond in time (3.0 secs) to GroupValueRead request for: 0/0/4"}
+{"zeit": "11:22:10.023", "typ": "lesen", "ga": "0/0/4", "text": "keine Antwort innert 3 s"}
+{"zeit": "11:22:10.024", "typ": "lesen", "text": "Tunnel getrennt", "dauer_s": 0.0, "tunnel": {"adresse": "1.0.255", "kanal": null, "zustand": "XknxConnectionState.DISCONNECTED"}}
+{"zeit": "11:22:10.026", "typ": "ausgangszustand", "werte": {"0/0/1": null, "0/0/2": null, "0/0/4": null}, "buero": null}
+{"zeit": "11:22:10.026", "typ": "ABBRUCH", "grund": "Ausgangszustand Büro nicht eindeutig: keine Telegramme", "werte": {"0/0/1": null, "0/0/2": null, "0/0/4": null}}

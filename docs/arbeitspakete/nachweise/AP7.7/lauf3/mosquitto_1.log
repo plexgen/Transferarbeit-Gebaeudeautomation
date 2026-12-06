@@ -1,0 +1,86 @@
+1796546626: mosquitto version 2.1.4 starting
+1796546626: Config loaded from <ARBEITSORDNER>\lauf3\mosquitto_1.conf.
+1796546626: Bridge support available.
+1796546626: Persistence support available.
+1796546626: TLS support available.
+1796546626: TLS-PSK support available.
+1796546626: Websockets support available.
+1796546626: Opening ipv4 listen socket on port 1883.
+1796546626: mosquitto version 2.1.4 running
+1796546626: New connection from 127.0.0.1:61741 on port 1883.
+1796546627: Client 127.0.0.1 [127.0.0.1:61741] disconnected: connection closed by client.
+1796546627: New connection from 127.0.0.1:61742 on port 1883.
+1796546627: New client connected from 127.0.0.1:61742 as ap77-beobachter (p4, c1, k30).
+1796546627: No will message specified.
+1796546627: Sending CONNACK to ap77-beobachter (0, 0)
+1796546627: Received SUBSCRIBE from ap77-beobachter
+1796546627: 	B-TGA-23-T-a/# (QoS 1)
+1796546627: ap77-beobachter 1 B-TGA-23-T-a/#
+1796546627: Sending SUBACK to ap77-beobachter
+1796546627: New connection from 127.0.0.1:61745 on port 1883.
+1796546627: New client connected from 127.0.0.1:61745 as ap77-sender (p4, c1, k30).
+1796546627: No will message specified.
+1796546627: Sending CONNACK to ap77-sender (0, 0)
+1796546627: New connection from 127.0.0.1:61750 on port 1883.
+1796546627: New client connected from 127.0.0.1:61750 as ga-t1-br-53475435 (p4, c1, k30).
+1796546627: Will message specified (7 bytes) (r1, q1).
+1796546627: 	B-TGA-23-T-a/team1/bridge/status
+1796546627: Sending CONNACK to ga-t1-br-53475435 (0, 0)
+1796546627: Received SUBSCRIBE from ga-t1-br-53475435
+1796546627: 	B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set (QoS 1)
+1796546627: ga-t1-br-53475435 1 B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set
+1796546627: Sending SUBACK to ga-t1-br-53475435
+1796546627: Received PUBLISH from ga-t1-br-53475435 (d0, q1, r1, m2, 'B-TGA-23-T-a/team1/bridge/status', ... (6 bytes))
+1796546627: Sending PUBLISH to ap77-beobachter (d0, q1, r0, m1, 'B-TGA-23-T-a/team1/bridge/status', ... (6 bytes))
+1796546627: Sending PUBACK to ga-t1-br-53475435 (m2, rc0)
+1796546627: Received PUBACK from ap77-beobachter (Mid: 1, RC:0)
+1796546658: Received PINGREQ from ap77-sender
+1796546658: Sending PINGRESP to ap77-sender
+1796546658: Received PINGREQ from ga-t1-br-53475435
+1796546658: Sending PINGRESP to ga-t1-br-53475435
+1796546658: Received PINGREQ from ap77-beobachter
+1796546658: Sending PINGRESP to ap77-beobachter
+1796546687: Received PUBLISH from ga-t1-br-53475435 (d0, q1, r1, m3, 'B-TGA-23-T-a/team1/bridge/status', ... (7 bytes))
+1796546687: Sending PUBLISH to ap77-beobachter (d0, q1, r0, m2, 'B-TGA-23-T-a/team1/bridge/status', ... (7 bytes))
+1796546687: Sending PUBACK to ga-t1-br-53475435 (m3, rc0)
+1796546687: Received DISCONNECT from ga-t1-br-53475435
+1796546687: Client ga-t1-br-53475435 [127.0.0.1:61750] disconnected.
+1796546687: Received PUBACK from ap77-beobachter (Mid: 2, RC:0)
+1796546687: Received PUBLISH from ap77-sender (d0, q1, r1, m1, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/status', ... (0 bytes))
+1796546687: Sending PUBLISH to ap77-beobachter (d0, q1, r0, m3, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/status', ... (0 bytes))
+1796546687: Sending PUBACK to ap77-sender (m1, rc0)
+1796546687: Received PUBACK from ap77-beobachter (Mid: 3, RC:0)
+1796546687: Received PUBLISH from ap77-sender (d0, q1, r1, m2, 'B-TGA-23-T-a/team1/bridge/status', ... (0 bytes))
+1796546687: Sending PUBLISH to ap77-beobachter (d0, q1, r0, m4, 'B-TGA-23-T-a/team1/bridge/status', ... (0 bytes))
+1796546687: Sending PUBACK to ap77-sender (m2, rc0)
+1796546687: Received PUBACK from ap77-beobachter (Mid: 4, RC:0)
+1796546687: Received PUBLISH from ap77-sender (d0, q1, r1, m3, 'B-TGA-23-T-a/team2/Licht/Buero/SCHALTEN/status', ... (0 bytes))
+1796546687: Sending PUBLISH to ap77-beobachter (d0, q1, r0, m5, 'B-TGA-23-T-a/team2/Licht/Buero/SCHALTEN/status', ... (0 bytes))
+1796546687: Sending PUBACK to ap77-sender (m3, rc0)
+1796546687: Received PUBACK from ap77-beobachter (Mid: 5, RC:0)
+1796546687: Received PUBLISH from ap77-sender (d0, q1, r1, m4, 'B-TGA-23-T-a/team2/Licht/Flur/SCHALTEN/status', ... (0 bytes))
+1796546687: Sending PUBLISH to ap77-beobachter (d0, q1, r0, m6, 'B-TGA-23-T-a/team2/Licht/Flur/SCHALTEN/status', ... (0 bytes))
+1796546687: Sending PUBACK to ap77-sender (m4, rc0)
+1796546687: Received PUBACK from ap77-beobachter (Mid: 6, RC:0)
+1796546687: Received PUBLISH from ap77-sender (d0, q1, r1, m5, 'B-TGA-23-T-a/team2/bridge/status', ... (0 bytes))
+1796546687: Sending PUBLISH to ap77-beobachter (d0, q1, r0, m7, 'B-TGA-23-T-a/team2/bridge/status', ... (0 bytes))
+1796546687: Sending PUBACK to ap77-sender (m5, rc0)
+1796546687: Received PUBACK from ap77-beobachter (Mid: 7, RC:0)
+1796546688: New connection from 127.0.0.1:53691 on port 1883.
+1796546688: Received PINGREQ from ap77-sender
+1796546688: Sending PINGRESP to ap77-sender
+1796546688: Received PINGREQ from ap77-beobachter
+1796546688: Sending PINGRESP to ap77-beobachter
+1796546688: New client connected from 127.0.0.1:53691 as ap77-pruefer (p4, c1, k30).
+1796546688: No will message specified.
+1796546688: Sending CONNACK to ap77-pruefer (0, 0)
+1796546688: Received SUBSCRIBE from ap77-pruefer
+1796546688: 	B-TGA-23-T-a/# (QoS 1)
+1796546688: ap77-pruefer 1 B-TGA-23-T-a/#
+1796546688: Sending SUBACK to ap77-pruefer
+1796546690: Received DISCONNECT from ap77-pruefer
+1796546690: Client ap77-pruefer [127.0.0.1:53691] disconnected.
+1796546690: Received DISCONNECT from ap77-beobachter
+1796546690: Client ap77-beobachter [127.0.0.1:61742] disconnected.
+1796546690: Received DISCONNECT from ap77-sender
+1796546690: Client ap77-sender [127.0.0.1:61745] disconnected.
