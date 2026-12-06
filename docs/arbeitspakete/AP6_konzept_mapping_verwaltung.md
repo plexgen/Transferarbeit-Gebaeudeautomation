@@ -59,6 +59,9 @@ ausserhalb der Schreibtransaktion und bleibt unverändert.
   (kein Überschreiben fremder Daten; durch einen Test festgehalten). Ebenso können zwei gleichzeitige
   Neuanlagen mit unterschiedlicher Gross-/Kleinschreibung die Prüfung beide passieren (Schema ohne
   entsprechende Eindeutigkeit, O2). Eine Lehrperson pro Datenbank macht beides sehr unwahrscheinlich.
+  *Nachtrag 06.12.2026:* Der erste Teil (Neuanlage nach Löschen im Zeitfenster, Risiko A6) ist mit Entscheid
+  E-3 behoben: `Datenbank.vorlage_speichern` meldet jetzt einen Versionskonflikt; der Test hält das neue
+  Verhalten fest (`AP6_mapping_verwaltung.md`, Kapitel 6). Das Restrisiko der Gross-/Kleinschreibung bleibt.
 - **F3:** Nach der Prüfung der Vorlagenversion liest `Datenbank.vorlage_zuweisen` die Vorlage erneut. Ändert sie
   sich genau in diesem Zeitfenster, wird die neuere Version zugewiesen; das Ergebnis meldet die tatsächlich
   zugewiesene Version. Eigene Teamänderungen bleiben geschützt (Teamversion und Bestätigungen werden vorher geprüft).

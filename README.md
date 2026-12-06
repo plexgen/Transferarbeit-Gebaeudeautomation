@@ -31,7 +31,7 @@ war diese Übersicht nicht nachgeführt.
 | AP5.2 | Dozenten-Anwendung: gemeinsamer Broker, Teams, Simulatorsteuerung (Soll-Ziele S3, S6) | **abgeschlossen**, versioniert und gepusht (`b9cbce4`); offen OA-1, OA-3, OA-4 |
 | AP5.3 | Dozenten-Anwendung: MQTT-Monitor, Client-ID-Regel (Soll-Ziel S5) | **abgeschlossen**, versioniert und gepusht (`47ec7d3`; Protokollkorrektur `918d3c6`); offen OP-1 (S4), OA-3 |
 | OP-2 | Bedienungsanleitung der Dozenten-Anwendung (Dokumentationspunkt aus AP5.3) | **abgeschlossen**, versioniert und gepusht (`b43f8f9`) |
-| AP6 | Mapping-Verwaltung der Dozenten-Anwendung | Etappen 3 bis 5d-3 umgesetzt und versioniert |
+| AP6 | Mapping-Verwaltung der Dozenten-Anwendung | abgeschlossen: Mapping-Verwaltung; 5c-4 entfällt (E-1); A6 behoben, A7 akzeptiert; manuelle Abnahme bestätigt |
 | AP7.0c | Detailkonzept KNX-MQTT-Bridge | Fassung 8 fachlich freigegeben (Entscheide E20–E34) |
 | AP7.1–AP7.3 | Bridge: Grundlagen, Mapping-Engine, persistente Konfiguration | abgenommen, versioniert |
 | AP7.4 | Bridge: Kanäle, Sendewerk, Vermittler, Lebenszyklus, reale MQTT-Integration | umgesetzt und versioniert bis AP7.4f-5; Abnahmestand je Etappe im Protokoll |

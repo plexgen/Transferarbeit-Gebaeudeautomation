@@ -414,6 +414,11 @@ class Datenbank:
         with self.transaktion() as con:
             zeile = con.execute("SELECT id, version FROM mapping_vorlagen WHERE name = ?", (konfig.name,)).fetchone()
             if zeile is None:
+                # AP6, Risiko A6: Wer eine bestimmte Version erwartet, ändert eine bestehende Vorlage. Fehlt sie
+                # (z. B. inzwischen gelöscht), wird sie nicht still neu angelegt (wie team_mapping_speichern).
+                if erwartete_version not in (None, 0):
+                    raise VersionsKonflikt(f"Vorlage «{konfig.name}» existiert nicht mehr (erwartet Version "
+                                           f"{erwartete_version}) – nichts gespeichert.")
                 vid = con.execute("INSERT INTO mapping_vorlagen (name, beschreibung, version, geaendert) "
                                   "VALUES (?, ?, 1, ?)", (konfig.name, beschreibung, jetzt())).lastrowid
                 neue_version = 1

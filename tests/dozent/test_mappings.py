@@ -201,9 +201,10 @@ class TestT2VorlageBearbeiten(Basis):
 
     def test_f2_restzeitfenster_dokumentiert(self):
         """
-        F2 (Variante a, Restrisiko): Wird die Vorlage zwischen der Vorprüfung in mappings.py und
-        Datenbank.vorlage_speichern gelöscht, legt die unveränderte AP3-Funktion sie als Version 1 neu an.
-        Dieser Test hält das bekannte Verhalten fest; es ist kein Überschreiben fremder Daten.
+        F2-Zeitfenster: Wird die Vorlage zwischen der Vorprüfung in mappings.py und
+        Datenbank.vorlage_speichern gelöscht, meldet die Datenbank seit der A6-Korrektur (Entscheid E-3,
+        06.12.2026) einen Versionskonflikt. Früher legte sie die Vorlage still als Version 1 neu an.
+        Geprüft wird zusätzlich, dass keine neue Vorlage entstanden ist.
         """
         self.neue_vorlage()
         original = Datenbank.vorlage_speichern
@@ -212,8 +213,13 @@ class TestT2VorlageBearbeiten(Basis):
             db.vorlage_loeschen("Licht", 1)
             return original(db, konfig, beschreibung, erwartete_version)
         with mock.patch.object(Datenbank, "vorlage_speichern", dazwischen):
-            e = self.v.vorlage_speichern(vorlage(n=3), None, 1)
-        self.assertEqual(e["version"], 1)
+            with self.assertRaises(VersionsKonflikt) as cm:
+                self.v.vorlage_speichern(vorlage(n=3), None, 1)
+        self.assertIn("existiert nicht mehr", str(cm.exception))
+        self.assertEqual(self.v.vorlagen_liste(), [])                    # keine neue Vorlage (Version 1)
+        with self.db.verbindung() as con:
+            self.assertEqual(con.execute("SELECT COUNT(*) FROM mapping_vorlagen").fetchone()[0], 0)
+            self.assertEqual(con.execute("SELECT COUNT(*) FROM vorlage_eintraege").fetchone()[0], 0)
 
 
 class TestT3VorlageLoeschen(Basis):
