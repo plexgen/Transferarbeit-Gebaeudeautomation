@@ -10,8 +10,9 @@ wird vor der Umsetzung vorgeschlagen und erst nach Freigabe ausgeführt.
 
 ## Projektstand
 
-Stand: 30.11.2026 (AP7.5f5). Status gemäss den Protokollen in `docs/arbeitspakete/`; «versioniert» ist durch
-die Git-Historie belegt.
+Stand: 06.12.2026, Git-Stand `918d3c6` auf `main` (= `origin/main`). Status gemäss den Protokollen in
+`docs/arbeitspakete/`; «versioniert» und «gepusht» sind durch die Git-Historie belegt. Bis 30.11.2026 (AP7.5f5)
+war diese Übersicht nicht nachgeführt.
 
 | AP  | Inhalt                                             | Status        |
 |-----|----------------------------------------------------|---------------|
@@ -27,28 +28,49 @@ die Git-Historie belegt.
 | AP3 | Gemeinsame Grundlagenmodule | ausgeführt, versioniert; Freigabe laut Protokoll ausstehend |
 | AP4 | Hallenbad-Simulator für bis zu zehn Teams erweitern | abgeschlossen |
 | AP5 | Prozessverwaltung der Simulatoren | umgesetzt, fachlich freigegeben, versioniert; manueller Test M5 und Abschlussfreigabe laut Protokoll offen |
+| AP5.2 | Dozenten-Anwendung: gemeinsamer Broker, Teams, Simulatorsteuerung (Soll-Ziele S3, S6) | **abgeschlossen**, versioniert und gepusht (`b9cbce4`); offen OA-1, OA-3, OA-4 |
+| AP5.3 | Dozenten-Anwendung: MQTT-Monitor, Client-ID-Regel (Soll-Ziel S5) | **abgeschlossen**, versioniert und gepusht (`47ec7d3`; Protokollkorrektur `918d3c6`); offen OP-1 (S4), OA-3 |
+| OP-2 | Bedienungsanleitung der Dozenten-Anwendung (Dokumentationspunkt aus AP5.3) | **abgeschlossen**, versioniert und gepusht (`b43f8f9`) |
 | AP6 | Mapping-Verwaltung der Dozenten-Anwendung | Etappen 3 bis 5d-3 umgesetzt und versioniert |
 | AP7.0c | Detailkonzept KNX-MQTT-Bridge | Fassung 8 fachlich freigegeben (Entscheide E20–E34) |
 | AP7.1–AP7.3 | Bridge: Grundlagen, Mapping-Engine, persistente Konfiguration | abgenommen, versioniert |
 | AP7.4 | Bridge: Kanäle, Sendewerk, Vermittler, Lebenszyklus, reale MQTT-Integration | umgesetzt und versioniert bis AP7.4f-5; Abnahmestand je Etappe im Protokoll |
-| AP7.5 | Tkinter-Oberfläche der Bridge | **abgeschlossen**; AP7.5a–e versioniert; Abschlussdokumentation AP7.5f zur Versionierung vorbereitet |
-| AP7.6 | Reale KNX-Integration der Bridge mit Sendebetrieb | geplant |
+| AP7.5 | Tkinter-Oberfläche der Bridge | **abgeschlossen**, versioniert (Abschluss `8ce8ef8`) |
+| AP7.6 | Reale KNX-Integration der Bridge mit Testprofil | **fachlich abgeschlossen mit dokumentierter Regressionseinschränkung**, versioniert |
+| AP7.7 | Mehrteambetrieb und reale Tests (Soll-Ziele S1, S2) | **abgeschlossen mit dokumentierter Einschränkung** (G1: kein gleichzeitiger Mehrtunnelbetrieb auf einem KNX Virtual), versioniert und gepusht (`e8f95fe`) |
+| AP8, AP9, AP11, AP12 | KNX-Aktorzustände, Integrationstests, Qualitätssicherung, Installations- und Bedienungsdokumentation (Plan AP2.1) | offen |
+| AP10 | EXE-Builds (Kann-Ziel) | zurückgestellt |
+
+Offene Punkte (Auswahl): Soll-Ziel S4 (DPI- und Fensterprüfung beider Oberflächen, OP-1 in AP5.3), OA-3 (Online-Meldung
+an die Prozessverwaltung), OA-1 und OA-4 (AP5.2), M5 und Abschlussfreigabe AP5; fehlende aktuelle Bildschirmaufnahmen
+der Dozenten-Anwendung (Reiter «Mappings», Zuweisen, Import, Bearbeiten einer Zuordnung).
 
 Die Projektanforderungen folgen schrittweise.
 
 ### Projektzeitbudget
 
-Stand 20.11.2026 (Entscheid E14); seither nicht nachgeführt.
+Stand 06.12.2026, Vorgaben des Auftraggebers vom 05.12.2026, ergänzt um den Aufwand vom 06.12.2026.
 
-| | Arbeitstage |
-|---|---|
-| Gesamtbudget | 15 |
-| bereits verbraucht | 0,25 |
-| verfügbar | 14,75 |
+| Grösse | Arbeitstage (AT) | Bemerkung |
+|---|---:|---|
+| Geleisteter Aufwand bis 05.12.2026 | 5,25 | ohne AP5.3 und OP-2 |
+| AP5.3 (06.12.2026) | 1,00 | technische Arbeit (Umsetzung, Tests, Dokumentation) |
+| OP-2 (06.12.2026) | 0,50 | Dokumentation: Bedienungsanleitung der Dozenten-Anwendung |
+| **Geleistet kumuliert bis 06.12.2026** | **6,75** | 5,25 + 1,00 + 0,50 |
+| **Verfügbare Arbeitstage ab 07.12.2026** | **28** | eigener Planungsspielraum; wird **nicht** um die geleisteten 6,75 AT gekürzt |
+| **Obergrenze technischer Projektaufwand** | **höchstens 30** | Obergrenze, kein Sollverbrauch; früherer Abschluss erwünscht |
 
-Die gegenüber der ursprünglichen Planung zusätzlichen 5 Arbeitstage sind für
-Qualitätssicherung und Stabilisierung reserviert. Zeitplan:
+Offene Abgrenzungen (vom Auftraggeber zu bestätigen):
+
+- Ob die 30 AT den bereits geleisteten Aufwand (6,75 AT) einschliessen, ist in den Projektunterlagen nicht festgelegt.
+- Ob OP-2 als Dokumentationsaufwand zur 30-AT-Obergrenze zählt, ist nicht festgelegt. Im Zeitplan AP2.1 gehört die
+  Installations- und Bedienungsdokumentation (AP12) zum technischen Plan.
+- Für die 28 AT ab 07.12.2026 liegt noch keine Aufteilung auf Arbeitspakete vor.
+
+**Überholt:** Gesamtbudget 15 AT, davon 0,25 verbraucht und 14,75 verfügbar (Entscheid E14, 20.11.2026). Dieser
+Planungsstand und der Zeitplan in
 [docs/arbeitspakete/AP2.1_architektur.md](docs/arbeitspakete/AP2.1_architektur.md#aktualisierter-projektzeitplan-15-arbeitstage)
+bleiben als historische Grundlage erhalten; das Entscheidungsprotokoll ist noch nicht nachgeführt.
 
 ### AP1.2 – SQLite-Machbarkeitstest
 

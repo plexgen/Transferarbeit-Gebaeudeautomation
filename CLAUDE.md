@@ -68,17 +68,45 @@ Diese Regeln gelten für jede Arbeit in diesem Projektverzeichnis.
 
 ## 7. Zeitbudget
 
-- Gesamtzeitbudget des Projekts: **15 Arbeitstage** (Entscheidung E14,
-  angepasst am 20.11.2026; vorher 10 Arbeitstage).
-- Bisher verbraucht: **0,25 Arbeitstage**; verfügbar: **14,75 Arbeitstage**.
-- Die zusätzlichen **5 Arbeitstage** sind für Qualitätssicherung und
-  Stabilisierung reserviert (gründlichere Machbarkeitstests, Prozesssteuerung,
-  Fehlerbehandlung und Wiederanlauf, Tests mit mehreren Teams,
-  Mapping-Validierung und DPT-Umwandlung, Integrationstests, Fehlerbehebung,
-  Installations- und Bedienungsdokumentation).
-- Die Reserve ist keine Erweiterung des Funktionsumfangs. Optionale
-  Funktionen erst, wenn die Muss-Ziele zuverlässig erfüllt sind, und nur
-  nach Freigabe.
+Stand 06.12.2026 (Vorgaben des Auftraggebers vom 05.12.2026, ergänzt um den Aufwand vom 06.12.2026):
+
+| Grösse | Arbeitstage (AT) |
+|--------|-----------------:|
+| Geleisteter Aufwand bis 05.12.2026 (ohne AP5.3 und OP-2) | 5,25 |
+| AP5.3 am 06.12.2026 (technische Arbeit) | 1,00 |
+| OP-2 am 06.12.2026 (Dokumentation) | 0,50 |
+| **Geleistet kumuliert bis 06.12.2026** | **6,75** |
+| **Verfügbare Arbeitstage ab 07.12.2026** | **28** |
+| **Obergrenze technischer Projektaufwand** | **höchstens 30** |
+
+- Die 28 AT ab 07.12.2026 sind ein eigener Planungsspielraum. Sie werden **nicht**
+  um die bereits geleisteten 6,75 AT gekürzt.
+- Die 30 AT sind eine Obergrenze, kein Sollverbrauch und kein Ziel. Früherer
+  Abschluss ist erwünscht.
+- Geleisteten Aufwand, verfügbare Tage und technische Obergrenze getrennt führen;
+  Dokumentationsaufwand als solchen ausweisen. Keine Doppelzählung.
+- Offen (Auftraggeber): ob die 30 AT den geleisteten Aufwand einschliessen, ob
+  Dokumentationsaufwand wie OP-2 dazu zählt und wie die 28 AT auf die
+  Arbeitspakete verteilt werden. Nicht eigenmächtig festlegen.
+- Priorität: Muss vor Soll vor Kann. Optionale Funktionen erst, wenn die
+  Muss-Ziele zuverlässig erfüllt sind, und nur nach Freigabe.
 - Die Freigaberegeln für Arbeitspakete (Abschnitt 2) gelten unverändert.
-- Zeitplan: `docs/arbeitspakete/AP2.1_architektur.md`;
-  Entscheidungen: `docs/architektur/entscheidungsprotokoll.md`.
+- **Überholt:** Gesamtbudget 15 AT, 0,25 verbraucht, 14,75 verfügbar
+  (Entscheidung E14, 20.11.2026; davor 10 AT). Zeitplan
+  `docs/arbeitspakete/AP2.1_architektur.md` und
+  `docs/architektur/entscheidungsprotokoll.md` bleiben als historischer
+  Planungsstand erhalten; das Entscheidungsprotokoll ist noch nicht nachgeführt.
+
+## 8. Projektstand
+
+Stand 06.12.2026, `main` = `origin/main` = `918d3c6`. Einzelheiten im README
+(Abschnitt «Projektstand») und in den Protokollen unter `docs/arbeitspakete/`.
+
+- **Abgeschlossen und gepusht (Auswahl der letzten Pakete):** AP5.2, AP5.3,
+  AP7.5, AP7.6 (mit dokumentierter Regressionseinschränkung), AP7.7 (mit
+  dokumentierter Einschränkung G1), OP-2 (Bedienungsanleitung
+  `docs/bedienung/dozent.md`).
+- **Offen:** AP8, AP9, AP11, AP12; AP5 (M5, Abschlussfreigabe); Soll-Ziel S4
+  (OP-1); OA-1, OA-3, OA-4; aktuelle Bildschirmaufnahmen der Dozenten-Anwendung
+  (Reiter «Mappings», Zuweisen, Import, Bearbeiten einer Zuordnung).
+- **Zurückgestellt:** AP10 (Kann-Ziel).
