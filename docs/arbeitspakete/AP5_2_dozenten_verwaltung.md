@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Datum** | 05.12.2026 |
-| **Status** | umgesetzt, offline geprüft und manuell abgenommen (G1–G14, Z1, Z2 am 05.12.2026); freigegebene Nacharbeit B1, B2, B4, B5, B6 umgesetzt (06.12.2026, Kapitel 6b); visuelle Abnahme B1/B2 im echten Fenster (06.12.2026, Kapitel 6c): B2 bestanden, B1 teilweise bestanden; **abgeschlossen** und versioniert (Commit «AP5.2: Abnahme dokumentieren und abschliessen»); offen bleiben OA-1, OA-3 und OA-4 (Kapitel 8) |
+| **Status** | umgesetzt, offline geprüft und manuell abgenommen (G1–G14, Z1, Z2 am 05.12.2026); freigegebene Nacharbeit B1, B2, B4, B5, B6 umgesetzt (06.12.2026, Kapitel 6b); visuelle Abnahme B1/B2 im echten Fenster (06.12.2026, Kapitel 6c): B2 bestanden, B1 teilweise bestanden; **abgeschlossen** und versioniert (Commit «AP5.2: Abnahme dokumentieren und abschliessen»); offen bleiben OA-3 (nicht freigegeben) und OA-4 (Kapitel 8, Stand 07.12.2026 unverändert); OA-1 durch AP7.7 erledigt (Nachtrag 06.12.2026) |
 | **Grundlage** | Auftrag «AP5.2 – Vollständige Implementierung der Dozenten-Verwaltung» (05.12.2026) mit den Festlegungen in [entscheidungsprotokoll.md](../architektur/entscheidungsprotokoll.md), Abschnitt «Festlegungen zu AP5.2» |
 | **Vorgänger** | AP5 ([AP5_prozessverwaltung.md](AP5_prozessverwaltung.md)), AP6; Git-Stand `cc2d7a4` |
 | **Ergebnis** | Offline-Regression nach der Nacharbeit 1185/1185 OK (Grundlagen 284, Bridge 501, GUI 143, Dozent 221, Simulator 36; vorher 1180/1180); S3-Härtetests K-S3-1…7 bestanden, harter Abbruch höchstens **0,0084 s** (Kriterium 2 s) |
@@ -315,10 +315,42 @@ nach der Nacharbeit (6b, 1185/1185).
 
 | Nr. | Aufgabe | Stand |
 |---|---|---|
-| OA-1 | **S2-E – Einzelinstanz der Team-Bridge:** bereits freigegeben, aber **nicht eingebunden**. Das Modul `common/einzelinstanz.py` ist vorbereitet; Einbindung in `src/bridge` (CLI und GUI), Sperrdatei je Bridge-Datenordner, Tests und Dokumentation fehlen | **offen**, separates Arbeitspaket; nicht Teil des AP5.2-Abschlusses |
+| OA-1 | **S2-E – Einzelinstanz der Team-Bridge:** bereits freigegeben, aber **nicht eingebunden**. Das Modul `common/einzelinstanz.py` ist vorbereitet; Einbindung in `src/bridge` (CLI und GUI), Sperrdatei je Bridge-Datenordner, Tests und Dokumentation fehlen | **erledigt** durch AP7.7 (Nachtrag 06.12.2026): Sperre `<Teamordner>/bridge.lock` in CLI und GUI; offline 9 Tests (`tests/bridge/test_ap7_7_einzelinstanz.py`, auch mit echten Prozessen); real T6 bestanden (zweiter Start → Exit 2 nach 1,33 s, erste Instanz unbeeinflusst); Protokoll [AP7_7_mehrteambetrieb.md](AP7_7_mehrteambetrieb.md), S2; Commit `e8f95fe` |
 | OA-2 | Manuelle Abnahme der Dozenten-Oberfläche im echten pywebview-Fenster | **durchgeführt** (Kapitel 6a): 16/16 bestanden; B1, B2, B4, B5, B6 behoben (6b) |
 | OA-3 | B3: «startet» bis 20 s trotz bestehender Verbindung | **offen**, nicht freigegeben; Lösung mit dem MQTT-Monitor (AP5.3) |
-| OA-4 | Visuelle Kontrolle von B1 und B2 im echten Fenster nach der Nacharbeit; G8 (Knopfzustand) | **teilweise erledigt** (Kapitel 6c): B2 visuell abgeschlossen; B1 visuell teilweise geprüft, waagrechtes Scrollen **offen**; G8 nicht erneut geprüft, **offen** |
+| OA-4 | Visuelle Kontrolle von B1 und B2 im echten Fenster nach der Nacharbeit; G8 (Knopfzustand) | **teilweise erledigt** (Kapitel 6c): B2 visuell abgeschlossen; B1 visuell teilweise geprüft, waagrechtes Scrollen **offen**; G8 nicht erneut geprüft, **offen**. Prüfanleitung: Kapitel 8a (Nachtrag 06.12.2026); offen bis zur Bestätigung durch den Auftraggeber |
+
+### 8a. Prüfanleitung OA-4 (Nachtrag 06.12.2026)
+
+Beide Punkte prüft der Auftraggeber selbst; sie bleiben bis zu seiner Bestätigung **offen**. Testumgebung wie
+Kapitel 6c: Dozenten-Anwendung mit einer Test-Datenbank in einem temporären Ordner
+(`python -B src/dozent/app.py --db <Temp-Ordner>\oa4.db`), lokaler Mosquitto nur auf `127.0.0.1:1883`. Vorher die
+eigene Dozenten-Anwendung schliessen (Einzelinstanz).
+
+**G8 – Knopfzustand beim Doppelstart**
+
+| Schritt | Erwartet |
+|---|---|
+| 1. Reiter «Simulatoren», Broker `127.0.0.1` / `1883` / Basis ohne Leerzeichen speichern | «Start» bei aktiven Teams aktiv |
+| 2. Bei Team 1 «Start» anklicken | Zustand «startet»; **«Start» sofort und durchgehend deaktiviert**, «Stopp» aktiv |
+| 3. Während «startet» und danach bei «läuft» erneut auf «Start» klicken | keine Wirkung; kein zweiter Simulator (Spalte PID bzw. Task-Manager: ein `hallenbad.py` für Team 1) |
+| 4. «Stopp» | «gestoppt», «Start» wieder aktiv |
+
+**B1 – waagrechtes Scrollen der Simulatortabelle**
+
+Bei der kleinsten Fensterbreite (1024 px) passt die Tabelle bei 100 % Skalierung vollständig; das Scrollen lässt
+sich so nicht auslösen (Kapitel 6c). Es wird deshalb über die Windows-Anzeigeskalierung ausgelöst:
+
+| Schritt | Erwartet |
+|---|---|
+| 1. Windows-Einstellungen → System → Anzeige → Skalierung auf **150 %** (oder höher) | – |
+| 2. Anwendung starten, Fenster wiederherstellen und auf die kleinste Breite ziehen; Reiter «Simulatoren» | die Tabelle ist breiter als der sichtbare Bereich |
+| 3. Unter der Tabelle die waagrechte Bildlaufleiste verwenden | Bildlaufleiste vorhanden; Spalte «Aktionen» erreichbar und alle Knöpfe bedienbar; Seitenkopf und Broker-Formular bleiben unverändert |
+| 4. Skalierung zurück auf den ursprünglichen Wert | – |
+
+Ergebnis pro Punkt «bestanden» oder «nicht bestanden» mit kurzer Beobachtung an den Projektverantwortlichen bzw.
+Claude Code zurückmelden; danach wird OA-4 hier nachgeführt. Die Prüfung bei geänderter Skalierung berührt auch S4
+(OP-1); sie ersetzt die S4-Prüfung nicht.
 
 ## 9. Integrität
 

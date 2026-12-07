@@ -3,10 +3,10 @@
 | | |
 |---|---|
 | **Datum** | 21.11.2026 |
-| **Status** | umgesetzt und fachlich freigegeben; manuelle Tests M1–M4, M6, M7 durchgeführt (21.11.2026); M5 offen (GUI); Abschlussfreigabe ausstehend |
+| **Status** | **abgeschlossen** (Abschlussfreigabe des Auftraggebers vom 07.12.2026, Kapitel «Abschluss»); umgesetzt und fachlich freigegeben; manuelle Tests M1–M4, M6, M7 durchgeführt (21.11.2026); M5 mit der Oberfläche in AP5.2 (G14, 05.12.2026) bestanden – Nachtrag 06.12.2026, Kapitel «Nachtrag M5» |
 | **Grundlage** | [AP5_konzept_prozessverwaltung.md](AP5_konzept_prozessverwaltung.md), Entscheide D1–D6 |
 | **Vorgänger** | AP4 (Git `05d7984`) |
-| **Ergebnis** | ✅ `src/dozent/prozesse.py`; **30/30 AP5-Tests** (4 Läufe nach Test-Korrekturen); manuelle Tests M1–M4, M6, M7 bestanden (M2 als Nachbildung), M5 offen; Regression Simulator 38/38, Grundlagen 127/127 |
+| **Ergebnis** | ✅ `src/dozent/prozesse.py`; **30/30 AP5-Tests** (4 Läufe nach Test-Korrekturen); manuelle Tests M1–M4, M6, M7 bestanden (M2 als Nachbildung), M5 in AP5.2 (G14) bestanden (Nachtrag); Regression Simulator 38/38, Grundlagen 127/127 |
 
 ## Verbindliche Festlegungen (Freigabe)
 
@@ -216,7 +216,7 @@ Die Tests wurden nicht von Hand am Bildschirm ausgeführt, sondern mit gleichwer
 | M2 | Netzunterbruch | **bestanden (Nachbildung)** | Unterbruch 40 s über lokalen TCP-Weiterleiter; Verwaltung: durchgehend `laeuft`, **1 Start**, Versuch 0, `online` true → false → true; Broker meldete `offline` (Last Will) nach dem Abbruch; erste Messwerte 0,6 s nach der Wiederherstellung |
 | M3 | ungültiger Broker `broker.ungueltig.invalid` (Teams 1 und 10) | **bestanden** | Exit-Code 2 erkannt («getaddrinfo failed»); je 4 Starts; Pausen Team 1: **5,01 / 15,01 / 30,01 s**, Team 10: **9,51 / 19,50 / 34,52 s**; danach `fehler` mit Meldung «Nach 3 Versuchen keine Verbindung …»; in 45 s danach **kein** weiterer Start |
 | M4 | Simulator «im Task-Manager» beenden | **bestanden** | Team 2: Interpreter beendet → Exit-Code 1 erkannt → Neustart nach 5,5 s → `laeuft`; Team 3: Startprogramm beendet → ebenso, Neustart nach 6,0 s; Online-Verlauf online → offline → online; Team 1 unbeeinträchtigt (1 Start, 51 Messwerte während des Tests) |
-| M5 | Dozenten-GUI schliessen | **offen** | abhängig von der späteren GUI (pywebview-Ereignis); wird bei der GUI-Integration getestet |
+| M5 | Dozenten-GUI schliessen | **offen** (21.11.2026); **bestanden** in AP5.2, G14 (Nachtrag 06.12.2026) | abhängig von der späteren GUI (pywebview-Ereignis); wird bei der GUI-Integration getestet. Nachtrag: siehe Kapitel «Nachtrag M5» |
 | M6 | Verwaltung hart beenden (`taskkill /F`) | **bestanden** (Verhalten gemäss D1) | reagierender Simulator beendet sich **0,5 s** danach selbst (Ende von stdin), `offline` gemeldet; hängender Simulator (Startprogramm + Interpreter) **bleibt zurück** – gemäss **D1 (kein Job Object) akzeptiert**; danach gezielt beendet |
 | M7 | Ctrl+C in der Konsole der Verwaltung | **bestanden** | Verwaltung in eigener (unsichtbarer) Konsole; Ende 0,6 s nach Ctrl+C (Exit-Code `0xC000013A` = Windows-Standard für Ctrl+C); über `atexit` alle 3 Simulatoren `gestoppt`, Exit-Code 0, nicht erzwungen, Grund «stop über stdin»; keine Überwachungs-Threads und keine Prozesse übrig; Simulatoren vom Ctrl+C nicht direkt getroffen (`CREATE_NO_WINDOW`) |
 
@@ -275,7 +275,7 @@ auf dem Broker gelöscht.
 | 7 | Bei festem Zufallsstartwert beginnt ein Neustart mit derselben Zufallsfolge (gewollt: reproduzierbar). |
 | 8 | ~~Versatz-Formel~~ – bestätigt (siehe oben). |
 | 9 | Nachgesendete veraltete Messwerte nach einem Verbindungsunterbruch (B2). |
-| 10 | M2 nur als Nachbildung geprüft; echte Netztrennung und M5 (GUI) stehen aus. |
+| 10 | M2 nur als Nachbildung geprüft; echte Netztrennung steht aus. M5 (GUI) ist seit AP5.2 (G14) erledigt (Nachtrag 06.12.2026). |
 | 11 | Zeitabhängige Tests: auf langsamen Rechnern unter Last empfindlich; Testfristen wurden mit Reserve versehen (siehe «Stabilität der Tests»). |
 
 ## Regressions- und Integritätsprüfungen
@@ -291,3 +291,32 @@ auf dem Broker gelöscht.
 | Reste im Projekt / im temporären Ordner | keine |
 | Veränderte bestehende Dateien | keine |
 | Commits, Pushes | keine |
+
+## Nachtrag M5 und Abschluss (06.12.2026)
+
+Der am 21.11.2026 offene manuelle Test M5 «Dozenten-GUI schliessen» wurde mit der Oberfläche in AP5.2
+durchgeführt und ist dort als **G14** dokumentiert ([AP5_2_dozenten_verwaltung.md](AP5_2_dozenten_verwaltung.md),
+Kapitel 6a). Dieser Nachtrag ergänzt nur den Verweis; der Text oben bleibt als Stand vom 21.11.2026 erhalten.
+
+| | |
+|---|---|
+| **Nachweis** | AP5.2, Kapitel 6a, G14 (05.12.2026): Teams 1 und 2 laufend, Fenster der Dozenten-Anwendung geschlossen |
+| **Soll** | alle Simulatoren geordnet beendet, Anwendung mit Exit-Code 0 |
+| **Ist** | Log «Fenster geschlossen»; beide Simulatoren in 0,11 s gestoppt (Exit-Code 0), «erzwungen [], nicht beendet []»; Anwendung Exit-Code 0; alle Prozess-IDs beendet |
+| **Ergebnis** | **bestanden** (in AP5.2 «bestanden mit Befund B5») |
+| **Befund B5** | betraf nur den Logtext (auch vorher gestoppte Teams wurden genannt); in AP5.2 behoben (Kapitel 6b, Test `test_herunterfahren_nennt_nur_aktive_teams`). Das geordnete Stoppen selbst war nicht betroffen. |
+| **Testumgebung** | echte Dozenten-Anwendung im pywebview-Fenster, lokaler Mosquitto auf `127.0.0.1:1883`, echte Simulatoren (AP5.2, Kapitel 6a) |
+
+Ergänzend gilt seit AP5.2 S3 (Windows Job Object): Bei hartem Abbruch der Anwendung beendet Windows alle
+Simulatoren (AP5.2, Z2: höchstens 0,0177 s). Die Einschränkung zu M6 (hängender Simulator bleibt zurück) ist damit
+überholt; M6 wurde hier nicht wiederholt.
+
+**Stand AP5:** alle manuellen Tests M1–M7 durchgeführt (M2 als Nachbildung, M5 über AP5.2 G14). Offen ist nur
+noch die **Abschlussfreigabe durch den Auftraggeber**. Bekannte Einschränkung bleibt Punkt 10 (echte Netztrennung
+für M2 nicht geprüft).
+
+## Abschluss (07.12.2026)
+
+Der Auftraggeber hat AP5 einschliesslich M5 am 07.12.2026 als abgeschlossen und abgenommen bestätigt (Auftrag
+«Statusbereinigung nach AP8»). Die Aussage «Offen ist nur noch die Abschlussfreigabe» im Nachtrag vom 06.12.2026
+ist damit erledigt. Bekannte Einschränkung bleibt Punkt 10 (echte Netztrennung für M2 nicht geprüft).

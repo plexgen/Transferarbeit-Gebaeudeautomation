@@ -10,7 +10,8 @@ wird vor der Umsetzung vorgeschlagen und erst nach Freigabe ausgeführt.
 
 ## Projektstand
 
-Stand: 06.12.2026, Git-Stand `918d3c6` auf `main` (= `origin/main`). Status gemäss den Protokollen in
+Stand: 07.12.2026, nach dem AP8-Commit `e2de537` auf `main` (= `origin/main`); diese Übersicht wird mit einem eigenen
+Commit der Statusbereinigung nachgeführt. Status gemäss den Protokollen in
 `docs/arbeitspakete/`; «versioniert» und «gepusht» sind durch die Git-Historie belegt. Bis 30.11.2026 (AP7.5f5)
 war diese Übersicht nicht nachgeführt.
 
@@ -27,8 +28,8 @@ war diese Übersicht nicht nachgeführt.
 | AP2.1 | Architekturentscheidungen dokumentieren, Zeitplan | ausgeführt, Freigabe ausstehend |
 | AP3 | Gemeinsame Grundlagenmodule | ausgeführt, versioniert; Freigabe laut Protokoll ausstehend |
 | AP4 | Hallenbad-Simulator für bis zu zehn Teams erweitern | abgeschlossen |
-| AP5 | Prozessverwaltung der Simulatoren | umgesetzt, fachlich freigegeben, versioniert; manueller Test M5 und Abschlussfreigabe laut Protokoll offen |
-| AP5.2 | Dozenten-Anwendung: gemeinsamer Broker, Teams, Simulatorsteuerung (Soll-Ziele S3, S6) | **abgeschlossen**, versioniert und gepusht (`b9cbce4`); offen OA-1, OA-3, OA-4 |
+| AP5 | Prozessverwaltung der Simulatoren | **abgeschlossen** (Abschlussfreigabe 07.12.2026), versioniert; M5 in AP5.2 (G14) bestanden (Nachtrag im Protokoll) |
+| AP5.2 | Dozenten-Anwendung: gemeinsamer Broker, Teams, Simulatorsteuerung (Soll-Ziele S3, S6) | **abgeschlossen**, versioniert und gepusht (`b9cbce4`); offen OA-3, OA-4 (OA-1 durch AP7.7 erledigt) |
 | AP5.3 | Dozenten-Anwendung: MQTT-Monitor, Client-ID-Regel (Soll-Ziel S5) | **abgeschlossen**, versioniert und gepusht (`47ec7d3`; Protokollkorrektur `918d3c6`); offen OP-1 (S4), OA-3 |
 | OP-2 | Bedienungsanleitung der Dozenten-Anwendung (Dokumentationspunkt aus AP5.3) | **abgeschlossen**, versioniert und gepusht (`b43f8f9`) |
 | AP6 | Mapping-Verwaltung der Dozenten-Anwendung | abgeschlossen: Mapping-Verwaltung; 5c-4 entfällt (E-1); A6 behoben, A7 akzeptiert; manuelle Abnahme bestätigt |
@@ -38,12 +39,15 @@ war diese Übersicht nicht nachgeführt.
 | AP7.5 | Tkinter-Oberfläche der Bridge | **abgeschlossen**, versioniert (Abschluss `8ce8ef8`) |
 | AP7.6 | Reale KNX-Integration der Bridge mit Testprofil | **fachlich abgeschlossen mit dokumentierter Regressionseinschränkung**, versioniert |
 | AP7.7 | Mehrteambetrieb und reale Tests (Soll-Ziele S1, S2) | **abgeschlossen mit dokumentierter Einschränkung** (G1: kein gleichzeitiger Mehrtunnelbetrieb auf einem KNX Virtual), versioniert und gepusht (`e8f95fe`) |
-| AP8, AP9, AP11, AP12 | KNX-Aktorzustände, Integrationstests, Qualitätssicherung, Installations- und Bedienungsdokumentation (Plan AP2.1) | offen |
+| AP8 | KNX-Aktorzustände in der Dozenten-Anwendung (Reiter «Zustände») | **abgeschlossen**: elf Abnahmekriterien erfüllt, Realtest R1–R11 mit KNX Virtual bestanden; versioniert und gepusht (`e2de537`) |
+| AP9 | Integrationstests, Gesamttest mit mehreren Teams (Plan AP2.1) | offen; Einschränkung G1 aus AP7.7 beachten (nur eine gleichzeitige KNX-Virtual-Verbindung zuverlässig) |
+| AP11, AP12 | Qualitätssicherung und Fehlerbehebung; Installations- und Bedienungsdokumentation (Plan AP2.1) | offen |
 | AP10 | EXE-Builds (Kann-Ziel) | zurückgestellt |
 
 Offene Punkte (Auswahl): Soll-Ziel S4 (DPI- und Fensterprüfung beider Oberflächen, OP-1 in AP5.3), OA-3 (Online-Meldung
-an die Prozessverwaltung), OA-1 und OA-4 (AP5.2), M5 und Abschlussfreigabe AP5; fehlende aktuelle Bildschirmaufnahmen
-der Dozenten-Anwendung (Reiter «Mappings», Zuweisen, Import, Bearbeiten einer Zuordnung).
+an die Prozessverwaltung; nicht freigegeben), OA-4 (AP5.2: manuelle visuelle Prüfung B1 waagrechter Bildlauf und G8
+Knopfzustand, Prüfanleitung Kapitel 8a); fehlende aktuelle Bildschirmaufnahmen der Dozenten-Anwendung (Reiter
+«Mappings», Zuweisen, Import, Bearbeiten einer Zuordnung). OA-1 ist durch AP7.7 erledigt.
 
 Die Projektanforderungen folgen schrittweise.
 
@@ -59,6 +63,9 @@ Stand 06.12.2026, Vorgaben des Auftraggebers vom 05.12.2026, ergänzt um den Auf
 | **Geleistet kumuliert bis 06.12.2026** | **6,75** | 5,25 + 1,00 + 0,50 |
 | **Verfügbare Arbeitstage ab 07.12.2026** | **28** | eigener Planungsspielraum; wird **nicht** um die geleisteten 6,75 AT gekürzt |
 | **Obergrenze technischer Projektaufwand** | **höchstens 30** | Obergrenze, kein Sollverbrauch; früherer Abschluss erwünscht |
+
+AP8 (07.12.2026) ist in der Tabelle nicht enthalten: Der tatsächliche Aufwand wurde nicht gesondert erfasst (Plan laut
+Konzept 2,05 AT, davon Konzept 0,35 AT); die Festlegung durch den Auftraggeber ist offen.
 
 Offene Abgrenzungen (vom Auftraggeber zu bestätigen):
 
@@ -136,7 +143,8 @@ Exit-Codes, Bedienung der Reiter «Zuordnungen», «KNX-Monitor» und «Diagnose
 | Dokument | Inhalt |
 |---|---|
 | [docs/bedienung/bridge.md](docs/bedienung/bridge.md) | Start und Bedienung der Bridge (Konsole und Oberfläche) |
-| [docs/bedienung/dozent.md](docs/bedienung/dozent.md) | Bedienungsanleitung Dozenten-Anwendung: Mappings, Simulatoren, Broker, MQTT-Monitor, Fehlerbehebung |
+| [docs/bedienung/dozent.md](docs/bedienung/dozent.md) | Bedienungsanleitung Dozenten-Anwendung: Mappings, Simulatoren, Broker, MQTT-Monitor, Zustände, Fehlerbehebung |
+| [docs/arbeitspakete/AP8_aktorzustaende.md](docs/arbeitspakete/AP8_aktorzustaende.md) | Protokoll AP8: Reiter «Zustände», Tests, Realtest R1–R11, Abnahmekriterien |
 | [docs/arbeitspakete/AP7_5_bridge_gui.md](docs/arbeitspakete/AP7_5_bridge_gui.md) | Protokoll AP7.5: Umsetzung, Regression, Online-MQTT-Abnahme, bekannte Einschränkungen |
 | [docs/architektur/gesamtarchitektur.md](docs/architektur/gesamtarchitektur.md) | Gesamtarchitektur, Kapitel 1.4: Oberfläche der Bridge |
 | [docs/architektur/entscheidungsprotokoll.md](docs/architektur/entscheidungsprotokoll.md) | Entscheidungen und offene technische Prüfungen |

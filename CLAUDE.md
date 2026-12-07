@@ -91,6 +91,9 @@ Stand 06.12.2026 (Vorgaben des Auftraggebers vom 05.12.2026, ergänzt um den Auf
 - Priorität: Muss vor Soll vor Kann. Optionale Funktionen erst, wenn die
   Muss-Ziele zuverlässig erfüllt sind, und nur nach Freigabe.
 - Die Freigaberegeln für Arbeitspakete (Abschnitt 2) gelten unverändert.
+- AP8 (07.12.2026): Der tatsächliche Aufwand wurde nicht gesondert erfasst (Plan laut
+  Konzept 2,05 AT, davon Konzept 0,35 AT). Er ist in der Tabelle oben nicht enthalten;
+  die Festlegung durch den Auftraggeber ist offen.
 - **Überholt:** Gesamtbudget 15 AT, 0,25 verbraucht, 14,75 verfügbar
   (Entscheidung E14, 20.11.2026; davor 10 AT). Zeitplan
   `docs/arbeitspakete/AP2.1_architektur.md` und
@@ -99,19 +102,26 @@ Stand 06.12.2026 (Vorgaben des Auftraggebers vom 05.12.2026, ergänzt um den Auf
 
 ## 8. Projektstand
 
-AP6-Abschlussbasis: Commit 97ced3f (main, origin/main zum AP6-Abschluss).
-Einzelheiten im README (Abschnitt «Projektstand») und in den Protokollen unter
-`docs/arbeitspakete/`.
+AP8-Abschlussbasis: Commit e2de537 (main, origin/main zum AP8-Abschluss, 07.12.2026);
+danach folgt der Commit der Statusbereinigung. Einzelheiten im README (Abschnitt
+«Projektstand») und in den Protokollen unter `docs/arbeitspakete/`.
 
-- **Abgeschlossen und gepusht (Auswahl der letzten Pakete):** AP6
-  (Mapping-Verwaltung; 5c-4 entfällt gemäss E-1; A6 behoben; A7 akzeptiertes
+- **Abgeschlossen und gepusht (Auswahl der letzten Pakete):** AP8
+  (KNX-Aktorzustände, Reiter «Zustände»; alle elf Abnahmekriterien erfüllt,
+  Realtest R1–R11 bestanden; Protokoll `docs/arbeitspakete/AP8_aktorzustaende.md`),
+  AP6 (Mapping-Verwaltung; 5c-4 entfällt gemäss E-1; A6 behoben; A7 akzeptiertes
   Restrisiko; manuelle Abnahme G-M1–G-M9 bestätigt; Protokoll
-  `docs/arbeitspakete/AP6_mapping_verwaltung.md`), AP5.2, AP5.3, AP7.5, AP7.6
-  (mit dokumentierter Regressionseinschränkung), AP7.7 (mit dokumentierter
-  Einschränkung G1), OP-2 (Bedienungsanleitung `docs/bedienung/dozent.md`),
-  OP-3 (Projektdokumentation und AP5.3-Nachweise).
-- **Offen:** AP8, AP9, AP11, AP12; AP5 (M5, Abschlussfreigabe); Soll-Ziel S4
-  (OP-1); OA-1, OA-3, OA-4; aktuelle Bildschirmaufnahmen der Dozenten-Anwendung
-  (Reiter «Mappings», Zuweisen, Import, Bearbeiten einer Zuordnung; bei der
-  AP6-Abnahme wurden keine erstellt).
+  `docs/arbeitspakete/AP6_mapping_verwaltung.md`), AP5 (Abschlussfreigabe vom
+  07.12.2026; M5 über AP5.2 G14), AP5.2, AP5.3, AP7.5, AP7.6 (mit dokumentierter
+  Regressionseinschränkung), AP7.7 (mit dokumentierter Einschränkung G1; erledigt
+  auch OA-1), OP-2 (Bedienungsanleitung `docs/bedienung/dozent.md`), OP-3
+  (Projektdokumentation und AP5.3-Nachweise).
+- **Offen:** AP9 (Integrationstest mit mehreren Teams; Einschränkung G1 aus AP7.7:
+  nur eine gleichzeitige KNX-Virtual-Verbindung zuverlässig), AP11 (Qualitätssicherung
+  und Fehlerbehebung), AP12 (Installations- und Bedienungsdokumentation);
+  Soll-Ziel S4 (OP-1: DPI- und Fensterprüfung beider Anwendungen); OA-3 (nicht
+  freigegeben); OA-4 (manuelle visuelle Prüfung B1 waagrechter Bildlauf und G8
+  Knopfzustand durch den Auftraggeber, Prüfanleitung AP5.2 Kapitel 8a); aktuelle
+  Bildschirmaufnahmen der Dozenten-Anwendung (Reiter «Mappings», Zuweisen, Import,
+  Bearbeiten einer Zuordnung; bei der AP6-Abnahme wurden keine erstellt).
 - **Zurückgestellt:** AP10 (Kann-Ziel).
