@@ -91,9 +91,9 @@ Stand 06.12.2026 (Vorgaben des Auftraggebers vom 05.12.2026, ergänzt um den Auf
 - Priorität: Muss vor Soll vor Kann. Optionale Funktionen erst, wenn die
   Muss-Ziele zuverlässig erfüllt sind, und nur nach Freigabe.
 - Die Freigaberegeln für Arbeitspakete (Abschnitt 2) gelten unverändert.
-- AP8 (07.12.2026): Der tatsächliche Aufwand wurde nicht gesondert erfasst (Plan laut
-  Konzept 2,05 AT, davon Konzept 0,35 AT). Er ist in der Tabelle oben nicht enthalten;
-  die Festlegung durch den Auftraggeber ist offen.
+- AP8 (07.12.2026): **Ist-Aufwand 3,25 Stunden** (Angabe des Auftraggebers); Planwert
+  laut Konzept 2,05 AT (davon Konzept 0,35 AT). In der Tabelle oben nicht eingerechnet,
+  weil keine Umrechnung von Stunden in Arbeitstage festgelegt ist.
 - **Überholt:** Gesamtbudget 15 AT, 0,25 verbraucht, 14,75 verfügbar
   (Entscheidung E14, 20.11.2026; davor 10 AT). Zeitplan
   `docs/arbeitspakete/AP2.1_architektur.md` und

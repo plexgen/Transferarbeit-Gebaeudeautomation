@@ -64,8 +64,9 @@ Stand 06.12.2026, Vorgaben des Auftraggebers vom 05.12.2026, ergänzt um den Auf
 | **Verfügbare Arbeitstage ab 07.12.2026** | **28** | eigener Planungsspielraum; wird **nicht** um die geleisteten 6,75 AT gekürzt |
 | **Obergrenze technischer Projektaufwand** | **höchstens 30** | Obergrenze, kein Sollverbrauch; früherer Abschluss erwünscht |
 
-AP8 (07.12.2026) ist in der Tabelle nicht enthalten: Der tatsächliche Aufwand wurde nicht gesondert erfasst (Plan laut
-Konzept 2,05 AT, davon Konzept 0,35 AT); die Festlegung durch den Auftraggeber ist offen.
+AP8 (07.12.2026): **Ist-Aufwand 3,25 Stunden** (Angabe des Auftraggebers); Planwert laut Konzept 2,05 AT (davon Konzept
+0,35 AT). Der Ist-Aufwand ist in der Tabelle oben nicht eingerechnet, weil die Projektunterlagen keine Umrechnung von
+Stunden in Arbeitstage festlegen.
 
 Offene Abgrenzungen (vom Auftraggeber zu bestätigen):
 

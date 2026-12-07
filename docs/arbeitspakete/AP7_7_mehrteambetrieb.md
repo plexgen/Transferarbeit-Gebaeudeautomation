@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Arbeitspaket** | AP7 KNX-MQTT-Bridge, Schritt 7.7 (Mehrteambetrieb; Soll-Ziele S1 und S2) |
-| **Status** | **ABGESCHLOSSEN MIT DOKUMENTIERTER EINSCHRÄNKUNG** (06.12.2026): AP7.7 abgeschlossen mit dokumentierter Einschränkung (G1: kein zuverlässiger gleichzeitiger Mehrtunnelbetrieb auf einem gemeinsamen KNX Virtual). Formaler Dokumentationsabschluss vom Benutzer ausdrücklich freigegeben. Real bestanden: S1, S2, T1 und T3 (je im sequenziellen Betrieb mit einem Tunnel), T2, T4 (MQTT-seitig, ohne KNX), T5 (alle vier Teilschritte des KNX-Unterbruchs), T6, G9. **G1 nicht bestanden**; sequenzieller Ersatzweg (Plan B P-B1) real bestanden. Übersicht Kapitel 4.1, Abschluss Kapitel 10, Verlauf der Läufe 1–8 Kapitel 6.5–6.8, Rohdaten [nachweise/AP7.7/](nachweise/AP7.7/). Lokal versioniert, nicht gepusht (Kapitel 9) |
+| **Status** | **ABGESCHLOSSEN MIT DOKUMENTIERTER EINSCHRÄNKUNG** (06.12.2026): AP7.7 abgeschlossen mit dokumentierter Einschränkung (G1: kein zuverlässiger gleichzeitiger Mehrtunnelbetrieb auf einem gemeinsamen KNX Virtual). Formaler Dokumentationsabschluss vom Benutzer ausdrücklich freigegeben. Real bestanden: S1, S2, T1 und T3 (je im sequenziellen Betrieb mit einem Tunnel), T2, T4 (MQTT-seitig, ohne KNX), T5 (alle vier Teilschritte des KNX-Unterbruchs), T6, G9. **G1 nicht bestanden**; sequenzieller Ersatzweg (Plan B P-B1) real bestanden. Übersicht Kapitel 4.1, Abschluss Kapitel 10, Verlauf der Läufe 1–8 Kapitel 6.5–6.8, Rohdaten [nachweise/AP7.7/](nachweise/AP7.7/). Versioniert mit Commit `e8f95fe`; nach `origin/main` gepusht (laut Reflog von `origin/main` am 06.12.2026, 12:09) (Kapitel 9) |
 | **Datum** | 06.12.2026 (Umsetzung, reale Tests, Abschluss) |
 | **Ausgangsstand** | `main` mit Commit `b9cbce4` (AP5.2), ein Commit vor `origin/main` |
 | **Grundlage** | Entscheidungsrunde AP7.7-0 (05.12.2026); Auftrag «AP7.7 – Umsetzung starten» mit Nachtrag «Realtests flexibel vorziehen»; [Entscheidungsprotokoll](../architektur/entscheidungsprotokoll.md), «Festlegungen zu AP7.7», E1, E12, E36; [Bedienungsanleitung Bridge](../bedienung/bridge.md) |
@@ -488,6 +488,9 @@ angetastet. Keine Änderungen an AP5.2-Dateien. Nach jedem realen Lauf (1–8) u
 
 Versioniert mit dem lokalen Commit «AP7.7: Mehrteambetrieb und reale Tests abschliessen» (06.12.2026, nach
 ausdrücklicher Freigabe; **nicht gepusht**). Bis dahin lagen alle Änderungen nur im Arbeitsbaum.
+
+> **Nachtrag 07.12.2026:** Der Commit `e8f95fe` wurde am 06.12.2026 um 12:09 nach `origin/main` gepusht und ist
+> dort enthalten (belegt durch Reflog und Git-Historie).
 
 | Datei | Art |
 |---|---|
