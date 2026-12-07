@@ -21,6 +21,21 @@ Ablauf und Threads:
 
 Datenschutz: Nachrichten liegen nur im Arbeitsspeicher; sie werden weder protokolliert noch gespeichert und
 beim Beenden verworfen. Das Log enthält nur Verbindungsereignisse (Broker, Port, Topic-Basis).
+
+AP8 (Zustandsablage, Konzept docs/arbeitspakete/AP8_konzept_aktorzustaende.md, Kapitel 2):
+- Zusätzlich zum Ringpuffer hält der Monitor je Team den letzten Wert jedes Status-Topics der Bridge
+  (<basis>/team<n>/<rel>/status) und den Online-Status der Bridge (<basis>/team<n>/bridge/status).
+- Jede Meldung mit Nutzlast ersetzt den Eintrag; retain = 1 heisst «gespeicherte Meldung» und gilt nie als
+  bestätigt. Bestätigt ist ein Wert nur, wenn er live nach der letzten Meldung «online» der Bridge eintraf
+  (Reihenfolge über die fortlaufende Nummer, nicht über die Uhrzeit).
+- Leere Nutzlast entfernt den Eintrag, unabhängig vom Retain-Kennzeichen (MQTT 3.1.1: eine Löschmeldung kommt
+  bei bestehenden Abonnements mit retain = 0 an und ist von einer gewöhnlichen leeren Meldung nicht zu
+  unterscheiden).
+- Bei jeder erfolgreichen (Wieder-)Verbindung wird die Ablage geleert; der Broker stellt die gespeicherten
+  Meldungen beim Abonnieren erneut zu.
+- Höchstens 500 Topics je Team: Jedes bekannte meldende Topic des Team-Mappings hat einen reservierten Platz,
+  unbekannte Topics erhalten den Rest. Die bekannten Topics teilt die API mit (bekannte_topics_setzen); der
+  Monitor greift nicht auf die Datenbank zu.
 """
 
 import itertools
@@ -52,9 +67,46 @@ MAX_TOPIC_ZEICHEN = 500
 AUS, VERBINDET, VERBUNDEN, UNTERBROCHEN, GESTOPPT = "aus", "verbindet", "verbunden", "unterbrochen", "gestoppt"
 _STEUERZEICHEN = {c for c in range(32) if c not in (9, 10, 13)} | {127}
 
+# AP8: Zustandsablage
+GRENZE_TOPICS_JE_TEAM = 500     # T-1 / P3: Gesamtgrenze je Team (= O8, höchstens 500 Zuordnungen)
+TEAMS = tuple(range(topics.MIN_TEAM, topics.MAX_TEAM + 1))
+LIVE, GESPEICHERT = "live", "gespeichert"
+KEINE_VERBINDUNG, BRIDGE_OFFLINE, NICHT_BESTAETIGT = "keine_verbindung", "bridge_offline", "nicht_bestaetigt"
+
 
 class AbrufFehler(ValueError):
     """Ungültige Angaben beim Abrufen (seit, max_anzahl)."""
+
+
+class ZustandsFehler(ValueError):
+    """Ungültige Angaben für die Zustandsablage (Team, bekannte Topics)."""
+
+
+def _team_pruefen(team):
+    if isinstance(team, bool) or not isinstance(team, int) or team not in TEAMS:
+        raise ZustandsFehler(f"Team muss eine ganze Zahl von {TEAMS[0]} bis {TEAMS[-1]} sein.")
+    return team
+
+
+def veraltet_bestimmen(eintrag, bridge, verbunden):
+    """
+    AP8, Konzept 2.4 – die erste zutreffende Regel gilt:
+    1. Monitor nicht verbunden → «keine_verbindung»
+    2. Bridge nicht online (offline, anderer Text, unbekannt) → «bridge_offline»
+    3. gespeicherte Meldung → «nicht_bestaetigt»
+    4. live, aber vor der letzten Meldung «online» der Bridge empfangen → «nicht_bestaetigt»
+    5. sonst None (bestätigt)
+    """
+    if not verbunden:
+        return KEINE_VERBINDUNG
+    if bridge is None or bridge.get("status") != topics.ONLINE:
+        return BRIDGE_OFFLINE
+    if eintrag["quelle"] != LIVE:
+        return NICHT_BESTAETIGT
+    online_folge = bridge.get("online_folge")
+    if online_folge is None or eintrag["folge"] < online_folge:
+        return NICHT_BESTAETIGT
+    return None
 
 
 def _jetzt_text(sekunden):
@@ -126,8 +178,27 @@ class MqttMonitor:
         self._konfig = None
         self._beender = []                           # Hilfsthreads, die alte Verbindungen beenden
         self._zustand = self._neuer_zustand(AUS)
+        # AP8: Zustandsablage (unter _sperre); bekannte Topics bleiben über Sitzungen erhalten
+        self._bekannte = {t: frozenset() for t in TEAMS}
+        self._zustaende = {t: {} for t in TEAMS}     # Team → relatives Topic → Eintrag
+        self._unbekannte_anzahl = {t: 0 for t in TEAMS}
+        self._bridge = {}                            # Team → Bridge-Eintrag
+        self._zaehler_zustaende = self._neue_zaehler()
 
     # ------------------------------------------------------------------ Zustand
+
+    @staticmethod
+    def _neue_zaehler():
+        return {t: {"verworfen": 0, "verdraengt": 0, "leer": 0} for t in TEAMS}
+
+    def _zustaende_leeren(self, zaehler=False):
+        """AP8: Werte und Bridge-Status aller Teams verwerfen (unter der Sperre aufrufen)."""
+        for t in TEAMS:
+            self._zustaende[t].clear()
+            self._unbekannte_anzahl[t] = 0
+        self._bridge.clear()
+        if zaehler:
+            self._zaehler_zustaende = self._neue_zaehler()
 
     def _neuer_zustand(self, zustand, konfig=None, client_id=None):
         return {"zustand": zustand, "broker": konfig["host"] if konfig else None,
@@ -171,6 +242,7 @@ class MqttMonitor:
                 self._sitzung += 1
                 sitzung = self._sitzung
                 self._puffer.clear()
+                self._zustaende_leeren(zaehler=True)                 # AP8: neue Sitzung
                 self._sitzung_erste_id = self._letzte_id + 1
                 self._zustand = self._neuer_zustand(AUS if neu is None else VERBINDET, neu,
                                                     topics.dozent_client_id(neu["basis"]) if neu else None)
@@ -223,6 +295,7 @@ class MqttMonitor:
             with self._sperre:
                 self._sitzung += 1
                 self._puffer.clear()
+                self._zustaende_leeren(zaehler=True)                 # AP8
                 self._sitzung_erste_id = self._letzte_id + 1
                 self._zustand = self._neuer_zustand(GESTOPPT)
             if alt is not None:
@@ -252,6 +325,9 @@ class MqttMonitor:
                 anzahl = self._zustand["verbindungen"] + 1
                 self._setze(sitzung, zustand=VERBUNDEN, verbindungen=anzahl, abonniert=False,
                             verbunden_seit=_jetzt_text(self._uhr()), letzter_fehler=None)
+                # AP8 (P1): neuer Verbindungsstand – der Broker stellt die gespeicherten Meldungen beim
+                # folgenden Abonnieren erneut zu; während der Trennung gelöschte Werte bleiben nicht stehen.
+                self._zustaende_leeren()
                 k = dict(self._zustand)
             client.subscribe(abo, qos=ABO_QOS)                       # nach jeder (Wieder-)Verbindung
             log.info("MQTT-Monitor %s mit %s:%s (Abo %s).", "verbunden" if anzahl == 1 else "wieder verbunden",
@@ -322,8 +398,57 @@ class MqttMonitor:
                 eintrag["id"] = self._letzte_id
                 self._puffer.append(eintrag)
                 self._zustand["empfangen"] += 1
+                if info is not None and info.art in ("bridge_status", "online"):
+                    try:                                             # AP8: Fehler hier lassen den Puffer unberührt
+                        self._zustand_uebernehmen(info, eintrag)
+                    except Exception:
+                        log.exception("MQTT-Monitor: Zustand konnte nicht übernommen werden")
         except Exception:
             log.exception("MQTT-Monitor: Nachricht konnte nicht übernommen werden")
+
+    def _zustand_uebernehmen(self, info, eintrag):
+        """AP8: Status-Topic oder Bridge-Online-Status in die Zustandsablage (unter der Sperre, Paho-Thread)."""
+        team, folge = info.team, eintrag["id"]
+        leer = eintrag["payload_art"] == "leer"
+        quelle = GESPEICHERT if eintrag["retained"] else LIVE
+        if info.art == "online":
+            if info.komponente != "bridge":                          # Simulator-Online-Status: nicht AP8
+                return
+            if leer:                                                 # P2: kein Wert → Bridge-Status unbekannt
+                self._zaehler_zustaende[team]["leer"] += 1
+                self._bridge.pop(team, None)
+                return
+            alt = self._bridge.get(team)
+            online_folge = folge if eintrag["payload"] == topics.ONLINE else (alt["online_folge"] if alt else None)
+            self._bridge[team] = {"status": eintrag["payload"], "payload_art": eintrag["payload_art"],
+                                  "quelle": quelle, "zeit": eintrag["zeit"], "zeit_ms": eintrag["zeit_ms"],
+                                  "folge": folge, "online_folge": online_folge}
+            return
+        rel = info.pfad
+        ablage = self._zustaende[team]
+        alt = ablage.get(rel)
+        if leer:                                                     # P2: Eintrag entfernen, nichts behaupten
+            self._zaehler_zustaende[team]["leer"] += 1
+            if alt is not None:
+                del ablage[rel]
+                if not alt["bekannt"]:
+                    self._unbekannte_anzahl[team] -= 1
+            return
+        if alt is None:                                              # neues Topic: Platz prüfen (P3)
+            bekannt = rel in self._bekannte[team]
+            if not bekannt:
+                frei = GRENZE_TOPICS_JE_TEAM - len(self._bekannte[team]) - self._unbekannte_anzahl[team]
+                if frei <= 0 or len(rel) > MAX_TOPIC_ZEICHEN:
+                    self._zaehler_zustaende[team]["verworfen"] += 1
+                    return
+                self._unbekannte_anzahl[team] += 1
+            aufnahme, anzahl = folge, 0
+        else:
+            bekannt, aufnahme, anzahl = alt["bekannt"], alt["aufnahme"], alt["anzahl"]
+        ablage[rel] = {"topic": rel, "wert": eintrag["payload"], "payload_art": eintrag["payload_art"],
+                       "gekuerzt": eintrag["gekuerzt"], "qos": eintrag["qos"], "quelle": quelle,
+                       "zeit": eintrag["zeit"], "zeit_ms": eintrag["zeit_ms"], "folge": folge,
+                       "aufnahme": aufnahme, "bekannt": bekannt, "anzahl": anzahl + 1}
 
     # ------------------------------------------------------------------ Abfrage (API-Threads)
 
@@ -346,3 +471,80 @@ class MqttMonitor:
                             "abruf_max": ABRUF_MAX})
         return {"nachrichten": nachrichten, "weitere": ausstehend > len(nachrichten), "ausstehend": ausstehend,
                 "uebersprungen": uebersprungen, "letzte_id": letzte, "monitor": zustand}
+
+    # ------------------------------------------------------------------ AP8: Zustandsablage (API-Threads)
+
+    @staticmethod
+    def _bekannte_pruefen(zuordnung):
+        """{Team → Menge relativer Topics}; fehlende Teams = leere Menge. Gibt {Team → frozenset} zurück."""
+        if not isinstance(zuordnung, dict):
+            raise ZustandsFehler("Die bekannten Topics müssen als Zuordnung Team → Topics angegeben werden.")
+        neu = {t: frozenset() for t in TEAMS}
+        for team, menge in zuordnung.items():
+            _team_pruefen(team)
+            if isinstance(menge, (str, bytes)) or not isinstance(menge, (set, frozenset, list, tuple)):
+                raise ZustandsFehler(f"Team {team}: die bekannten Topics müssen eine Menge von Texten sein.")
+            if not all(isinstance(t, str) and t for t in menge):
+                raise ZustandsFehler(f"Team {team}: jedes bekannte Topic muss ein nicht leerer Text sein.")
+            menge = frozenset(menge)
+            if len(menge) > GRENZE_TOPICS_JE_TEAM:
+                raise ZustandsFehler(f"Team {team}: höchstens {GRENZE_TOPICS_JE_TEAM} bekannte Topics "
+                                     f"({len(menge)} angegeben).")
+            neu[team] = menge
+        return neu
+
+    def bekannte_topics_setzen(self, zuordnung):
+        """
+        AP8 (P3, Konzept 2.6/2.7): bekannte meldende Topics aller Teams vollständig ersetzen. Die Einträge werden
+        neu eingeteilt; übersteigen die unbekannten Einträge eines Teams danach die freien Plätze, werden die
+        zuletzt aufgenommenen entfernt und als «verdraengt» gezählt. Ungültige Angaben ändern nichts.
+        """
+        neu = self._bekannte_pruefen(zuordnung)
+        with self._sperre:
+            for t in TEAMS:
+                menge, ablage = neu[t], self._zustaende[t]
+                for rel, e in ablage.items():
+                    e["bekannt"] = rel in menge
+                unbekannte = sorted((e["aufnahme"], rel) for rel, e in ablage.items() if not e["bekannt"])
+                plaetze = GRENZE_TOPICS_JE_TEAM - len(menge)
+                while len(unbekannte) > plaetze:
+                    _, rel = unbekannte.pop()                         # höchste Aufnahmenummer zuerst
+                    del ablage[rel]
+                    self._zaehler_zustaende[t]["verdraengt"] += 1
+                self._unbekannte_anzahl[t] = len(unbekannte)
+                self._bekannte[t] = menge
+
+    def bekannte_topics(self):
+        """AP8: Kopie der bekannten Topics je Team (Team → frozenset)."""
+        with self._sperre:
+            return dict(self._bekannte)
+
+    def zustaende(self, team):
+        """
+        AP8 (Konzept 3.1, P4): eine Momentaufnahme unter einer Sperrnahme – Monitorzustand, alle Einträge und
+        der Bridge-Status des gewählten Teams sowie eine Übersicht aller zehn Teams. «veraltet» wird danach
+        ausserhalb der Sperre berechnet (Konzept 2.4). Kein Netzzugriff, keine Änderung.
+        """
+        team = _team_pruefen(team)
+        with self._sperre:
+            z = self._zustand
+            monitor = {"zustand": z["zustand"], "basis": z["basis"], "abonniert": z["abonniert"],
+                       "sitzung": self._sitzung, "verbunden": z["zustand"] == VERBUNDEN}
+            eintraege = [dict(e) for e in self._zustaende[team].values()]
+            bridge = dict(self._bridge[team]) if team in self._bridge else None
+            uebersicht = []
+            for t in TEAMS:
+                b = self._bridge.get(t)
+                unbekannt = self._unbekannte_anzahl[t]
+                uebersicht.append({"nummer": t, "bridge": b["status"] if b else "unbekannt",
+                                   "bridge_quelle": b["quelle"] if b else None,
+                                   "bekannt": len(self._zustaende[t]) - unbekannt, "unbekannt": unbekannt,
+                                   "zaehler": dict(self._zaehler_zustaende[t])})
+            plaetze = GRENZE_TOPICS_JE_TEAM - len(self._bekannte[team])
+            zaehler = dict(self._zaehler_zustaende[team])
+            zaehler.update({"plaetze_unbekannt": plaetze, "bekannte_topics": len(self._bekannte[team])})
+        for e in eintraege:
+            e["veraltet"] = veraltet_bestimmen(e, bridge, monitor["verbunden"])
+        eintraege.sort(key=lambda e: e["topic"])
+        return {"team": team, "monitor": monitor, "bridge": bridge, "zustaende": eintraege, "zaehler": zaehler,
+                "teams": uebersicht}

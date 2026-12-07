@@ -1,8 +1,9 @@
 # Dozenten-Anwendung – Bedienungsanleitung
 
 Anleitung für Lehrpersonen, auch ohne Programmierkenntnisse. Sie beschreibt die Dozenten-Anwendung im Stand nach
-AP5.3 (06.12.2026): die Reiter «Mappings», «Simulatoren» und «MQTT-Monitor» sowie das Zusammenspiel mit der
-KNX-MQTT-Bridge. Entwicklerdetails, Entscheide und Testnachweise stehen im
+AP8 (07.12.2026): die Reiter «Mappings», «Simulatoren», «MQTT-Monitor» und «Zustände» sowie das Zusammenspiel mit
+der KNX-MQTT-Bridge. Entwicklerdetails, Entscheide und Testnachweise stehen im
+[Protokoll AP8](../arbeitspakete/AP8_aktorzustaende.md), im
 [Protokoll AP5.3](../arbeitspakete/AP5_3_mqtt_monitor.md), im
 [Protokoll AP5.2](../arbeitspakete/AP5_2_dozenten_verwaltung.md) und in der
 [Gesamtarchitektur](../architektur/gesamtarchitektur.md). Die Bridge selbst ist in der
@@ -16,7 +17,8 @@ KNX-MQTT-Bridge. Entwicklerdetails, Entscheide und Testnachweise stehen im
 4. Reiter «Mappings»
 5. Reiter «Simulatoren»
 6. Reiter «MQTT-Monitor»
-7. Fehlerbehebung
+7. Reiter «Zustände»
+8. Fehlerbehebung
 
 ## 1. Start
 
@@ -29,7 +31,8 @@ C:\Users\<Benutzer>\venvs\transferarbeit\Scripts\python.exe -B src\dozent\app.py
 - Eine Datenbank aus einem älteren Stand wird beim Start automatisch aktualisiert (Schema-Version 3). Vorher entsteht
   daneben eine Sicherungskopie `dozent.db.v1.bak` bzw. `dozent.db.v2.bak`; eine vorhandene Sicherung wird nie
   überschrieben.
-- Das Fenster hat oben drei Reiter: **«Mappings»**, **«Simulatoren»**, **«MQTT-Monitor»**. Die Schaltfläche
+- Das Fenster hat oben vier Reiter: **«Mappings»**, **«Simulatoren»**, **«MQTT-Monitor»**, **«Zustände»**. Die
+  Schaltfläche
   **«Aktualisieren»** rechts oben lädt die Vorlagen und Teamkopien im Reiter «Mappings» neu.
 - **Schliessen:** Beim Schliessen des Fensters fragt die Anwendung immer nach: «Dozenten-Anwendung schliessen?
   Ungespeicherte Änderungen gehen verloren.» Danach trennt sie den MQTT-Monitor und beendet alle laufenden
@@ -56,7 +59,7 @@ C:\Users\<Benutzer>\venvs\transferarbeit\Scripts\python.exe -B src\dozent\app.py
 
 | Bestandteil | Was es ist | Wer startet es | Wo |
 |---|---|---|---|
-| **Dozenten-Anwendung** | Dieses Programm: Mappings verwalten, Simulatoren steuern, MQTT-Verkehr beobachten | Lehrperson | Dozenten-PC |
+| **Dozenten-Anwendung** | Dieses Programm: Mappings verwalten, Simulatoren steuern, MQTT-Verkehr beobachten, KNX-Aktorzustände anzeigen | Lehrperson | Dozenten-PC |
 | **Simulatorprozess** | Simuliert das Hallenbad eines Teams und sendet Messwerte über MQTT; ein eigenes Programm pro Team | die Dozenten-Anwendung, Reiter «Simulatoren» | Dozenten-PC (im Hintergrund, ohne Fenster) |
 | **KNX-MQTT-Bridge** | Verbindet für **ein** Team den KNX-Bus mit MQTT gemäss Mapping | **von Hand**, eigenes Programm ([Anleitung](bridge.md)) | Rechner, der KNX erreicht |
 | **KNX Virtual** | KNX-Testanlage als Software (Ersatz für einen echten KNX-Bus) | von Hand | Testrechner |
@@ -77,7 +80,8 @@ C:\Users\<Benutzer>\venvs\transferarbeit\Scripts\python.exe -B src\dozent\app.py
 | 4 | «Simulatoren», Tabelle | Simulatoren der aktiven Teams starten | 5.3 |
 | 5 | (Bridge, ausserhalb der Anwendung) | Bridge pro Team starten, exportiertes Mapping übernehmen | [bridge.md](bridge.md) |
 | 6 | «MQTT-Monitor» | Prüfen, ob Nachrichten von Simulatoren und Bridges ankommen | 6 |
-| 7 | alle | Fehler beheben | 7 |
+| 7 | «Zustände» | Prüfen, ob die Bridge eines Teams online ist und welche Zustände ihre KNX-Aktoren melden | 7 |
+| 8 | alle | Fehler beheben | 8 |
 
 ### 2.4 Topics eines Teams
 
@@ -97,19 +101,19 @@ nirgends von Hand eingetragen. Beispiel für Team 3 mit der Standard-Basis `B-TG
 
 ### 2.5 Wo Topics angezeigt werden
 
-Die Anwendung hat **keine eigene Topic-Ansicht** (keinen Reiter und keine Liste aller Topics eines Teams). Topics
-erscheinen an drei Stellen mit unterschiedlichem Zweck:
+Die Anwendung hat **keine Liste aller Topics eines Teams**. Topics erscheinen an vier Stellen mit unterschiedlichem
+Zweck:
 
-| | Reiter «Mappings» | Reiter «MQTT-Monitor» | Reiter «Simulatoren» |
-|---|---|---|---|
-| Was ist zu sehen | relative Topics der Zuordnungen (Spalte «MQTT-Topic») | vollständige Topics der empfangenen Nachrichten mit Team und Art | nur die Topic-Basis (Formular und Spalte «Verwendeter Broker») |
-| Datenquelle | gespeicherte Vorlagen und Teamkopien (Datenbank) | MQTT-Broker, Abonnement `<Topic-Basis>/+/#` | gespeicherte Broker-Einstellung bzw. Konfiguration des laufenden Simulators |
-| Aktualisierung | beim Laden, Speichern und mit «Aktualisieren» | im Sekundentakt, solange der Reiter sichtbar ist | im Sekundentakt, solange der Reiter sichtbar ist |
-| Zeigt Topics an, die tatsächlich verwendet werden | nein, nur konfigurierte | ja, nur tatsächlich gesendete | nein |
-| Bearbeitbar | ja | nein (nur beobachten) | Topic-Basis ja |
-| `/set` und `/status` | nicht sichtbar (werden automatisch ergänzt) | als Art «Bridge set» / «Bridge status» | – |
+| | Reiter «Mappings» | Reiter «MQTT-Monitor» | Reiter «Zustände» | Reiter «Simulatoren» |
+|---|---|---|---|---|
+| Was ist zu sehen | relative Topics der Zuordnungen (Spalte «MQTT-Topic») | vollständige Topics der empfangenen Nachrichten mit Team und Art | letzter Wert jedes `…/status`-Topics eines Teams, mit Bezeichnung, GA und DPT aus dem Team-Mapping | nur die Topic-Basis (Formular und Spalte «Verwendeter Broker») |
+| Datenquelle | gespeicherte Vorlagen und Teamkopien (Datenbank) | MQTT-Broker, Abonnement `<Topic-Basis>/+/#` | dieselbe MQTT-Verbindung wie der Monitor, dazu das Team-Mapping aus der Datenbank | gespeicherte Broker-Einstellung bzw. Konfiguration des laufenden Simulators |
+| Aktualisierung | beim Laden, Speichern und mit «Aktualisieren» | im Sekundentakt, solange der Reiter sichtbar ist | im Sekundentakt, solange der Reiter sichtbar ist | im Sekundentakt, solange der Reiter sichtbar ist |
+| Zeigt Topics an, die tatsächlich verwendet werden | nein, nur konfigurierte | ja, nur tatsächlich gesendete | ja, nur gemeldete `…/status`-Topics | nein |
+| Bearbeitbar | ja | nein (nur beobachten) | nein (nur anzeigen) | Topic-Basis ja |
+| `/set` und `/status` | nicht sichtbar (werden automatisch ergänzt) | als Art «Bridge set» / «Bridge status» | nur `/status` (ohne Endung angezeigt) | – |
 
-Wechsel zwischen den Bereichen: über die drei Reiter oben. Es gibt keine direkten Sprünge zwischen den Reitern;
+Wechsel zwischen den Bereichen: über die vier Reiter oben. Es gibt keine direkten Sprünge zwischen den Reitern;
 beim Zurückwechseln behält jeder Reiter seinen Stand. Den Reiter «Mappings» nur verlassen, wenn Änderungen
 gespeichert sind; ungespeicherte Änderungen bleiben zwar im Editor stehen, gelten aber noch nirgends.
 
@@ -498,7 +502,7 @@ danach kann es wieder gestartet werden.
 | Geordneter Stopp | Stoppbefehl, 12 s warten, dann zwangsweise beenden (nach weiteren 3 s endgültig). |
 | Anwendung schliessen | Alle laufenden Simulatoren werden geordnet gestoppt, bevor die Anwendung endet. |
 | Absturz der Anwendung | Die Simulatoren sind an ein **Windows Job Object** gebunden: Endet die Anwendung unerwartet (z. B. Absturz, Task-Manager), beendet Windows alle ihre Simulatoren automatisch. Es bleiben keine verwaisten Simulatoren zurück. |
-| Ohne Absicherung | Gelingt die Bindung an das Job Object nicht, läuft der Simulator trotzdem; die Meldung zeigt «Ohne Absicherung (Job Object).» Nach einem Absturz der Anwendung muss er dann von Hand beendet werden (Kapitel 7). |
+| Ohne Absicherung | Gelingt die Bindung an das Job Object nicht, läuft der Simulator trotzdem; die Meldung zeigt «Ohne Absicherung (Job Object).» Nach einem Absturz der Anwendung muss er dann von Hand beendet werden (Kapitel 8). |
 | Protokoll | Starts, Stopps und Fehler stehen in `%LOCALAPPDATA%\Transferarbeit-GA\dozent\dozent.log`. |
 
 **Prozessstatus und MQTT-Online-Status unterscheiden:**
@@ -567,9 +571,102 @@ automatisch». Der Monitor versucht es selbständig erneut, im Abstand von 1 bis
 - Zwei Dozenten-Anwendungen mit derselben Topic-Basis auf verschiedenen Rechnern erhalten dieselbe Client-ID und
   trennen sich gegenseitig.
 
-## 7. Fehlerbehebung
+## 7. Reiter «Zustände»
 
-### 7.1 Simulatoren
+### 7.1 Zweck
+
+Der Reiter zeigt für ein gewähltes Team, welche Zustände die KNX-Aktoren über die Bridge melden, z. B. ob das Licht
+«Büro» ein- oder ausgeschaltet ist, und ob die Bridge des Teams online ist. Grundlage sind die Meldungen der Bridge
+auf `<Topic-Basis>/team<n>/<Mapping-Topic>/status` und `<Topic-Basis>/team<n>/bridge/status` (Kapitel 2.4).
+
+Der Reiter **zeigt nur an**: Er schaltet nichts und sendet nichts. Er nutzt dieselbe MQTT-Verbindung wie der
+MQTT-Monitor (Kapitel 6). Die Zustände liegen nur im Arbeitsspeicher (höchstens 500 Topics je Team) und gehen beim
+Beenden verloren.
+
+### 7.2 Aufbau
+
+**Teamauswahl** (rechts oben): Team 1 bis Team 10, beim Start Team 1. Jeder Eintrag zeigt den Bridge-Status des
+Teams, z. B. «Team 3 · Bridge online». «· Hinweise» bedeutet, dass beim Team leere, verworfene oder entfernte
+Meldungen gezählt wurden. Die Auswahl gilt bis zum Schliessen der Anwendung.
+
+**Kopfbereich** für das gewählte Team:
+
+| Angabe | Bedeutung |
+|---|---|
+| Bridge | `● online`, `○ offline` oder `○ unbekannt – noch keine Meldung der Bridge`, dazu Quelle und Empfangszeit der letzten Meldung |
+| Team-Mapping | Name und Version der Teamkopie (Reiter «Mappings»), `kein Team-Mapping` oder eine Fehlermeldung |
+| Monitor | Zustand der MQTT-Verbindung und Topic-Basis (wie Kapitel 6.2) |
+| Hinweise | z. B. «Keine Verbindung zum Broker – die Anzeige ist nicht aktuell.» oder «1 leere Meldung(en) empfangen – betroffene Werte entfernt («kein Wert»).» |
+
+**Tabelle der Zuordnungen:** eine Zeile je meldender Zuordnung des Team-Mappings (Richtung «KNX → MQTT» oder
+«bidirektional»; Zuordnungen «MQTT → KNX» melden nichts und erscheinen nicht).
+
+| Spalte | Inhalt |
+|---|---|
+| Bezeichnung | aus dem Team-Mapping (Tooltip: relatives Topic) |
+| Gruppenadresse, DPT | aus dem Team-Mapping |
+| Wert | letzter gemeldeter Wert, z. B. `ON`; `–`, solange keiner vorliegt |
+| Empfangen | Uhrzeit des Empfangs in der Dozenten-Anwendung (Tooltip: vollständiger Zeitstempel) |
+| Quelle | `live` (während die Anwendung verbunden war gemeldet) oder `gespeicherte Meldung` (vom Broker beim Verbinden ausgeliefert; ursprünglicher Zeitpunkt unbekannt) |
+| Hinweis | `kein Wert`, Kennzeichnung nach Kapitel 7.3, `inaktiv` bei einer inaktiven Zuordnung |
+
+**«Nicht im Team-Mapping»** (nur sichtbar, wenn vorhanden): `…/status`-Topics, die das Team meldet, die aber zu
+keiner meldenden Zuordnung des Team-Mappings passen. Spalte «Grund»:
+
+| Grund | Bedeutung |
+|---|---|
+| kein Team-Mapping | das Team hat keine Teamkopie |
+| nicht im Team-Mapping | das Topic fehlt in der Teamkopie |
+| nur sendende Zuordnung (MQTT → KNX) | die Zuordnung meldet laut Team-Mapping nicht |
+| Team-Mapping nicht lesbar | die Teamkopie konnte nicht gelesen werden |
+
+Häufigste Ursache: Die Bridge arbeitet mit einem anderen Mapping als die Teamkopie in der Datenbank (Kapitel 2.2,
+Hinweis «Wichtig»).
+
+### 7.3 Ist ein Wert aktuell? (bestätigt, nicht bestätigt, veraltet)
+
+Ein Wert gilt nur dann als **bestätigt** (Spalte «Hinweis» leer), wenn er live gemeldet wurde, nachdem die Bridge
+zuletzt «online» gemeldet hat, die Bridge online ist und die Anwendung mit dem Broker verbunden ist. Sonst steht in
+der Spalte «Hinweis» genau einer der folgenden Texte; die Zeile ist zusätzlich grau dargestellt:
+
+| Hinweis | Bedeutung | Typische Situation |
+|---|---|---|
+| keine Verbindung zum Broker – letzter bekannter Wert | die Anwendung ist getrennt; der Wert ist der zuletzt empfangene | Broker oder Netz unterbrochen |
+| veraltet – Bridge nicht online | die Bridge meldet `offline` oder hat sich noch nicht gemeldet | Bridge beendet oder nicht gestartet |
+| seit Bridge-Start nicht bestätigt | der Wert ist eine gespeicherte Meldung oder stammt aus der Zeit vor dem letzten Start der Bridge | Anwendung oder Bridge neu gestartet |
+
+Ein Wert wird wieder bestätigt, sobald die Bridge ihn erneut live meldet, d. h. bei der nächsten Schaltung des
+Aktors. Es gibt keine Alterung nach Zeit: Ein bestätigter Wert bleibt bestätigt, solange keine der drei Situationen
+eintritt.
+
+### 7.4 Bedienung und Verhalten
+
+- **Team wählen:** in der Teamauswahl. Die Anzeige wechselt sofort; die anderen Teams werden im Hintergrund weiter
+  erfasst.
+- Die Anzeige wird im Sekundentakt aktualisiert, solange der Reiter sichtbar ist.
+- **Nach dem Start oder einer Wiederverbindung** beginnt die Anzeige leer und füllt sich mit den Meldungen, die der
+  Broker gespeichert hat (Quelle «gespeicherte Meldung») und mit neuen Live-Meldungen. Ein Broker ohne Speicherung
+  liefert nach seinem Neustart keine gespeicherten Meldungen; die Werte erscheinen dann erst bei der nächsten
+  Meldung.
+- **Leere Meldung** auf einem `…/status`-Topic (z. B. beim Löschen einer gespeicherten Meldung): Der Wert wird
+  entfernt («kein Wert») und als Hinweis gezählt.
+- **Broker oder Topic-Basis geändert** (Reiter «Simulatoren»): Die Anzeige wird geleert und mit den neuen Angaben
+  neu aufgebaut.
+- **Team-Mapping geändert** (Reiter «Mappings»): Die Tabelle verwendet beim nächsten Aktualisieren die neue
+  Teamkopie.
+
+### 7.5 Grenzen
+
+- Die Bridge fragt die Zustände beim Start nicht ab. Wurde ein Aktor geschaltet, während die Bridge nicht lief,
+  bleibt der alte Wert «seit Bridge-Start nicht bestätigt», bis der Aktor das nächste Mal meldet.
+- Höchstens 500 Topics je Team. Die Zuordnungen des Team-Mappings haben immer Platz; weitere unbekannte Topics
+  werden verworfen und als Hinweis gezählt (ebenso unbekannte Topics mit mehr als 500 Zeichen).
+- Keine Speicherung, kein Verlauf, keine Diagramme, kein Schalten.
+- Die Anzeige hängt am MQTT-Monitor: Ist kein gültiger Broker gespeichert, zeigt der Reiter keine Zustände.
+
+## 8. Fehlerbehebung
+
+### 8.1 Simulatoren
 
 | Problem | Erkennbar an | Massnahme |
 |---|---|---|
@@ -585,7 +682,7 @@ automatisch». Der Monitor versucht es selbständig erneut, im Abstand von 1 bis
 | Mehrere Instanzen | – | Pro Team verhindert die Anwendung eine zweite Instanz. Eine zweite Dozenten-Anwendung lässt sich nicht starten. |
 | Verwaiste Prozesse | Simulatordaten im MQTT-Monitor, obwohl die Tabelle «gestoppt» zeigt | Nur möglich ohne Job-Object-Absicherung oder wenn ein Simulator ausserhalb der Anwendung gestartet wurde. Im Task-Manager beenden. |
 
-### 7.2 Mappings
+### 8.2 Mappings
 
 | Problem | Massnahme |
 |---|---|
@@ -597,3 +694,13 @@ automatisch». Der Monitor versucht es selbständig erneut, im Abstand von 1 bis
 | Teamkopie zeigt «▲ neue Vorlagenversion» | Kein Fehler. Bei Bedarf Vorlage erneut zuweisen (Kapitel 4.5). |
 | Import abgelehnt | Meldung lesen (Kapitel 4.6): Grösse, Zeichensatz, Art der Datei, Inhalt. |
 | Bridge verhält sich nicht wie das Mapping | Teamkopie gespeichert? Exportiert? In der Bridge übernommen ([bridge.md](bridge.md))? |
+
+### 8.3 Zustände
+
+| Problem | Massnahme |
+|---|---|
+| Alle Teams «Bridge unbekannt» | Läuft der MQTT-Monitor («verbunden»)? Ist die Bridge gestartet und mit demselben Broker und derselben Topic-Basis eingerichtet ([bridge.md](bridge.md))? |
+| Zuordnung zeigt dauerhaft «kein Wert» | Aktor in der Anlage schalten; die Bridge meldet nur Änderungen. Stimmt das Mapping der Bridge mit der Teamkopie überein? |
+| Werte stehen unter «Nicht im Team-Mapping» | Mapping der Bridge und Teamkopie vergleichen; Teamkopie exportieren und in der Bridge übernehmen (Kapitel 4.6). |
+| Wert «seit Bridge-Start nicht bestätigt» | Kein Fehler. Der Wert wird bei der nächsten Meldung des Aktors bestätigt. |
+| Hinweis «… Meldung(en) unbekannter Topics verworfen» | Das Team meldet mehr unbekannte Topics, als Platz haben. Mapping der Bridge prüfen. |

@@ -26,6 +26,11 @@ AP5.3 (MQTT-Monitor): monitor_abrufen liefert Nachrichten aus dem Ringpuffer (h�
 Verbindungszustand. Der Monitor ist rein beobachtend; nach dem Speichern eines geänderten Brokers verbindet er
 sich sofort neu (Puffer wird geleert). Auch hier gibt es keine Methode, die etwas veröffentlicht.
 
+AP8 (KNX-Aktorzustände): zustaende_abrufen(team) verbindet die Zustandsablage des Monitors mit dem Team-Mapping
+(Bezeichnung, Gruppenadresse, DPT) und liefert die Bridge-Status aller Teams. Die bekannten meldenden Topics
+aller Team-Mappings werden dem Monitor mitgeteilt (_bekannte_topics_abgleichen): beim Start, nach jeder
+erfolgreichen Mapping-Änderung und als Absicherung bei jedem Abruf. Nur lesend; keine sendende Methode.
+
 Dateidialoge (Machbarkeit AP6 Etappe 4.0): direkt aus dem API-Thread; Filter «JSON Dateien (*.json)»
 (ein Bindestrich in der Bezeichnung wird von pywebview abgelehnt); None = Abbruch; nur ein Dialog
 gleichzeitig. Einschränkung: Ein Fehler innerhalb von ShowDialog wird von pywebview nur protokolliert
@@ -35,6 +40,7 @@ und ebenfalls als None zurückgegeben – er erscheint hier deshalb als Abbruch.
 import json
 import logging
 import re
+import sqlite3
 import threading
 from pathlib import Path
 
@@ -72,6 +78,10 @@ SCHREIBFEHLER_TEXT = ("Die Datei «{name}» konnte nicht geschrieben werden (sch
 LESEFEHLER_TEXT = ("Die Datei «{name}» konnte nicht gelesen werden. Bitte prüfe, ob die Datei vorhanden und "
                    "zugänglich ist.")
 DATEIFEHLER_TEXT = "Bei der Datei «{name}» ist ein Fehler aufgetreten – Details im Log; es wurde nichts gespeichert."
+# AP8
+MELDENDE_RICHTUNGEN = ("knx_zu_mqtt", "bidirektional")      # nur diese erzeugen …/status (T-5)
+MAPPING_FEHLER_TEXT = "Das Team-Mapping konnte nicht gelesen werden – Details im Log. Die Zustände bleiben sichtbar."
+_ZUSTANDSFELDER = ("wert", "payload_art", "gekuerzt", "qos", "quelle", "zeit", "zeit_ms", "anzahl")
 # Rest eines Pfads nach der Bereinigung: Laufwerk, Backslash, UNC, typische Verzeichnisse, temporäre Datei
 _PFADREST = re.compile(r"[A-Za-z]:[\\/]|\\|//|/(?:Users|home|tmp|var)/|\.tmp\b", re.IGNORECASE)
 
@@ -279,10 +289,10 @@ class DozentenApi:
         return self._aufruf(lambda: self._rufe(zuviel, lambda: self._verwaltung.team_mapping_laden(team)))
 
     def team_mapping_speichern(self, team=None, daten=None, erwartete_version=None, *zuviel):
-        return self._aufruf(lambda: self._rufe(zuviel, lambda: self._verwaltung.team_mapping_speichern(team, daten, erwartete_version)))
+        return self._mit_abgleich(self._aufruf(lambda: self._rufe(zuviel, lambda: self._verwaltung.team_mapping_speichern(team, daten, erwartete_version))))
 
     def team_mapping_loeschen(self, team=None, erwartete_version=None, *zuviel):
-        return self._aufruf(lambda: self._rufe(zuviel, lambda: self._verwaltung.team_mapping_loeschen(team, erwartete_version)))
+        return self._mit_abgleich(self._aufruf(lambda: self._rufe(zuviel, lambda: self._verwaltung.team_mapping_loeschen(team, erwartete_version))))
 
     def vergleich(self, team=None, *zuviel):
         return self._aufruf(lambda: self._rufe(zuviel, lambda: self._verwaltung.vergleich(team)))
@@ -294,17 +304,17 @@ class DozentenApi:
 
     def vorlage_zuweisen(self, name=None, ziele=None, *zuviel):
         """Ergebnis pro Team in daten.ergebnisse (O7); ok bezieht sich auf den Aufruf als Ganzes."""
-        return self._aufruf(lambda: self._rufe(zuviel, lambda: self._verwaltung.vorlage_zuweisen(name, ziele)))
+        return self._mit_abgleich(self._aufruf(lambda: self._rufe(zuviel, lambda: self._verwaltung.vorlage_zuweisen(name, ziele))))
 
     def vorlage_uebernehmen(self, team=None, erwartete_version=None, erwartete_vorlagenversion=None,
                             ersetzen=False, unterschiede_verwerfen=False, *zuviel):
-        return self._aufruf(lambda: self._rufe(zuviel, lambda: self._verwaltung.vorlage_uebernehmen(
-            team, erwartete_version, erwartete_vorlagenversion, ersetzen, unterschiede_verwerfen)))
+        return self._mit_abgleich(self._aufruf(lambda: self._rufe(zuviel, lambda: self._verwaltung.vorlage_uebernehmen(
+            team, erwartete_version, erwartete_vorlagenversion, ersetzen, unterschiede_verwerfen))))
 
     def auf_vorlage_zuruecksetzen(self, team=None, erwartete_version=None, erwartete_vorlagenversion=None,
                                   ersetzen=False, unterschiede_verwerfen=False, *zuviel):
-        return self._aufruf(lambda: self._rufe(zuviel, lambda: self._verwaltung.auf_vorlage_zuruecksetzen(
-            team, erwartete_version, erwartete_vorlagenversion, ersetzen, unterschiede_verwerfen)))
+        return self._mit_abgleich(self._aufruf(lambda: self._rufe(zuviel, lambda: self._verwaltung.auf_vorlage_zuruecksetzen(
+            team, erwartete_version, erwartete_vorlagenversion, ersetzen, unterschiede_verwerfen))))
 
     # ------------------------------------------------------------------ Export
 
@@ -388,7 +398,7 @@ class DozentenApi:
                                           f"{MAX_VORSCHAU_BYTES} Bytes) – nichts gespeichert."])
             return self._verwaltung.import_uebernehmen(art, daten, ziel_team, erwartete_version, ersetzen,
                                                        unterschiede_verwerfen, anderes_team_bestaetigt)
-        return self._aufruf(f)
+        return self._mit_abgleich(self._aufruf(f))
 
     # ------------------------------------------------------------------ AP5.2: Teams, Broker, Simulatoren
 
@@ -519,4 +529,118 @@ class DozentenApi:
                 return self._monitor.abrufen(seit, max_anzahl)
             except monitor_modul.AbrufFehler as e:
                 raise EingabeFehler(str(e)) from None
+        return self._aufruf(f)
+
+    # ------------------------------------------------------------------ AP8: KNX-Aktorzustände
+
+    def _team_mapping_oder_none(self, team):
+        """(konfig, version, herkunft) oder None (Team ohne Mapping) – wie mappings.MappingVerwaltung."""
+        return self._verwaltung._team_mapping_oder_none(team)
+
+    @staticmethod
+    def _meldende_topics(konfig):
+        return frozenset(z.topic for z in konfig.zuordnungen if z.richtung in MELDENDE_RICHTUNGEN)
+
+    def _bekannte_topics_abgleichen(self):
+        """
+        AP8 (Konzept 2.7, T-9): meldende Topics aller zehn Team-Mappings dem Monitor mitteilen (vollständiger
+        Ersatz). Fehler werden nur protokolliert; der Monitor behält dann den bisherigen Stand.
+        """
+        if self._monitor is None:
+            return False
+        try:
+            zuordnung = {}
+            for team in range(topics.MIN_TEAM, topics.MAX_TEAM + 1):
+                gefunden = self._team_mapping_oder_none(team)
+                zuordnung[team] = self._meldende_topics(gefunden[0]) if gefunden else frozenset()
+            self._monitor.bekannte_topics_setzen(zuordnung)
+            return True
+        except Exception:
+            log.exception("AP8: Bekannte Topics konnten nicht an den MQTT-Monitor übergeben werden")
+            return False
+
+    def _mit_abgleich(self, antwort):
+        """Nach einer erfolgreichen Mapping-Änderung abgleichen; die Antwort bleibt unverändert."""
+        if isinstance(antwort, dict) and antwort.get("ok"):
+            self._bekannte_topics_abgleichen()
+        return antwort
+
+    def _absicherung(self, team, menge):
+        """Abgleich 2.7 Punkt 3: weicht die Menge des Teams im Monitor ab, wird sie nachgeführt."""
+        try:
+            bekannte = self._monitor.bekannte_topics()
+            if bekannte.get(team) != menge:
+                bekannte[team] = menge
+                self._monitor.bekannte_topics_setzen(bekannte)
+                log.info("AP8: bekannte Topics von Team %s im Monitor nachgeführt.", team)
+        except Exception:
+            log.exception("AP8: Absicherung des Mapping-Abgleichs fehlgeschlagen")
+
+    @staticmethod
+    def _zustand(eintrag):
+        return {k: eintrag[k] for k in _ZUSTANDSFELDER} if eintrag else None
+
+    def zustaende_abrufen(self, team=None, *zuviel):
+        """
+        AP8: Abfrage im Sekundentakt (E6). KNX-Aktorzustände des Teams mit Bezeichnung, Gruppenadresse und DPT
+        aus dem Team-Mapping, Bridge-Status aller Teams, Zähler. Nur lesend.
+        """
+        def f():
+            _keine_zusatzargumente(zuviel)
+            topics.pruefe_team(team)
+            if self._monitor is None:
+                raise _ApiFehler("nicht_verfuegbar", "Der MQTT-Monitor ist nicht verfügbar.")
+            # 1. Datenbank (ausserhalb jeder Sperre des Monitors)
+            mapping_fehler, namen, gefunden = None, {}, None
+            try:
+                namen = {t["nummer"]: t["name"] for t in self._verwaltung.db.teams_liste()}
+                gefunden = self._team_mapping_oder_none(team)
+            except (DatenbankFehler, sqlite3.Error, OSError):
+                log.exception("AP8: Team-Mapping von Team %s konnte nicht gelesen werden", team)
+                mapping_fehler, gefunden = MAPPING_FEHLER_TEXT, None
+            konfig = gefunden[0] if gefunden else None
+            # 2. Absicherung des Abgleichs (nur mit gelesenem Mapping)
+            if mapping_fehler is None:
+                self._absicherung(team, self._meldende_topics(konfig) if konfig else frozenset())
+            # 3. Momentaufnahme des Monitors (Team + alle Teams, eine Sperrnahme)
+            schnapp = self._monitor.zustaende(team)
+            eintraege = {e["topic"]: e for e in schnapp["zustaende"]}
+            zuordnungen, sendend = [], set()
+            if konfig is not None:
+                for z in konfig.zuordnungen:
+                    if z.richtung not in MELDENDE_RICHTUNGEN:
+                        sendend.add(z.topic)
+                        continue
+                    e = eintraege.pop(z.topic, None)
+                    zuordnungen.append({"bezeichnung": z.bezeichnung, "topic": z.topic,
+                                        "gruppenadresse": z.gruppenadresse, "dpt": z.dpt, "richtung": z.richtung,
+                                        "aktiv": z.aktiv, "zustand": self._zustand(e),
+                                        "veraltet": e["veraltet"] if e else None})
+            if mapping_fehler is not None:
+                grund_ohne = "mapping_fehler"
+            elif konfig is None:
+                grund_ohne = "kein_mapping"
+            else:
+                grund_ohne = None
+            unbekannt = []
+            for topic in sorted(eintraege):
+                e = eintraege[topic]
+                grund = grund_ohne or ("nur_sendend" if topic in sendend else "nicht_im_mapping")
+                unbekannt.append(dict(self._zustand(e), topic=topic, grund=grund, veraltet=e["veraltet"]))
+            b = schnapp["bridge"]
+            zaehler = schnapp["zaehler"]
+            return {
+                "team": team, "teamname": namen.get(team, f"Team {team}"),
+                "teams": [{"nummer": t["nummer"], "name": namen.get(t["nummer"], f"Team {t['nummer']}"),
+                           "bridge": t["bridge"], "bridge_quelle": t["bridge_quelle"], "bekannt": t["bekannt"],
+                           "unbekannt": t["unbekannt"], "hinweis": any(t["zaehler"].values())}
+                          for t in schnapp["teams"]],
+                "monitor": {k: schnapp["monitor"][k] for k in ("zustand", "basis", "abonniert", "verbunden")},
+                "bridge": {k: b[k] for k in ("status", "quelle", "zeit", "zeit_ms")} if b else None,
+                "mapping": {"name": konfig.name, "version": gefunden[1]} if konfig is not None else None,
+                "mapping_fehler": mapping_fehler,
+                "zuordnungen": zuordnungen,
+                "unbekannt": unbekannt,
+                "zaehler": {k: zaehler[k] for k in ("verworfen", "verdraengt", "leer", "plaetze_unbekannt")},
+            }
         return self._aufruf(f)

@@ -384,6 +384,7 @@
     $("reiter-mappings").addEventListener("click", () => bereichZeigen("mappings"));
     $("reiter-simulatoren").addEventListener("click", () => bereichZeigen("simulatoren"));
     $("reiter-monitor").addEventListener("click", () => bereichZeigen("monitor"));        // AP5.3
+    $("reiter-zustaende").addEventListener("click", () => bereichZeigen("zustaende"));    // AP8
     $("sim-broker").addEventListener("submit", brokerSpeichern);
     $("sim-alle-stoppen").addEventListener("click", () => aktion("simulatoren_alle_stoppen", null,
                                                                  "Stopp an alle laufenden Simulatoren gesendet."));

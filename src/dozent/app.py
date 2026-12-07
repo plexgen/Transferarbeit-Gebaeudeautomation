@@ -223,6 +223,7 @@ def vorbereiten(db_pfad=None, simulatoren=None, monitor=None):
     simulatoren = simulatoren if simulatoren is not None else SimulatorVerwaltung()
     monitor = monitor if monitor is not None else MqttMonitor()
     api = DozentenApi(verwaltung, teams=TeamVerwaltung(verwaltung.db), simulatoren=simulatoren, monitor=monitor)
+    api._bekannte_topics_abgleichen()           # AP8 (Konzept 2.7): vor dem ersten Verbinden des Monitors
     return verwaltung, api, neu_angelegt
 
 

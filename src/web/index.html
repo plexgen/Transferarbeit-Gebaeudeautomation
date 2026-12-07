@@ -7,6 +7,7 @@
   <script src="app.js" defer></script>
   <script src="simulatoren.js" defer></script>
   <script src="monitor.js" defer></script>
+  <script src="zustaende.js" defer></script>
 </head>
 <body data-bereit="nein" data-beschaeftigt="nein" data-bereich="mappings">
   <header class="kopf">
@@ -15,6 +16,7 @@
       <button type="button" class="reiter aktiv" id="reiter-mappings" aria-pressed="true">Mappings</button>
       <button type="button" class="reiter" id="reiter-simulatoren" aria-pressed="false" disabled>Simulatoren</button>
       <button type="button" class="reiter" id="reiter-monitor" aria-pressed="false" disabled>MQTT-Monitor</button>
+      <button type="button" class="reiter" id="reiter-zustaende" aria-pressed="false" disabled>Zustände</button>
     </nav>
     <button type="button" id="btn-aktualisieren" data-aktion="aktualisieren" disabled>Aktualisieren</button>
   </header>
@@ -113,6 +115,49 @@
           <tr class="leer-zeile"><td colspan="7" class="leer">Noch keine Nachrichten.</td></tr>
         </tbody>
       </table>
+    </div>
+  </section>
+
+  <section id="bereich-zustaende" class="zustaende" aria-labelledby="titel-zustaende">
+    <div class="abschnitt-kopf">
+      <h2 id="titel-zustaende">Zustände der KNX-Aktoren</h2>
+      <label class="zst-team">Team
+        <select id="zst-team" disabled><option value="1">Team 1</option></select>
+      </label>
+    </div>
+    <p class="hinweis-text">Nur Anzeige – es wird nichts geschaltet oder gesendet. Bestätigt sind nur Werte, die nach
+      dem letzten Start der Bridge live gemeldet wurden. Gespeicherte Meldungen stammen vom Broker; ihr ursprünglicher
+      Zeitpunkt ist unbekannt. Zustände werden nicht gespeichert.</p>
+    <dl id="zst-status" class="mon-status">
+      <dt>Bridge</dt><dd id="zst-bridge" class="bridge-unbekannt">Wird geladen …</dd>
+      <dt>Team-Mapping</dt><dd id="zst-mapping">–</dd>
+      <dt>Monitor</dt><dd id="zst-monitor">–</dd>
+    </dl>
+    <p id="zst-fehler" class="fehler-text" role="alert" hidden></p>
+    <p id="zst-hinweis" class="hinweis-text"></p>
+    <div class="tabelle-huelle">
+      <table id="zst-tabelle" class="zst-tabelle">
+        <thead>
+          <tr><th scope="col">Bezeichnung</th><th scope="col">Gruppenadresse</th><th scope="col">DPT</th>
+            <th scope="col">Wert</th><th scope="col">Empfangen</th><th scope="col">Quelle</th>
+            <th scope="col">Hinweis</th></tr>
+        </thead>
+        <tbody>
+          <tr class="leer-zeile"><td colspan="7" class="leer">Noch keine Daten.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div id="zst-unbekannt-bereich" hidden>
+      <h3 id="titel-zst-unbekannt">Nicht im Team-Mapping (<span id="zst-unbekannt-anzahl">0</span>)</h3>
+      <div class="tabelle-huelle">
+        <table id="zst-unbekannt" class="zst-tabelle zst-unbekannt" aria-labelledby="titel-zst-unbekannt">
+          <thead>
+            <tr><th scope="col">Topic</th><th scope="col">Wert</th><th scope="col">Empfangen</th>
+              <th scope="col">Quelle</th><th scope="col">Grund</th><th scope="col">Hinweis</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
     </div>
   </section>
 

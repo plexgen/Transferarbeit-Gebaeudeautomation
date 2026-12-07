@@ -38,7 +38,8 @@ OEFFENTLICH_SIMULATOREN = {
     "simulator_starten", "simulator_neu_starten", "simulator_stoppen", "simulatoren_alle_stoppen",
 }
 OEFFENTLICH_MONITOR = {"monitor_abrufen"}                                    # AP5.3: MQTT-Monitor (nur lesen)
-OEFFENTLICH = OEFFENTLICH_MAPPINGS | OEFFENTLICH_SIMULATOREN | OEFFENTLICH_MONITOR
+OEFFENTLICH_ZUSTAENDE = {"zustaende_abrufen"}                                 # AP8: KNX-Aktorzustände (nur lesen)
+OEFFENTLICH = OEFFENTLICH_MAPPINGS | OEFFENTLICH_SIMULATOREN | OEFFENTLICH_MONITOR | OEFFENTLICH_ZUSTAENDE
 GEHEIM = "GEHEIMER-INTERNER-TEXT-4711"
 
 

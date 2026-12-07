@@ -381,3 +381,29 @@ body[data-bereich="monitor"] .monitor { display: block; grid-column: 1 / -1; gri
 .mon-tabelle td:nth-child(4), .mon-tabelle td:nth-child(5) { overflow-wrap: anywhere; white-space: pre-wrap;
   font-family: Consolas, "Courier New", monospace; }
 .mon-tabelle .payload-binaer, .mon-tabelle .payload-leer { color: var(--hinweis); }
+
+/* AP8: Zustände der KNX-Aktoren (eigener Bereich wie «MQTT-Monitor»; nur Anzeige) */
+.zustaende { display: none; }
+body[data-bereich="zustaende"] .seite,
+body[data-bereich="zustaende"] #hauptbereich,
+body[data-bereich="zustaende"] #btn-aktualisieren { display: none; }
+body[data-bereich="zustaende"] .zustaende { display: block; grid-column: 1 / -1; grid-row: 2; overflow-y: auto;
+  padding: 1rem 1.5rem; }
+.zst-team { display: flex; align-items: center; gap: 0.5rem; font-weight: 600; }
+.zst-team select { font: inherit; padding: 0.2rem 0.4rem; max-width: 30rem; }
+.mon-status .bridge-online { color: var(--ok); font-weight: 600; }
+.mon-status .bridge-offline, .mon-status .bridge-anders { color: var(--warnung); font-weight: 600; }
+.mon-status .bridge-unbekannt { color: var(--hinweis); font-weight: 600; }
+.zustaende h3 { font-size: 1rem; margin: 1rem 0 0.3rem; }
+.zst-tabelle { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.zst-tabelle th, .zst-tabelle td { text-align: left; padding: 0.2rem 0.4rem; border-bottom: 1px solid var(--rand);
+  vertical-align: top; }
+.zst-tabelle th { font-weight: 600; background: var(--flaeche); position: sticky; top: 0; }
+.zst-tabelle .wert, .zst-unbekannt td:first-child { overflow-wrap: anywhere; white-space: pre-wrap;
+  font-family: Consolas, "Courier New", monospace; }
+.zst-tabelle .wert { max-width: 16rem; }
+.zst-unbekannt td:first-child { max-width: 24rem; }
+/* veraltete und unbestätigte Werte: grau und immer zusätzlich mit Text in der Spalte «Hinweis» */
+.zst-tabelle tr.veraltet td { color: var(--hinweis); }
+.zst-tabelle tr.veraltet .hinweis-zelle { font-style: italic; }
+.zst-tabelle tr.kein-wert .wert { color: var(--hinweis); }

@@ -48,6 +48,10 @@ Fälle:  G1  Vorlagen laden, auswählen, Details; leere Liste; Fehlerzustand    
         G57a nach der Vorschau angelegt   G57b nach der Vorschau gelöscht   G59a Restrisiko A5 (direkte API)
         G56a 500/501 bei bestehender Vorlage   G59 Isolation
         AP7.1 C2: G60 F3-Paar (Schalt-GA und Status-GA auf demselben Topic) im Vorlagen-Editor speichern (A3)
+        AP8 (Reiter «Zustände»; MQTT-Monitor mit Fake-Client, Nachrichten im Prozess eingespeist, kein Broker):
+        GZ1 Reiter aktiv, Umschalten zwischen vier Reitern    GZ4 Tabelle «Nicht im Team-Mapping» nur bei Bedarf
+        GZ2 Teamauswahl, Angaben aus dem Team-Mapping          GZ5 HTML-artige Topics und Werte nur als Text
+        GZ3 gespeichert → live → veraltet → keine Verbindung   GZ6 keine Abfrage bei verdecktem Reiter, nur Auswahl
 
 Exit-Code: 0 = alle Fälle bestanden, 1 = mindestens ein Fall fehlgeschlagen, 2 = Abbruch,
            3 = kontrollierter Abbruch nach der ersten Zeitüberschreitung beim Warten auf «Oberfläche frei».
@@ -86,6 +90,10 @@ from common import konfiguration as konf  # noqa: E402
 from common import mapping  # noqa: E402
 from dozent import app  # noqa: E402
 from dozent.mappings import MappingVerwaltung  # noqa: E402
+from dozent.monitor import MqttMonitor  # noqa: E402
+import paho.mqtt.client as paho  # noqa: E402
+from paho.mqtt.packettypes import PacketTypes  # noqa: E402
+from paho.mqtt.reasoncodes import ReasonCode  # noqa: E402
 
 ZEITLIMIT = 300
 XSS_NAME = '<img src=x onerror="window.__xss=1">'
@@ -249,6 +257,61 @@ def zuordnung(nr, praefix="Licht", **extra):
          "dpt": "1.001", "richtung": "mqtt_zu_knx", "uebersetzung": None, "aktiv": True}
     z.update(extra)
     return z
+
+
+class FakeMqttClient:
+    """
+    AP8: Ersatz für paho.mqtt.client.Client im MQTT-Monitor des Selbsttests (kein Netz). Ohne Aufruf von
+    konfigurieren() bleibt der Monitor wie bisher «aus». publish und will_set sind verboten und werden festgehalten.
+    """
+    instanzen = []
+
+    def __init__(self, api_version, client_id="", clean_session=None, **kw):
+        self.aufrufe, self.abos = [], []
+        FakeMqttClient.instanzen.append(self)
+
+    def reconnect_delay_set(self, **kw):
+        pass
+
+    def connect_async(self, *a, **kw):
+        pass
+
+    def loop_start(self):
+        pass
+
+    def disconnect(self, *a, **kw):
+        pass
+
+    def loop_stop(self):
+        pass
+
+    def subscribe(self, topic, qos=0, **kw):
+        self.abos.append((topic, qos))
+        return paho.MQTT_ERR_SUCCESS, len(self.abos)
+
+    def publish(self, *a, **kw):
+        self.aufrufe.append("publish")
+        raise AssertionError("Der Monitor darf nichts veröffentlichen.")
+
+    def will_set(self, *a, **kw):
+        self.aufrufe.append("will_set")
+        raise AssertionError("Der Monitor darf keinen Last Will setzen.")
+
+    def verbinde(self):
+        self.on_connect(self, None, {}, ReasonCode(PacketTypes.CONNACK, "Success"), None)
+        self.on_subscribe(self, None, 1, [ReasonCode(PacketTypes.SUBACK, "Granted QoS 2")], None)
+
+    def trenne(self):
+        self.on_disconnect(self, None, {}, ReasonCode(PacketTypes.DISCONNECT, "Unspecified error"), None)
+
+    def sende(self, topic, payload, retain=False, qos=1):
+        n = paho.MQTTMessage(topic=topic.encode("utf-8"))
+        n.payload, n.qos, n.retain = payload.encode("utf-8") if isinstance(payload, str) else payload, qos, retain
+        self.on_message(self, None, n)
+
+
+ZST_BASIS = "Kurs-GZ"
+ZST_TEAM = 8
 
 
 class Selbsttest:
@@ -3966,6 +4029,232 @@ class Selbsttest:
 
     # ------------------------------------------------------------------ Ablauf
 
+    # --- AP8: Reiter «Zustände» (GZ1–GZ6) ---
+
+    def zst_monitor(self):
+        return self.api._monitor
+
+    def zst_verbinden(self):
+        """Monitor des Fensters ohne Broker «verbinden» (Fake-Client); gibt den Client zurück."""
+        m = self.zst_monitor()
+        m.konfigurieren({"host": "broker.gz", "port": 1883, "basis": ZST_BASIS})
+        c = FakeMqttClient.instanzen[-1]
+        c.verbinde()
+        return c
+
+    @staticmethod
+    def zst_topic(team, rel):
+        return f"{ZST_BASIS}/team{team}/{rel}/status"
+
+    @staticmethod
+    def zst_bridge(team):
+        return f"{ZST_BASIS}/team{team}/bridge/status"
+
+    def zst_reiter(self, name):
+        self.js(f"document.getElementById('reiter-{name}').click()")
+        self.warte(f"document.body.dataset.bereich === '{name}'", 10, f"Reiter {name}")
+
+    def zst_team(self, nr):
+        self.js(f"(() => {{ const s = document.getElementById('zst-team'); s.value = '{nr}'; "
+                "s.dispatchEvent(new Event('change')); })()")
+        self.warte(f"document.body.dataset.zustaendeTeam === '{nr}'", 10, f"Zustände Team {nr}")
+
+    def zst_zeilen(self, tabelle="zst-tabelle"):
+        return self.js(f"[...document.querySelectorAll('#{tabelle} tbody tr:not(.leer-zeile)')]"
+                       ".map(tr => [...tr.cells].map(td => td.textContent))")
+
+    def zst_warte_zeile(self, topic, bedingung_js, text, tabelle="zst-tabelle"):
+        """Wartet, bis die Zeile mit data-topic die Bedingung (Variable z = Zeile) erfüllt."""
+        self.warte(f"(() => {{ const z = [...document.querySelectorAll('#{tabelle} tbody tr')]"
+                   f".find(tr => tr.dataset.topic === {json.dumps(topic)}); return !!z && ({bedingung_js}); }})()",
+                   10, text)
+
+    def zst_mapping(self):
+        """Team-Mapping für ZST_TEAM über die zweite Verwaltung (die API gleicht beim Abruf ab, 2.7 Punkt 3)."""
+        z = [dict(zuordnung(1, "Licht"), bezeichnung="Büro Status", topic="Licht/Buero", gruppenadresse="4/1/1",
+                  richtung="knx_zu_mqtt"),
+             dict(zuordnung(2, "Licht"), bezeichnung="Flur Status", topic="Licht/Flur", gruppenadresse="4/1/2",
+                  richtung="bidirektional"),
+             dict(zuordnung(3, "Licht"), bezeichnung="Keller schalten", topic="Licht/Keller",
+                  gruppenadresse="4/1/3", richtung="mqtt_zu_knx")]
+        try:
+            version = self.v.team_mapping_laden(ZST_TEAM)["version"]
+        except Exception:
+            version = 0
+        self.v.team_mapping_speichern(ZST_TEAM, {"name": "GZ Licht", "zuordnungen": z}, version)
+
+    def zst_bereit(self):
+        """Reiter «Zustände» mit ZST_TEAM (unabhängig vom Ausgang des vorherigen Falls)."""
+        if self.js("document.body.dataset.bereich") != "zustaende":
+            self.zst_reiter("zustaende")
+        self.zst_team(ZST_TEAM)
+
+    def gz1_reiter(self):
+        self.warte("!document.getElementById('reiter-zustaende').disabled", 10, "Reiter «Zustände» aktiv")
+        sichtbar = ("(() => { const s = (q) => getComputedStyle(document.querySelector(q)).display !== 'none'; "
+                    "return [s('#hauptbereich'), s('#bereich-simulatoren'), s('#bereich-monitor'), "
+                    "s('#bereich-zustaende')]; })()")
+        soll = {"zustaende": [False, False, False, True], "monitor": [False, False, True, False],
+                "simulatoren": [False, True, False, False], "mappings": [True, False, False, False]}
+        for name in ("zustaende", "monitor", "zustaende", "simulatoren", "mappings"):
+            self.zst_reiter(name)
+            self.pruefe(self.js(sichtbar) == soll[name], f"Sichtbarkeit bei «{name}»: {self.js(sichtbar)}")
+            aktiv = self.js("[...document.querySelectorAll('.kopf nav .reiter.aktiv')].map(r => r.id)")
+            self.pruefe(aktiv == [f"reiter-{name}"], f"aktiver Reiter {aktiv}")
+        self.zst_reiter("zustaende")
+        self.warte("document.getElementById('zst-monitor').textContent.startsWith('aus')", 10, "Monitor «aus»")
+        self.pruefe(self.js("document.getElementById('zst-bridge').textContent").startswith("○ unbekannt"),
+                    "Bridge nicht «unbekannt»")
+        self.zst_reiter("mappings")
+        return "Reiter aktiv; vier Bereiche einzeln sichtbar; Monitor «aus», Bridge «unbekannt»"
+
+    def gz2_teamauswahl(self):
+        self.zst_mapping()
+        c = self.zst_verbinden()
+        c.sende(self.zst_bridge(2), "online", retain=True)
+        c.sende(self.zst_topic(2, "Fremd/T2"), "ON", retain=True)
+        c.sende(self.zst_topic(ZST_TEAM, "Licht/Buero"), "ON", retain=True)
+        self.zst_reiter("zustaende")
+        self.warte("document.getElementById('zst-team').options.length === 10", 10, "zehn Teams")
+        self.warte("document.getElementById('zst-team').options[1].textContent.includes('Bridge online')", 10,
+                   "Team 2 «Bridge online» in der Auswahl")
+        self.zst_team(ZST_TEAM)
+        self.zst_warte_zeile("Licht/Buero", "z.cells[3].textContent === 'ON'", "Wert Büro")
+        zeilen = self.zst_zeilen()
+        self.pruefe([z[:3] for z in zeilen] == [["Büro Status", "4/1/1", "1.001"], ["Flur Status", "4/1/2", "1.001"]],
+                    f"Zuordnungen {zeilen}")
+        self.pruefe(zeilen[1][3] == "–" and "kein Wert" in zeilen[1][6], f"Flur ohne Wert: {zeilen[1]}")
+        self.pruefe(self.js("document.getElementById('zst-mapping').textContent").startswith("«GZ Licht», Version"),
+                    "Team-Mapping in der Kopfzeile")
+        self.pruefe("Fremd/T2" not in self.js("document.getElementById('bereich-zustaende').textContent"),
+                    "Topic von Team 2 bei Team 8 sichtbar")
+        try:                                             # Team 2 kann aus früheren Fällen ein Mapping haben
+            self.v.team_mapping_laden(2)
+            grund = "nicht im Team-Mapping"
+        except Exception:
+            grund = "kein Team-Mapping"
+        self.zst_team(2)
+        self.zst_warte_zeile("Fremd/T2", f"z.cells[4].textContent === {json.dumps(grund)}", "Team 2 unbekannt",
+                             "zst-unbekannt")
+        self.zst_team(ZST_TEAM)
+        return "Team 8 zeigt Bezeichnung, GA, DPT; Team 2 getrennt; Auswahl mit Bridge-Status aller Teams"
+
+    def gz3_veraltet(self):
+        c = FakeMqttClient.instanzen[-1]
+        self.zst_bereit()
+        c.sende(self.zst_bridge(ZST_TEAM), "online", retain=True)
+        c.sende(self.zst_topic(ZST_TEAM, "Licht/Buero"), "OFF", retain=True)
+        self.zst_warte_zeile("Licht/Buero", "z.cells[3].textContent === 'OFF' && z.cells[5].textContent === "
+                             "'gespeicherte Meldung' && z.cells[6].textContent === 'seit Bridge-Start nicht bestätigt'"
+                             " && z.classList.contains('veraltet')", "gespeichert, nicht bestätigt")
+        c.sende(self.zst_topic(ZST_TEAM, "Licht/Buero"), "ON", retain=False)
+        self.zst_warte_zeile("Licht/Buero", "z.cells[3].textContent === 'ON' && z.cells[5].textContent === 'live' "
+                             "&& z.cells[6].textContent === '' && !z.classList.contains('veraltet')", "live, bestätigt")
+        self.warte("document.getElementById('zst-bridge').textContent.startsWith('● online')", 10, "Bridge online")
+        c.sende(self.zst_bridge(ZST_TEAM), "offline", retain=False)
+        self.zst_warte_zeile("Licht/Buero", "z.cells[6].textContent === 'veraltet – Bridge nicht online' "
+                             "&& z.classList.contains('veraltet')", "Bridge offline")
+        self.warte("document.getElementById('zst-bridge').textContent.startsWith('○ offline')", 10, "Bridge offline")
+        c.trenne()
+        self.zst_warte_zeile("Licht/Buero", "z.cells[6].textContent.startsWith('keine Verbindung zum Broker')",
+                             "keine Verbindung")
+        self.warte("document.getElementById('zst-hinweis').textContent.includes('Keine Verbindung zum Broker')", 10,
+                   "Hinweis keine Verbindung")
+        c.verbinde()                                   # neue Verbindung: Ablage leer, Broker stellt erneut zu
+        self.zst_warte_zeile("Licht/Buero", "z.cells[3].textContent === '–'", "nach Wiederverbindung kein Wert")
+        c.sende(self.zst_bridge(ZST_TEAM), "online", retain=True)
+        c.sende(self.zst_topic(ZST_TEAM, "Licht/Buero"), "ON", retain=True)
+        self.zst_warte_zeile("Licht/Buero", "z.cells[6].textContent === 'seit Bridge-Start nicht bestätigt'",
+                             "erneut zugestellt: nicht bestätigt")
+        return "gespeichert → live (bestätigt) → Bridge offline → keine Verbindung → neu zugestellt, alles als Text"
+
+    def gz4_unbekannt(self):
+        c = FakeMqttClient.instanzen[-1]
+        self.zst_bereit()
+        self.warte("document.getElementById('zst-unbekannt-bereich').hidden", 10, "Tabelle zunächst verborgen")
+        c.sende(self.zst_topic(ZST_TEAM, "Licht/Keller"), "ON", retain=False)
+        self.zst_warte_zeile("Licht/Keller", "z.cells[4].textContent === 'nur sendende Zuordnung (MQTT → KNX)'",
+                             "nur sendend", "zst-unbekannt")
+        self.pruefe(not self.js("document.getElementById('zst-unbekannt-bereich').hidden"), "Tabelle verborgen")
+        self.pruefe(self.js("document.getElementById('zst-unbekannt-anzahl').textContent") == "1", "Anzahl")
+        c.sende(self.zst_topic(ZST_TEAM, "Licht/Keller"), "", retain=False)          # leere Meldung
+        self.warte("document.getElementById('zst-unbekannt-bereich').hidden", 10, "Tabelle wieder verborgen")
+        self.warte("document.getElementById('zst-hinweis').textContent.includes('leere Meldung')", 10,
+                   "Hinweis leere Meldung")
+        return "nur bei Einträgen sichtbar; Grund als Text; leere Meldung entfernt, Zähler als Text"
+
+    def gz5_html(self):
+        c = FakeMqttClient.instanzen[-1]
+        self.zst_bereit()
+        topic = "Fremd/<img src=x onerror=window.__xss_gz=1>"
+        wert = "<b>fett</b><script>window.__xss_gz=2</script>"
+        c.sende(self.zst_topic(ZST_TEAM, topic), wert, retain=False)
+        c.sende(self.zst_topic(ZST_TEAM, "Licht/Flur"), "<img src=y onerror=window.__xss_gz=3>", retain=False)
+        self.zst_warte_zeile(topic, f"z.cells[1].textContent === {json.dumps(wert)}", "HTML-artiges Topic",
+                             "zst-unbekannt")
+        self.zst_warte_zeile("Licht/Flur", "z.cells[3].textContent.startsWith('<img')", "HTML-artiger Wert")
+        elemente = self.js("document.querySelectorAll('#bereich-zustaende img, #bereich-zustaende b, "
+                           "#bereich-zustaende script').length")
+        self.pruefe(elemente == 0, f"{elemente} Elemente aus fremden Daten im DOM")
+        self.pruefe(self.js("window.__xss_gz === undefined"), "Skript ausgeführt")
+        return "Topics und Werte als Text; keine Elemente, kein Skript"
+
+    def gz6_abfrage(self):
+        m = self.zst_monitor()
+        anzahl = {"n": 0}
+        original = m.zustaende
+
+        def zaehlend(team):
+            anzahl["n"] += 1
+            return original(team)
+        m.zustaende = zaehlend                          # nur Instanzattribut des Testmonitors
+        try:
+            self.warte("true", 1)
+            time.sleep(1.5)
+            self.pruefe(anzahl["n"] >= 1, "keine Abfrage bei sichtbarem Reiter")
+            self.zst_reiter("mappings")
+            time.sleep(1.2)                             # eine evtl. laufende Abfrage endet
+            vorher = anzahl["n"]
+            time.sleep(2.5)
+            self.pruefe(anzahl["n"] == vorher, f"{anzahl['n'] - vorher} Abfrage(n) bei verdecktem Reiter")
+            self.zst_reiter("zustaende")
+            time.sleep(1.5)
+            self.pruefe(anzahl["n"] > vorher, "Abfrage nach dem Zurückwechseln nicht wieder aufgenommen")
+        finally:
+            del m.zustaende
+        bedienung = self.js("[...document.querySelectorAll('#bereich-zustaende button, #bereich-zustaende input, "
+                            "#bereich-zustaende select, #bereich-zustaende textarea')].map(e => e.id)")
+        self.pruefe(bedienung == ["zst-team"], f"Bedienelemente {bedienung}")
+        gesendet = [c for c in FakeMqttClient.instanzen if c.aufrufe]
+        self.pruefe(not gesendet, "publish/will_set aufgerufen")
+        groesse = self.zst_kleinstes_fenster()
+        m.konfigurieren(None)                           # Monitor wieder «aus» wie vor GZ1
+        self.zst_reiter("mappings")
+        return (f"Abfragen nur bei sichtbarem Reiter; einziges Bedienelement «zst-team»; nichts gesendet; "
+                f"kleinstes Fenster {groesse}")
+
+    def zst_kleinstes_fenster(self):
+        """R-6: bei 1024 × 700 (min_size) sind alle Reiter und die Teamauswahl sichtbar, der Bereich läuft nicht
+        über; breite Tabellen rollen in ihrer Hülle waagrecht. Danach wieder maximiert."""
+        try:
+            self.f.restore()
+            self.f.resize(1024, 700)
+            time.sleep(1.5)
+            messung = self.js(
+                "(() => { const w = window.innerWidth; const r = (id) => document.getElementById(id)"
+                ".getBoundingClientRect(); const b = document.getElementById('bereich-zustaende'); "
+                "return {w: w, h: window.innerHeight, reiter: ['mappings','simulatoren','monitor','zustaende']"
+                ".map(n => r('reiter-' + n)).every(x => x.width > 0 && x.right <= w + 1), "
+                "team: r('zst-team').right <= w + 1 && r('zst-team').width > 0, "
+                "ueberlauf: b.scrollWidth - b.clientWidth}; })()")
+            self.pruefe(messung["reiter"], f"Reiter bei 1024 × 700 nicht vollständig sichtbar: {messung}")
+            self.pruefe(messung["team"], f"Teamauswahl bei 1024 × 700 nicht sichtbar: {messung}")
+            self.pruefe(messung["ueberlauf"] <= 1, f"Bereich läuft waagrecht über: {messung}")
+            return f"{messung['w']} × {messung['h']} CSS-Pixel"
+        finally:
+            self.f.maximize()
+            time.sleep(1.0)
+
     def abbruch_melden(self, anzahl):
         a = self.abbruch
         fall = f"{a['fall'][0]} «{a['fall'][1]}»" if a["fall"] else "unbekannt"
@@ -4075,6 +4364,12 @@ class Selbsttest:
                 ("G56a", "Vorlagen-Import: 500 / 501 Zuordnungen bei bestehender Vorlage (5d-3c)", self.g56a_vc_grenzen),
                 ("G59", "Vorlagen-Import: Isolation (5d-3c)", self.g59c_vc_isolation),
                 ("G60", "F3-Paar im Vorlagen-Editor anlegen und speichern (AP7.1 C2, A3)", self.g60_f3_paar),
+                ("GZ1", "Zustände: Reiter aktiv, Umschalten zwischen vier Reitern (AP8)", self.gz1_reiter),
+                ("GZ2", "Zustände: Teamauswahl, Angaben aus dem Team-Mapping (AP8)", self.gz2_teamauswahl),
+                ("GZ3", "Zustände: gespeichert, live, veraltet, keine Verbindung (AP8)", self.gz3_veraltet),
+                ("GZ4", "Zustände: Tabelle «Nicht im Team-Mapping» nur bei Bedarf (AP8)", self.gz4_unbekannt),
+                ("GZ5", "Zustände: HTML-artige Topics und Werte nur als Text (AP8)", self.gz5_html),
+                ("GZ6", "Zustände: keine Abfrage bei verdecktem Reiter, nur Teamauswahl (AP8)", self.gz6_abfrage),
                 ("G16", "Trennlinien der Teamtabelle bündig", self.g16_trennlinien),
                 ("G17", "Schliessschutz", self.g17_schliessschutz),
             ]
@@ -4115,7 +4410,8 @@ def main():
                 return 2
         except konf.KonfigurationsFehler:
             pass
-        _, api, _ = app.vorbereiten(db_pfad)
+        # AP8: Monitor mit Fake-Client (ohne konfigurieren() «aus» wie bisher; GZ1–GZ6 speisen Nachrichten ein)
+        _, api, _ = app.vorbereiten(db_pfad, monitor=MqttMonitor(client_klasse=FakeMqttClient))
         verwaltung, _ = MappingVerwaltung.oeffnen(db_pfad)
         fenster = app.fenster_erstellen(api)
         test = Selbsttest(fenster, verwaltung, api)

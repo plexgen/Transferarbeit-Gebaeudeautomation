@@ -4,7 +4,7 @@ Projekt: KI-gestützte Erweiterung der Gebäudeautomation-Lernumgebung
 
 | | |
 |---|---|
-| **Stand** | 06.12.2026 (AP5.3: MQTT-Monitor der Dozenten-Anwendung und S5 – Client-IDs `ga-t<n>-sim-<8 Hex>`/`ga-dz-<8 Hex>`, Topic-Basis bis 32 Zeichen, Schema-Version 3; Kapitel 1.4, 2, 3.3, 3.4, 4.2, 5.1 nachgeführt); zuvor 05.12.2026 (AP5.2: Dozenten-Verwaltung – gemeinsamer Broker ohne Voreinstellung, Schema-Version 2, Teamverwaltung, Simulatorsteuerung in der Oberfläche, Einzelinstanz, Job Object (S3), Logdatei (S6); Kapitel 1, 2, 3.3, 4.2, 5, 7 nachgeführt); zuvor 29.11.2026 (AP7.5f3: Oberfläche der Bridge nach dem umgesetzten Stand von AP7.5 nachgeführt – Kapitel 1.2, 1.4, 5.1, 5.2, 6.6; erste reale KNX-Prüfung mit KNX Virtual in AP7.5e5); zuvor am selben Tag AP7.4f-5 (E36 – Broker frei konfigurierbar über IPv4 oder DNS, `broker` Pflicht; reale MQTT-Prüfung mit dem öffentlichen Mosquitto-Testbroker und einer lokalen Mosquitto-Testinstanz); zuvor am selben Tag AP7.4f-4c (E15-Zustände der Bridge sowie Beenden und Erstverbindung des MQTT-Kanals nach AP7.4f-4a/4b nachgeführt); vorher 28.11.2026 (AP7.4f-2: Bridge-Module, Threads und Regeln nach dem umgesetzten Stand von AP7.2–AP7.4 nachgeführt), 25.11.2026 (Nachtrag: Versionierung von Detailkonzept AP7.0c und Testmaterial mit dem ersten AP7-Commit `88bdde0`), 24.11.2026 (AP7.1 C5: Bridge nach E20–E34 nachgeführt) und 20.11.2026 |
+| **Stand** | 07.12.2026 (AP8: Reiter «Zustände» der Dozenten-Anwendung – KNX-Aktorzustände und Bridge-Status je Team aus der Verbindung des MQTT-Monitors, nur Anzeige; Kapitel 1 und 2 nachgeführt); zuvor 06.12.2026 (AP5.3: MQTT-Monitor der Dozenten-Anwendung und S5 – Client-IDs `ga-t<n>-sim-<8 Hex>`/`ga-dz-<8 Hex>`, Topic-Basis bis 32 Zeichen, Schema-Version 3; Kapitel 1.4, 2, 3.3, 3.4, 4.2, 5.1 nachgeführt); zuvor 05.12.2026 (AP5.2: Dozenten-Verwaltung – gemeinsamer Broker ohne Voreinstellung, Schema-Version 2, Teamverwaltung, Simulatorsteuerung in der Oberfläche, Einzelinstanz, Job Object (S3), Logdatei (S6); Kapitel 1, 2, 3.3, 4.2, 5, 7 nachgeführt); zuvor 29.11.2026 (AP7.5f3: Oberfläche der Bridge nach dem umgesetzten Stand von AP7.5 nachgeführt – Kapitel 1.2, 1.4, 5.1, 5.2, 6.6; erste reale KNX-Prüfung mit KNX Virtual in AP7.5e5); zuvor am selben Tag AP7.4f-5 (E36 – Broker frei konfigurierbar über IPv4 oder DNS, `broker` Pflicht; reale MQTT-Prüfung mit dem öffentlichen Mosquitto-Testbroker und einer lokalen Mosquitto-Testinstanz); zuvor am selben Tag AP7.4f-4c (E15-Zustände der Bridge sowie Beenden und Erstverbindung des MQTT-Kanals nach AP7.4f-4a/4b nachgeführt); vorher 28.11.2026 (AP7.4f-2: Bridge-Module, Threads und Regeln nach dem umgesetzten Stand von AP7.2–AP7.4 nachgeführt), 25.11.2026 (Nachtrag: Versionierung von Detailkonzept AP7.0c und Testmaterial mit dem ersten AP7-Commit `88bdde0`), 24.11.2026 (AP7.1 C5: Bridge nach E20–E34 nachgeführt) und 20.11.2026 |
 | **Status** | verbindlich auf Basis der Entscheidungen E1–E36 (inkl. Präzisierung E7.1; E35 aus AP7.4c; E36 aus AP7.4f-5) |
 | **Entscheidungen** | [entscheidungsprotokoll.md](entscheidungsprotokoll.md) |
 
@@ -16,7 +16,7 @@ beschreiben die vorgesehene Umsetzung und können sich in den Arbeitspaketen im 
 
 | Komponente | Läuft auf | Technik | Verantwortung |
 |---|---|---|---|
-| **Dozenten-Anwendung** | Dozenten-PC | pywebview 6.2.1 (HTML/JS) + Python, SQLite | Teamverwaltung (max. 10), Broker-Konfiguration, Simulatoren starten/stoppen, Überwachung der MQTT-Kommunikation und Zustände, Anzeige der KNX-Aktorzustände je Team, Verwaltung der Mapping-Vorlagen und Team-Mappings, JSON-Import/-Export |
+| **Dozenten-Anwendung** | Dozenten-PC | pywebview 6.2.1 (HTML/JS) + Python, SQLite | Teamverwaltung (max. 10), Broker-Konfiguration, Simulatoren starten/stoppen, Überwachung der MQTT-Kommunikation und Zustände, Anzeige der KNX-Aktorzustände und des Bridge-Status je Team (Reiter «Zustände», AP8; nur lesend), Verwaltung der Mapping-Vorlagen und Team-Mappings, JSON-Import/-Export |
 | **Hallenbad-Simulator** | Dozenten-PC, 1 Prozess pro Team (E9) | Python, Paho MQTT | Simulation des Hallenbads gemäss Original inkl. automatischem Filterfehler; Messwerte und Zustände über MQTT; Steuerung über MQTT |
 | **KNX-MQTT-Bridge** | Team-PC, 1 pro Team (E1) | Python, Tkinter, xknx 3.20.0, Paho MQTT | Generischer Bridge-Kern (E20): führt die MQTT↔KNX-Zuordnungen der aktiven Mapping-Konfiguration aus (JSON, E3, E15) – Gruppenadressen, Topics, DPT und Richtungen sind konfigurierbar; Ratenbegrenzung und Warteschlange (E28, E32). Die Funktionen der Original-Bridge (Licht, Dimmer, Rollladen, Jalousie) sind als Testprofil abbildbar, nicht fest eingebaut (E30) |
 | **KNX Virtual + ETS-Projekt** | Team-PC | extern | KNX-Anlage, erreichbar unter `127.0.0.1:3671` (E1); das aktuelle ETS-Projekt ist Testmaterial (E20, E27) |
@@ -103,9 +103,10 @@ src/
 │                gui/ (Tkinter, E25; umgesetzt in AP7.5): __main__ (Einstieg) · fenster (Hauptfenster, Takt,
 │                Lebenszyklus) · status · zuordnungen · uebernahme · monitor · diagnoseansicht
 ├── dozent/      app (Start, Einzelinstanz, Logdatei) · api · prozesse · windows_job (S3) · teams · mappings
-│                · monitor (MQTT-Monitor, AP5.3)  (umgesetzt in AP5, AP5.2, AP5.3 und AP6)
+│                · monitor (MQTT-Monitor, AP5.3; Zustandsablage, AP8)  (umgesetzt in AP5, AP5.2, AP5.3, AP6
+│                und AP8)
 └── web/         index.html · app.js (Mappings) · simulatoren.js (Simulatoren, AP5.2) · monitor.js (AP5.3)
-                 · style.css
+                 · zustaende.js (Zustände, AP8) · style.css
 config/          Beispielkonfigurationen ohne Zugangsdaten
 config/test/     Testmaterial der Ebene A: ETS-Projekt (unverändert, per `.gitattributes` als Binärdatei geschützt)
                  und `LIESMICH.md` (erstellt und geprüft, AP7.1 C6); beide mit dem ersten AP7-Commit `88bdde0`
@@ -173,7 +174,8 @@ Bekannte Einschränkungen: [AP7_5_bridge_gui.md](../arbeitspakete/AP7_5_bridge_g
 │  Dozenten-Anwendung                                               │
 │   web/ (JS) ──Abfrage 1 s (E6)──► Python-API ──► SQLite (E3, E5)  │
 │                                     │      │                      │
-│                       Prozessverwaltung    MQTT-Monitor (AP5.3)   │
+│                       Prozessverwaltung    MQTT-Monitor (AP5.3,   │
+│                       │                    Zustände AP8)          │
 │                       │ start/stop (E9)    │ abonniert, nur lesen │
 │        ┌──────────┐ ┌──────────┐   ┌──────────┐                   │
 │        │Sim team1 │ │Sim team2 │ … │Sim teamN │                   │
@@ -197,10 +199,18 @@ Bekannte Einschränkungen: [AP7_5_bridge_gui.md](../arbeitspakete/AP7_5_bridge_g
 | Dozenten-Anwendung ↔ Simulator | Start, Stopp | lokal: Prozess starten, Stoppbefehl über stdin (Kapitel 5.3) |
 | Simulator → Dozenten-Anwendung | Messwerte, Zustände, Online-Status | MQTT, nur lesend (MQTT-Monitor, umgesetzt in AP5.3; Kapitel 3.4) |
 | Dozenten-Anwendung → Simulator | **keine** MQTT-Steuerbefehle (AP5.2): Die Steuer-Topics des Simulators (`…/hallenbad/steuerung/…`) bedienen die Teams über ihre Anlage bzw. Bridge | – |
-| Dozenten-Anwendung ↔ Bridge | KNX-Aktorzustände, Online-Status | MQTT (`status`-Topics) |
+| Bridge → Dozenten-Anwendung | KNX-Aktorzustände, Online-Status der Bridge | MQTT, nur lesend: `…/<Mapping-Topic>/status` und `…/bridge/status` über die Verbindung des MQTT-Monitors; Anzeige im Reiter «Zustände» (AP8) |
 | Dozenten-Anwendung → Bridge | Mappings, Konfiguration | JSON-Datei, manuelle Übergabe (E4) |
 | Bridge ↔ KNX Virtual | Telegramme | KNXnet/IP Tunneling `127.0.0.1:3671` |
 | Simulator ↔ Bridge | – | keine direkte Verbindung |
+
+**KNX-Aktorzustände (AP8):** Der MQTT-Monitor (eine Verbindung, Abonnement `<basis>/+/#`) hält zusätzlich je Team
+den letzten Wert jedes `…/status`-Topics und den Online-Status der Bridge im Arbeitsspeicher (höchstens 500 Topics je
+Team, geschützte Plätze für die meldenden Zuordnungen des Team-Mappings; geleert bei jeder Verbindung). Die API
+ordnet die Werte beim Abruf den meldenden Zuordnungen des Team-Mappings aus der Datenbank zu und kennzeichnet nicht
+bestätigte und veraltete Werte; der Monitor selbst greift nicht auf die Datenbank zu, die API teilt ihm die bekannten
+Topics mit. Die Anwendung sendet dabei nichts. Details: [AP8_aktorzustaende.md](../arbeitspakete/AP8_aktorzustaende.md),
+Konzept [AP8_konzept_aktorzustaende.md](../arbeitspakete/AP8_konzept_aktorzustaende.md).
 
 ## 3. MQTT-Topic-Struktur
 
