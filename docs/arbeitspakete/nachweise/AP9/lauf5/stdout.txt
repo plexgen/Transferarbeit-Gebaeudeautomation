@@ -1,0 +1,127 @@
+{"zeit": "20:43:17.093", "typ": "vorpruefung", "pruefsummen_ok": true, "port_1883_frei": true, "fremde_testprozesse": [], "knx_virtual_udp_3671": true, "udp_3699_lauscht": false, "python": "<VENV>\\Scripts\\python.exe", "ok": true}
+{"zeit": "20:43:18.188", "typ": "broker", "text": "gestartet", "instanz": 1, "pid": 31936}
+{"zeit": "20:43:18.236", "typ": "client", "client": "beobachter", "text": "verbunden", "nr": 1}
+{"zeit": "20:43:18.237", "typ": "client", "client": "testbefehle", "text": "verbunden", "nr": 1}
+{"zeit": "20:43:18.562", "typ": "einrichten", "team": 1, "ziel": "127.0.0.1:3671", "ersetzen": false, "exit": 0, "meldung": "INFO bridge.main: bridge.json für Team 1 geschrieben (Teamordner «team1»): Broker 127.0.0.1:1883, KNX 127.0.0.1:3671, Topic-Basis B-TGA-23-T-a. Start mit: python -m bridge --team 1 --konfig …"}
+{"zeit": "20:43:18.565", "typ": "mapping_bridge", "team": 1, "ok": true, "quelle": "mehrteam_v3_team1.json"}
+{"zeit": "20:43:18.888", "typ": "einrichten", "team": 2, "ziel": "127.0.0.1:3699", "ersetzen": false, "exit": 0, "meldung": "INFO bridge.main: bridge.json für Team 2 geschrieben (Teamordner «team2»): Broker 127.0.0.1:1883, KNX 127.0.0.1:3699, Topic-Basis B-TGA-23-T-a. Start mit: python -m bridge --team 2 --konfig …"}
+{"zeit": "20:43:18.891", "typ": "mapping_bridge", "team": 2, "ok": true, "quelle": "mehrteam_v3_team2.json"}
+{"zeit": "20:43:19.212", "typ": "einrichten", "team": 3, "ziel": "127.0.0.1:3699", "ersetzen": false, "exit": 0, "meldung": "INFO bridge.main: bridge.json für Team 3 geschrieben (Teamordner «team3»): Broker 127.0.0.1:1883, KNX 127.0.0.1:3699, Topic-Basis B-TGA-23-T-a. Start mit: python -m bridge --team 3 --konfig …"}
+{"zeit": "20:43:19.216", "typ": "mapping_bridge", "team": 3, "ok": true, "quelle": "mapping_team3.json"}
+{"zeit": "20:43:19.249", "typ": "mapping_dozent", "team": 1, "version": 1, "quelle": "mehrteam_v3_team1.json"}
+{"zeit": "20:43:19.253", "typ": "mapping_dozent", "team": 2, "version": 1, "quelle": "mehrteam_v3_team2.json"}
+{"zeit": "20:43:19.256", "typ": "mapping_dozent", "team": 3, "version": 1, "quelle": "mapping_team3.json"}
+{"zeit": "20:43:20.126", "typ": "app", "text": "gestartet", "pid": 32924, "fenster": true}
+{"zeit": "20:43:23.448", "typ": "uia", "art": "klick", "name": "Simulatoren", "index": 0, "exit": 0, "versuch": 1, "ausgabe": "OK: Simulatoren geklickt"}
+{"zeit": "20:43:26.770", "typ": "uia", "art": "knopf_index", "name": "Start", "index": 0, "exit": 0, "versuch": 1, "ausgabe": "OK: Start [0] von 10 geklickt"}
+{"zeit": "20:43:28.884", "typ": "uia", "art": "knopf_index", "name": "Start", "index": 1, "exit": 0, "versuch": 1, "ausgabe": "OK: Start [1] von 10 geklickt"}
+{"zeit": "20:43:30.997", "typ": "uia", "art": "knopf_index", "name": "Start", "index": 2, "exit": 0, "versuch": 1, "ausgabe": "OK: Start [2] von 10 geklickt"}
+{"zeit": "20:43:33.109", "typ": "uia", "art": "knopf_index", "name": "Start", "index": 3, "exit": 0, "versuch": 1, "ausgabe": "OK: Start [3] von 10 geklickt"}
+{"zeit": "20:43:35.220", "typ": "uia", "art": "knopf_index", "name": "Start", "index": 4, "exit": 0, "versuch": 1, "ausgabe": "OK: Start [4] von 10 geklickt"}
+{"zeit": "20:43:37.338", "typ": "uia", "art": "knopf_index", "name": "Start", "index": 5, "exit": 0, "versuch": 1, "ausgabe": "OK: Start [5] von 10 geklickt"}
+{"zeit": "20:43:39.452", "typ": "uia", "art": "knopf_index", "name": "Start", "index": 6, "exit": 0, "versuch": 1, "ausgabe": "OK: Start [6] von 10 geklickt"}
+{"zeit": "20:43:41.573", "typ": "uia", "art": "knopf_index", "name": "Start", "index": 7, "exit": 0, "versuch": 1, "ausgabe": "OK: Start [7] von 10 geklickt"}
+{"zeit": "20:43:43.685", "typ": "uia", "art": "knopf_index", "name": "Start", "index": 8, "exit": 0, "versuch": 1, "ausgabe": "OK: Start [8] von 10 geklickt"}
+{"zeit": "20:43:45.797", "typ": "uia", "art": "knopf_index", "name": "Start", "index": 9, "exit": 0, "versuch": 1, "ausgabe": "OK: Start [9] von 10 geklickt"}
+{"zeit": "20:43:47.600", "typ": "simulatoren", "text": "gestartet", "online": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], "dauer_s": 21.15}
+{"zeit": "20:43:47.601", "typ": "pruefung", "kriterium": "K-0 zehn Simulatoren laufen (Gesamtsystem)", "ergebnis": "bestanden"}
+{"zeit": "20:43:47.619", "typ": "pruefung_ohne_ziel", "team": 2, "port": 3699, "lauscht": false}
+{"zeit": "20:43:47.689", "typ": "bridge", "team": 2, "text": "gestartet", "pid": 16236, "ziel": "127.0.0.1:3699"}
+{"zeit": "20:43:48.092", "typ": "bridge", "team": 2, "text": "online", "dauer_s": 0.47, "laeuft": true, "exit": null}
+{"zeit": "20:43:48.109", "typ": "pruefung_ohne_ziel", "team": 3, "port": 3699, "lauscht": false}
+{"zeit": "20:43:48.181", "typ": "bridge", "team": 3, "text": "gestartet", "pid": 30964, "ziel": "127.0.0.1:3699"}
+{"zeit": "20:43:48.483", "typ": "bridge", "team": 3, "text": "online", "dauer_s": 0.37, "laeuft": true, "exit": null}
+{"zeit": "20:43:48.556", "typ": "bridge", "team": 1, "text": "gestartet", "pid": 6608, "ziel": "127.0.0.1:3671"}
+{"zeit": "20:43:48.960", "typ": "bridge", "team": 1, "text": "online", "dauer_s": 0.48, "laeuft": true, "exit": null}
+{"zeit": "20:43:48.962", "typ": "bridge", "team": 1, "text": "KNX verbunden (laut bridge.log)"}
+{"zeit": "20:43:48.962", "typ": "phase", "text": "A: Team 1 mit Tunnel, Teams 2 und 3 ohne Tunnel"}
+{"zeit": "20:43:49.291", "typ": "einrichten", "team": 4, "ziel": "127.0.0.1:3671", "ersetzen": false, "exit": 0, "meldung": "INFO bridge.main: bridge.json für Team 4 geschrieben (Teamordner «team4»): Broker 127.0.0.1:1883, KNX 127.0.0.1:3671, Topic-Basis B-TGA-23-T-a. Start mit: python -m bridge --team 4 --konfig …"}
+{"zeit": "20:43:49.292", "typ": "TUNNEL_SPERRE", "team": 4, "ziel": "127.0.0.1:3671", "verweigert": true, "grund": "Bridge Team [1] hat bereits das KNX-Virtual-Ziel 127.0.0.1:3671 (G1)"}
+{"zeit": "20:43:50.012", "typ": "pruefung", "kriterium": "K-1 Tunnel-Sperre verweigert einen zweiten KNX-Virtual-Start (kein Prozess)", "ergebnis": "bestanden", "verweigerungen": [{"team": 4, "grund": "Bridge Team [1] hat bereits das KNX-Virtual-Ziel 127.0.0.1:3671 (G1)", "zeit": "20:43:49.292"}]}
+{"zeit": "20:43:50.015", "typ": "gesendet_mqtt", "art": "testbefehl", "topic": "B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set", "payload": "ON", "retain": false}
+{"zeit": "20:43:52.517", "typ": "gesendet_mqtt", "art": "testbefehl", "topic": "B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set", "payload": "OFF", "retain": false}
+{"zeit": "20:43:55.021", "typ": "gesendet_mqtt", "art": "testbefehl", "topic": "B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set", "payload": "ON", "retain": false}
+{"zeit": "20:43:57.524", "typ": "gesendet_mqtt", "art": "testbefehl", "topic": "B-TGA-23-T-a/team2/Licht/Buero/SCHALTEN/set", "payload": "OFF", "retain": false}
+{"zeit": "20:44:00.027", "typ": "phase_a", "rueckmeldungen_team1": ["ON", "OFF", "ON"], "team2": [], "team3": [], "abgelehnt": {"2": 1, "3": 0}}
+{"zeit": "20:44:00.338", "typ": "uia", "art": "klick", "name": "Zustände", "index": 0, "exit": 0, "versuch": 1, "ausgabe": "OK: Zustände geklickt"}
+{"zeit": "20:44:05.087", "typ": "uia", "art": "eintraege", "name": "", "index": 0, "exit": 0, "versuch": 1, "ausgabe": "EINTRAG: Team 1 · Bridge online\nEINTRAG: Team 2 · Bridge online\nEINTRAG: Team 3 · Bridge online\nEINTRAG: Team 4 · Bridge unbekannt\nEINTRAG: Team 5 · Bridge unbekannt\nEINTRAG: Team 6 · Bridge unbekannt\nEINTRAG: Team 7 · Bridge unbekannt\nEINTRAG: Team 8 · Bridge unbekannt\nEINTRAG: Team 9 · Bridge unbekannt\nEINTRAG: Team 10 · Bridge unbekannt\nOK: 10 EintrÃ¤ge"}
+{"zeit": "20:44:06.589", "typ": "zustaende_uebersicht", "eintraege": ["Team 1 · Bridge online", "Team 2 · Bridge online", "Team 3 · Bridge online", "Team 4 · Bridge unbekannt", "Team 5 · Bridge unbekannt", "Team 6 · Bridge unbekannt", "Team 7 · Bridge unbekannt", "Team 8 · Bridge unbekannt", "Team 9 · Bridge unbekannt", "Team 10 · Bridge unbekannt"]}
+{"zeit": "20:44:07.637", "typ": "uia", "art": "team", "name": "Team 1", "index": 0, "exit": 0, "versuch": 1, "ausgabe": "OK: Team 1 · Bridge online ausgewÃ¤hlt"}
+{"zeit": "20:44:11.764", "typ": "foto", "name": "AP9_5_phaseA_team1", "ok": true, "datei": "AP9_5_phaseA_team1.png", "pixel": "2582x1550", "sha256": "61ad09067b3f7c92eb8abcd892db72fbe756408c29801a0edaf383054a052cff"}
+{"zeit": "20:44:12.811", "typ": "uia", "art": "team", "name": "Team 2", "index": 0, "exit": 0, "versuch": 1, "ausgabe": "OK: Team 2 · Bridge online ausgewÃ¤hlt"}
+{"zeit": "20:44:16.927", "typ": "foto", "name": "AP9_5_phaseA_team2", "ok": true, "datei": "AP9_5_phaseA_team2.png", "pixel": "2582x1550", "sha256": "3e0ada4eea5333bcb1c68855d503587619ff09535cfd76309bab2daa55cc81f4"}
+{"zeit": "20:44:16.928", "typ": "wechsel", "schritt": "W1", "text": "keine Befehle mehr an Team 1; 2 s warten"}
+{"zeit": "20:44:19.181", "typ": "bridge", "team": 1, "text": "regulär beendet", "exit": 0, "dauer_s": 0.25, "zaehlerstand": {"eingegangen": 3, "angenommen": 3, "abgelehnt_ueberlast": 0, "abgelehnt_getrennt": 0, "abgelehnt_beenden": 0, "ausgefuehrt": 3, "sendefehler": 0, "abgelaufen": 0, "verworfen_abhaengig": 0, "verworfen_unterbruch": 0, "verworfen_konfigwechsel": 0, "verworfen_beenden": 0, "wartend": 0}}
+{"zeit": "20:44:19.182", "typ": "wechsel", "schritt": "W2", "ok": true, "exit": 0, "zaehler": {"eingegangen": 3, "angenommen": 3, "abgelehnt_ueberlast": 0, "abgelehnt_getrennt": 0, "abgelehnt_beenden": 0, "ausgefuehrt": 3, "sendefehler": 0, "abgelaufen": 0, "verworfen_abhaengig": 0, "verworfen_unterbruch": 0, "verworfen_konfigwechsel": 0, "verworfen_beenden": 0, "wartend": 0}, "offline": ["offline"], "log_ende": ["2026-12-08 20:44:19,111 INFO bridge.lebenszyklus: Sendewerk: Beenden: 0 ausstehende Befehle verworfen.", "2026-12-08 20:44:19,111 INFO bridge.lebenszyklus: Sendewerk: Sendewerk beendet, Zählerstand: eingegangen 3, angenommen 3, abgelehnt_ueberlast 0, abgelehnt_getrennt 0, abgelehnt_beenden 0, ausgefuehrt 3, sendefehler 0, abgelaufen 0, verworfen_abhaengig 0, verworfen_unterbruch 0, verworfen_konfigwechsel 0, verworfen_beenden 0, wartend 0.", "2026-12-08 20:44:19,116 WARNING bridge.lebenszyklus: MQTT: MQTT getrennt: Normal disconnection", "2026-12-08 20:44:19,117 WARNING bridge.lebenszyklus: Sendewerk: KNX getrennt: 0 ausstehende Befehle verworfen.", "2026-12-08 20:44:19,117 WARNING bridge.lebenszyklus: KNX: KNX getrennt.", "2026-12-08 20:44:19,119 INFO bridge.lebenszyklus: Lebenszyklus: Bridge beendet."]}
+{"zeit": "20:44:19.183", "typ": "pruefung", "kriterium": "K-2 Phase A: je Befehl genau ein Telegramm, Rückmeldung nur bei Team 1", "ergebnis": "bestanden", "zaehler_team1": {"eingegangen": 3, "angenommen": 3, "abgelehnt_ueberlast": 0, "abgelehnt_getrennt": 0, "abgelehnt_beenden": 0, "ausgefuehrt": 3, "sendefehler": 0, "abgelaufen": 0, "verworfen_abhaengig": 0, "verworfen_unterbruch": 0, "verworfen_konfigwechsel": 0, "verworfen_beenden": 0, "wartend": 0}, "rueckmeldungen_team1": ["ON", "OFF", "ON"], "rueckmeldungen_team2": [], "rueckmeldungen_team3": [], "abgelehnt_team2_3": {"2": 1, "3": 0}}
+{"zeit": "20:44:19.183", "typ": "wechsel", "schritt": "W3", "text": "Ruhezeit 5 s"}
+{"zeit": "20:44:24.553", "typ": "wechsel", "schritt": "W4", "ok": true, "prozesse_team1": [], "laufende_kv_bridges": []}
+{"zeit": "20:44:25.314", "typ": "bridge", "team": 2, "text": "regulär beendet", "exit": 0, "dauer_s": 0.76, "zaehlerstand": {"eingegangen": 1, "angenommen": 0, "abgelehnt_ueberlast": 0, "abgelehnt_getrennt": 1, "abgelehnt_beenden": 0, "ausgefuehrt": 0, "sendefehler": 0, "abgelaufen": 0, "verworfen_abhaengig": 0, "verworfen_unterbruch": 0, "verworfen_konfigwechsel": 0, "verworfen_beenden": 0, "wartend": 0}}
+{"zeit": "20:44:25.648", "typ": "einrichten", "team": 2, "ziel": "127.0.0.1:3671", "ersetzen": true, "exit": 0, "meldung": "INFO bridge.main: bridge.json für Team 2 geschrieben (Teamordner «team2»): Broker 127.0.0.1:1883, KNX 127.0.0.1:3671, Topic-Basis B-TGA-23-T-a. Start mit: python -m bridge --team 2 --konfig …"}
+{"zeit": "20:44:25.727", "typ": "bridge", "team": 2, "text": "gestartet", "pid": 33384, "ziel": "127.0.0.1:3671"}
+{"zeit": "20:44:26.030", "typ": "bridge", "team": 2, "text": "online", "dauer_s": 0.38, "laeuft": true, "exit": null}
+{"zeit": "20:44:26.031", "typ": "bridge", "team": 2, "text": "KNX verbunden (laut bridge.log)"}
+{"zeit": "20:44:26.031", "typ": "wechsel", "schritt": "W5", "ok": true, "exit_bridge2_vorher": 0, "dauer_s": 0.38}
+{"zeit": "20:44:26.353", "typ": "einrichten", "team": 1, "ziel": "127.0.0.1:3699", "ersetzen": true, "exit": 0, "meldung": "INFO bridge.main: bridge.json für Team 1 geschrieben (Teamordner «team1»): Broker 127.0.0.1:1883, KNX 127.0.0.1:3699, Topic-Basis B-TGA-23-T-a. Start mit: python -m bridge --team 1 --konfig …"}
+{"zeit": "20:44:26.366", "typ": "pruefung_ohne_ziel", "team": 1, "port": 3699, "lauscht": false}
+{"zeit": "20:44:26.439", "typ": "bridge", "team": 1, "text": "gestartet", "pid": 30748, "ziel": "127.0.0.1:3699"}
+{"zeit": "20:44:26.844", "typ": "bridge", "team": 1, "text": "online", "dauer_s": 0.48, "laeuft": true, "exit": null}
+{"zeit": "20:44:26.845", "typ": "wechsel", "schritt": "W6", "ok": true, "ziel": "127.0.0.1:3699"}
+{"zeit": "20:44:26.845", "typ": "phase", "text": "B: Team 2 mit Tunnel, Teams 1 und 3 ohne Tunnel"}
+{"zeit": "20:44:26.847", "typ": "gesendet_mqtt", "art": "testbefehl", "topic": "B-TGA-23-T-a/team2/Licht/Buero/SCHALTEN/set", "payload": "ON", "retain": false}
+{"zeit": "20:44:29.350", "typ": "gesendet_mqtt", "art": "testbefehl", "topic": "B-TGA-23-T-a/team2/Licht/Flur/SCHALTEN/set", "payload": "ON", "retain": false}
+{"zeit": "20:44:31.853", "typ": "gesendet_mqtt", "art": "testbefehl", "topic": "B-TGA-23-T-a/team2/Licht/Buero/SCHALTEN/set", "payload": "OFF", "retain": false}
+{"zeit": "20:44:34.357", "typ": "gesendet_mqtt", "art": "testbefehl", "topic": "B-TGA-23-T-a/team2/Licht/Flur/SCHALTEN/set", "payload": "OFF", "retain": false}
+{"zeit": "20:44:36.861", "typ": "gesendet_mqtt", "art": "testbefehl", "topic": "B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set", "payload": "ON", "retain": false}
+{"zeit": "20:44:39.661", "typ": "uia", "art": "klick", "name": "Zustände", "index": 0, "exit": 0, "versuch": 1, "ausgabe": "OK: Zustände geklickt"}
+{"zeit": "20:44:44.389", "typ": "uia", "art": "eintraege", "name": "", "index": 0, "exit": 0, "versuch": 1, "ausgabe": "EINTRAG: Team 1 · Bridge online\nEINTRAG: Team 2 · Bridge online\nEINTRAG: Team 3 · Bridge online\nEINTRAG: Team 4 · Bridge unbekannt\nEINTRAG: Team 5 · Bridge unbekannt\nEINTRAG: Team 6 · Bridge unbekannt\nEINTRAG: Team 7 · Bridge unbekannt\nEINTRAG: Team 8 · Bridge unbekannt\nEINTRAG: Team 9 · Bridge unbekannt\nEINTRAG: Team 10 · Bridge unbekannt\nOK: 10 EintrÃ¤ge"}
+{"zeit": "20:44:45.890", "typ": "zustaende_uebersicht", "eintraege": ["Team 1 · Bridge online", "Team 2 · Bridge online", "Team 3 · Bridge online", "Team 4 · Bridge unbekannt", "Team 5 · Bridge unbekannt", "Team 6 · Bridge unbekannt", "Team 7 · Bridge unbekannt", "Team 8 · Bridge unbekannt", "Team 9 · Bridge unbekannt", "Team 10 · Bridge unbekannt"]}
+{"zeit": "20:44:46.956", "typ": "uia", "art": "team", "name": "Team 1", "index": 0, "exit": 0, "versuch": 1, "ausgabe": "OK: Team 1 · Bridge online ausgewÃ¤hlt"}
+{"zeit": "20:44:51.086", "typ": "foto", "name": "AP9_5_phaseB_team1", "ok": true, "datei": "AP9_5_phaseB_team1.png", "pixel": "2582x1550", "sha256": "2c4f75cb6b881769558541e756bb7dc7bfeac5e12192459a72ae833a2707e987"}
+{"zeit": "20:44:52.113", "typ": "uia", "art": "team", "name": "Team 2", "index": 0, "exit": 0, "versuch": 1, "ausgabe": "OK: Team 2 · Bridge online ausgewÃ¤hlt"}
+{"zeit": "20:44:56.246", "typ": "foto", "name": "AP9_5_phaseB_team2", "ok": true, "datei": "AP9_5_phaseB_team2.png", "pixel": "2582x1550", "sha256": "04feea18518e5e904e3f0e8057bb46f2f64f5f826a28c4953a92330d5e5e7cf9"}
+{"zeit": "20:44:56.348", "typ": "bridge", "team": 2, "text": "regulär beendet", "exit": 0, "dauer_s": 0.1, "zaehlerstand": {"eingegangen": 4, "angenommen": 4, "abgelehnt_ueberlast": 0, "abgelehnt_getrennt": 0, "abgelehnt_beenden": 0, "ausgefuehrt": 4, "sendefehler": 0, "abgelaufen": 0, "verworfen_abhaengig": 0, "verworfen_unterbruch": 0, "verworfen_konfigwechsel": 0, "verworfen_beenden": 0, "wartend": 0}}
+{"zeit": "20:44:56.349", "typ": "pruefung", "kriterium": "K-3 Phase B: je Befehl genau ein Telegramm, Rückmeldung nur bei Team 2", "ergebnis": "bestanden", "zaehler_team2": {"eingegangen": 4, "angenommen": 4, "abgelehnt_ueberlast": 0, "abgelehnt_getrennt": 0, "abgelehnt_beenden": 0, "ausgefuehrt": 4, "sendefehler": 0, "abgelaufen": 0, "verworfen_abhaengig": 0, "verworfen_unterbruch": 0, "verworfen_konfigwechsel": 0, "verworfen_beenden": 0, "wartend": 0}, "rueckmeldungen_team2": {"buero": ["ON", "OFF"], "flur": ["ON", "OFF"]}, "rueckmeldungen_team1": [], "rueckmeldungen_team3": [], "abgelehnt": {"1": 1, "3": 0}}
+{"zeit": "20:45:01.364", "typ": "wechsel", "schritt": "W8", "exit_bridge2": 0, "dauer_s": 5.12, "knx_verbindungstest": true, "info": 11}
+{"zeit": "20:45:01.365", "typ": "pruefung", "kriterium": "K-4 W8: Bridge 2 regulär beendet, KNX Virtual nimmt danach einen Tunnel an (ohne Telegramm)", "ergebnis": "bestanden", "info": 11}
+{"zeit": "20:45:01.365", "typ": "pruefung", "kriterium": "K-5 Tunnelwechsel W1–W8 vollständig, nie zwei KNX-Virtual-Bridges gleichzeitig", "ergebnis": "bestanden", "verweigerungen": 1}
+{"zeit": "20:45:01.365", "typ": "anzeige", "phase_a": ["Team 1 · Bridge online", "Team 2 · Bridge online", "Team 3 · Bridge online", "Team 4 · Bridge unbekannt", "Team 5 · Bridge unbekannt", "Team 6 · Bridge unbekannt", "Team 7 · Bridge unbekannt", "Team 8 · Bridge unbekannt", "Team 9 · Bridge unbekannt", "Team 10 · Bridge unbekannt"], "phase_b": ["Team 1 · Bridge online", "Team 2 · Bridge online", "Team 3 · Bridge online", "Team 4 · Bridge unbekannt", "Team 5 · Bridge unbekannt", "Team 6 · Bridge unbekannt", "Team 7 · Bridge unbekannt", "Team 8 · Bridge unbekannt", "Team 9 · Bridge unbekannt", "Team 10 · Bridge unbekannt"]}
+{"zeit": "20:45:01.662", "typ": "uia", "art": "klick", "name": "Zustände", "index": 0, "exit": 0, "versuch": 1, "ausgabe": "OK: Zustände geklickt"}
+{"zeit": "20:45:06.392", "typ": "uia", "art": "eintraege", "name": "", "index": 0, "exit": 0, "versuch": 1, "ausgabe": "EINTRAG: Team 1 · Bridge online\nEINTRAG: Team 2 · Bridge offline\nEINTRAG: Team 3 · Bridge online\nEINTRAG: Team 4 · Bridge unbekannt\nEINTRAG: Team 5 · Bridge unbekannt\nEINTRAG: Team 6 · Bridge unbekannt\nEINTRAG: Team 7 · Bridge unbekannt\nEINTRAG: Team 8 · Bridge unbekannt\nEINTRAG: Team 9 · Bridge unbekannt\nEINTRAG: Team 10 · Bridge unbekannt\nOK: 10 EintrÃ¤ge"}
+{"zeit": "20:45:07.893", "typ": "zustaende_uebersicht", "eintraege": ["Team 1 · Bridge online", "Team 2 · Bridge offline", "Team 3 · Bridge online", "Team 4 · Bridge unbekannt", "Team 5 · Bridge unbekannt", "Team 6 · Bridge unbekannt", "Team 7 · Bridge unbekannt", "Team 8 · Bridge unbekannt", "Team 9 · Bridge unbekannt", "Team 10 · Bridge unbekannt"]}
+{"zeit": "20:45:08.957", "typ": "uia", "art": "team", "name": "Team 1", "index": 0, "exit": 0, "versuch": 1, "ausgabe": "OK: Team 1 · Bridge online ausgewÃ¤hlt"}
+{"zeit": "20:45:13.081", "typ": "foto", "name": "AP9_5_nachW8_team1", "ok": true, "datei": "AP9_5_nachW8_team1.png", "pixel": "2582x1550", "sha256": "aeb45fcaa2213a4124230c3edf9cea606647779edef517f055fef25f6c4b3923"}
+{"zeit": "20:45:14.109", "typ": "uia", "art": "team", "name": "Team 2", "index": 0, "exit": 0, "versuch": 1, "ausgabe": "OK: Team 2 · Bridge offline ausgewÃ¤hlt"}
+{"zeit": "20:45:18.228", "typ": "foto", "name": "AP9_5_nachW8_team2", "ok": true, "datei": "AP9_5_nachW8_team2.png", "pixel": "2582x1550", "sha256": "e71f87d4ed9c08e11a472438efce72b1668401c5e880e98cffb2f69014cd24f8"}
+{"zeit": "20:45:18.785", "typ": "bridge", "team": 1, "text": "regulär beendet", "exit": 0, "dauer_s": 0.56, "zaehlerstand": {"eingegangen": 1, "angenommen": 0, "abgelehnt_ueberlast": 0, "abgelehnt_getrennt": 1, "abgelehnt_beenden": 0, "ausgefuehrt": 0, "sendefehler": 0, "abgelaufen": 0, "verworfen_abhaengig": 0, "verworfen_unterbruch": 0, "verworfen_konfigwechsel": 0, "verworfen_beenden": 0, "wartend": 0}}
+{"zeit": "20:45:19.342", "typ": "bridge", "team": 3, "text": "regulär beendet", "exit": 0, "dauer_s": 0.55, "zaehlerstand": {"eingegangen": 0, "angenommen": 0, "abgelehnt_ueberlast": 0, "abgelehnt_getrennt": 0, "abgelehnt_beenden": 0, "ausgefuehrt": 0, "sendefehler": 0, "abgelaufen": 0, "verworfen_abhaengig": 0, "verworfen_unterbruch": 0, "verworfen_konfigwechsel": 0, "verworfen_beenden": 0, "wartend": 0}}
+{"zeit": "20:45:19.626", "typ": "uia", "art": "klick", "name": "Simulatoren", "index": 0, "exit": 0, "versuch": 1, "ausgabe": "OK: Simulatoren geklickt"}
+{"zeit": "20:45:21.434", "typ": "uia", "art": "klick", "name": "Alle stoppen", "index": 0, "exit": 0, "versuch": 1, "ausgabe": "OK: Alle stoppen geklickt"}
+{"zeit": "20:45:23.310", "typ": "simulatoren", "text": "alle gestoppt", "dauer_s_inkl_uia": 2.18, "rest": 0}
+{"zeit": "20:45:23.808", "typ": "app", "text": "beendet (hart, wie AP8)", "exit": 1}
+{"zeit": "20:45:23.830", "typ": "client", "client": "pruefer1", "text": "verbunden", "nr": 1}
+{"zeit": "20:45:25.332", "typ": "client", "client": "pruefer1", "text": "getrennt: Normal disconnection"}
+{"zeit": "20:45:25.334", "typ": "gesendet_mqtt", "art": "bereinigung", "topic": "B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/status", "payload": "", "retain": true}
+{"zeit": "20:45:25.336", "typ": "gesendet_mqtt", "art": "bereinigung", "topic": "B-TGA-23-T-a/team1/bridge/status", "payload": "", "retain": true}
+{"zeit": "20:45:25.337", "typ": "gesendet_mqtt", "art": "bereinigung", "topic": "B-TGA-23-T-a/team1/simulator/status", "payload": "", "retain": true}
+{"zeit": "20:45:25.338", "typ": "gesendet_mqtt", "art": "bereinigung", "topic": "B-TGA-23-T-a/team10/simulator/status", "payload": "", "retain": true}
+{"zeit": "20:45:25.338", "typ": "gesendet_mqtt", "art": "bereinigung", "topic": "B-TGA-23-T-a/team2/Licht/Buero/SCHALTEN/status", "payload": "", "retain": true}
+{"zeit": "20:45:25.339", "typ": "gesendet_mqtt", "art": "bereinigung", "topic": "B-TGA-23-T-a/team2/Licht/Flur/SCHALTEN/status", "payload": "", "retain": true}
+{"zeit": "20:45:25.340", "typ": "gesendet_mqtt", "art": "bereinigung", "topic": "B-TGA-23-T-a/team2/bridge/status", "payload": "", "retain": true}
+{"zeit": "20:45:25.340", "typ": "gesendet_mqtt", "art": "bereinigung", "topic": "B-TGA-23-T-a/team2/simulator/status", "payload": "", "retain": true}
+{"zeit": "20:45:25.341", "typ": "gesendet_mqtt", "art": "bereinigung", "topic": "B-TGA-23-T-a/team3/bridge/status", "payload": "", "retain": true}
+{"zeit": "20:45:25.341", "typ": "gesendet_mqtt", "art": "bereinigung", "topic": "B-TGA-23-T-a/team3/simulator/status", "payload": "", "retain": true}
+{"zeit": "20:45:25.342", "typ": "gesendet_mqtt", "art": "bereinigung", "topic": "B-TGA-23-T-a/team4/simulator/status", "payload": "", "retain": true}
+{"zeit": "20:45:25.343", "typ": "gesendet_mqtt", "art": "bereinigung", "topic": "B-TGA-23-T-a/team5/simulator/status", "payload": "", "retain": true}
+{"zeit": "20:45:25.343", "typ": "gesendet_mqtt", "art": "bereinigung", "topic": "B-TGA-23-T-a/team6/simulator/status", "payload": "", "retain": true}
+{"zeit": "20:45:25.344", "typ": "gesendet_mqtt", "art": "bereinigung", "topic": "B-TGA-23-T-a/team7/simulator/status", "payload": "", "retain": true}
+{"zeit": "20:45:25.344", "typ": "gesendet_mqtt", "art": "bereinigung", "topic": "B-TGA-23-T-a/team8/simulator/status", "payload": "", "retain": true}
+{"zeit": "20:45:25.345", "typ": "gesendet_mqtt", "art": "bereinigung", "topic": "B-TGA-23-T-a/team9/simulator/status", "payload": "", "retain": true}
+{"zeit": "20:45:26.348", "typ": "client", "client": "pruefer2", "text": "verbunden", "nr": 1}
+{"zeit": "20:45:27.849", "typ": "client", "client": "pruefer2", "text": "getrennt: Normal disconnection"}
+{"zeit": "20:45:27.850", "typ": "bereinigung", "retained_geleert": 16, "retained_rest": []}
+{"zeit": "20:45:27.851", "typ": "client", "client": "beobachter", "text": "getrennt: Normal disconnection"}
+{"zeit": "20:45:27.851", "typ": "client", "client": "testbefehle", "text": "getrennt: Normal disconnection"}
+{"zeit": "20:45:27.855", "typ": "broker", "text": "beendet", "instanz": 1}
+{"zeit": "20:45:29.732", "typ": "bereinigung", "port_1883_frei": true, "pruefsummen_ok": true, "restprozesse": [], "kv_udp_3671": true, "udp_3699": false}
+{"zeit": "20:45:30.249", "typ": "ENDE", "abbruch": null, "befunde": [{"kriterium": "K-0 zehn Simulatoren laufen (Gesamtsystem)", "ok": true}, {"kriterium": "K-1 Tunnel-Sperre verweigert einen zweiten KNX-Virtual-Start (kein Prozess)", "ok": true}, {"kriterium": "K-2 Phase A: je Befehl genau ein Telegramm, Rückmeldung nur bei Team 1", "ok": true}, {"kriterium": "K-3 Phase B: je Befehl genau ein Telegramm, Rückmeldung nur bei Team 2", "ok": true}, {"kriterium": "K-4 W8: Bridge 2 regulär beendet, KNX Virtual nimmt danach einen Tunnel an (ohne Telegramm)", "ok": true}, {"kriterium": "K-5 Tunnelwechsel W1–W8 vollständig, nie zwei KNX-Virtual-Bridges gleichzeitig", "ok": true}], "verweigerungen": [{"team": 4, "grund": "Bridge Team [1] hat bereits das KNX-Virtual-Ziel 127.0.0.1:3671 (G1)", "zeit": "20:43:49.292"}]}

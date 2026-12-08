@@ -1,0 +1,92 @@
+2026-12-08 20:39:08,596 INFO bridge.lebenszyklus: Lebenszyklus: Mapping-Konfiguration «Mehrteamtest V3 Team 2 (Testmaterial, kein Standard)» aktiv (4 Zuordnungen).
+2026-12-08 20:39:08,596 INFO bridge.lebenszyklus: Sendewerk: Hinweis: Die Warteschlange (100) ist grösser als die Zahl der Befehle, die innerhalb der Gültigkeitsdauer gesendet werden können (etwa 40). Bei Stau verfallen Befehle.
+2026-12-08 20:39:08,596 INFO bridge.lebenszyklus: Sendewerk: Sendewerk: 20 Telegramme/s, Warteschlange 100, Gültigkeit 2 s; Überlast-Ablehnungen bei Stössen über 100 Befehle oder dauerhaft ab etwa 50 Befehlen/s.
+2026-12-08 20:39:08,606 INFO bridge.lebenszyklus: Lebenszyklus: Bridge Team 2 gestartet.
+2026-12-08 20:39:08,607 INFO bridge.main: Bridge Team 2 läuft; Ende mit Ctrl+C.
+2026-12-08 20:39:08,634 INFO bridge.lebenszyklus: MQTT: MQTT verbunden.
+2026-12-08 20:39:09,607 WARNING bridge.lebenszyklus: KNX: KNX-Verbindungsversuch 1 fehlgeschlagen: Tunnel connection could not be established; neuer Versuch in 3 s.
+2026-12-08 20:39:13,636 WARNING bridge.lebenszyklus: KNX: KNX-Verbindungsversuch 2 fehlgeschlagen: Tunnel connection could not be established; neuer Versuch in 3 s.
+2026-12-08 20:39:13,640 INFO bridge.lebenszyklus: Sendewerk: Befehl «Bürolicht» abgelehnt: KNX getrennt.
+2026-12-08 20:39:15,144 INFO bridge.lebenszyklus: Sendewerk: Befehl «Flurlicht» abgelehnt: KNX getrennt.
+2026-12-08 20:39:17,651 WARNING bridge.lebenszyklus: KNX: KNX-Verbindungsversuch 3 fehlgeschlagen: Tunnel connection could not be established; neuer Versuch in 3 s.
+2026-12-08 20:39:21,675 WARNING bridge.lebenszyklus: KNX: KNX-Verbindungsversuch 4 fehlgeschlagen: Tunnel connection could not be established; neuer Versuch in 3 s.
+2026-12-08 20:39:25,698 WARNING bridge.lebenszyklus: KNX: KNX-Verbindungsversuch 5 fehlgeschlagen: Tunnel connection could not be established; neuer Versuch in 3 s.
+2026-12-08 20:39:29,709 WARNING bridge.lebenszyklus: KNX: KNX-Verbindungsversuch 6 fehlgeschlagen: Tunnel connection could not be established; neuer Versuch in 3 s.
+2026-12-08 20:39:33,731 WARNING bridge.lebenszyklus: KNX: KNX-Verbindungsversuch 7 fehlgeschlagen: Tunnel connection could not be established; neuer Versuch in 3 s.
+2026-12-08 20:39:37,754 WARNING bridge.lebenszyklus: KNX: KNX-Verbindungsversuch 8 fehlgeschlagen: Tunnel connection could not be established; neuer Versuch in 3 s.
+2026-12-08 20:39:41,777 WARNING bridge.lebenszyklus: KNX: KNX-Verbindungsversuch 9 fehlgeschlagen: Tunnel connection could not be established; neuer Versuch in 3 s.
+2026-12-08 20:39:45,800 WARNING bridge.lebenszyklus: KNX: KNX-Verbindungsversuch 10 fehlgeschlagen: Tunnel connection could not be established; neuer Versuch in 3 s.
+2026-12-08 20:39:49,828 WARNING bridge.lebenszyklus: KNX: KNX-Verbindungsversuch 11 fehlgeschlagen: Tunnel connection could not be established; neuer Versuch in 3 s.
+2026-12-08 20:39:53,847 WARNING bridge.lebenszyklus: KNX: KNX-Verbindungsversuch 12 fehlgeschlagen: Tunnel connection could not be established; neuer Versuch in 3 s.
+2026-12-08 20:39:57,860 WARNING bridge.lebenszyklus: KNX: KNX-Verbindungsversuch 13 fehlgeschlagen: Tunnel connection could not be established; neuer Versuch in 3 s.
+2026-12-08 20:40:01,893 WARNING bridge.lebenszyklus: KNX: KNX-Verbindungsversuch 14 fehlgeschlagen: Tunnel connection could not be established; neuer Versuch in 3 s.
+2026-12-08 20:40:05,904 WARNING bridge.lebenszyklus: KNX: KNX-Verbindungsversuch 15 fehlgeschlagen: Tunnel connection could not be established; neuer Versuch in 3 s.
+2026-12-08 20:40:09,924 WARNING bridge.lebenszyklus: KNX: KNX-Verbindungsversuch 16 fehlgeschlagen: Tunnel connection could not be established; neuer Versuch in 3 s.
+2026-12-08 20:40:13,948 WARNING bridge.lebenszyklus: KNX: KNX-Verbindungsversuch 17 fehlgeschlagen: Tunnel connection could not be established; neuer Versuch in 3 s.
+2026-12-08 20:40:17,966 WARNING bridge.lebenszyklus: KNX: KNX-Verbindungsversuch 18 fehlgeschlagen: Tunnel connection could not be established; neuer Versuch in 3 s.
+2026-12-08 20:40:21,980 WARNING bridge.lebenszyklus: KNX: KNX-Verbindungsversuch 19 fehlgeschlagen: Tunnel connection could not be established; neuer Versuch in 3 s.
+2026-12-08 20:40:25,989 WARNING bridge.lebenszyklus: KNX: KNX-Verbindungsversuch 20 fehlgeschlagen: Tunnel connection could not be established; neuer Versuch in 3 s.
+2026-12-08 20:40:30,021 WARNING bridge.lebenszyklus: KNX: KNX-Verbindungsversuch 21 fehlgeschlagen: Tunnel connection could not be established; neuer Versuch in 3 s.
+2026-12-08 20:40:34,039 WARNING bridge.lebenszyklus: KNX: KNX-Verbindungsversuch 22 fehlgeschlagen: Tunnel connection could not be established; neuer Versuch in 3 s.
+2026-12-08 20:40:38,057 WARNING bridge.lebenszyklus: KNX: KNX-Verbindungsversuch 23 fehlgeschlagen: Tunnel connection could not be established; neuer Versuch in 3 s.
+2026-12-08 20:40:42,094 WARNING bridge.lebenszyklus: KNX: KNX-Verbindungsversuch 24 fehlgeschlagen: Tunnel connection could not be established; neuer Versuch in 3 s.
+2026-12-08 20:40:46,115 WARNING bridge.lebenszyklus: KNX: KNX-Verbindungsversuch 25 fehlgeschlagen: Tunnel connection could not be established; neuer Versuch in 3 s.
+2026-12-08 20:40:50,140 WARNING bridge.lebenszyklus: KNX: KNX-Verbindungsversuch 26 fehlgeschlagen: Tunnel connection could not be established; neuer Versuch in 3 s.
+2026-12-08 20:40:54,165 WARNING bridge.lebenszyklus: KNX: KNX-Verbindungsversuch 27 fehlgeschlagen: Tunnel connection could not be established; neuer Versuch in 3 s.
+2026-12-08 20:40:58,185 WARNING bridge.lebenszyklus: KNX: KNX-Verbindungsversuch 28 fehlgeschlagen: Tunnel connection could not be established; neuer Versuch in 3 s.
+2026-12-08 20:41:02,209 WARNING bridge.lebenszyklus: KNX: KNX-Verbindungsversuch 29 fehlgeschlagen: Tunnel connection could not be established; neuer Versuch in 3 s.
+2026-12-08 20:41:06,225 WARNING bridge.lebenszyklus: KNX: KNX-Verbindungsversuch 30 fehlgeschlagen: Tunnel connection could not be established; neuer Versuch in 3 s.
+2026-12-08 20:41:10,247 WARNING bridge.lebenszyklus: KNX: KNX-Verbindungsversuch 31 fehlgeschlagen: Tunnel connection could not be established; neuer Versuch in 3 s.
+2026-12-08 20:41:14,259 WARNING bridge.lebenszyklus: KNX: KNX-Verbindungsversuch 32 fehlgeschlagen: Tunnel connection could not be established; neuer Versuch in 3 s.
+2026-12-08 20:41:18,277 WARNING bridge.lebenszyklus: KNX: KNX-Verbindungsversuch 33 fehlgeschlagen: Tunnel connection could not be established; neuer Versuch in 3 s.
+2026-12-08 20:41:22,291 WARNING bridge.lebenszyklus: KNX: KNX-Verbindungsversuch 34 fehlgeschlagen: Tunnel connection could not be established; neuer Versuch in 3 s.
+2026-12-08 20:41:26,316 WARNING bridge.lebenszyklus: KNX: KNX-Verbindungsversuch 35 fehlgeschlagen: Tunnel connection could not be established; neuer Versuch in 3 s.
+2026-12-08 20:41:30,346 WARNING bridge.lebenszyklus: KNX: KNX-Verbindungsversuch 36 fehlgeschlagen: Tunnel connection could not be established; neuer Versuch in 3 s.
+2026-12-08 20:41:34,358 WARNING bridge.lebenszyklus: KNX: KNX-Verbindungsversuch 37 fehlgeschlagen: Tunnel connection could not be established; neuer Versuch in 3 s.
+2026-12-08 20:41:38,381 WARNING bridge.lebenszyklus: KNX: KNX-Verbindungsversuch 38 fehlgeschlagen: Tunnel connection could not be established; neuer Versuch in 3 s.
+2026-12-08 20:41:42,402 WARNING bridge.lebenszyklus: KNX: KNX-Verbindungsversuch 39 fehlgeschlagen: Tunnel connection could not be established; neuer Versuch in 3 s.
+2026-12-08 20:41:46,414 WARNING bridge.lebenszyklus: KNX: KNX-Verbindungsversuch 40 fehlgeschlagen: Tunnel connection could not be established; neuer Versuch in 3 s.
+2026-12-08 20:41:50,429 WARNING bridge.lebenszyklus: KNX: KNX-Verbindungsversuch 41 fehlgeschlagen: Tunnel connection could not be established; neuer Versuch in 3 s.
+2026-12-08 20:41:54,457 WARNING bridge.lebenszyklus: KNX: KNX-Verbindungsversuch 42 fehlgeschlagen: Tunnel connection could not be established; neuer Versuch in 3 s.
+2026-12-08 20:41:58,169 INFO bridge.lebenszyklus: Sendewerk: Beenden: 0 ausstehende Befehle verworfen.
+2026-12-08 20:41:58,170 INFO bridge.lebenszyklus: Sendewerk: Sendewerk beendet, Zählerstand: eingegangen 2, angenommen 0, abgelehnt_ueberlast 0, abgelehnt_getrennt 2, abgelehnt_beenden 0, ausgefuehrt 0, sendefehler 0, abgelaufen 0, verworfen_abhaengig 0, verworfen_unterbruch 0, verworfen_konfigwechsel 0, verworfen_beenden 0, wartend 0.
+2026-12-08 20:41:58,172 WARNING bridge.lebenszyklus: MQTT: MQTT getrennt: Normal disconnection
+2026-12-08 20:41:58,484 WARNING bridge.lebenszyklus: KNX: KNX-Verbindungsversuch 43 fehlgeschlagen: Tunnel connection could not be established; neuer Versuch in 3 s.
+2026-12-08 20:41:58,485 INFO bridge.lebenszyklus: Lebenszyklus: Bridge beendet.
+2026-12-08 20:42:11,229 INFO bridge.lebenszyklus: Lebenszyklus: Mapping-Konfiguration «Mehrteamtest V3 Team 2 (Testmaterial, kein Standard)» aktiv (4 Zuordnungen).
+2026-12-08 20:42:11,230 INFO bridge.lebenszyklus: Sendewerk: Hinweis: Die Warteschlange (100) ist grösser als die Zahl der Befehle, die innerhalb der Gültigkeitsdauer gesendet werden können (etwa 40). Bei Stau verfallen Befehle.
+2026-12-08 20:42:11,230 INFO bridge.lebenszyklus: Sendewerk: Sendewerk: 20 Telegramme/s, Warteschlange 100, Gültigkeit 2 s; Überlast-Ablehnungen bei Stössen über 100 Befehle oder dauerhaft ab etwa 50 Befehlen/s.
+2026-12-08 20:42:11,239 INFO bridge.lebenszyklus: Lebenszyklus: Bridge Team 2 gestartet.
+2026-12-08 20:42:11,239 INFO bridge.main: Bridge Team 2 läuft; Ende mit Ctrl+C.
+2026-12-08 20:42:11,254 INFO bridge.lebenszyklus: MQTT: MQTT verbunden.
+2026-12-08 20:42:12,250 WARNING bridge.lebenszyklus: KNX: KNX-Verbindungsversuch 1 fehlgeschlagen: Tunnel connection could not be established; neuer Versuch in 3 s.
+2026-12-08 20:42:16,268 WARNING bridge.lebenszyklus: KNX: KNX-Verbindungsversuch 2 fehlgeschlagen: Tunnel connection could not be established; neuer Versuch in 3 s.
+2026-12-08 20:42:19,504 WARNING bridge.lebenszyklus: MQTT: MQTT getrennt: Unspecified error
+2026-12-08 20:42:20,293 WARNING bridge.lebenszyklus: KNX: KNX-Verbindungsversuch 3 fehlgeschlagen: Tunnel connection could not be established; neuer Versuch in 3 s.
+2026-12-08 20:42:24,315 WARNING bridge.lebenszyklus: KNX: KNX-Verbindungsversuch 4 fehlgeschlagen: Tunnel connection could not be established; neuer Versuch in 3 s.
+2026-12-08 20:42:25,552 INFO bridge.lebenszyklus: MQTT: MQTT verbunden.
+2026-12-08 20:42:28,340 WARNING bridge.lebenszyklus: KNX: KNX-Verbindungsversuch 5 fehlgeschlagen: Tunnel connection could not be established; neuer Versuch in 3 s.
+2026-12-08 20:42:32,361 WARNING bridge.lebenszyklus: KNX: KNX-Verbindungsversuch 6 fehlgeschlagen: Tunnel connection could not be established; neuer Versuch in 3 s.
+2026-12-08 20:42:35,605 INFO bridge.lebenszyklus: Sendewerk: Befehl «Bürolicht» abgelehnt: KNX getrennt.
+2026-12-08 20:42:36,380 WARNING bridge.lebenszyklus: KNX: KNX-Verbindungsversuch 7 fehlgeschlagen: Tunnel connection could not be established; neuer Versuch in 3 s.
+2026-12-08 20:42:38,002 INFO bridge.lebenszyklus: Sendewerk: Beenden: 0 ausstehende Befehle verworfen.
+2026-12-08 20:42:38,002 INFO bridge.lebenszyklus: Sendewerk: Sendewerk beendet, Zählerstand: eingegangen 1, angenommen 0, abgelehnt_ueberlast 0, abgelehnt_getrennt 1, abgelehnt_beenden 0, ausgefuehrt 0, sendefehler 0, abgelaufen 0, verworfen_abhaengig 0, verworfen_unterbruch 0, verworfen_konfigwechsel 0, verworfen_beenden 0, wartend 0.
+2026-12-08 20:42:38,004 WARNING bridge.lebenszyklus: MQTT: MQTT getrennt: Normal disconnection
+2026-12-08 20:42:38,005 INFO bridge.lebenszyklus: Lebenszyklus: Bridge beendet.
+2026-12-08 20:42:38,492 INFO bridge.lebenszyklus: Lebenszyklus: Mapping-Konfiguration «Mehrteamtest V3 Team 2 (Testmaterial, kein Standard)» aktiv (4 Zuordnungen).
+2026-12-08 20:42:38,492 INFO bridge.lebenszyklus: Sendewerk: Hinweis: Die Warteschlange (100) ist grösser als die Zahl der Befehle, die innerhalb der Gültigkeitsdauer gesendet werden können (etwa 40). Bei Stau verfallen Befehle.
+2026-12-08 20:42:38,492 INFO bridge.lebenszyklus: Sendewerk: Sendewerk: 20 Telegramme/s, Warteschlange 100, Gültigkeit 2 s; Überlast-Ablehnungen bei Stössen über 100 Befehle oder dauerhaft ab etwa 50 Befehlen/s.
+2026-12-08 20:42:38,501 INFO bridge.lebenszyklus: Lebenszyklus: Bridge Team 2 gestartet.
+2026-12-08 20:42:38,502 INFO bridge.main: Bridge Team 2 läuft; Ende mit Ctrl+C.
+2026-12-08 20:42:38,504 INFO bridge.lebenszyklus: MQTT: MQTT verbunden.
+2026-12-08 20:42:38,505 INFO bridge.lebenszyklus: MQTT: Retained Befehl auf B-TGA-23-T-a/team2/Licht/Buero/SCHALTEN/set verworfen (E-7.4-3).
+2026-12-08 20:42:39,511 WARNING bridge.lebenszyklus: KNX: KNX-Verbindungsversuch 1 fehlgeschlagen: Tunnel connection could not be established; neuer Versuch in 3 s.
+2026-12-08 20:42:41,516 WARNING bridge.lebenszyklus: Bürolicht: Zuordnung «Bürolicht» (Topic «Licht/Buero/SCHALTEN», GA 0/0/1, DPT 1.001): Wert '' abgelehnt – DPT 1.001: «» ist ungültig (erlaubt: ON, OFF). [Topic «B-TGA-23-T-a/team2/Licht/Buero/SCHALTEN/set»]
+2026-12-08 20:42:43,528 WARNING bridge.lebenszyklus: KNX: KNX-Verbindungsversuch 2 fehlgeschlagen: Tunnel connection could not be established; neuer Versuch in 3 s.
+2026-12-08 20:42:47,545 WARNING bridge.lebenszyklus: KNX: KNX-Verbindungsversuch 3 fehlgeschlagen: Tunnel connection could not be established; neuer Versuch in 3 s.
+2026-12-08 20:42:51,558 WARNING bridge.lebenszyklus: KNX: KNX-Verbindungsversuch 4 fehlgeschlagen: Tunnel connection could not be established; neuer Versuch in 3 s.
+2026-12-08 20:42:54,657 INFO bridge.lebenszyklus: Sendewerk: Beenden: 0 ausstehende Befehle verworfen.
+2026-12-08 20:42:54,657 INFO bridge.lebenszyklus: Sendewerk: Sendewerk beendet, Zählerstand: eingegangen 0, angenommen 0, abgelehnt_ueberlast 0, abgelehnt_getrennt 0, abgelehnt_beenden 0, ausgefuehrt 0, sendefehler 0, abgelaufen 0, verworfen_abhaengig 0, verworfen_unterbruch 0, verworfen_konfigwechsel 0, verworfen_beenden 0, wartend 0.
+2026-12-08 20:42:54,659 WARNING bridge.lebenszyklus: MQTT: MQTT getrennt: Normal disconnection
+2026-12-08 20:42:55,569 WARNING bridge.lebenszyklus: KNX: KNX-Verbindungsversuch 5 fehlgeschlagen: Tunnel connection could not be established; neuer Versuch in 3 s.
+2026-12-08 20:42:55,570 INFO bridge.lebenszyklus: Lebenszyklus: Bridge beendet.

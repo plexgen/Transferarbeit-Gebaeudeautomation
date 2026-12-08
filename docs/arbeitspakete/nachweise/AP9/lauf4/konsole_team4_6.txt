@@ -1,0 +1,1 @@
+ERROR bridge.main: Konfiguration ungültig: bridge.json gehört zu Team 5, erwartet wird Team 4.

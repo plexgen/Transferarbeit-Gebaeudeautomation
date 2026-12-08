@@ -10,8 +10,8 @@ wird vor der Umsetzung vorgeschlagen und erst nach Freigabe ausgeführt.
 
 ## Projektstand
 
-Stand: 07.12.2026, nach dem AP8-Commit `e2de537` auf `main` (= `origin/main`); diese Übersicht wird mit einem eigenen
-Commit der Statusbereinigung nachgeführt. Status gemäss den Protokollen in
+Stand: 08.12.2026, AP9 umgesetzt und mit dem AP9-Commit nachgeführt; Ausgangsstand war `9b49d9f` auf `main`
+(= `origin/main`) nach AP8 (`e2de537`) und der Statusbereinigung. Status gemäss den Protokollen in
 `docs/arbeitspakete/`; «versioniert» und «gepusht» sind durch die Git-Historie belegt. Bis 30.11.2026 (AP7.5f5)
 war diese Übersicht nicht nachgeführt.
 
@@ -40,7 +40,7 @@ war diese Übersicht nicht nachgeführt.
 | AP7.6 | Reale KNX-Integration der Bridge mit Testprofil | **fachlich abgeschlossen mit dokumentierter Regressionseinschränkung**, versioniert |
 | AP7.7 | Mehrteambetrieb und reale Tests (Soll-Ziele S1, S2) | **abgeschlossen mit dokumentierter Einschränkung** (G1: kein gleichzeitiger Mehrtunnelbetrieb auf einem KNX Virtual), versioniert und gepusht (`e8f95fe`) |
 | AP8 | KNX-Aktorzustände in der Dozenten-Anwendung (Reiter «Zustände») | **abgeschlossen**: elf Abnahmekriterien erfüllt, Realtest R1–R11 mit KNX Virtual bestanden; versioniert und gepusht (`e2de537`) |
-| AP9 | Integrationstests, Gesamttest mit mehreren Teams (Plan AP2.1) | offen; Einschränkung G1 aus AP7.7 beachten (nur eine gleichzeitige KNX-Virtual-Verbindung zuverlässig) |
+| AP9 | Integrationstests, Gesamttest mit mehreren Teams (Plan AP2.1) | **umgesetzt, Abschlussfreigabe ausstehend**: 3 getrennte Bridge-Prozesse, 10 Simulatoren und Dozenten-Anwendung am echten Broker; Isolation, Broker-Neustart, P8-Messung; KNX nur **sequenziell** mit je einem Tunnel (G1). V-AP9-1 bis -7 und -9 bis -12 erfüllt; V-AP9-8 erfüllt mit Einschränkung («genau ein Telegramm je Befehl» nur indirekt nachgewiesen, kein Busmonitor) |
 | AP11, AP12 | Qualitätssicherung und Fehlerbehebung; Installations- und Bedienungsdokumentation (Plan AP2.1) | offen |
 | AP10 | EXE-Builds (Kann-Ziel) | zurückgestellt |
 
@@ -48,6 +48,19 @@ Offene Punkte (Auswahl): Soll-Ziel S4 (DPI- und Fensterprüfung beider Oberfläc
 an die Prozessverwaltung; nicht freigegeben), OA-4 (AP5.2: manuelle visuelle Prüfung B1 waagrechter Bildlauf und G8
 Knopfzustand, Prüfanleitung Kapitel 8a); fehlende aktuelle Bildschirmaufnahmen der Dozenten-Anwendung (Reiter
 «Mappings», Zuweisen, Import, Bearbeiten einer Zuordnung). OA-1 ist durch AP7.7 erledigt.
+
+Nach AP9 weiterhin offen bzw. nicht nachweisbar (Einzelheiten im
+[AP9-Protokoll](docs/arbeitspakete/AP9_gesamttest.md), Kapitel 9 und 10):
+
+- **Wegen G1 nicht nachweisbar:**
+  - zwei gleichzeitige KNX-Tunnel auf einem KNX Virtual (OP-2, OP-9a);
+  - dieselbe KNX-Rückmeldung gleichzeitig bei zwei Teams (F1, OP-9b; nur offline nachgewiesen).
+- **Mit der vorhandenen Umgebung nicht nachweisbar:** Mehr-PC-Betrieb mit je eigenem KNX Virtual (E1, OP-9c). Er
+  bleibt eine Annahme; AP9 belegt nur den MQTT-Teil getrennter Bridge-Prozesse an einem Broker.
+- **Offen (E-AP9-7):** OP-3, OP-4, OP-5, OP-9d (reiner Netzunterbruch), AP7.7 Kapitel 10.5.
+- **Übergeben:** OP-6 und OP-7 an AP11; AP7.7 Kapitel 10.6 an AP12.
+- **Befund P8 an den Auftraggeber:** CPU-Zeit der Simulatoren deutlich unter der AP4-Baseline; Ursache nicht
+  untersucht.
 
 Die Projektanforderungen folgen schrittweise.
 
@@ -67,6 +80,8 @@ Stand 06.12.2026, Vorgaben des Auftraggebers vom 05.12.2026, ergänzt um den Auf
 AP8 (07.12.2026): **Ist-Aufwand 3,25 Stunden** (Angabe des Auftraggebers); Planwert laut Konzept 2,05 AT (davon Konzept
 0,35 AT). Der Ist-Aufwand ist in der Tabelle oben nicht eingerechnet, weil die Projektunterlagen keine Umrechnung von
 Stunden in Arbeitstage festlegen.
+
+AP9 (08.12.2026): Ist-Aufwand **noch nicht erfasst**. Planungsbasis laut Konzept 2,15 AT (Plan AP2.1: 1,50 AT).
 
 Offene Abgrenzungen (vom Auftraggeber zu bestätigen):
 
@@ -145,6 +160,7 @@ Exit-Codes, Bedienung der Reiter «Zuordnungen», «KNX-Monitor» und «Diagnose
 |---|---|
 | [docs/bedienung/bridge.md](docs/bedienung/bridge.md) | Start und Bedienung der Bridge (Konsole und Oberfläche) |
 | [docs/bedienung/dozent.md](docs/bedienung/dozent.md) | Bedienungsanleitung Dozenten-Anwendung: Mappings, Simulatoren, Broker, MQTT-Monitor, Zustände, Fehlerbehebung |
+| [docs/arbeitspakete/AP9_gesamttest.md](docs/arbeitspakete/AP9_gesamttest.md) | Protokoll AP9: Gesamttest mit mehreren Teams, P8-Messung, sequenzieller KNX-Test, Nachweisgrenzen G1; Rohdaten unter `docs/arbeitspakete/nachweise/AP9/` |
 | [docs/arbeitspakete/AP8_aktorzustaende.md](docs/arbeitspakete/AP8_aktorzustaende.md) | Protokoll AP8: Reiter «Zustände», Tests, Realtest R1–R11, Abnahmekriterien |
 | [docs/arbeitspakete/AP7_5_bridge_gui.md](docs/arbeitspakete/AP7_5_bridge_gui.md) | Protokoll AP7.5: Umsetzung, Regression, Online-MQTT-Abnahme, bekannte Einschränkungen |
 | [docs/architektur/gesamtarchitektur.md](docs/architektur/gesamtarchitektur.md) | Gesamtarchitektur, Kapitel 1.4: Oberfläche der Bridge |

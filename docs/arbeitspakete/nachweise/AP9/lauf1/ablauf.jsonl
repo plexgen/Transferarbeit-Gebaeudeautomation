@@ -1,0 +1,222 @@
+{"zeit": "20:24:09.626", "typ": "vorpruefung", "pruefsummen_ok": true, "port_1883_frei": true, "fremde_testprozesse": [], "knx_virtual_udp_3671": true, "udp_3699_lauscht": false, "python": "<VENV>\\Scripts\\python.exe", "ok": true}
+{"zeit": "20:24:10.704", "typ": "broker", "text": "gestartet", "instanz": 1, "pid": 34256}
+{"zeit": "20:24:10.818", "typ": "client", "client": "beobachter", "text": "verbunden", "nr": 1}
+{"zeit": "20:24:10.842", "typ": "client", "client": "testbefehle", "text": "verbunden", "nr": 1}
+{"zeit": "20:24:11.186", "typ": "einrichten", "team": 1, "ziel": "127.0.0.1:3699", "ersetzen": false, "exit": 0, "meldung": "INFO bridge.main: bridge.json für Team 1 geschrieben (Teamordner «team1»): Broker 127.0.0.1:1883, KNX 127.0.0.1:3699, Topic-Basis B-TGA-23-T-a. Start mit: python -m bridge --team 1 --konfig …"}
+{"zeit": "20:24:11.189", "typ": "mapping_bridge", "team": 1, "ok": true, "quelle": "mehrteam_v3_team1.json"}
+{"zeit": "20:24:11.518", "typ": "einrichten", "team": 2, "ziel": "127.0.0.1:3699", "ersetzen": false, "exit": 0, "meldung": "INFO bridge.main: bridge.json für Team 2 geschrieben (Teamordner «team2»): Broker 127.0.0.1:1883, KNX 127.0.0.1:3699, Topic-Basis B-TGA-23-T-a. Start mit: python -m bridge --team 2 --konfig …"}
+{"zeit": "20:24:11.521", "typ": "mapping_bridge", "team": 2, "ok": true, "quelle": "mehrteam_v3_team2.json"}
+{"zeit": "20:24:11.859", "typ": "einrichten", "team": 3, "ziel": "127.0.0.1:3699", "ersetzen": false, "exit": 0, "meldung": "INFO bridge.main: bridge.json für Team 3 geschrieben (Teamordner «team3»): Broker 127.0.0.1:1883, KNX 127.0.0.1:3699, Topic-Basis B-TGA-23-T-a. Start mit: python -m bridge --team 3 --konfig …"}
+{"zeit": "20:24:11.862", "typ": "mapping_bridge", "team": 3, "ok": true, "quelle": "mapping_team3.json"}
+{"zeit": "20:24:11.985", "typ": "mapping_dozent", "team": 1, "version": 1, "quelle": "mehrteam_v3_team1.json"}
+{"zeit": "20:24:11.988", "typ": "mapping_dozent", "team": 2, "version": 1, "quelle": "mehrteam_v3_team2.json"}
+{"zeit": "20:24:11.992", "typ": "mapping_dozent", "team": 3, "version": 1, "quelle": "mapping_team3.json"}
+{"zeit": "20:24:12.003", "typ": "pruefung_ohne_ziel", "team": 1, "port": 3699, "lauscht": false}
+{"zeit": "20:24:12.073", "typ": "bridge", "team": 1, "text": "gestartet", "pid": 11012, "ziel": "127.0.0.1:3699"}
+{"zeit": "20:24:12.398", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/bridge/status", "payload": "online", "retain": false}
+{"zeit": "20:24:12.476", "typ": "bridge", "team": 1, "text": "online", "dauer_s": 0.47, "laeuft": true, "exit": null}
+{"zeit": "20:24:12.488", "typ": "pruefung_ohne_ziel", "team": 2, "port": 3699, "lauscht": false}
+{"zeit": "20:24:12.561", "typ": "bridge", "team": 2, "text": "gestartet", "pid": 6272, "ziel": "127.0.0.1:3699"}
+{"zeit": "20:24:12.869", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/bridge/status", "payload": "online", "retain": false}
+{"zeit": "20:24:12.963", "typ": "bridge", "team": 2, "text": "online", "dauer_s": 0.47, "laeuft": true, "exit": null}
+{"zeit": "20:24:12.975", "typ": "pruefung_ohne_ziel", "team": 3, "port": 3699, "lauscht": false}
+{"zeit": "20:24:13.044", "typ": "bridge", "team": 3, "text": "gestartet", "pid": 31220, "ziel": "127.0.0.1:3699"}
+{"zeit": "20:24:13.342", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team3/bridge/status", "payload": "online", "retain": false}
+{"zeit": "20:24:13.345", "typ": "bridge", "team": 3, "text": "online", "dauer_s": 0.37, "laeuft": true, "exit": null}
+{"zeit": "20:24:43.347", "typ": "pruefung", "kriterium": "T-1 Bridge ohne KNX-Tunnel als eigener Prozess stabil (30 s)", "ergebnis": "bestanden", "laufen": true, "offline_meldungen": 0, "knx_versuche_im_log": {"1": 8, "2": 8, "3": 8}}
+{"zeit": "20:24:43.349", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set", "payload": "ON", "retain": false}
+{"zeit": "20:24:43.349", "typ": "gesendet_mqtt", "art": "testbefehl", "topic": "B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set", "payload": "ON", "retain": false}
+{"zeit": "20:24:43.852", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/Licht/Buero/SCHALTEN/set", "payload": "ON", "retain": false}
+{"zeit": "20:24:43.853", "typ": "gesendet_mqtt", "art": "testbefehl", "topic": "B-TGA-23-T-a/team2/Licht/Buero/SCHALTEN/set", "payload": "ON", "retain": false}
+{"zeit": "20:24:44.355", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team3/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set", "payload": "ON", "retain": false}
+{"zeit": "20:24:44.355", "typ": "gesendet_mqtt", "art": "testbefehl", "topic": "B-TGA-23-T-a/team3/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set", "payload": "ON", "retain": false}
+{"zeit": "20:24:46.858", "typ": "pruefung", "kriterium": "T-2 je Befehl nur die eigene Bridge lehnt ab (KNX getrennt)", "ergebnis": "bestanden", "abgelehnt": {"1": 1, "2": 1, "3": 1}}
+{"zeit": "20:24:46.858", "typ": "pruefung", "kriterium": "T-3 Tunnel-Sperre der Werkzeuglogik", "ergebnis": "bestanden"}
+{"zeit": "20:24:47.930", "typ": "app", "text": "gestartet", "pid": 30144, "fenster": true}
+{"zeit": "20:24:51.293", "typ": "uia", "art": "klick", "name": "Simulatoren", "index": 0, "exit": 0, "versuch": 1, "ausgabe": "OK: Simulatoren geklickt"}
+{"zeit": "20:24:54.778", "typ": "uia", "art": "knopf_index", "name": "Start", "index": 0, "exit": 0, "versuch": 1, "ausgabe": "OK: Start [0] von 10 geklickt"}
+{"zeit": "20:24:55.031", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/simulator/status", "payload": "online", "retain": false}
+{"zeit": "20:24:55.032", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/hallenbad/alarm", "payload": "OK", "retain": false}
+{"zeit": "20:24:55.032", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/hallenbad/wetter/temp", "payload": "15.0", "retain": false}
+{"zeit": "20:24:55.033", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/hallenbad/wetter/wind", "payload": "4.3", "retain": false}
+{"zeit": "20:24:55.033", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/hallenbad/wetter/regen", "payload": "0", "retain": false}
+{"zeit": "20:24:55.034", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/hallenbad/schwimmhalle/temp_wasser", "payload": "27.9", "retain": false}
+{"zeit": "20:24:55.035", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/hallenbad/schwimmhalle/temp_luft", "payload": "30.0", "retain": false}
+{"zeit": "20:24:55.035", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/hallenbad/schwimmhalle/co2", "payload": "764", "retain": false}
+{"zeit": "20:24:55.036", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/hallenbad/schwimmhalle/feuchte", "payload": "55.4", "retain": false}
+{"zeit": "20:24:55.036", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/hallenbad/wasser/ph", "payload": "7.2", "retain": false}
+{"zeit": "20:24:55.037", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/hallenbad/wasser/chlor", "payload": "0.6", "retain": false}
+{"zeit": "20:24:55.037", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/hallenbad/wasser/pumpe", "payload": "EIN", "retain": false}
+{"zeit": "20:24:55.038", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/hallenbad/wasser/filter", "payload": "OK (98%)", "retain": false}
+{"zeit": "20:24:55.038", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/hallenbad/energie/strom", "payload": "235", "retain": false}
+{"zeit": "20:24:55.039", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/hallenbad/energie/waerme", "payload": "450", "retain": false}
+{"zeit": "20:24:55.040", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/hallenbad/energie/pv", "payload": "0", "retain": false}
+{"zeit": "20:24:55.040", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/hallenbad/status/ventilator", "payload": "AUS", "retain": false}
+{"zeit": "20:24:55.041", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/hallenbad/status/heizung", "payload": "AUS", "retain": false}
+{"zeit": "20:24:56.892", "typ": "uia", "art": "knopf_index", "name": "Start", "index": 1, "exit": 0, "versuch": 1, "ausgabe": "OK: Start [1] von 10 geklickt"}
+{"zeit": "20:24:57.035", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/simulator/status", "payload": "online", "retain": false}
+{"zeit": "20:24:57.036", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/hallenbad/alarm", "payload": "OK", "retain": false}
+{"zeit": "20:24:57.037", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/hallenbad/wetter/temp", "payload": "15.2", "retain": false}
+{"zeit": "20:24:57.037", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/hallenbad/wetter/wind", "payload": "4.3", "retain": false}
+{"zeit": "20:24:57.038", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/hallenbad/wetter/regen", "payload": "0", "retain": false}
+{"zeit": "20:24:57.038", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/hallenbad/schwimmhalle/temp_wasser", "payload": "27.9", "retain": false}
+{"zeit": "20:24:57.039", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/hallenbad/schwimmhalle/temp_luft", "payload": "30.0", "retain": false}
+{"zeit": "20:24:57.039", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/hallenbad/schwimmhalle/co2", "payload": "781", "retain": false}
+{"zeit": "20:24:57.040", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/hallenbad/schwimmhalle/feuchte", "payload": "55.4", "retain": false}
+{"zeit": "20:24:57.041", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/hallenbad/wasser/ph", "payload": "7.2", "retain": false}
+{"zeit": "20:24:57.041", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/hallenbad/wasser/chlor", "payload": "0.61", "retain": false}
+{"zeit": "20:24:57.042", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/hallenbad/wasser/pumpe", "payload": "EIN", "retain": false}
+{"zeit": "20:24:57.042", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/hallenbad/wasser/filter", "payload": "OK (90%)", "retain": false}
+{"zeit": "20:24:57.042", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/hallenbad/energie/strom", "payload": "235", "retain": false}
+{"zeit": "20:24:57.043", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/hallenbad/energie/waerme", "payload": "450", "retain": false}
+{"zeit": "20:24:57.043", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/hallenbad/energie/pv", "payload": "0", "retain": false}
+{"zeit": "20:24:57.044", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/hallenbad/status/ventilator", "payload": "AUS", "retain": false}
+{"zeit": "20:24:57.045", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/hallenbad/status/heizung", "payload": "AUS", "retain": false}
+{"zeit": "20:24:58.694", "typ": "simulatoren", "text": "gestartet", "online": [1, 2], "dauer_s": 4.4}
+{"zeit": "20:24:58.696", "typ": "pruefung", "kriterium": "T-4 Simulatoren 1 und 2 über die Oberfläche gestartet", "ergebnis": "bestanden"}
+{"zeit": "20:24:58.995", "typ": "uia", "art": "klick", "name": "Zustände", "index": 0, "exit": 0, "versuch": 1, "ausgabe": "OK: Zust�nde geklickt"}
+{"zeit": "20:25:00.034", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/hallenbad/alarm", "payload": "OK", "retain": false}
+{"zeit": "20:25:00.035", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/hallenbad/wetter/temp", "payload": "15.0", "retain": false}
+{"zeit": "20:25:00.036", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/hallenbad/wetter/wind", "payload": "4.1", "retain": false}
+{"zeit": "20:25:00.036", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/hallenbad/wetter/regen", "payload": "0", "retain": false}
+{"zeit": "20:25:00.037", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/hallenbad/schwimmhalle/temp_wasser", "payload": "27.9", "retain": false}
+{"zeit": "20:25:00.037", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/hallenbad/schwimmhalle/temp_luft", "payload": "29.9", "retain": false}
+{"zeit": "20:25:00.038", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/hallenbad/schwimmhalle/co2", "payload": "820", "retain": false}
+{"zeit": "20:25:00.038", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/hallenbad/schwimmhalle/feuchte", "payload": "55.8", "retain": false}
+{"zeit": "20:25:00.039", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/hallenbad/wasser/ph", "payload": "7.2", "retain": false}
+{"zeit": "20:25:00.039", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/hallenbad/wasser/chlor", "payload": "0.61", "retain": false}
+{"zeit": "20:25:00.040", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/hallenbad/wasser/pumpe", "payload": "EIN", "retain": false}
+{"zeit": "20:25:00.040", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/hallenbad/wasser/filter", "payload": "OK (94%)", "retain": false}
+{"zeit": "20:25:00.041", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/hallenbad/energie/strom", "payload": "235", "retain": false}
+{"zeit": "20:25:00.041", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/hallenbad/energie/waerme", "payload": "450", "retain": false}
+{"zeit": "20:25:00.042", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/hallenbad/energie/pv", "payload": "0", "retain": false}
+{"zeit": "20:25:00.042", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/hallenbad/status/ventilator", "payload": "AUS", "retain": false}
+{"zeit": "20:25:00.043", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/hallenbad/status/heizung", "payload": "AUS", "retain": false}
+{"zeit": "20:25:02.041", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/hallenbad/alarm", "payload": "OK", "retain": false}
+{"zeit": "20:25:02.042", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/hallenbad/wetter/temp", "payload": "15.7", "retain": false}
+{"zeit": "20:25:02.043", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/hallenbad/wetter/wind", "payload": "5.0", "retain": false}
+{"zeit": "20:25:02.043", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/hallenbad/wetter/regen", "payload": "0", "retain": false}
+{"zeit": "20:25:02.044", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/hallenbad/schwimmhalle/temp_wasser", "payload": "27.9", "retain": false}
+{"zeit": "20:25:02.044", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/hallenbad/schwimmhalle/temp_luft", "payload": "29.9", "retain": false}
+{"zeit": "20:25:02.045", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/hallenbad/schwimmhalle/co2", "payload": "843", "retain": false}
+{"zeit": "20:25:02.045", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/hallenbad/schwimmhalle/feuchte", "payload": "56.0", "retain": false}
+{"zeit": "20:25:02.046", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/hallenbad/wasser/ph", "payload": "7.19", "retain": false}
+{"zeit": "20:25:02.047", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/hallenbad/wasser/chlor", "payload": "0.62", "retain": false}
+{"zeit": "20:25:02.047", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/hallenbad/wasser/pumpe", "payload": "EIN", "retain": false}
+{"zeit": "20:25:02.048", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/hallenbad/wasser/filter", "payload": "OK (82%)", "retain": false}
+{"zeit": "20:25:02.048", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/hallenbad/energie/strom", "payload": "235", "retain": false}
+{"zeit": "20:25:02.049", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/hallenbad/energie/waerme", "payload": "450", "retain": false}
+{"zeit": "20:25:02.049", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/hallenbad/energie/pv", "payload": "0", "retain": false}
+{"zeit": "20:25:02.050", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/hallenbad/status/ventilator", "payload": "AUS", "retain": false}
+{"zeit": "20:25:02.050", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/hallenbad/status/heizung", "payload": "AUS", "retain": false}
+{"zeit": "20:25:03.738", "typ": "uia", "art": "eintraege", "name": "", "index": 0, "exit": 0, "versuch": 1, "ausgabe": "EINTRAG: Team 1 � Bridge online\nEINTRAG: Team 2 � Bridge online\nEINTRAG: Team 3 � Bridge online\nEINTRAG: Team 4 � Bridge unbekannt\nEINTRAG: Team 5 � Bridge unbekannt\nEINTRAG: Team 6 � Bridge unbekannt\nEINTRAG: Team 7 � Bridge unbekannt\nEINTRAG: Team 8 � Bridge unbekannt\nEINTRAG: Team 9 � Bridge unbekannt\nEINTRAG: Team 10 � Bridge unbekannt\nOK: 10 Eintr��ge"}
+{"zeit": "20:25:05.038", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/hallenbad/alarm", "payload": "OK", "retain": false}
+{"zeit": "20:25:05.040", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/hallenbad/wetter/temp", "payload": "15.4", "retain": false}
+{"zeit": "20:25:05.041", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/hallenbad/wetter/wind", "payload": "4.7", "retain": false}
+{"zeit": "20:25:05.042", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/hallenbad/wetter/regen", "payload": "0", "retain": false}
+{"zeit": "20:25:05.042", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/hallenbad/schwimmhalle/temp_wasser", "payload": "27.8", "retain": false}
+{"zeit": "20:25:05.043", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/hallenbad/schwimmhalle/temp_luft", "payload": "29.9", "retain": false}
+{"zeit": "20:25:05.044", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/hallenbad/schwimmhalle/co2", "payload": "870", "retain": false}
+{"zeit": "20:25:05.044", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/hallenbad/schwimmhalle/feuchte", "payload": "56.3", "retain": false}
+{"zeit": "20:25:05.045", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/hallenbad/wasser/ph", "payload": "7.2", "retain": false}
+{"zeit": "20:25:05.046", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/hallenbad/wasser/chlor", "payload": "0.63", "retain": false}
+{"zeit": "20:25:05.046", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/hallenbad/wasser/pumpe", "payload": "EIN", "retain": false}
+{"zeit": "20:25:05.047", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/hallenbad/wasser/filter", "payload": "OK (88%)", "retain": false}
+{"zeit": "20:25:05.047", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/hallenbad/energie/strom", "payload": "235", "retain": false}
+{"zeit": "20:25:05.048", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/hallenbad/energie/waerme", "payload": "450", "retain": false}
+{"zeit": "20:25:05.048", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/hallenbad/energie/pv", "payload": "0", "retain": false}
+{"zeit": "20:25:05.049", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/hallenbad/status/ventilator", "payload": "AUS", "retain": false}
+{"zeit": "20:25:05.049", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/hallenbad/status/heizung", "payload": "AUS", "retain": false}
+{"zeit": "20:25:05.240", "typ": "zustaende_uebersicht", "eintraege": ["Team 1 � Bridge online", "Team 2 � Bridge online", "Team 3 � Bridge online", "Team 4 � Bridge unbekannt", "Team 5 � Bridge unbekannt", "Team 6 � Bridge unbekannt", "Team 7 � Bridge unbekannt", "Team 8 � Bridge unbekannt", "Team 9 � Bridge unbekannt", "Team 10 � Bridge unbekannt"]}
+{"zeit": "20:25:06.298", "typ": "uia", "art": "team", "name": "Team 1", "index": 0, "exit": 0, "versuch": 1, "ausgabe": "OK: Team 1 � Bridge online ausgew��hlt"}
+{"zeit": "20:25:07.050", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/hallenbad/alarm", "payload": "OK", "retain": false}
+{"zeit": "20:25:07.052", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/hallenbad/wetter/temp", "payload": "15.8", "retain": false}
+{"zeit": "20:25:07.052", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/hallenbad/wetter/wind", "payload": "5.2", "retain": false}
+{"zeit": "20:25:07.053", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/hallenbad/wetter/regen", "payload": "1", "retain": false}
+{"zeit": "20:25:07.053", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/hallenbad/schwimmhalle/temp_wasser", "payload": "27.8", "retain": false}
+{"zeit": "20:25:07.054", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/hallenbad/schwimmhalle/temp_luft", "payload": "29.9", "retain": false}
+{"zeit": "20:25:07.054", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/hallenbad/schwimmhalle/co2", "payload": "931", "retain": false}
+{"zeit": "20:25:07.055", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/hallenbad/schwimmhalle/feuchte", "payload": "56.3", "retain": false}
+{"zeit": "20:25:07.055", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/hallenbad/wasser/ph", "payload": "7.19", "retain": false}
+{"zeit": "20:25:07.056", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/hallenbad/wasser/chlor", "payload": "0.61", "retain": false}
+{"zeit": "20:25:07.057", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/hallenbad/wasser/pumpe", "payload": "EIN", "retain": false}
+{"zeit": "20:25:07.057", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/hallenbad/wasser/filter", "payload": "OK (76%)", "retain": false}
+{"zeit": "20:25:07.058", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/hallenbad/energie/strom", "payload": "235", "retain": false}
+{"zeit": "20:25:07.058", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/hallenbad/energie/waerme", "payload": "450", "retain": false}
+{"zeit": "20:25:07.059", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/hallenbad/energie/pv", "payload": "0", "retain": false}
+{"zeit": "20:25:07.059", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/hallenbad/status/ventilator", "payload": "AUS", "retain": false}
+{"zeit": "20:25:07.060", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/hallenbad/status/heizung", "payload": "AUS", "retain": false}
+{"zeit": "20:25:10.043", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/hallenbad/alarm", "payload": "OK", "retain": false}
+{"zeit": "20:25:10.044", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/hallenbad/wetter/temp", "payload": "15.7", "retain": false}
+{"zeit": "20:25:10.045", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/hallenbad/wetter/wind", "payload": "4.1", "retain": false}
+{"zeit": "20:25:10.045", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/hallenbad/wetter/regen", "payload": "0", "retain": false}
+{"zeit": "20:25:10.046", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/hallenbad/schwimmhalle/temp_wasser", "payload": "27.8", "retain": false}
+{"zeit": "20:25:10.047", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/hallenbad/schwimmhalle/temp_luft", "payload": "29.9", "retain": false}
+{"zeit": "20:25:10.047", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/hallenbad/schwimmhalle/co2", "payload": "929", "retain": false}
+{"zeit": "20:25:10.048", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/hallenbad/schwimmhalle/feuchte", "payload": "56.7", "retain": false}
+{"zeit": "20:25:10.048", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/hallenbad/wasser/ph", "payload": "7.2", "retain": false}
+{"zeit": "20:25:10.049", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/hallenbad/wasser/chlor", "payload": "0.63", "retain": false}
+{"zeit": "20:25:10.049", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/hallenbad/wasser/pumpe", "payload": "EIN", "retain": false}
+{"zeit": "20:25:10.050", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/hallenbad/wasser/filter", "payload": "OK (84%)", "retain": false}
+{"zeit": "20:25:10.050", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/hallenbad/energie/strom", "payload": "235", "retain": false}
+{"zeit": "20:25:10.051", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/hallenbad/energie/waerme", "payload": "450", "retain": false}
+{"zeit": "20:25:10.052", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/hallenbad/energie/pv", "payload": "0", "retain": false}
+{"zeit": "20:25:10.052", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/hallenbad/status/ventilator", "payload": "AUS", "retain": false}
+{"zeit": "20:25:10.053", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/hallenbad/status/heizung", "payload": "AUS", "retain": false}
+{"zeit": "20:25:10.430", "typ": "foto", "name": "AP9_1_trocken_team1", "ok": true, "datei": "AP9_1_trocken_team1.png", "pixel": "2582x1550", "sha256": "c134f14f2ff58c588400c8653e7dfb337f7c971861dd612ecc7e32461cedbab3"}
+{"zeit": "20:25:10.431", "typ": "pruefung", "kriterium": "T-5 Zustandsübersicht lesbar (UIA)", "ergebnis": "bestanden", "eintraege": ["Team 1 � Bridge online", "Team 2 � Bridge online", "Team 3 � Bridge online", "Team 4 � Bridge unbekannt", "Team 5 � Bridge unbekannt", "Team 6 � Bridge unbekannt", "Team 7 � Bridge unbekannt", "Team 8 � Bridge unbekannt", "Team 9 � Bridge unbekannt", "Team 10 � Bridge unbekannt"]}
+{"zeit": "20:25:10.901", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/bridge/status", "payload": "offline", "retain": false}
+{"zeit": "20:25:10.986", "typ": "bridge", "team": 1, "text": "regulär beendet", "exit": 0, "dauer_s": 0.55, "zaehlerstand": {"eingegangen": 1, "angenommen": 0, "abgelehnt_ueberlast": 0, "abgelehnt_getrennt": 1, "abgelehnt_beenden": 0, "ausgefuehrt": 0, "sendefehler": 0, "abgelaufen": 0, "verworfen_abhaengig": 0, "verworfen_unterbruch": 0, "verworfen_konfigwechsel": 0, "verworfen_beenden": 0, "wartend": 0}}
+{"zeit": "20:25:11.415", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/bridge/status", "payload": "offline", "retain": false}
+{"zeit": "20:25:11.490", "typ": "bridge", "team": 2, "text": "regulär beendet", "exit": 0, "dauer_s": 0.5, "zaehlerstand": {"eingegangen": 1, "angenommen": 0, "abgelehnt_ueberlast": 0, "abgelehnt_getrennt": 1, "abgelehnt_beenden": 0, "ausgefuehrt": 0, "sendefehler": 0, "abgelaufen": 0, "verworfen_abhaengig": 0, "verworfen_unterbruch": 0, "verworfen_konfigwechsel": 0, "verworfen_beenden": 0, "wartend": 0}}
+{"zeit": "20:25:11.919", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team3/bridge/status", "payload": "offline", "retain": false}
+{"zeit": "20:25:11.996", "typ": "bridge", "team": 3, "text": "regulär beendet", "exit": 0, "dauer_s": 0.5, "zaehlerstand": {"eingegangen": 1, "angenommen": 0, "abgelehnt_ueberlast": 0, "abgelehnt_getrennt": 1, "abgelehnt_beenden": 0, "ausgefuehrt": 0, "sendefehler": 0, "abgelaufen": 0, "verworfen_abhaengig": 0, "verworfen_unterbruch": 0, "verworfen_konfigwechsel": 0, "verworfen_beenden": 0, "wartend": 0}}
+{"zeit": "20:25:11.997", "typ": "pruefung", "kriterium": "T-6 regulärer Stopp aller Bridges mit Exit-Code 0", "ergebnis": "bestanden", "exit": {"1": 0, "2": 0, "3": 0}, "dauer": {"1": 0.55, "2": 0.5, "3": 0.5}}
+{"zeit": "20:25:12.058", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/hallenbad/alarm", "payload": "CO2 zu hoch (1001 ppm)", "retain": false}
+{"zeit": "20:25:12.059", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/hallenbad/wetter/temp", "payload": "15.8", "retain": false}
+{"zeit": "20:25:12.059", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/hallenbad/wetter/wind", "payload": "4.8", "retain": false}
+{"zeit": "20:25:12.060", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/hallenbad/wetter/regen", "payload": "0", "retain": false}
+{"zeit": "20:25:12.061", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/hallenbad/schwimmhalle/temp_wasser", "payload": "27.8", "retain": false}
+{"zeit": "20:25:12.061", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/hallenbad/schwimmhalle/temp_luft", "payload": "29.9", "retain": false}
+{"zeit": "20:25:12.062", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/hallenbad/schwimmhalle/co2", "payload": "1001", "retain": false}
+{"zeit": "20:25:12.063", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/hallenbad/schwimmhalle/feuchte", "payload": "56.7", "retain": false}
+{"zeit": "20:25:12.063", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/hallenbad/wasser/ph", "payload": "7.19", "retain": false}
+{"zeit": "20:25:12.064", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/hallenbad/wasser/chlor", "payload": "0.59", "retain": false}
+{"zeit": "20:25:12.064", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/hallenbad/wasser/pumpe", "payload": "EIN", "retain": false}
+{"zeit": "20:25:12.064", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/hallenbad/wasser/filter", "payload": "OK (74%)", "retain": false}
+{"zeit": "20:25:12.065", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/hallenbad/energie/strom", "payload": "235", "retain": false}
+{"zeit": "20:25:12.065", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/hallenbad/energie/waerme", "payload": "450", "retain": false}
+{"zeit": "20:25:12.066", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/hallenbad/energie/pv", "payload": "0", "retain": false}
+{"zeit": "20:25:12.066", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/hallenbad/status/ventilator", "payload": "AUS", "retain": false}
+{"zeit": "20:25:12.067", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/hallenbad/status/heizung", "payload": "AUS", "retain": false}
+{"zeit": "20:25:12.672", "typ": "uia", "art": "klick", "name": "Simulatoren", "index": 0, "exit": 0, "versuch": 1, "ausgabe": "OK: Simulatoren geklickt"}
+{"zeit": "20:25:14.456", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/simulator/status", "payload": "offline", "retain": false}
+{"zeit": "20:25:14.457", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/simulator/status", "payload": "offline", "retain": false}
+{"zeit": "20:25:14.469", "typ": "uia", "art": "klick", "name": "Alle stoppen", "index": 0, "exit": 0, "versuch": 1, "ausgabe": "OK: Alle stoppen geklickt"}
+{"zeit": "20:25:16.324", "typ": "simulatoren", "text": "alle gestoppt", "dauer_s_inkl_uia": 2.15, "rest": 0}
+{"zeit": "20:25:16.483", "typ": "app", "text": "beendet (hart, wie AP8)", "exit": 1}
+{"zeit": "20:25:16.486", "typ": "client", "client": "pruefer1", "text": "verbunden", "nr": 1}
+{"zeit": "20:25:16.487", "typ": "mqtt", "client": "pruefer1", "topic": "B-TGA-23-T-a/team1/bridge/status", "payload": "offline", "retain": true}
+{"zeit": "20:25:16.487", "typ": "mqtt", "client": "pruefer1", "topic": "B-TGA-23-T-a/team1/simulator/status", "payload": "offline", "retain": true}
+{"zeit": "20:25:16.488", "typ": "mqtt", "client": "pruefer1", "topic": "B-TGA-23-T-a/team2/bridge/status", "payload": "offline", "retain": true}
+{"zeit": "20:25:16.488", "typ": "mqtt", "client": "pruefer1", "topic": "B-TGA-23-T-a/team2/simulator/status", "payload": "offline", "retain": true}
+{"zeit": "20:25:16.489", "typ": "mqtt", "client": "pruefer1", "topic": "B-TGA-23-T-a/team3/bridge/status", "payload": "offline", "retain": true}
+{"zeit": "20:25:17.987", "typ": "client", "client": "pruefer1", "text": "getrennt: Normal disconnection"}
+{"zeit": "20:25:17.988", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/bridge/status", "payload": "", "retain": false}
+{"zeit": "20:25:17.989", "typ": "gesendet_mqtt", "art": "bereinigung", "topic": "B-TGA-23-T-a/team1/bridge/status", "payload": "", "retain": true}
+{"zeit": "20:25:17.990", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team1/simulator/status", "payload": "", "retain": false}
+{"zeit": "20:25:17.990", "typ": "gesendet_mqtt", "art": "bereinigung", "topic": "B-TGA-23-T-a/team1/simulator/status", "payload": "", "retain": true}
+{"zeit": "20:25:17.990", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/bridge/status", "payload": "", "retain": false}
+{"zeit": "20:25:17.991", "typ": "gesendet_mqtt", "art": "bereinigung", "topic": "B-TGA-23-T-a/team2/bridge/status", "payload": "", "retain": true}
+{"zeit": "20:25:17.992", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team2/simulator/status", "payload": "", "retain": false}
+{"zeit": "20:25:17.992", "typ": "gesendet_mqtt", "art": "bereinigung", "topic": "B-TGA-23-T-a/team2/simulator/status", "payload": "", "retain": true}
+{"zeit": "20:25:17.992", "typ": "mqtt", "client": "beobachter", "topic": "B-TGA-23-T-a/team3/bridge/status", "payload": "", "retain": false}
+{"zeit": "20:25:17.993", "typ": "gesendet_mqtt", "art": "bereinigung", "topic": "B-TGA-23-T-a/team3/bridge/status", "payload": "", "retain": true}
+{"zeit": "20:25:19.008", "typ": "client", "client": "pruefer2", "text": "verbunden", "nr": 1}
+{"zeit": "20:25:20.509", "typ": "client", "client": "pruefer2", "text": "getrennt: Normal disconnection"}
+{"zeit": "20:25:20.510", "typ": "bereinigung", "retained_geleert": 5, "retained_rest": []}
+{"zeit": "20:25:20.510", "typ": "client", "client": "beobachter", "text": "getrennt: Normal disconnection"}
+{"zeit": "20:25:20.511", "typ": "client", "client": "testbefehle", "text": "getrennt: Normal disconnection"}
+{"zeit": "20:25:20.514", "typ": "broker", "text": "beendet", "instanz": 1}
+{"zeit": "20:25:22.396", "typ": "bereinigung", "port_1883_frei": true, "pruefsummen_ok": true, "restprozesse": [], "kv_udp_3671": true, "udp_3699": false}
+{"zeit": "20:25:22.903", "typ": "ENDE", "abbruch": null, "befunde": [{"kriterium": "T-1 Bridge ohne KNX-Tunnel als eigener Prozess stabil (30 s)", "ok": true}, {"kriterium": "T-2 je Befehl nur die eigene Bridge lehnt ab (KNX getrennt)", "ok": true}, {"kriterium": "T-3 Tunnel-Sperre der Werkzeuglogik", "ok": true}, {"kriterium": "T-4 Simulatoren 1 und 2 über die Oberfläche gestartet", "ok": true}, {"kriterium": "T-5 Zustandsübersicht lesbar (UIA)", "ok": true}, {"kriterium": "T-6 regulärer Stopp aller Bridges mit Exit-Code 0", "ok": true}]}

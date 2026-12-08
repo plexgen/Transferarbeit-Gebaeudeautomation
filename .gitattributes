@@ -10,3 +10,6 @@ original/** -text
 
 # Rohdaten-Archiv AP7.7 byte-genau speichern (Prüfsummen in SHA256SUMS.txt, keine Zeilenendenumwandlung)
 docs/arbeitspakete/nachweise/AP7.7/** -text
+
+# Rohdaten-Archiv AP9 byte-genau speichern (Prüfsummen in SHA256SUMS.txt, keine Zeilenendenumwandlung)
+docs/arbeitspakete/nachweise/AP9/** -text

@@ -1,0 +1,15 @@
+INFO bridge.lebenszyklus: Lebenszyklus: Mapping-Konfiguration «Mehrteamtest V3 Team 1 (Testmaterial, kein Standard)» aktiv (2 Zuordnungen).
+INFO bridge.lebenszyklus: Sendewerk: Hinweis: Die Warteschlange (100) ist grösser als die Zahl der Befehle, die innerhalb der Gültigkeitsdauer gesendet werden können (etwa 40). Bei Stau verfallen Befehle.
+INFO bridge.lebenszyklus: Sendewerk: Sendewerk: 20 Telegramme/s, Warteschlange 100, Gültigkeit 2 s; Überlast-Ablehnungen bei Stössen über 100 Befehle oder dauerhaft ab etwa 50 Befehlen/s.
+INFO bridge.lebenszyklus: Lebenszyklus: Bridge Team 1 gestartet.
+INFO bridge.lebenszyklus: KNX: KNX verbunden.
+INFO bridge.main: Bridge Team 1 läuft; Ende mit Ctrl+C.
+INFO bridge.lebenszyklus: MQTT: MQTT verbunden.
+WARNING bridge.lebenszyklus: MQTT: MQTT getrennt: Unspecified error
+INFO bridge.lebenszyklus: MQTT: MQTT verbunden.
+INFO bridge.lebenszyklus: Sendewerk: Beenden: 0 ausstehende Befehle verworfen.
+INFO bridge.lebenszyklus: Sendewerk: Sendewerk beendet, Zählerstand: eingegangen 4, angenommen 4, abgelehnt_ueberlast 0, abgelehnt_getrennt 0, abgelehnt_beenden 0, ausgefuehrt 4, sendefehler 0, abgelaufen 0, verworfen_abhaengig 0, verworfen_unterbruch 0, verworfen_konfigwechsel 0, verworfen_beenden 0, wartend 0.
+WARNING bridge.lebenszyklus: MQTT: MQTT getrennt: Normal disconnection
+WARNING bridge.lebenszyklus: Sendewerk: KNX getrennt: 0 ausstehende Befehle verworfen.
+WARNING bridge.lebenszyklus: KNX: KNX getrennt.
+INFO bridge.lebenszyklus: Lebenszyklus: Bridge beendet.

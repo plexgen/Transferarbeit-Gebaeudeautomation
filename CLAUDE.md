@@ -94,6 +94,8 @@ Stand 06.12.2026 (Vorgaben des Auftraggebers vom 05.12.2026, ergänzt um den Auf
 - AP8 (07.12.2026): **Ist-Aufwand 3,25 Stunden** (Angabe des Auftraggebers); Planwert
   laut Konzept 2,05 AT (davon Konzept 0,35 AT). In der Tabelle oben nicht eingerechnet,
   weil keine Umrechnung von Stunden in Arbeitstage festgelegt ist.
+- AP9 (08.12.2026): Ist-Aufwand **noch nicht erfasst**; Planungsbasis laut Konzept
+  2,15 AT (Plan AP2.1: 1,50 AT). Die Planungsbasis nicht als Ist-Aufwand übernehmen.
 - **Überholt:** Gesamtbudget 15 AT, 0,25 verbraucht, 14,75 verfügbar
   (Entscheidung E14, 20.11.2026; davor 10 AT). Zeitplan
   `docs/arbeitspakete/AP2.1_architektur.md` und
@@ -102,10 +104,27 @@ Stand 06.12.2026 (Vorgaben des Auftraggebers vom 05.12.2026, ergänzt um den Auf
 
 ## 8. Projektstand
 
-AP8-Abschlussbasis: Commit e2de537 (main, origin/main zum AP8-Abschluss, 07.12.2026);
-danach folgt der Commit der Statusbereinigung. Einzelheiten im README (Abschnitt
-«Projektstand») und in den Protokollen unter `docs/arbeitspakete/`.
+AP9-Ausgangsbasis: Commit 9b49d9f (main = origin/main nach AP8 `e2de537` und
+Statusbereinigung). AP9 wurde am 08.12.2026 umgesetzt; die Nachführung erfolgt mit dem
+AP9-Commit. Einzelheiten im README (Abschnitt «Projektstand») und in den Protokollen
+unter `docs/arbeitspakete/`.
 
+- **Umgesetzt, Abschlussfreigabe ausstehend:** AP9 (Integrationstest und Gesamttest
+  mit mehreren Teams; Protokoll `docs/arbeitspakete/AP9_gesamttest.md`, Konzept
+  `docs/arbeitspakete/AP9_konzept_gesamttest.md`, Rohdaten
+  `docs/arbeitspakete/nachweise/AP9/`, Offline-Test `tests/dozent/test_ap9_gesamt.py`).
+  - Belegt: 3 getrennte Bridge-Prozesse, 10 Simulatoren und Dozenten-Anwendung am
+    echten Broker; Isolation, Broker-Neustart, P8-Messung.
+  - KNX nur **sequenziell** mit je einem Tunnel (G1).
+  - V-AP9-1 bis -7 und -9 bis -12 erfüllt. V-AP9-8 erfüllt mit Einschränkung:
+    «genau ein Telegramm je Befehl» nur indirekt nachgewiesen, kein Busmonitor.
+  - Befund: P8-CPU deutlich unter AP4.
+- **Nach AP9 offen bzw. nicht nachweisbar (AP7.7-Restpunkte):**
+  - Wegen G1 nicht nachweisbar: OP-2/OP-9a (zwei Tunnel), F1/OP-9b
+    (gleichzeitige Rückmeldung; nur offline).
+  - Mit einem PC nicht nachweisbar: OP-9c/E1 (Mehr-PC-Betrieb), Annahme.
+  - Offen gemäss E-AP9-7: OP-3, OP-4, OP-5, OP-9d, AP7.7 Kapitel 10.5.
+  - Übergeben: OP-6 und OP-7 an AP11, AP7.7 Kapitel 10.6 an AP12.
 - **Abgeschlossen und gepusht (Auswahl der letzten Pakete):** AP8
   (KNX-Aktorzustände, Reiter «Zustände»; alle elf Abnahmekriterien erfüllt,
   Realtest R1–R11 bestanden; Protokoll `docs/arbeitspakete/AP8_aktorzustaende.md`),
@@ -116,8 +135,7 @@ danach folgt der Commit der Statusbereinigung. Einzelheiten im README (Abschnitt
   Regressionseinschränkung), AP7.7 (mit dokumentierter Einschränkung G1; erledigt
   auch OA-1), OP-2 (Bedienungsanleitung `docs/bedienung/dozent.md`), OP-3
   (Projektdokumentation und AP5.3-Nachweise).
-- **Offen:** AP9 (Integrationstest mit mehreren Teams; Einschränkung G1 aus AP7.7:
-  nur eine gleichzeitige KNX-Virtual-Verbindung zuverlässig), AP11 (Qualitätssicherung
+- **Offen:** AP11 (Qualitätssicherung
   und Fehlerbehebung), AP12 (Installations- und Bedienungsdokumentation);
   Soll-Ziel S4 (OP-1: DPI- und Fensterprüfung beider Anwendungen); OA-3 (nicht
   freigegeben); OA-4 (manuelle visuelle Prüfung B1 waagrechter Bildlauf und G8

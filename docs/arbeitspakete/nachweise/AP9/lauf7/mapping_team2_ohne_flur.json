@@ -1,0 +1,27 @@
+{
+  "format": "transferarbeit-ga-mapping",
+  "format_version": 1,
+  "art": "team",
+  "team": 2,
+  "name": "Mehrteamtest V3 Team 2 ohne Flurlicht (AP9, abweichendes Dozenten-Mapping)",
+  "zuordnungen": [
+    {
+      "bezeichnung": "Bürolicht",
+      "topic": "Licht/Buero/SCHALTEN",
+      "gruppenadresse": "0/0/1",
+      "dpt": "1.001",
+      "richtung": "mqtt_zu_knx",
+      "uebersetzung": null,
+      "aktiv": true
+    },
+    {
+      "bezeichnung": "Bürolicht Rückmeldung",
+      "topic": "Licht/Buero/SCHALTEN",
+      "gruppenadresse": "0/0/2",
+      "dpt": "1.001",
+      "richtung": "knx_zu_mqtt",
+      "uebersetzung": null,
+      "aktiv": true
+    }
+  ]
+}

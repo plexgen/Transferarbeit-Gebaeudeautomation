@@ -1,0 +1,57 @@
+2026-12-08 20:58:58,489 INFO dozent.app [MainThread]: Dozenten-Anwendung gestartet (Schema-Version 3, Python 3.14.10).
+2026-12-08 20:58:58,513 INFO dozent.monitor [MainThread]: MQTT-Monitor verbindet mit 127.0.0.1:1883 (Topic-Basis B-TGA-23-T-a, Client-ID ga-dz-53475435).
+2026-12-08 20:58:58,514 INFO dozent.app [MainThread]: Fenster wird geöffnet.
+2026-12-08 20:58:58,516 INFO dozent.monitor [paho-mqtt-client-ga-dz-53475435]: MQTT-Monitor verbunden mit 127.0.0.1:1883 (Abo B-TGA-23-T-a/+/#).
+2026-12-08 20:59:05,707 INFO dozent.prozesse [Thread-21 (_call)]: Team 1: gestoppt → startet (Start angefordert.)
+2026-12-08 20:59:05,717 INFO dozent.windows_job [sim-team1-steuerung]: Job Object für die Simulatoren angelegt (Kill-on-Close).
+2026-12-08 20:59:05,718 INFO dozent.prozesse [sim-team1-steuerung]: Team 1: Simulator gestartet (Start Nr. 1, PID Startprogramm 2532, Job Object: zugeordnet).
+2026-12-08 20:59:07,819 INFO dozent.prozesse [Thread-25 (_call)]: Team 2: gestoppt → startet (Start angefordert.)
+2026-12-08 20:59:07,827 INFO dozent.prozesse [sim-team2-steuerung]: Team 2: Simulator gestartet (Start Nr. 1, PID Startprogramm 34232, Job Object: zugeordnet).
+2026-12-08 20:59:10,072 INFO dozent.prozesse [Thread-29 (_call)]: Team 3: gestoppt → startet (Start angefordert.)
+2026-12-08 20:59:10,081 INFO dozent.prozesse [sim-team3-steuerung]: Team 3: Simulator gestartet (Start Nr. 1, PID Startprogramm 2444, Job Object: zugeordnet).
+2026-12-08 20:59:12,176 INFO dozent.prozesse [Thread-33 (_call)]: Team 4: gestoppt → startet (Start angefordert.)
+2026-12-08 20:59:12,185 INFO dozent.prozesse [sim-team4-steuerung]: Team 4: Simulator gestartet (Start Nr. 1, PID Startprogramm 10388, Job Object: zugeordnet).
+2026-12-08 20:59:14,292 INFO dozent.prozesse [Thread-37 (_call)]: Team 5: gestoppt → startet (Start angefordert.)
+2026-12-08 20:59:14,301 INFO dozent.prozesse [sim-team5-steuerung]: Team 5: Simulator gestartet (Start Nr. 1, PID Startprogramm 14108, Job Object: zugeordnet).
+2026-12-08 20:59:16,406 INFO dozent.prozesse [Thread-41 (_call)]: Team 6: gestoppt → startet (Start angefordert.)
+2026-12-08 20:59:16,414 INFO dozent.prozesse [sim-team6-steuerung]: Team 6: Simulator gestartet (Start Nr. 1, PID Startprogramm 34100, Job Object: zugeordnet).
+2026-12-08 20:59:18,517 INFO dozent.prozesse [Thread-45 (_call)]: Team 7: gestoppt → startet (Start angefordert.)
+2026-12-08 20:59:18,525 INFO dozent.prozesse [sim-team7-steuerung]: Team 7: Simulator gestartet (Start Nr. 1, PID Startprogramm 3688, Job Object: zugeordnet).
+2026-12-08 20:59:20,639 INFO dozent.prozesse [Thread-50 (_call)]: Team 8: gestoppt → startet (Start angefordert.)
+2026-12-08 20:59:20,648 INFO dozent.prozesse [sim-team8-steuerung]: Team 8: Simulator gestartet (Start Nr. 1, PID Startprogramm 32132, Job Object: zugeordnet).
+2026-12-08 20:59:22,741 INFO dozent.prozesse [Thread-54 (_call)]: Team 9: gestoppt → startet (Start angefordert.)
+2026-12-08 20:59:22,749 INFO dozent.prozesse [sim-team9-steuerung]: Team 9: Simulator gestartet (Start Nr. 1, PID Startprogramm 4404, Job Object: zugeordnet).
+2026-12-08 20:59:24,860 INFO dozent.prozesse [Thread-58 (_call)]: Team 10: gestoppt → startet (Start angefordert.)
+2026-12-08 20:59:24,869 INFO dozent.prozesse [sim-team10-steuerung]: Team 10: Simulator gestartet (Start Nr. 1, PID Startprogramm 13780, Job Object: zugeordnet).
+2026-12-08 20:59:25,806 INFO dozent.prozesse [sim-team1-steuerung]: Team 1: startet → laeuft (Simulator läuft.)
+2026-12-08 20:59:27,932 INFO dozent.prozesse [sim-team2-steuerung]: Team 2: startet → laeuft (Simulator läuft.)
+2026-12-08 20:59:30,180 INFO dozent.prozesse [sim-team3-steuerung]: Team 3: startet → laeuft (Simulator läuft.)
+2026-12-08 20:59:32,279 INFO dozent.prozesse [sim-team4-steuerung]: Team 4: startet → laeuft (Simulator läuft.)
+2026-12-08 20:59:34,404 INFO dozent.prozesse [sim-team5-steuerung]: Team 5: startet → laeuft (Simulator läuft.)
+2026-12-08 20:59:35,064 WARNING dozent.monitor [paho-mqtt-client-ga-dz-53475435]: MQTT-Monitor: Verbindung unterbrochen (Unspecified error); automatische Wiederverbindung.
+2026-12-08 20:59:36,515 INFO dozent.prozesse [sim-team6-steuerung]: Team 6: startet → laeuft (Simulator läuft.)
+2026-12-08 20:59:38,527 INFO dozent.prozesse [sim-team7-steuerung]: Team 7: startet → laeuft (Simulator läuft.)
+2026-12-08 20:59:40,640 INFO dozent.monitor [paho-mqtt-client-ga-dz-53475435]: MQTT-Monitor wieder verbunden mit 127.0.0.1:1883 (Abo B-TGA-23-T-a/+/#).
+2026-12-08 20:59:40,651 INFO dozent.prozesse [sim-team8-steuerung]: Team 8: startet → laeuft (Simulator läuft.)
+2026-12-08 20:59:42,844 INFO dozent.prozesse [sim-team9-steuerung]: Team 9: startet → laeuft (Simulator läuft.)
+2026-12-08 20:59:44,968 INFO dozent.prozesse [sim-team10-steuerung]: Team 10: startet → laeuft (Simulator läuft.)
+2026-12-08 21:00:16,232 INFO dozent.prozesse [Thread-112 (_call)]: Team 1: laeuft → stoppt (Stopp angefordert.)
+2026-12-08 21:00:16,232 INFO dozent.prozesse [Thread-112 (_call)]: Team 2: laeuft → stoppt (Stopp angefordert.)
+2026-12-08 21:00:16,232 INFO dozent.prozesse [Thread-112 (_call)]: Team 3: laeuft → stoppt (Stopp angefordert.)
+2026-12-08 21:00:16,232 INFO dozent.prozesse [Thread-112 (_call)]: Team 4: laeuft → stoppt (Stopp angefordert.)
+2026-12-08 21:00:16,233 INFO dozent.prozesse [Thread-112 (_call)]: Team 5: laeuft → stoppt (Stopp angefordert.)
+2026-12-08 21:00:16,233 INFO dozent.prozesse [Thread-112 (_call)]: Team 6: laeuft → stoppt (Stopp angefordert.)
+2026-12-08 21:00:16,234 INFO dozent.prozesse [Thread-112 (_call)]: Team 7: laeuft → stoppt (Stopp angefordert.)
+2026-12-08 21:00:16,234 INFO dozent.prozesse [Thread-112 (_call)]: Team 8: laeuft → stoppt (Stopp angefordert.)
+2026-12-08 21:00:16,234 INFO dozent.prozesse [Thread-112 (_call)]: Team 9: laeuft → stoppt (Stopp angefordert.)
+2026-12-08 21:00:16,235 INFO dozent.prozesse [Thread-112 (_call)]: Team 10: laeuft → stoppt (Stopp angefordert.)
+2026-12-08 21:00:16,333 INFO dozent.prozesse [sim-team2-steuerung]: Team 2: stoppt → gestoppt (Gestoppt (Exit-Code 0).)
+2026-12-08 21:00:16,334 INFO dozent.prozesse [sim-team1-steuerung]: Team 1: stoppt → gestoppt (Gestoppt (Exit-Code 0).)
+2026-12-08 21:00:16,334 INFO dozent.prozesse [sim-team3-steuerung]: Team 3: stoppt → gestoppt (Gestoppt (Exit-Code 0).)
+2026-12-08 21:00:16,334 INFO dozent.prozesse [sim-team4-steuerung]: Team 4: stoppt → gestoppt (Gestoppt (Exit-Code 0).)
+2026-12-08 21:00:16,334 INFO dozent.prozesse [sim-team5-steuerung]: Team 5: stoppt → gestoppt (Gestoppt (Exit-Code 0).)
+2026-12-08 21:00:16,349 INFO dozent.prozesse [sim-team9-steuerung]: Team 9: stoppt → gestoppt (Gestoppt (Exit-Code 0).)
+2026-12-08 21:00:16,349 INFO dozent.prozesse [sim-team7-steuerung]: Team 7: stoppt → gestoppt (Gestoppt (Exit-Code 0).)
+2026-12-08 21:00:16,349 INFO dozent.prozesse [sim-team8-steuerung]: Team 8: stoppt → gestoppt (Gestoppt (Exit-Code 0).)
+2026-12-08 21:00:16,350 INFO dozent.prozesse [sim-team6-steuerung]: Team 6: stoppt → gestoppt (Gestoppt (Exit-Code 0).)
+2026-12-08 21:00:16,349 INFO dozent.prozesse [sim-team10-steuerung]: Team 10: stoppt → gestoppt (Gestoppt (Exit-Code 0).)

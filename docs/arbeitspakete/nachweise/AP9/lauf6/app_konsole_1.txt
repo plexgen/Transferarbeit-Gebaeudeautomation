@@ -1,0 +1,57 @@
+20:58:58 INFO dozent.app: Dozenten-Anwendung gestartet (Schema-Version 3, Python 3.14.10).
+20:58:58 INFO dozent.monitor: MQTT-Monitor verbindet mit 127.0.0.1:1883 (Topic-Basis B-TGA-23-T-a, Client-ID ga-dz-53475435).
+20:58:58 INFO dozent.app: Fenster wird geöffnet.
+20:58:58 INFO dozent.monitor: MQTT-Monitor verbunden mit 127.0.0.1:1883 (Abo B-TGA-23-T-a/+/#).
+20:59:05 INFO dozent.prozesse: Team 1: gestoppt → startet (Start angefordert.)
+20:59:05 INFO dozent.windows_job: Job Object für die Simulatoren angelegt (Kill-on-Close).
+20:59:05 INFO dozent.prozesse: Team 1: Simulator gestartet (Start Nr. 1, PID Startprogramm 2532, Job Object: zugeordnet).
+20:59:07 INFO dozent.prozesse: Team 2: gestoppt → startet (Start angefordert.)
+20:59:07 INFO dozent.prozesse: Team 2: Simulator gestartet (Start Nr. 1, PID Startprogramm 34232, Job Object: zugeordnet).
+20:59:10 INFO dozent.prozesse: Team 3: gestoppt → startet (Start angefordert.)
+20:59:10 INFO dozent.prozesse: Team 3: Simulator gestartet (Start Nr. 1, PID Startprogramm 2444, Job Object: zugeordnet).
+20:59:12 INFO dozent.prozesse: Team 4: gestoppt → startet (Start angefordert.)
+20:59:12 INFO dozent.prozesse: Team 4: Simulator gestartet (Start Nr. 1, PID Startprogramm 10388, Job Object: zugeordnet).
+20:59:14 INFO dozent.prozesse: Team 5: gestoppt → startet (Start angefordert.)
+20:59:14 INFO dozent.prozesse: Team 5: Simulator gestartet (Start Nr. 1, PID Startprogramm 14108, Job Object: zugeordnet).
+20:59:16 INFO dozent.prozesse: Team 6: gestoppt → startet (Start angefordert.)
+20:59:16 INFO dozent.prozesse: Team 6: Simulator gestartet (Start Nr. 1, PID Startprogramm 34100, Job Object: zugeordnet).
+20:59:18 INFO dozent.prozesse: Team 7: gestoppt → startet (Start angefordert.)
+20:59:18 INFO dozent.prozesse: Team 7: Simulator gestartet (Start Nr. 1, PID Startprogramm 3688, Job Object: zugeordnet).
+20:59:20 INFO dozent.prozesse: Team 8: gestoppt → startet (Start angefordert.)
+20:59:20 INFO dozent.prozesse: Team 8: Simulator gestartet (Start Nr. 1, PID Startprogramm 32132, Job Object: zugeordnet).
+20:59:22 INFO dozent.prozesse: Team 9: gestoppt → startet (Start angefordert.)
+20:59:22 INFO dozent.prozesse: Team 9: Simulator gestartet (Start Nr. 1, PID Startprogramm 4404, Job Object: zugeordnet).
+20:59:24 INFO dozent.prozesse: Team 10: gestoppt → startet (Start angefordert.)
+20:59:24 INFO dozent.prozesse: Team 10: Simulator gestartet (Start Nr. 1, PID Startprogramm 13780, Job Object: zugeordnet).
+20:59:25 INFO dozent.prozesse: Team 1: startet → laeuft (Simulator läuft.)
+20:59:27 INFO dozent.prozesse: Team 2: startet → laeuft (Simulator läuft.)
+20:59:30 INFO dozent.prozesse: Team 3: startet → laeuft (Simulator läuft.)
+20:59:32 INFO dozent.prozesse: Team 4: startet → laeuft (Simulator läuft.)
+20:59:34 INFO dozent.prozesse: Team 5: startet → laeuft (Simulator läuft.)
+20:59:35 WARNING dozent.monitor: MQTT-Monitor: Verbindung unterbrochen (Unspecified error); automatische Wiederverbindung.
+20:59:36 INFO dozent.prozesse: Team 6: startet → laeuft (Simulator läuft.)
+20:59:38 INFO dozent.prozesse: Team 7: startet → laeuft (Simulator läuft.)
+20:59:40 INFO dozent.monitor: MQTT-Monitor wieder verbunden mit 127.0.0.1:1883 (Abo B-TGA-23-T-a/+/#).
+20:59:40 INFO dozent.prozesse: Team 8: startet → laeuft (Simulator läuft.)
+20:59:42 INFO dozent.prozesse: Team 9: startet → laeuft (Simulator läuft.)
+20:59:44 INFO dozent.prozesse: Team 10: startet → laeuft (Simulator läuft.)
+21:00:16 INFO dozent.prozesse: Team 1: laeuft → stoppt (Stopp angefordert.)
+21:00:16 INFO dozent.prozesse: Team 2: laeuft → stoppt (Stopp angefordert.)
+21:00:16 INFO dozent.prozesse: Team 3: laeuft → stoppt (Stopp angefordert.)
+21:00:16 INFO dozent.prozesse: Team 4: laeuft → stoppt (Stopp angefordert.)
+21:00:16 INFO dozent.prozesse: Team 5: laeuft → stoppt (Stopp angefordert.)
+21:00:16 INFO dozent.prozesse: Team 6: laeuft → stoppt (Stopp angefordert.)
+21:00:16 INFO dozent.prozesse: Team 7: laeuft → stoppt (Stopp angefordert.)
+21:00:16 INFO dozent.prozesse: Team 8: laeuft → stoppt (Stopp angefordert.)
+21:00:16 INFO dozent.prozesse: Team 9: laeuft → stoppt (Stopp angefordert.)
+21:00:16 INFO dozent.prozesse: Team 10: laeuft → stoppt (Stopp angefordert.)
+21:00:16 INFO dozent.prozesse: Team 2: stoppt → gestoppt (Gestoppt (Exit-Code 0).)
+21:00:16 INFO dozent.prozesse: Team 3: stoppt → gestoppt (Gestoppt (Exit-Code 0).)
+21:00:16 INFO dozent.prozesse: Team 1: stoppt → gestoppt (Gestoppt (Exit-Code 0).)
+21:00:16 INFO dozent.prozesse: Team 4: stoppt → gestoppt (Gestoppt (Exit-Code 0).)
+21:00:16 INFO dozent.prozesse: Team 5: stoppt → gestoppt (Gestoppt (Exit-Code 0).)
+21:00:16 INFO dozent.prozesse: Team 9: stoppt → gestoppt (Gestoppt (Exit-Code 0).)
+21:00:16 INFO dozent.prozesse: Team 7: stoppt → gestoppt (Gestoppt (Exit-Code 0).)
+21:00:16 INFO dozent.prozesse: Team 10: stoppt → gestoppt (Gestoppt (Exit-Code 0).)
+21:00:16 INFO dozent.prozesse: Team 8: stoppt → gestoppt (Gestoppt (Exit-Code 0).)
+21:00:16 INFO dozent.prozesse: Team 6: stoppt → gestoppt (Gestoppt (Exit-Code 0).)

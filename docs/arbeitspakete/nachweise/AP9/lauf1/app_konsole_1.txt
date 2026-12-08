@@ -1,0 +1,13 @@
+20:24:47 INFO dozent.app: Dozenten-Anwendung gestartet (Schema-Version 3, Python 3.14.10).
+20:24:47 INFO dozent.monitor: MQTT-Monitor verbindet mit 127.0.0.1:1883 (Topic-Basis B-TGA-23-T-a, Client-ID ga-dz-53475435).
+20:24:47 INFO dozent.app: Fenster wird geöffnet.
+20:24:47 INFO dozent.monitor: MQTT-Monitor verbunden mit 127.0.0.1:1883 (Abo B-TGA-23-T-a/+/#).
+20:24:54 INFO dozent.prozesse: Team 1: gestoppt → startet (Start angefordert.)
+20:24:54 INFO dozent.windows_job: Job Object für die Simulatoren angelegt (Kill-on-Close).
+20:24:54 INFO dozent.prozesse: Team 1: Simulator gestartet (Start Nr. 1, PID Startprogramm 16960, Job Object: zugeordnet).
+20:24:56 INFO dozent.prozesse: Team 2: gestoppt → startet (Start angefordert.)
+20:24:56 INFO dozent.prozesse: Team 2: Simulator gestartet (Start Nr. 1, PID Startprogramm 20132, Job Object: zugeordnet).
+20:25:14 INFO dozent.prozesse: Team 1: startet → stoppt (Stopp angefordert.)
+20:25:14 INFO dozent.prozesse: Team 2: startet → stoppt (Stopp angefordert.)
+20:25:14 INFO dozent.prozesse: Team 1: stoppt → gestoppt (Gestoppt (Exit-Code 0).)
+20:25:14 INFO dozent.prozesse: Team 2: stoppt → gestoppt (Gestoppt (Exit-Code 0).)
