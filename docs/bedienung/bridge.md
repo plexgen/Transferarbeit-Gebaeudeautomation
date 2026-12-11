@@ -6,7 +6,8 @@ Sie beschreibt den Konsolenbetrieb und die Tkinter-Oberfläche der Bridge im Sta
 Kapitel 5.2). Entwicklerdetails, Entscheide und Testnachweise stehen im
 [Protokoll AP7.5](../arbeitspakete/AP7_5_bridge_gui.md), im
 [Protokoll AP7.7](../arbeitspakete/AP7_7_mehrteambetrieb.md) und in der
-[Gesamtarchitektur](../architektur/gesamtarchitektur.md).
+[Gesamtarchitektur](../architektur/gesamtarchitektur.md). Installation, Update und Sicherung:
+[installation.md](installation.md).
 
 ## 1. Zweck und Funktionsumfang
 
@@ -47,7 +48,7 @@ Die Oberfläche **zeigt** Status, Zuordnungen, KNX-Telegramme und Diagnose an un
 
 ## 3. Projektumgebung
 
-Diese Anleitung installiert nichts; sie beschreibt nur den üblichen Weg.
+Kurzfassung; ausführlich in [installation.md](installation.md), Kapitel 3.
 
 1. Eine virtuelle Umgebung **ausserhalb des OneDrive-Ordners** anlegen und aktivieren (Projektregel). Ordner
    frei wählbar, im Folgenden `<VENV>`.
@@ -161,6 +162,8 @@ Verhalten:
 - Die erzeugte Datei enthält `team`, `broker`, `port`, `knx_host`, `knx_port`, `basis` (immer die Standardbasis
   `B-TGA-23-T-a`) und `startabfrage: false`; die übrigen Felder gelten mit ihren Standardwerten (Kapitel 4.2).
   Die Datei wird nach dem Schreiben mit demselben Prüfer geladen wie beim Start; sie startet ohne Nacharbeit.
+- **Andere Topic-Basis:** Verwendet die Dozenten-Anwendung nicht die Standardbasis, nach dem Einrichten das Feld
+  `basis` in `bridge.json` von Hand auf dieselbe Basis setzen. Eine Option `--basis` gibt es nicht (AP7.7-OP-3).
 - Fehlende oder ungültige Angaben: **Exit-Code 2**, alle Fehler in einer Meldung, **keine Datei geschrieben**,
   zum Beispiel «Angaben für bridge.json ungültig: --broker (MQTT-Broker): Bitte nur die Adresse ohne «mqtt://»
   oder «tcp://» angeben; --knx (KNX/IP-Gateway): Port muss eine ganze Zahl zwischen 1 und 65535 sein («99999»).
@@ -246,6 +249,17 @@ Diese drei Zustände sind voneinander unabhängig:
 (Anzeige MQTT «◐ verbindet – Erstverbindung, n Fehlversuche»). KNX-Telegramme erscheinen weiterhin im
 KNX-Monitor, aber **es findet kein MQTT-Datenaustausch statt**: keine Befehle von MQTT an KNX, keine
 Statusmeldungen von KNX an MQTT.
+
+**Häufige Probleme im Betrieb:**
+
+| Problem | Prüfen |
+|---|---|
+| MQTT bleibt «◐ verbindet» | Läuft der Broker? Adresse und Port in `bridge.json` richtig? Firewall für TCP 1883 offen? |
+| KNX wird nicht verbunden | Läuft KNX Virtual? `knx_host`/`knx_port` richtig (üblich `127.0.0.1:3671`)? Ist eine zweite Bridge mit demselben KNX Virtual verbunden? Dann diese beenden und KNX Virtual neu starten (G1, Kapitel 10) |
+| KNX zeigt «verbunden», reagiert aber nicht | Ein Unterbruch wird erst nach etwa 80–110 s erkannt (Kapitel 9, Nr. 1) |
+| MQTT-Befehl ohne Wirkung | Topic `<basis>/team<N>/<topic>/set` genau gleich geschrieben? Zuordnung aktiv und «MQTT → KNX» oder «bidirektional»? Wert für den DPT gültig? Erscheint im KNX-Monitor ein Telegramm «→ ausgehend»? |
+| Dozenten-Anwendung zeigt «Bridge unbekannt» | Broker und `basis` in `bridge.json` müssen mit der Dozenten-Anwendung übereinstimmen (Kapitel 4.5) |
+| «ohne Zuordnungen» nach dem Start | Es wurde noch keine Mapping-Datei übernommen (Kapitel 7.3) |
 
 ## 7. Oberfläche bedienen
 
@@ -366,6 +380,9 @@ Ctrl+C.» oder Warnungen zu Verbindungsversuchen. **Ctrl+C** beendet kontrollier
 keinen Bedienweg für die Übernahme einer Mapping-Datei; dafür die GUI verwenden (Kapitel 7.3). Eine in der GUI
 übernommene Konfiguration lädt auch der Konsolenbetrieb beim nächsten Start (`aktive_konfiguration.json`).
 
+Wird die Ausgabe in eine Datei umgeleitet, vorher `$env:PYTHONIOENCODING = "utf-8"` setzen; sonst erscheinen
+Umlaute je nach Programm falsch. `bridge.log` ist davon nicht betroffen.
+
 ## 9. Bekannte Einschränkungen
 
 | Nr. | Art | Thema | Bedeutung für die Bedienung |
@@ -374,13 +391,13 @@ keinen Bedienweg für die Übernahme einer Mapping-Datei; dafür die GUI verwend
 | 2 | erwartetes Verhalten | MQTT ohne Broker | siehe Kapitel 6 |
 | 3 | bekannter Fehler (Kern) | Speicherstatus-Randfall bei der Übernahme: in einem seltenen Fehlerfall meldet der Kern «nicht gespeichert», obwohl die neue Datei gespeichert ist | Die GUI zeigt dann «Speicherzustand unklar». Vor weiteren Änderungen Reiter «Zuordnungen» (Hinweis «Gespeicherte Konfiguration ist nicht aktiv») und Diagnose prüfen; nach einem Neustart wird die gespeicherte Datei geladen |
 | 4 | bekannter Fehler (ohne Auswirkung) | Meldung `invalid command name "…_takt"` in der Konsole beim Schliessen | harmlos, keine Auswirkung auf das Beenden |
-| 5 | Einschränkung | Anzeigeskalierung (DPI) und Fenstergrösse nicht geprüft; Fensterhöhe wächst bei langen Meldungen | bei Darstellungsproblemen Fenster vergrössern |
+| 5 | Einschränkung | Anzeigeskalierung (DPI) und Fenstergrösse nicht geprüft (Prüftermin S4 offen); Fensterhöhe wächst bei langen Meldungen | bei Darstellungsproblemen Fenster vergrössern oder 100 % Skalierung verwenden; über 100 % ist die Schrift voraussichtlich unscharf |
 | 6 | Einschränkung | Bildlauf im KNX-Monitor kann sich bei ausgewählter Zeile und vielen Telegrammen um einzelne Zeilen verschieben | Auswahl aufheben, um wieder automatisch die neuesten Einträge zu sehen |
-| 7 | nicht real geprüft | ausgehende Telegramme im Monitor und GA-Bezeichnungen | nur in automatisierten Tests ohne echten KNX-Bus geprüft |
+| 7 | teilweise real geprüft | Senden an KNX ist seit AP7.6 mit KNX Virtual nachgewiesen. Die Bezeichnungen eingehender Telegramme in der Oberfläche sind nur in automatisierten Tests geprüft | keine bekannte Auswirkung |
 | 8 | Einschränkung | Zeitanzeige | eine Änderung der Windows-Systemzeit während des Betriebs wird erst nach einem Neustart berücksichtigt |
 | 9 | erwartetes Verhalten | Statusanzeige kurzzeitig «getrennt» statt «verbindet»; MQTT nach früherer Verbindung «getrennt» | vorsichtigere Anzeige; die Zähler sind bis etwa 1 s verzögert |
 
-Details und Nachweise: [Protokoll AP7.5, Kapitel 11](../arbeitspakete/AP7_5_bridge_gui.md#11-bekannte-einschränkungen-und-technische-schulden).
+Vollständige Liste über alle Programme: [einschraenkungen.md](einschraenkungen.md). Details und Nachweise: [Protokoll AP7.5, Kapitel 11](../arbeitspakete/AP7_5_bridge_gui.md#11-bekannte-einschränkungen-und-technische-schulden).
 
 ## 10. Sicherheit und Betriebshinweise
 
@@ -394,9 +411,13 @@ Details und Nachweise: [Protokoll AP7.5, Kapitel 11](../arbeitspakete/AP7_5_brid
   Bridge selbst verwendet keine SQLite-Datenbank.
 - **`bridge.json`, `aktive_konfiguration.json` und `bridge.log` nicht unbedacht löschen:** ohne
   `bridge.json` startet die Bridge nicht; ohne `aktive_konfiguration.json` startet sie ohne Zuordnungen;
-  `bridge.log` ist das Protokoll für die Fehlersuche.
+  `bridge.log` ist das Protokoll für die Fehlersuche. Sichern und Wiederherstellen des Teamordners:
+  [installation.md](installation.md), Kapitel 5.
 - **Eine Bridge je Team:** Ein zweiter Start im selben Teamordner wird abgewiesen (Kapitel 5.2). Dasselbe
   Team auf zwei verschiedenen PCs wird nicht erkannt und ist zu vermeiden.
+- **Ein KNX-Tunnel je KNX Virtual:** Zwei Bridges mit je einem Tunnel auf demselben KNX Virtual funktionieren
+  nicht zuverlässig (G1, AP7.7). Jedes Team braucht einen eigenen KNX Virtual auf dem eigenen Team-PC. Der Betrieb
+  mit mehreren PCs ist nicht real getestet (E1). Alle Grenzen: [einschraenkungen.md](einschraenkungen.md).
 
 ## 11. Weiterführende Dokumente
 

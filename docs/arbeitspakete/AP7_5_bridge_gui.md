@@ -537,6 +537,9 @@ P1/K4 und P6. README neu: Projektstand, Kurzstart Bridge, Verweise.
 
 ### 13.6 Versionierungsstand
 
+> **Nachtrag 11.12.2026:** Die unten genannten Dateien sind seit dem 30.11.2026 mit Commit `8ce8ef8` versioniert und
+> auf `origin/main` (Git-Historie). Der folgende Text beschreibt den Stand davor.
+
 Die Dateien aus AP7.5f1–f5 sind zur gemeinsamen Versionierung vorbereitet und **noch nicht versioniert**
 (Stand 30.11.2026: `main` = `origin/main` = `67a4c10e5497b77dae0b291c76e9155365f35a6d`):
 

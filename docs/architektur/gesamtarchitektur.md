@@ -87,6 +87,11 @@ AP4–AP6 umgesetzt).
 > Wiederverbindung. **Weiterhin nicht nachgewiesen:** Senden an KNX über reale Zuordnungen, der Datenfluss
 > MQTT ↔ KNX Ende zu Ende und die übrigen DPT im echten Verkehr (P6); vorgesehen ab AP7.6
 > ([AP7_5_bridge_gui.md](../arbeitspakete/AP7_5_bridge_gui.md), Kapitel 10).
+>
+> **Nachtrag 11.12.2026:** Die vorstehenden Absätze beschreiben den Stand bis 29.11.2026. Seither sind das Senden an
+> KNX über reale Zuordnungen und der Datenfluss MQTT ↔ KNX mit KNX Virtual nachgewiesen (AP7.6, AP7.7, AP8, AP9);
+> AP7.4f-5 und AP7.5 sind versioniert (`a9b2a2d`, `8ce8ef8`). P6 bleibt **teilweise** (Entscheidungsprotokoll).
+> Grenzen: [einschraenkungen.md](../bedienung/einschraenkungen.md).
 
 ```
 src/
@@ -561,7 +566,8 @@ Unterschiedliche Übersetzungen innerhalb eines F3-Paars sind ein Hinweis (H1, `
 Fehler (F-B). Details: Detailkonzept AP7.0c, Kapitel 3.1.
 
 Unterstützt werden ausschliesslich die DPT `1.001`, `1.007`, `1.008`, `3.007`, `5.001`, `5.003` (E13).
-Die Umwandlung dieser DPT bei allgemeinen Zuordnungen über xknx ist noch zu prüfen (P6).
+Die Umwandlung dieser DPT bei allgemeinen Zuordnungen über xknx ist real teilweise nachgewiesen (P6, Stand nach
+AP7.6 im Entscheidungsprotokoll).
 Weitere DPT sind nach einem separaten Entscheid über `common.dpt` ergänzbar, ohne den Bridge-Kern zu ändern;
 das Datenbankschema muss dafür angepasst werden (siehe 1.1).
 Wertübersetzungen sind optional (z. B. `EIN`/`AUS` ↔ `1`/`0`; der Simulator verwendet `EIN`/`AUS`,

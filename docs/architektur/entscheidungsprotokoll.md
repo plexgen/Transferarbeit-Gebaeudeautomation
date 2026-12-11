@@ -78,6 +78,7 @@ Projekt: KI-gestützte Erweiterung der Gebäudeautomation-Lernumgebung
 | 04.12.2026 | P1 (K4), P6 | **nachgeführt** nach den realen Prüfungen AP7.6 mit KNX Virtual (Team 3, Testprofil): K4 – Senden über reale Zuordnungen **nachgewiesen** für alle 9 sendenden Zuordnungen, Rest benannt (GA-Bezeichnungen eingehender Telegramme in der GUI nur offline; übrige DPT siehe P6); P6 nach DPT getrennt, weiterhin **teilweise**. Keine neue Entscheidung; die offenen Codierungsfragen zu 1.007 und 3.007 (AP7.6, Kapitel 15) bleiben offen. Bisheriger Wortlaut von P1 und P6 erhalten. Siehe «Hinweis zu P1 / K4 und P6 (Nachtrag 04.12.2026, AP7.6)» |
 | 05.12.2026 | F-E | **nachgeführt** (AP7.7-0, historischer Zwischenstand vor dem Push): Testprofil in AP7.6b erstellt und mit dem Nachzug der AP7.6-Dateien im Commit `07c274322d2020857f19abf833bf2157c366c05f` (05.12.2026) lokal versioniert, Push auf `origin/main` offen; AP7.6-Protokoll und dieses Protokoll mit Commit `cb36f06` (04.12.2026) versioniert und veröffentlicht; keine neue Entscheidung |
 | 05.12.2026 | F-E | **nachgeführt** (AP7.7-0, Veröffentlichung): Testprofil und zugehörige AP7.6-Nachweise mit den Commits `07c274322d2020857f19abf833bf2157c366c05f` und `8091a5497c17d1a2248a6ab0e2f15c717442edf6` vollständig versioniert und am 05.12.2026 auf `origin/main` veröffentlicht; keine neue Entscheidung |
+| 11.12.2026 | E14 | **überholt** durch Vorgaben des Auftraggebers vom 05.12.2026, bestätigt am 09. und 11.12.2026: 28 Arbeitstage ab 07.12.2026, höchstens 30 Arbeitstage technische Projektarbeit, 1 Arbeitstag = 8,0 Stunden. Der bisherige Wortlaut von E14 bleibt als historischer Stand erhalten |
 | 05.12.2026 | E12, AP5 D1, D5 | **Festlegungen zu AP5.2** (Auftrag des Auftraggebers, siehe Abschnitt «Festlegungen zu AP5.2»): ein gemeinsamer Broker ohne Voreinstellung, in SQLite mit Topic-Basis (vorerst höchstens 12 Zeichen, Schema-Version 2); Team-Topics nur abgeleitet; keine MQTT-Befehle der Dozenten-Anwendung; Einzelinstanz; Abfrage im Sekundentakt (E6) bestätigt; Änderungen wirken beim nächsten Start. Soll-Ziel S3 revidiert D1 (Job Object), S6 revidiert D5 (Logdatei). E12 gilt für die Dozenten-Anwendung nur noch ohne voreingestellten Broker; der bisherige Wortlaut von E12 bleibt erhalten. Eine Nummerierung als E-Entscheide ist nicht vorgenommen (offen, Projektverantwortlicher) |
 
 ## Technische Festlegungen aus AP3
@@ -271,6 +272,9 @@ EXE-Paketierung ist noch nicht geprüft.
 **Auswirkungen:** Mappings mit anderen DPT werden bei der Prüfung abgelehnt.
 
 ### E14 – Zeitbudget (angepasst 20.11.2026)
+
+> **Nachtrag 11.12.2026 – überholt:** Es gelten 28 Arbeitstage ab 07.12.2026 und höchstens 30 Arbeitstage technische
+> Projektarbeit (1 Arbeitstag = 8,0 Stunden). Der folgende Text ist der historische Stand.
 
 **Stand:** Gesamtbudget **15 Arbeitstage**, davon **0,25 verbraucht**, **14,75 verfügbar**.
 

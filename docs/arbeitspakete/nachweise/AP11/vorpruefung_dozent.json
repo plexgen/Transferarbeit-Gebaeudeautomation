@@ -1,0 +1,550 @@
+[
+ {
+  "groesse": "max",
+  "reiter": "mappings",
+  "pywebview": [
+   1721,
+   1033
+  ],
+  "innerWidth": 1707,
+  "innerHeight": 996,
+  "dpr": 1.5,
+  "outer": [
+   1707,
+   997
+  ],
+  "seite_breite": 1707,
+  "seite_hoehe": 996,
+  "ausserhalb": [],
+  "huellen": [],
+  "abgeschnitten": []
+ },
+ {
+  "groesse": "max",
+  "reiter": "simulatoren",
+  "pywebview": [
+   1721,
+   1033
+  ],
+  "innerWidth": 1707,
+  "innerHeight": 996,
+  "dpr": 1.5,
+  "outer": [
+   1707,
+   997
+  ],
+  "seite_breite": 1707,
+  "seite_hoehe": 996,
+  "ausserhalb": [],
+  "huellen": [
+   {
+    "id": "",
+    "inhalt": 1644,
+    "sichtbar": 1644,
+    "bildlauf": "auto"
+   }
+  ],
+  "abgeschnitten": []
+ },
+ {
+  "groesse": "max",
+  "reiter": "monitor",
+  "pywebview": [
+   1721,
+   1033
+  ],
+  "innerWidth": 1707,
+  "innerHeight": 996,
+  "dpr": 1.5,
+  "outer": [
+   1707,
+   997
+  ],
+  "seite_breite": 1707,
+  "seite_hoehe": 996,
+  "ausserhalb": [],
+  "huellen": [
+   {
+    "id": "",
+    "inhalt": 1659,
+    "sichtbar": 1659,
+    "bildlauf": "auto"
+   }
+  ],
+  "abgeschnitten": []
+ },
+ {
+  "groesse": "max",
+  "reiter": "zustaende",
+  "pywebview": [
+   1721,
+   1033
+  ],
+  "innerWidth": 1707,
+  "innerHeight": 996,
+  "dpr": 1.5,
+  "outer": [
+   1707,
+   997
+  ],
+  "seite_breite": 1707,
+  "seite_hoehe": 996,
+  "ausserhalb": [],
+  "huellen": [
+   {
+    "id": "",
+    "inhalt": 1659,
+    "sichtbar": 1659,
+    "bildlauf": "auto"
+   }
+  ],
+  "abgeschnitten": []
+ },
+ {
+  "groesse": "std",
+  "reiter": "mappings",
+  "pywebview": [
+   1280,
+   800
+  ],
+  "innerWidth": 1266,
+  "innerHeight": 763,
+  "dpr": 1.5,
+  "outer": [
+   1266,
+   764
+  ],
+  "seite_breite": 1266,
+  "seite_hoehe": 763,
+  "ausserhalb": [],
+  "huellen": [],
+  "abgeschnitten": []
+ },
+ {
+  "groesse": "std",
+  "reiter": "simulatoren",
+  "pywebview": [
+   1280,
+   800
+  ],
+  "innerWidth": 1266,
+  "innerHeight": 763,
+  "dpr": 1.5,
+  "outer": [
+   1266,
+   764
+  ],
+  "seite_breite": 1266,
+  "seite_hoehe": 763,
+  "ausserhalb": [],
+  "huellen": [
+   {
+    "id": "",
+    "inhalt": 1203,
+    "sichtbar": 1203,
+    "bildlauf": "auto"
+   }
+  ],
+  "abgeschnitten": []
+ },
+ {
+  "groesse": "std",
+  "reiter": "monitor",
+  "pywebview": [
+   1280,
+   800
+  ],
+  "innerWidth": 1266,
+  "innerHeight": 763,
+  "dpr": 1.5,
+  "outer": [
+   1266,
+   764
+  ],
+  "seite_breite": 1266,
+  "seite_hoehe": 763,
+  "ausserhalb": [],
+  "huellen": [
+   {
+    "id": "",
+    "inhalt": 1218,
+    "sichtbar": 1218,
+    "bildlauf": "auto"
+   }
+  ],
+  "abgeschnitten": []
+ },
+ {
+  "groesse": "std",
+  "reiter": "zustaende",
+  "pywebview": [
+   1280,
+   800
+  ],
+  "innerWidth": 1266,
+  "innerHeight": 763,
+  "dpr": 1.5,
+  "outer": [
+   1266,
+   764
+  ],
+  "seite_breite": 1266,
+  "seite_hoehe": 763,
+  "ausserhalb": [],
+  "huellen": [
+   {
+    "id": "",
+    "inhalt": 1218,
+    "sichtbar": 1218,
+    "bildlauf": "auto"
+   }
+  ],
+  "abgeschnitten": []
+ },
+ {
+  "groesse": "min",
+  "reiter": "mappings",
+  "pywebview": [
+   1024,
+   700
+  ],
+  "innerWidth": 1010,
+  "innerHeight": 663,
+  "dpr": 1.5,
+  "outer": [
+   1010,
+   664
+  ],
+  "seite_breite": 1010,
+  "seite_hoehe": 663,
+  "ausserhalb": [],
+  "huellen": [],
+  "abgeschnitten": []
+ },
+ {
+  "groesse": "min",
+  "reiter": "simulatoren",
+  "pywebview": [
+   1024,
+   700
+  ],
+  "innerWidth": 1010,
+  "innerHeight": 663,
+  "dpr": 1.5,
+  "outer": [
+   1010,
+   664
+  ],
+  "seite_breite": 1010,
+  "seite_hoehe": 663,
+  "ausserhalb": [],
+  "huellen": [
+   {
+    "id": "",
+    "inhalt": 947,
+    "sichtbar": 947,
+    "bildlauf": "auto"
+   }
+  ],
+  "abgeschnitten": []
+ },
+ {
+  "groesse": "min",
+  "reiter": "monitor",
+  "pywebview": [
+   1024,
+   700
+  ],
+  "innerWidth": 1010,
+  "innerHeight": 663,
+  "dpr": 1.5,
+  "outer": [
+   1010,
+   664
+  ],
+  "seite_breite": 1010,
+  "seite_hoehe": 663,
+  "ausserhalb": [],
+  "huellen": [
+   {
+    "id": "",
+    "inhalt": 962,
+    "sichtbar": 962,
+    "bildlauf": "auto"
+   }
+  ],
+  "abgeschnitten": []
+ },
+ {
+  "groesse": "min",
+  "reiter": "zustaende",
+  "pywebview": [
+   1024,
+   700
+  ],
+  "innerWidth": 1010,
+  "innerHeight": 663,
+  "dpr": 1.5,
+  "outer": [
+   1010,
+   664
+  ],
+  "seite_breite": 1010,
+  "seite_hoehe": 663,
+  "ausserhalb": [],
+  "huellen": [
+   {
+    "id": "",
+    "inhalt": 962,
+    "sichtbar": 962,
+    "bildlauf": "auto"
+   }
+  ],
+  "abgeschnitten": []
+ },
+ {
+  "groesse": "unter_min",
+  "reiter": "mappings",
+  "pywebview": [
+   1024,
+   700
+  ],
+  "innerWidth": 1010,
+  "innerHeight": 663,
+  "dpr": 1.5,
+  "outer": [
+   1010,
+   664
+  ],
+  "seite_breite": 1010,
+  "seite_hoehe": 663,
+  "ausserhalb": [],
+  "huellen": [],
+  "abgeschnitten": []
+ },
+ {
+  "groesse": "unter_min",
+  "reiter": "simulatoren",
+  "pywebview": [
+   1024,
+   700
+  ],
+  "innerWidth": 1010,
+  "innerHeight": 663,
+  "dpr": 1.5,
+  "outer": [
+   1010,
+   664
+  ],
+  "seite_breite": 1010,
+  "seite_hoehe": 663,
+  "ausserhalb": [],
+  "huellen": [
+   {
+    "id": "",
+    "inhalt": 947,
+    "sichtbar": 947,
+    "bildlauf": "auto"
+   }
+  ],
+  "abgeschnitten": []
+ },
+ {
+  "groesse": "unter_min",
+  "reiter": "monitor",
+  "pywebview": [
+   1024,
+   700
+  ],
+  "innerWidth": 1010,
+  "innerHeight": 663,
+  "dpr": 1.5,
+  "outer": [
+   1010,
+   664
+  ],
+  "seite_breite": 1010,
+  "seite_hoehe": 663,
+  "ausserhalb": [],
+  "huellen": [
+   {
+    "id": "",
+    "inhalt": 962,
+    "sichtbar": 962,
+    "bildlauf": "auto"
+   }
+  ],
+  "abgeschnitten": []
+ },
+ {
+  "groesse": "unter_min",
+  "reiter": "zustaende",
+  "pywebview": [
+   1024,
+   700
+  ],
+  "innerWidth": 1010,
+  "innerHeight": 663,
+  "dpr": 1.5,
+  "outer": [
+   1010,
+   664
+  ],
+  "seite_breite": 1010,
+  "seite_hoehe": 663,
+  "ausserhalb": [],
+  "huellen": [
+   {
+    "id": "",
+    "inhalt": 962,
+    "sichtbar": 962,
+    "bildlauf": "auto"
+   }
+  ],
+  "abgeschnitten": []
+ },
+ {
+  "b1_nachbildung": {
+   "breite": 0,
+   "inhalt": 947,
+   "sichtbar": 947,
+   "gerollt": 0,
+   "leiste": 0,
+   "knoepfe": [
+    [
+     "Start",
+     true
+    ],
+    [
+     "Stopp",
+     true
+    ],
+    [
+     "Neu starten",
+     true
+    ],
+    [
+     "Bearbeiten",
+     true
+    ]
+   ],
+   "kopf_unveraendert": true,
+   "seite": [
+    1010,
+    1010
+   ]
+  }
+ },
+ {
+  "b1_nachbildung": {
+   "breite": 900,
+   "inhalt": 900,
+   "sichtbar": 900,
+   "gerollt": 0,
+   "leiste": 0,
+   "knoepfe": [
+    [
+     "Start",
+     true
+    ],
+    [
+     "Stopp",
+     true
+    ],
+    [
+     "Neu starten",
+     true
+    ],
+    [
+     "Bearbeiten",
+     true
+    ]
+   ],
+   "kopf_unveraendert": true,
+   "seite": [
+    1010,
+    1010
+   ]
+  }
+ },
+ {
+  "b1_nachbildung": {
+   "breite": 700,
+   "inhalt": 713,
+   "sichtbar": 700,
+   "gerollt": 12.666666984558105,
+   "leiste": 15,
+   "knoepfe": [
+    [
+     "Start",
+     true
+    ],
+    [
+     "Stopp",
+     true
+    ],
+    [
+     "Neu starten",
+     true
+    ],
+    [
+     "Bearbeiten",
+     true
+    ]
+   ],
+   "kopf_unveraendert": true,
+   "seite": [
+    1010,
+    1010
+   ]
+  }
+ },
+ {
+  "b1_nachbildung": {
+   "breite": 500,
+   "inhalt": 713,
+   "sichtbar": 500,
+   "gerollt": 212.6666717529297,
+   "leiste": 15,
+   "knoepfe": [
+    [
+     "Start",
+     true
+    ],
+    [
+     "Stopp",
+     true
+    ],
+    [
+     "Neu starten",
+     true
+    ],
+    [
+     "Bearbeiten",
+     true
+    ]
+   ],
+   "kopf_unveraendert": true,
+   "seite": [
+    1010,
+    1010
+   ]
+  }
+ },
+ {
+  "langer_broker": [
+   947,
+   947
+  ],
+  "spalten": [
+   "Team",
+   "Aktiv",
+   "Zustand",
+   "Laufzeit",
+   "Neustarts",
+   "Verwendeter Broker",
+   "Meldung",
+   "Aktionen"
+  ]
+ }
+]

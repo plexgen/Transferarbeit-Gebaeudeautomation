@@ -1,0 +1,8 @@
+grundlagen 0
+bridge 0
+gui 0
+dozent 0
+simulator 0
+gui_selbsttest 0
+pip_check 0
+statisch 0

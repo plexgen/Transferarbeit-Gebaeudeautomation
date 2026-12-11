@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Arbeitspaket** | AP7 KNX-MQTT-Bridge, Schritt 7.4 (Kanäle, Sendewerk, Lebenszyklus), Etappen 7.4a–7.4c, 7.4e-1 bis 7.4e-4c, Korrektur KNX-Thread-Ende, 7.4f-1 |
-| **Status** | 7.4a–7.4c **abgenommen und versioniert** (`3254414`, `f8d62d0`); 7.4e-1 bis 7.4e-4c **fachlich abgenommen**; Korrektur KNX-Thread-Ende umgesetzt und in 7.4f-1 mitgeprüft; 7.4f-1 abgenommen; **7.4e/7.4f noch nicht versioniert**. **Nachtrag 29.11.2026:** 7.4e bis 7.4f-3 versioniert mit Commit `3061855` (in `origin/main`); 7.4f-4 (Gesamtprüfung) abgeschlossen; die Korrekturen 7.4f-4a/4b und diese Nachführung 7.4f-4c sind **noch nicht versioniert** |
+| **Status** | 7.4a–7.4c **abgenommen und versioniert** (`3254414`, `f8d62d0`); 7.4e-1 bis 7.4e-4c **fachlich abgenommen**; Korrektur KNX-Thread-Ende umgesetzt und in 7.4f-1 mitgeprüft; 7.4f-1 abgenommen; **7.4e/7.4f noch nicht versioniert**. **Nachtrag 29.11.2026:** 7.4e bis 7.4f-3 versioniert mit Commit `3061855` (in `origin/main`); 7.4f-4 (Gesamtprüfung) abgeschlossen; die Korrekturen 7.4f-4a/4b und diese Nachführung 7.4f-4c sind **noch nicht versioniert**. **Nachtrag 11.12.2026:** 7.4f-4 ist mit `5152bb9`, 7.4f-5 mit `a9b2a2d` versioniert, beide vom 29.11.2026 und auf `origin/main` (Git-Historie). Die formale Gesamtfreigabe von AP7.4 bleibt offen (Schlussabnahme, E-R-11) |
 | **Datum** | 26.11.2026 bis 28.11.2026; Nachträge 29.11.2026 (7.4f-4a bis 7.4f-4c) |
 | **Ausgangsstand** | `main` = `origin/main` = `9ac9ca7` (AP7.3 versioniert); Stand dieses Protokolls: `f8d62d0` plus unversionierte 7.4e-Dateien |
 | **Grundlage** | Detailkonzept [AP7_0c_detailkonzept.md](AP7_0c_detailkonzept.md), Fassung 8, Kapitel 4.1, 4.2, 5, 6, 7.3–7.5, 8.2, 8.3; [Entscheidungsprotokoll](../architektur/entscheidungsprotokoll.md) E35; Entscheide E-7.4-1 bis E-7.4-14, R1–R8, P-7.4e-1 bis P-7.4e-12, D1–D7 (Kapitel 3) |
@@ -669,3 +669,5 @@ folgen nur nach separater Freigabe.
 **Nachtrag 29.11.2026 (AP7.4f-5):** AP7.4f-4a bis AP7.4f-4c sind mit Commit `5152bb9` versioniert und in
 `origin/main` enthalten. AP7.4f-5 (reale MQTT-Integration, E36) ist gegen den öffentlichen Mosquitto-Testbroker
 und eine lokale Testinstanz geprüft und **noch nicht versioniert**.
+
+**Nachtrag 11.12.2026:** AP7.4f-5 ist mit Commit `a9b2a2d` (29.11.2026) versioniert und auf `origin/main` (Git-Historie).

@@ -1,0 +1,232 @@
+{
+ "dpi_awareness": 0,
+ "tk_scaling": 1.332282448377581,
+ "bildschirm_logisch": [
+  1707,
+  1067
+ ],
+ "startgroesse": [
+  801,
+  837
+ ],
+ "bedarf": [
+  801,
+  837
+ ],
+ "minsize": [
+  760,
+  640
+ ],
+ "pruefungen": [
+  {
+   "beschnitten": [],
+   "reiterhoehe": 518,
+   "reiterbedarf": 518,
+   "tabellen": [
+    [
+     740,
+     230
+    ]
+   ],
+   "fall": "start/Zuordnungen",
+   "fenster": [
+    801,
+    837
+   ],
+   "ausserhalb": [],
+   "kleiner_als_noetig": []
+  },
+  {
+   "beschnitten": [],
+   "reiterhoehe": 518,
+   "reiterbedarf": 518,
+   "tabellen": [
+    [
+     740,
+     428
+    ]
+   ],
+   "fall": "start/KNX-Monitor",
+   "fenster": [
+    801,
+    837
+   ],
+   "ausserhalb": [],
+   "kleiner_als_noetig": []
+  },
+  {
+   "beschnitten": [],
+   "reiterhoehe": 518,
+   "reiterbedarf": 518,
+   "tabellen": [
+    [
+     740,
+     218
+    ],
+    [
+     740,
+     143
+    ]
+   ],
+   "fall": "start/Diagnose",
+   "fenster": [
+    801,
+    837
+   ],
+   "ausserhalb": [],
+   "kleiner_als_noetig": []
+  },
+  {
+   "beschnitten": [],
+   "reiterhoehe": 321,
+   "reiterbedarf": 518,
+   "tabellen": [
+    [
+     699,
+     83
+    ]
+   ],
+   "fall": "min/Zuordnungen",
+   "fenster": [
+    760,
+    640
+   ],
+   "ausserhalb": [],
+   "kleiner_als_noetig": []
+  },
+  {
+   "beschnitten": [],
+   "reiterhoehe": 321,
+   "reiterbedarf": 518,
+   "tabellen": [
+    [
+     699,
+     231
+    ]
+   ],
+   "fall": "min/KNX-Monitor",
+   "fenster": [
+    760,
+    640
+   ],
+   "ausserhalb": [],
+   "kleiner_als_noetig": []
+  },
+  {
+   "beschnitten": [],
+   "reiterhoehe": 321,
+   "reiterbedarf": 518,
+   "tabellen": [
+    [
+     699,
+     100
+    ],
+    [
+     699,
+     64
+    ]
+   ],
+   "fall": "min/Diagnose",
+   "fenster": [
+    760,
+    640
+   ],
+   "ausserhalb": [],
+   "kleiner_als_noetig": []
+  },
+  {
+   "beschnitten": [],
+   "reiterhoehe": 321,
+   "reiterbedarf": 518,
+   "tabellen": [
+    [
+     699,
+     83
+    ]
+   ],
+   "fall": "unter_min/Zuordnungen",
+   "fenster": [
+    760,
+    640
+   ],
+   "ausserhalb": [],
+   "kleiner_als_noetig": []
+  },
+  {
+   "beschnitten": [],
+   "reiterhoehe": 321,
+   "reiterbedarf": 518,
+   "tabellen": [
+    [
+     699,
+     231
+    ]
+   ],
+   "fall": "unter_min/KNX-Monitor",
+   "fenster": [
+    760,
+    640
+   ],
+   "ausserhalb": [],
+   "kleiner_als_noetig": []
+  },
+  {
+   "beschnitten": [],
+   "reiterhoehe": 321,
+   "reiterbedarf": 518,
+   "tabellen": [
+    [
+     699,
+     100
+    ],
+    [
+     699,
+     64
+    ]
+   ],
+   "fall": "unter_min/Diagnose",
+   "fenster": [
+    760,
+    640
+   ],
+   "ausserhalb": [],
+   "kleiner_als_noetig": []
+  },
+  {
+   "beschnitten": [],
+   "reiterhoehe": 171,
+   "reiterbedarf": 518,
+   "tabellen": [
+    [
+     699,
+     1
+    ]
+   ],
+   "fall": "min/lange Meldungen",
+   "fenster": [
+    760,
+    640
+   ],
+   "ausserhalb": [],
+   "kleiner_als_noetig": []
+  },
+  {
+   "beschnitten": [],
+   "reiterhoehe": 518,
+   "reiterbedarf": 518,
+   "tabellen": [
+    [
+     740,
+     230
+    ]
+   ],
+   "fall": "ohne feste Groesse/lange Meldungen",
+   "fenster": [
+    801,
+    987
+   ],
+   "ausserhalb": [],
+   "kleiner_als_noetig": []
+  }
+ ]
+}

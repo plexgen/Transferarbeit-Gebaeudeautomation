@@ -569,3 +569,6 @@ Mehrtunnelverhalten (G1) betrifft E1 nach dieser Annahme nicht.
 
 OP-3 (`--basis`) und OP-5 (F2, F3, D5) bleiben Entscheide des Benutzers. OP-8 ist mit der Versionierung erledigt.
 Die AP7.7-Änderungen sind lokal versioniert (Kapitel 9); ein Push ist nicht freigegeben.
+
+> **Nachtrag 11.12.2026 (Übergabe an AP12):** Der letzte Satz ist überholt. Der Commit `e8f95fe` ist seit dem
+> 06.12.2026 auf `origin/main` (siehe Nachtrag in Kapitel 9).

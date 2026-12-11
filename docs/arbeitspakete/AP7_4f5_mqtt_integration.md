@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Arbeitspaket** | AP7 KNX-MQTT-Bridge, Schritt 7.4f-5 (reale MQTT-Integration mit Paho und Mosquitto) |
-| **Status** | real geprüft gegen den öffentlichen Mosquitto-Testbroker und eine isolierte lokale Mosquitto-Testinstanz; **noch nicht versioniert** |
+| **Status** | real geprüft gegen den öffentlichen Mosquitto-Testbroker und eine isolierte lokale Mosquitto-Testinstanz; **versioniert und veröffentlicht** mit Commit `a9b2a2d` (29.11.2026, «AP7.4f-5: Reale MQTT-Integration mit Mosquitto abschliessen», auf `origin/main`). **Nachtrag 09.12.2026:** Die frühere Angabe «noch nicht versioniert» beschrieb den Stand vor diesem Commit (Klärung anhand der Git-Historie, Restarbeitsplanung Kap. 2.6) |
 | **Datum** | 29.11.2026 |
 | **Ausgangsstand** | `main` = `origin/main` = `5152bb9` (AP7.4f-4 versioniert und gepusht) |
 | **Grundlage** | [AP7_4_kanaele_lebenszyklus.md](AP7_4_kanaele_lebenszyklus.md) (4.11, Kapitel 7 Punkte 1, 21, 26); [Entscheidungsprotokoll](../architektur/entscheidungsprotokoll.md) E12, E36 |
@@ -189,3 +189,6 @@ Simulator sowie E12.
 
 Etappe A: AP7.4f-4 mit Commit `5152bb9` versioniert und nach `origin/main` gepusht. Etappe B (dieses Protokoll):
 umgesetzt und real geprüft, **noch nicht versioniert**.
+
+**Nachtrag 11.12.2026:** Etappe B ist seit dem 29.11.2026 mit Commit `a9b2a2d` versioniert und auf `origin/main`
+veröffentlicht (Git-Historie).

@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Datum** | 08.12.2026 |
-| **Status** | Umsetzung AP9-1 bis AP9-7 abgeschlossen; **Abschlussvorlage zur Freigabe**. Nichts committet oder gepusht |
+| **Status** | **abgeschlossen** (Freigabe für Abschlusscommit und Push am 08.12.2026; Commit `051a377`, gepusht nach `origin/main`; Kapitel 14). V-AP9-8 erfüllt mit Einschränkung; Nachweisgrenzen G1/E1 unverändert (Kapitel 9). Kapitel 1–13 geben den Stand der Abschlussvorlage wieder |
 | **Ausgangsstand** | `main` = `origin/main` = `9b49d9f` |
 | **Auftrag** | «AP9 – Konzept freigegeben, Umsetzung autonom durchführen» (08.12.2026) |
 | **Konzept** | [AP9_konzept_gesamttest.md](AP9_konzept_gesamttest.md) (verbindliche Testgrundlage V-AP9-1 bis V-AP9-12) |
@@ -453,3 +453,18 @@ Mehraufwand gegenüber dem Konzept:
 | `tests/dozent/test_ap9_gesamt.py` | neu (AP9-2) |
 | `.gitattributes` | +1 Regel für `nachweise/AP9/` |
 | `README.md`, `CLAUDE.md`, `tests/LIESMICH.md` | Nachführung AP9-Status, Testdatei, G1-Einschränkungen, offene AP7.7-Punkte |
+
+## 14. Abschluss (Nachtrag 09.12.2026)
+
+| Punkt | Stand |
+|---|---|
+| Freigabe | «AP9 – Commit und Push freigegeben» (08.12.2026): Abschlusscommit und regulärer Push ausdrücklich freigegeben; AP9 gilt nach erfolgreichem Push als abgeschlossen |
+| Commit | `051a377` «test: AP9 Mehrteam-Gesamttest abschliessen»; ausschliesslich die acht freigegebenen Pfade (179 Dateien) |
+| Push | `9b49d9f..051a377 main -> main` (Fast-Forward); danach `HEAD` = `origin/main` |
+| Integrität nach dem Push | ETS-Datei, `original/` und `bewertung/` unverändert; Prüfsummen der AP9-Nachweise bestätigt |
+| Abnahmekriterien | unverändert gemäss Kapitel 6: V-AP9-1 bis -7 und -9 bis -12 erfüllt; V-AP9-8 **erfüllt mit Einschränkung** (kein Busmonitor-Nachweis, Kapitel 6.1) |
+| Bleibende Einschränkungen | Nachweisgrenzen Kapitel 9 (G1, E1, ein PC); offene Punkte Kapitel 10 mit Übergaben OP-6/OP-7 an AP11 und AP7.7 Kapitel 10.6 an AP12 |
+| Ist-Aufwand | **noch nicht erfasst** (Kapitel 12) |
+
+Die Aussagen «Nichts committet oder gepusht» und «nach Freigabe» in Kapitel 2, 10 und 11 beschreiben den Stand der
+Abschlussvorlage vom 08.12.2026 und sind durch diesen Nachtrag überholt.

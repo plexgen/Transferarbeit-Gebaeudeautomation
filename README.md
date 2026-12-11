@@ -10,8 +10,8 @@ wird vor der Umsetzung vorgeschlagen und erst nach Freigabe ausgeführt.
 
 ## Projektstand
 
-Stand: 08.12.2026, AP9 umgesetzt und mit dem AP9-Commit nachgeführt; Ausgangsstand war `9b49d9f` auf `main`
-(= `origin/main`) nach AP8 (`e2de537`) und der Statusbereinigung. Status gemäss den Protokollen in
+Stand: 11.12.2026, nach dem AP9-Abschlusscommit `051a377` auf `main` (= `origin/main`). Die massgebliche Restarbeits-
+und Abschlussplanung steht in [docs/planung/Restarbeitsplanung_Abschluss_Transferarbeit.md](docs/planung/Restarbeitsplanung_Abschluss_Transferarbeit.md). Status gemäss den Protokollen in
 `docs/arbeitspakete/`; «versioniert» und «gepusht» sind durch die Git-Historie belegt. Bis 30.11.2026 (AP7.5f5)
 war diese Übersicht nicht nachgeführt.
 
@@ -27,11 +27,11 @@ war diese Übersicht nicht nachgeführt.
 | AP2 | Architekturvorschlag | geprüft, Entscheidungen E1–E19 getroffen (später ergänzt bis E36) |
 | AP2.1 | Architekturentscheidungen dokumentieren, Zeitplan | ausgeführt, Freigabe ausstehend |
 | AP3 | Gemeinsame Grundlagenmodule | ausgeführt, versioniert; Freigabe laut Protokoll ausstehend |
-| AP4 | Hallenbad-Simulator für bis zu zehn Teams erweitern | abgeschlossen |
+| AP4 | Hallenbad-Simulator für bis zu zehn Teams erweitern | umgesetzt und versioniert; formale Freigabe in der Schlussabnahme (E-R-11) |
 | AP5 | Prozessverwaltung der Simulatoren | **abgeschlossen** (Abschlussfreigabe 07.12.2026), versioniert; M5 in AP5.2 (G14) bestanden (Nachtrag im Protokoll) |
 | AP5.2 | Dozenten-Anwendung: gemeinsamer Broker, Teams, Simulatorsteuerung (Soll-Ziele S3, S6) | **abgeschlossen**, versioniert und gepusht (`b9cbce4`); offen OA-3, OA-4 (OA-1 durch AP7.7 erledigt) |
 | AP5.3 | Dozenten-Anwendung: MQTT-Monitor, Client-ID-Regel (Soll-Ziel S5) | **abgeschlossen**, versioniert und gepusht (`47ec7d3`; Protokollkorrektur `918d3c6`); offen OP-1 (S4), OA-3 |
-| OP-2 | Bedienungsanleitung der Dozenten-Anwendung (Dokumentationspunkt aus AP5.3) | **abgeschlossen**, versioniert und gepusht (`b43f8f9`) |
+| OP-2 (AP5.3) | Bedienungsanleitung der Dozenten-Anwendung (Dokumentationspunkt aus AP5.3) | **abgeschlossen**, versioniert und gepusht (`b43f8f9`) |
 | AP6 | Mapping-Verwaltung der Dozenten-Anwendung | abgeschlossen: Mapping-Verwaltung; 5c-4 entfällt (E-1); A6 behoben, A7 akzeptiert; manuelle Abnahme bestätigt |
 | AP7.0c | Detailkonzept KNX-MQTT-Bridge | Fassung 8 fachlich freigegeben (Entscheide E20–E34) |
 | AP7.1–AP7.3 | Bridge: Grundlagen, Mapping-Engine, persistente Konfiguration | abgenommen, versioniert |
@@ -40,8 +40,8 @@ war diese Übersicht nicht nachgeführt.
 | AP7.6 | Reale KNX-Integration der Bridge mit Testprofil | **fachlich abgeschlossen mit dokumentierter Regressionseinschränkung**, versioniert |
 | AP7.7 | Mehrteambetrieb und reale Tests (Soll-Ziele S1, S2) | **abgeschlossen mit dokumentierter Einschränkung** (G1: kein gleichzeitiger Mehrtunnelbetrieb auf einem KNX Virtual), versioniert und gepusht (`e8f95fe`) |
 | AP8 | KNX-Aktorzustände in der Dozenten-Anwendung (Reiter «Zustände») | **abgeschlossen**: elf Abnahmekriterien erfüllt, Realtest R1–R11 mit KNX Virtual bestanden; versioniert und gepusht (`e2de537`) |
-| AP9 | Integrationstests, Gesamttest mit mehreren Teams (Plan AP2.1) | **umgesetzt, Abschlussfreigabe ausstehend**: 3 getrennte Bridge-Prozesse, 10 Simulatoren und Dozenten-Anwendung am echten Broker; Isolation, Broker-Neustart, P8-Messung; KNX nur **sequenziell** mit je einem Tunnel (G1). V-AP9-1 bis -7 und -9 bis -12 erfüllt; V-AP9-8 erfüllt mit Einschränkung («genau ein Telegramm je Befehl» nur indirekt nachgewiesen, kein Busmonitor) |
-| AP11, AP12 | Qualitätssicherung und Fehlerbehebung; Installations- und Bedienungsdokumentation (Plan AP2.1) | offen |
+| AP9 | Integrationstests, Gesamttest mit mehreren Teams (Plan AP2.1) | **abgeschlossen** (Freigabe 08.12.2026), versioniert und gepusht (`051a377`): 3 getrennte Bridge-Prozesse, 10 Simulatoren und Dozenten-Anwendung am echten Broker; Isolation, Broker-Neustart, P8-Messung; KNX nur **sequenziell** mit je einem Tunnel (G1). V-AP9-1 bis -7 und -9 bis -12 erfüllt; V-AP9-8 erfüllt mit Einschränkung («genau ein Telegramm je Befehl» nur indirekt nachgewiesen, kein Busmonitor) |
+| AP11, AP12 | Qualitätssicherung und Fehlerbehebung; Installations- und Bedienungsdokumentation (Plan AP2.1) | offen; vorbereitet am 09.12.2026: AP11-0 Kurzkonzept (erweitert), AP12-0 Gliederung, AP12-1 Entwurf der Installationsanleitung, AP12-1b Installationsprüfung in neuer venv durchgeführt (1335 Tests grün). Stand 11.12.2026: Anleitungen und Einschränkungsliste inhaltlich vollständig (nicht abgenommen), S4/OA-4-Prüfunterlagen bereit (Termin verschoben). AP11 am 11.12.2026 ohne S4/OA-4 durchgeführt: dreimal 1335 Tests und GUI-Selbsttest 103/103 bestanden, keine Codeänderung; Abschluss von AP11 und AP12 offen |
 | AP10 | EXE-Builds (Kann-Ziel) | zurückgestellt |
 
 Offene Punkte (Auswahl): Soll-Ziel S4 (DPI- und Fensterprüfung beider Oberflächen, OP-1 in AP5.3), OA-3 (Online-Meldung
@@ -49,7 +49,7 @@ an die Prozessverwaltung; nicht freigegeben), OA-4 (AP5.2: manuelle visuelle Pr�
 Knopfzustand, Prüfanleitung Kapitel 8a); fehlende aktuelle Bildschirmaufnahmen der Dozenten-Anwendung (Reiter
 «Mappings», Zuweisen, Import, Bearbeiten einer Zuordnung). OA-1 ist durch AP7.7 erledigt.
 
-Nach AP9 weiterhin offen bzw. nicht nachweisbar (Einzelheiten im
+Nach AP9 weiterhin offen bzw. nicht nachweisbar (Nummern OP-n aus dem AP7.7-Protokoll; Einzelheiten im
 [AP9-Protokoll](docs/arbeitspakete/AP9_gesamttest.md), Kapitel 9 und 10):
 
 - **Wegen G1 nicht nachweisbar:**
@@ -57,10 +57,17 @@ Nach AP9 weiterhin offen bzw. nicht nachweisbar (Einzelheiten im
   - dieselbe KNX-Rückmeldung gleichzeitig bei zwei Teams (F1, OP-9b; nur offline nachgewiesen).
 - **Mit der vorhandenen Umgebung nicht nachweisbar:** Mehr-PC-Betrieb mit je eigenem KNX Virtual (E1, OP-9c). Er
   bleibt eine Annahme; AP9 belegt nur den MQTT-Teil getrennter Bridge-Prozesse an einem Broker.
-- **Offen (E-AP9-7):** OP-3, OP-4, OP-5, OP-9d (reiner Netzunterbruch), AP7.7 Kapitel 10.5.
+- **Offen (E-AP9-7, Entscheid des Auftraggebers):** OP-3, OP-4, OP-5 (F2, F3, D5), OP-9d (reiner Netzunterbruch),
+  AP7.7 Kapitel 10.5.
 - **Übergeben:** OP-6 und OP-7 an AP11; AP7.7 Kapitel 10.6 an AP12.
 - **Befund P8 an den Auftraggeber:** CPU-Zeit der Simulatoren deutlich unter der AP4-Baseline; Ursache nicht
   untersucht.
+- **Formal offen:** Freigaben AP1.1, AP2.1, AP3, AP4 und AP7.4 (gesammelt in der Schlussabnahme, E-R-11);
+  Budgetfragen (unten).
+
+Eine mögliche spätere Erweiterung um weitere Bussysteme (BACnet, Modbus u. a.) ist **nicht** Teil der
+Transferarbeit; die unverbindliche Perspektive steht in
+[docs/planung/Bestandsaufnahme_nach_AP9_und_MultiProtokoll_Perspektive.md](docs/planung/Bestandsaufnahme_nach_AP9_und_MultiProtokoll_Perspektive.md).
 
 Die Projektanforderungen folgen schrittweise.
 
@@ -77,9 +84,14 @@ Stand 06.12.2026, Vorgaben des Auftraggebers vom 05.12.2026, ergänzt um den Auf
 | **Verfügbare Arbeitstage ab 07.12.2026** | **28** | eigener Planungsspielraum; wird **nicht** um die geleisteten 6,75 AT gekürzt |
 | **Obergrenze technischer Projektaufwand** | **höchstens 30** | Obergrenze, kein Sollverbrauch; früherer Abschluss erwünscht |
 
-AP8 (07.12.2026): **Ist-Aufwand 3,25 Stunden** (Angabe des Auftraggebers); Planwert laut Konzept 2,05 AT (davon Konzept
-0,35 AT). Der Ist-Aufwand ist in der Tabelle oben nicht eingerechnet, weil die Projektunterlagen keine Umrechnung von
-Stunden in Arbeitstage festlegen.
+**Entscheide des Auftraggebers vom 09.12.2026:**
+- Die Budgetbasis oben gilt: 28 AT ab 07.12.2026, höchstens 30 AT technisch. Die 15 AT aus E14 sind überholt.
+- **1 AT = 8,0 Stunden.**
+- Der Transferbericht zählt zu den 28 AT und wird separat ausgewiesen.
+- Ist-Aufwand nur aus belastbaren Zeitaufzeichnungen, sonst «noch nicht erfasst».
+
+AP8 (07.12.2026): **Ist-Aufwand 3,25 Stunden = 0,41 AT** (Angabe des Auftraggebers; Umrechnung 8,0 h/AT); Planwert
+laut Konzept 2,05 AT (davon Konzept 0,35 AT).
 
 AP9 (08.12.2026): Ist-Aufwand **noch nicht erfasst**. Planungsbasis laut Konzept 2,15 AT (Plan AP2.1: 1,50 AT).
 
@@ -93,7 +105,7 @@ Offene Abgrenzungen (vom Auftraggeber zu bestätigen):
 **Überholt:** Gesamtbudget 15 AT, davon 0,25 verbraucht und 14,75 verfügbar (Entscheid E14, 20.11.2026). Dieser
 Planungsstand und der Zeitplan in
 [docs/arbeitspakete/AP2.1_architektur.md](docs/arbeitspakete/AP2.1_architektur.md#aktualisierter-projektzeitplan-15-arbeitstage)
-bleiben als historische Grundlage erhalten; das Entscheidungsprotokoll ist noch nicht nachgeführt.
+bleiben als historische Grundlage erhalten; das Entscheidungsprotokoll ist seit dem 11.12.2026 nachgeführt.
 
 ### AP1.2 – SQLite-Machbarkeitstest
 
@@ -133,9 +145,11 @@ Protokoll: [docs/arbeitspakete/AP1.3_pywebview_sqlite.md](docs/arbeitspakete/AP1
 Die verbindliche Architektur ist dokumentiert in:
 
 - [docs/architektur/gesamtarchitektur.md](docs/architektur/gesamtarchitektur.md) – Komponenten, Kommunikation, MQTT-Topics, Prozesse, Datenhaltung, Mapping-Verwaltung, Sicherheitsgrenzen
-- [docs/architektur/entscheidungsprotokoll.md](docs/architektur/entscheidungsprotokoll.md) – Architekturentscheidungen E1–E36 und offene technische Prüfungen (u. a. P1/K4 teilweise nachgewiesen, P6 offen)
+- [docs/architektur/entscheidungsprotokoll.md](docs/architektur/entscheidungsprotokoll.md) – Architekturentscheidungen E1–E36 und offene technische Prüfungen (u. a. P6 teilweise nachgewiesen)
 
 ## Bridge – Kurzstart
+
+Vollständige Installation beider Programme: [docs/bedienung/installation.md](docs/bedienung/installation.md).
 
 Voraussetzungen: Windows, Python 3.14 mit Tkinter, ein erreichbarer MQTT-Broker und eine KNX/IP-Schnittstelle
 (z. B. KNX Virtual). Die virtuelle Umgebung liegt **ausserhalb von OneDrive**; `<VENV>` steht für ihren Ordner.
@@ -145,11 +159,11 @@ Voraussetzungen: Windows, Python 3.14 mit Tkinter, ein erreichbarer MQTT-Broker 
 & <VENV>\Scripts\Activate.ps1                  # Projektumgebung aktivieren
 python -m pip install -r requirements.txt      # Abhängigkeiten (u. a. xknx genau 3.20.0)
 $env:PYTHONPATH = "src"                        # Module liegen in src/
+python -m bridge --einrichten --team 3 --broker 127.0.0.1 --knx 127.0.0.1   # einmalig: bridge.json
 python -m bridge.gui --team 3                  # Oberfläche; Konsole: python -m bridge --team 3
 ```
 
-Vor dem ersten Start `bridge.json` von Hand im Teamordner `%LOCALAPPDATA%\Transferarbeit-GA\bridge\team3`
-anlegen (Pflichtfelder `team` und `broker`, z. B. `{"team": 3, "broker": "127.0.0.1", "knx_host": "127.0.0.1"}`).
+`--einrichten` erzeugt `bridge.json` im Teamordner `%LOCALAPPDATA%\Transferarbeit-GA\bridge\team3`.
 Ein anderer Stammordner ist mit `--konfig ORDNER` möglich (nicht in OneDrive). Alles Weitere – Felder,
 Exit-Codes, Bedienung der Reiter «Zuordnungen», «KNX-Monitor» und «Diagnose» – steht in der
 [Bedienungsanleitung](docs/bedienung/bridge.md).
@@ -158,6 +172,16 @@ Exit-Codes, Bedienung der Reiter «Zuordnungen», «KNX-Monitor» und «Diagnose
 
 | Dokument | Inhalt |
 |---|---|
+| [docs/planung/Restarbeitsplanung_Abschluss_Transferarbeit.md](docs/planung/Restarbeitsplanung_Abschluss_Transferarbeit.md) | Restarbeits- und Abschlussplanung: Status, offene Entscheide, S4/OA-4-Prüfliste, AP11, AP12, Budget |
+| [docs/planung/Transferbericht_Vorbereitung.md](docs/planung/Transferbericht_Vorbereitung.md) | Vorbereitung Transferbericht: Gliederung und belegbare Inhalte (kein Bericht) |
+| [docs/bedienung/installation.md](docs/bedienung/installation.md) | Installation, Start, Update und Wiederherstellung (nicht abgenommen; ungeprüfte Schritte gekennzeichnet, Stand IV-1 bis IV-10 in Kapitel 9) |
+| [docs/bedienung/einschraenkungen.md](docs/bedienung/einschraenkungen.md) | Bekannte Einschränkungen und Nachweisgrenzen der Lösung |
+| [docs/bedienung/bilder/LIESMICH.md](docs/bedienung/bilder/LIESMICH.md) | Aufnahmeaufträge BA-1 bis BA-12 (Aufnahmen offen) |
+| [docs/arbeitspakete/AP12_dokumentation.md](docs/arbeitspakete/AP12_dokumentation.md) | Protokoll AP12 (in Arbeit): Ergebnisse AP12-1b, Stand der Dokumentation |
+| [docs/arbeitspakete/nachweise/S4/LIESMICH.md](docs/arbeitspakete/nachweise/S4/LIESMICH.md) | S4/OA-4: Ablage der Nachweise, [Prüfliste](docs/arbeitspakete/nachweise/S4/pruefliste.md) und Rückmeldeformular (Prüftermin offen) |
+| [docs/arbeitspakete/AP12_konzept_dokumentation.md](docs/arbeitspakete/AP12_konzept_dokumentation.md) | AP12-0: Gliederung der Dokumentation, fehlende Bilder und Nachweise |
+| [docs/arbeitspakete/AP11_konzept_qualitaetssicherung.md](docs/arbeitspakete/AP11_konzept_qualitaetssicherung.md) | AP11: [AP11_qualitaetssicherung.md](docs/arbeitspakete/AP11_qualitaetssicherung.md): Protokoll; Kurzkonzept; [AP11_pruefliste.md](docs/arbeitspakete/AP11_pruefliste.md): ausführbare Prüfliste |
+| [docs/planung/Bestandsaufnahme_nach_AP9_und_MultiProtokoll_Perspektive.md](docs/planung/Bestandsaufnahme_nach_AP9_und_MultiProtokoll_Perspektive.md) | Bestandsaufnahme nach AP9; unverbindliche Perspektive weitere Bussysteme |
 | [docs/bedienung/bridge.md](docs/bedienung/bridge.md) | Start und Bedienung der Bridge (Konsole und Oberfläche) |
 | [docs/bedienung/dozent.md](docs/bedienung/dozent.md) | Bedienungsanleitung Dozenten-Anwendung: Mappings, Simulatoren, Broker, MQTT-Monitor, Zustände, Fehlerbehebung |
 | [docs/arbeitspakete/AP9_gesamttest.md](docs/arbeitspakete/AP9_gesamttest.md) | Protokoll AP9: Gesamttest mit mehreren Teams, P8-Messung, sequenzieller KNX-Test, Nachweisgrenzen G1; Rohdaten unter `docs/arbeitspakete/nachweise/AP9/` |
@@ -181,7 +205,8 @@ Claude_Code/
 │   ├── anforderungen/      Projektanforderungen
 │   ├── architektur/        Architekturentscheidungen
 │   ├── arbeitspakete/      Protokolle der Arbeitspakete
-│   └── bedienung/          Bedienungsanleitungen (seit AP7.5f2)
+│   ├── bedienung/          Bedienungsanleitungen (seit AP7.5f2)
+│   └── planung/            Projektplanung und Restarbeitsplanung (seit 09.12.2026)
 ├── config/                 Konfiguration (Broker, Topics, Gruppenadressen)
 ├── src/
 │   ├── simulator/          Anlagensimulation
@@ -193,8 +218,8 @@ Claude_Code/
 ├── scripts/                Hilfsskripte
 ├── README.md               Diese Datei
 ├── CLAUDE.md               Arbeitsregeln für Claude Code
-├── requirements.txt        Laufzeit-Abhängigkeiten (Entwurf)
-├── requirements-dev.txt    Entwicklungs-Abhängigkeiten (Entwurf)
+├── requirements.txt        Laufzeit-Abhängigkeiten
+├── requirements-dev.txt    Entwicklungs-Abhängigkeiten
 ├── .gitignore
 └── .gitattributes
 ```
@@ -224,15 +249,15 @@ verändert, verschoben oder überschrieben.
 
 | | |
 |---|---|
-| Python | 3.14.4 (AP0.1–AP1.4); die Prüfungen von AP7.4 und AP7.5 liefen mit Python 3.14.10 |
-| Virtuelle Umgebung | laut AP0.1: `%USERPROFILE%\.venvs\transferarbeit-ga` (ausserhalb von OneDrive) |
+| Python | 3.14.10 (seit AP7; AP0.1–AP1.4 mit 3.14.4) |
+| Virtuelle Umgebung | `%USERPROFILE%\venvs\transferarbeit` (ausserhalb von OneDrive) |
 | Versionsverwaltung | Git, Branch `main`; GitHub: Privates Repository verbunden |
 | Abhängigkeiten | `requirements.txt`: paho-mqtt 2.2.0, xknx 3.20.0, pywebview 6.2.1 (festgelegt in AP1.1/AP1.4); `requirements-dev.txt`: pyinstaller 6.22.3, pytest (nicht installiert) |
 
-Interpreter in VS Code (laut AP0.1): `%USERPROFILE%\.venvs\transferarbeit-ga\Scripts\python.exe`
+Interpreter in VS Code: `%USERPROFILE%\venvs\transferarbeit\Scripts\python.exe`. Der ältere Ort aus AP0.1
+(`%USERPROFILE%\.venvs\transferarbeit-ga`) wird nicht mehr verwendet (geprüft am 11.12.2026: nicht vorhanden).
 
-Hinweis (Stand AP7.5): Die Prüfungen von AP7.4 und AP7.5 liefen in einer virtuellen Umgebung an einem anderen
-Ort ausserhalb von OneDrive. Der oben genannte Pfad ist für den aktuellen Stand nicht bestätigt; die Klärung ist
-für AP12 vorgemerkt.
+Nur die drei direkten Pakete haben eine feste Version; neun mittelbare Pakete sind nicht festgelegt
+([installation.md](docs/bedienung/installation.md), Kapitel 3.4).
 
 Details: [docs/arbeitspakete/AP0.1_Entwicklungsumgebung.md](docs/arbeitspakete/AP0.1_Entwicklungsumgebung.md)

@@ -1,13 +1,14 @@
 # Dozenten-Anwendung – Bedienungsanleitung
 
 Anleitung für Lehrpersonen, auch ohne Programmierkenntnisse. Sie beschreibt die Dozenten-Anwendung im Stand nach
-AP8 (07.12.2026): die Reiter «Mappings», «Simulatoren», «MQTT-Monitor» und «Zustände» sowie das Zusammenspiel mit
+AP8 (07.12.2026, Hinweise ergänzt am 11.12.2026): die Reiter «Mappings», «Simulatoren», «MQTT-Monitor» und «Zustände» sowie das Zusammenspiel mit
 der KNX-MQTT-Bridge. Entwicklerdetails, Entscheide und Testnachweise stehen im
 [Protokoll AP8](../arbeitspakete/AP8_aktorzustaende.md), im
 [Protokoll AP5.3](../arbeitspakete/AP5_3_mqtt_monitor.md), im
 [Protokoll AP5.2](../arbeitspakete/AP5_2_dozenten_verwaltung.md) und in der
 [Gesamtarchitektur](../architektur/gesamtarchitektur.md). Die Bridge selbst ist in der
-[Bedienungsanleitung der Bridge](bridge.md) beschrieben.
+[Bedienungsanleitung der Bridge](bridge.md) beschrieben. Installation, Update und Sicherung:
+[installation.md](installation.md); Grenzen der Lösung: [einschraenkungen.md](einschraenkungen.md).
 
 **Inhalt**
 
@@ -19,8 +20,11 @@ der KNX-MQTT-Bridge. Entwicklerdetails, Entscheide und Testnachweise stehen im
 6. Reiter «MQTT-Monitor»
 7. Reiter «Zustände»
 8. Fehlerbehebung
+9. Sicherung, Update und Grenzen
 
 ## 1. Start
+
+Erstinstallation: [installation.md](installation.md). Start im Projektordner:
 
 ```powershell
 C:\Users\<Benutzer>\venvs\transferarbeit\Scripts\python.exe -B src\dozent\app.py
@@ -469,6 +473,11 @@ Oben das Formular «Gemeinsamer MQTT-Broker» (Kapitel 3), darunter «Teams und 
 1. «Start» klicken. Meldung «Team n: Start angefordert.»
 2. Der Zustand wechselt auf «startet …» und nach etwa 20 Sekunden auf «läuft».
 
+   > **Bekanntes Verhalten (OA-3):** «startet …» bleibt etwa 20 Sekunden stehen, auch wenn der Simulator schon
+   > verbunden ist und Messwerte sendet (im MQTT-Monitor sichtbar). Die Anzeige richtet sich nach der Laufzeit des
+   > Prozesses, nicht nach der Online-Meldung. Das ist kein Fehler. Es wird nicht geändert (Entscheid des
+   > Auftraggebers vom 09.12.2026); siehe [Bekannte Einschränkungen](einschraenkungen.md).
+
 «Start» ist nur aktiv, wenn alle drei Bedingungen erfüllt sind:
 
 | Bedingung | Sonst |
@@ -666,6 +675,16 @@ eintritt.
 
 ## 8. Fehlerbehebung
 
+### 8.0 Start der Anwendung
+
+| Problem | Ursache | Massnahme |
+|---|---|---|
+| «Die Dozenten-Anwendung läuft bereits. …» | Es ist schon ein Fenster offen | Das offene Fenster verwenden. Eine liegengebliebene Datei `dozent.lock` ist nie die Ursache |
+| Es öffnet sich kein Fenster | Möglicherweise fehlt die Microsoft Edge WebView2 Runtime (nicht geprüft, IV-7) | WebView2 installieren; `dozent.log` lesen ([installation.md](installation.md), Kapitel 2) |
+| «Datenbank hat Schema-Version …, erwartet …» | Die Datenbank stammt von einer neueren Programmversion | Neue Programmversion verwenden oder eine ältere Sicherung zurückspielen ([installation.md](installation.md), Kapitel 6.2) |
+| «Die Datenbankdatei kann nicht geöffnet werden …» | Datei beschädigt, gesperrt oder keine Datenbank | Sicherung zurückspielen ([installation.md](installation.md), Kapitel 5.3) |
+| Umlaute in einer umgeleiteten Ausgabe falsch | Windows-Codepage | vor dem Start `$env:PYTHONIOENCODING = "utf-8"` setzen |
+
 ### 8.1 Simulatoren
 
 | Problem | Erkennbar an | Massnahme |
@@ -704,3 +723,12 @@ eintritt.
 | Werte stehen unter «Nicht im Team-Mapping» | Mapping der Bridge und Teamkopie vergleichen; Teamkopie exportieren und in der Bridge übernehmen (Kapitel 4.6). |
 | Wert «seit Bridge-Start nicht bestätigt» | Kein Fehler. Der Wert wird bei der nächsten Meldung des Aktors bestätigt. |
 | Hinweis «… Meldung(en) unbekannter Topics verworfen» | Das Team meldet mehr unbekannte Topics, als Platz haben. Mapping der Bridge prüfen. |
+
+## 9. Sicherung, Update und Grenzen
+
+- **Sichern:** vor jedem Update und am Ende eines Kurses. Anwendung schliessen, dann den Ordner
+  `%LOCALAPPDATA%\Transferarbeit-GA` kopieren; Befehle in [installation.md](installation.md), Kapitel 5.2.
+- **Wiederherstellen und Update:** [installation.md](installation.md), Kapitel 5.3 und 6.
+- **Einzelne Mappings sichern:** als JSON exportieren (Kapitel 4.6).
+- **Grenzen der Lösung:** [einschraenkungen.md](einschraenkungen.md). Nicht geprüft ist derzeit die Anzeige bei einer
+  Windows-Skalierung über 100 %.

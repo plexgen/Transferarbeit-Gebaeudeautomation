@@ -1,0 +1,12 @@
+.......................................................................................................................................................................................................................................................................................................MESSUNG K-S3-2: {"wiederholungen": 10, "simulatoren": 10, "modus": "normal", "abbruch": "interpreter", "dauern_s": [0.007, 0.007, 0.0076, 0.0077, 0.0069, 0.0068, 0.0072, 0.006, 0.0073, 0.0061], "max_s": 0.0077, "mittel_s": 0.007, "interpreter_direkt_im_job": [10, 10, 10, 10, 10, 10, 10, 10, 10, 10], "aktive_prozesse_im_job": [30, 30, 30, 30, 30, 30, 30, 30, 30, 30]}
+.MESSUNG K-S3-3: {"wiederholungen": 20, "simulatoren": 3, "modus": "haengt", "abbruch": "interpreter", "dauern_s": [0.0061, 0.0051, 0.0055, 0.0047, 0.005, 0.0057, 0.0041, 0.0048, 0.005, 0.0051, 0.0054, 0.0049, 0.0048, 0.0049, 0.0048, 0.0054, 0.0044, 0.0056, 0.0052, 0.0044], "max_s": 0.0061, "mittel_s": 0.005, "interpreter_direkt_im_job": [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3], "aktive_prozesse_im_job": [9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9]}
+.MESSUNG K-S3-4: {"wiederholungen": 5, "simulatoren": 3, "modus": "haengt", "abbruch": "starter", "dauern_s": [0.0045, 0.0065, 0.0056, 0.0051, 0.0054], "max_s": 0.0065, "mittel_s": 0.0054, "interpreter_direkt_im_job": [3, 3, 3, 3, 3], "aktive_prozesse_im_job": [9, 9, 9, 9, 9]}
+.MESSUNG K-S3-1: {"starts": 50, "abgesichert": 50, "startprogramm_im_job": 50, "interpreter_im_job": 50, "aktive_prozesse_je_runde": [30, 27, 30, 30, 30], "aktive_prozesse_nach_stopp": 0}
+.MESSUNG K-S3-5: {"simulatoren": 10, "dauer_herunterfahren_s": 0.029, "exit_codes": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "erzwungen": [], "aktive_prozesse_danach": 0}
+.MESSUNG K-S3-6: {"faelle": ["Job geschlossen", "Windows-Fehler 5 (nachgebildet)"], "status_abgesichert": false, "warnung_im_log": true, "simulator_lief": true}
+.MESSUNG K-S3-7: {"handle_flag_inherit": false, "abfrage_im_kindprozess_erfolgreich": false, "windows_fehler_im_kindprozess": 6}
+.
+----------------------------------------------------------------------
+Ran 302 tests in 116.301s
+
+OK
