@@ -368,7 +368,8 @@ Die vollständige Liste steht in [einschraenkungen.md](einschraenkungen.md).
 - **OA-3:** Simulatorstatus «startet …» bis etwa 20 s, obwohl der Simulator schon verbunden ist. Bekanntes
   Verhalten; wird nicht geändert (Entscheid 09.12.2026).
 - **Q-2:** Umlaute in umgeleiteter Konsolenausgabe falsch (Abhilfe in 3.5).
-- **S4:** Anzeige bei Windows-Skalierung über 100 % noch nicht geprüft (Prüftermin geplant).
+- **S4:** Anzeige bei 100, 125 und 150 % Windows-Skalierung am 28.12.2026 geprüft, bestanden mit Befund; die
+  Bridge-Schrift ist über 100 % unscharf, aber lesbar. Befunde in [einschraenkungen.md](einschraenkungen.md).
 
 ## 9. Stand der Installationsprüfungen IV-1 bis IV-10
 

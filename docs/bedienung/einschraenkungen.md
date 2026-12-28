@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | 11.12.2026, vollständig bis auf die Ergebnisse des S4/OA-4-Prüftermins; noch nicht abgenommen (AP12-2) |
+| **Status** | 28.12.2026, mit den Ergebnissen des S4/OA-4-Prüftermins vom 28.12.2026; noch nicht abgenommen (AP12-2) |
 | **Zielgruppe** | Lehrperson, Betreuung, Abnahme |
 
 Die Liste nennt, was die Lösung **nicht** kann und was **nicht nachgewiesen** ist. Die Spalte «Quelle» führt zu den
@@ -14,6 +14,7 @@ Einzelheiten. Punktnummern (OP-n) sind je Protokoll vergeben und deshalb mit dem
 | **Nicht nachgewiesen** | kann funktionieren, ist aber nicht real geprüft |
 | **Bekanntes Verhalten** | fällt auf, ist aber kein Fehler; wird nicht geändert |
 | **Entscheid offen** | Änderung möglich, vom Auftraggeber nicht entschieden |
+| **Befund, nicht beurteilt** | beim Prüftermin S4 beobachtet; ob das im Unterricht stört, ist vom Auftraggeber nicht beurteilt |
 
 ## 1. Das Wichtigste für den Unterricht
 
@@ -41,16 +42,21 @@ Einzelheiten. Punktnummern (OP-n) sind je Protokoll vergeben und deshalb mit dem
 ## 3. Datenpunkttypen
 
 Alle sechs DPT sind offline getestet. Mit KNX Virtual **real** belegt ist laut Entscheidungsprotokoll (P6, Stand
-04.12.2026):
+04.12.2026), bei 1.001 ergänzt um AP7.7 und AP9:
 
 | DPT | Real belegt | Nicht real belegt |
 |---|---|---|
-| 1.001 | Senden `ON`; Empfang `ON` und `OFF` | Senden `OFF` |
+| 1.001 | Senden `ON` auf `0/0/1`, `0/0/3`, `0/0/5` und `0/0/6`; Senden `OFF` auf `0/0/1` und `0/0/3`, erkennbar an der Rückmeldung des Aktors; Empfang `ON` und `OFF` | Senden `OFF` auf `0/0/5` und `0/0/6` |
 | 1.008 | `UP` und `DOWN` | – |
 | 1.007 | Anhalten (`STOP`) | `STEP_UP`, `STEP_DOWN`, `INCREASE`, `DECREASE` |
 | 3.007 | `DOWN:5`, `STOP` | Richtung `UP` |
 | 5.001 | Empfang von 50 und 100 % | übrige Werte; Senden |
 | 5.003 | – | alles; mit der Testanlage nicht prüfbar (E27) |
+
+Beleg für 1.001 `OFF`: [AP9-Protokoll](../arbeitspakete/AP9_gesamttest.md) Kapitel 4.5, Läufe 5 bis 7
+([Rohdaten Lauf 5](../arbeitspakete/nachweise/AP9/lauf5/stdout.txt), Prüfpunkte K-2 und K-3), und
+[AP7.7-Protokoll](../arbeitspakete/AP7_7_mehrteambetrieb.md) Kapitel 6.7. In AP9 ist das Telegramm nicht mit einem
+Busmonitor aufgezeichnet (V-AP9-8).
 
 | Nr. | Einschränkung | Art | Folge | Quelle |
 |---|---|---|---|---|
@@ -68,23 +74,34 @@ Alle Nachweise stammen von KNX Virtual, nicht von einer physischen KNX-Anlage.
 | – | Mappings gelangen nicht automatisch zur Bridge | Grenze | exportieren und in der Bridge übernehmen | [dozent.md](dozent.md) 2.2 |
 | – | Zwei Dozenten-Anwendungen mit gleicher Topic-Basis auf verschiedenen PCs trennen sich gegenseitig | Grenze | nur eine je Topic-Basis betreiben | [dozent.md](dozent.md) 6.4 |
 | – | Der MQTT-Monitor hält bei dauerhaft mehr als etwa 500 Nachrichten/s nicht mit | Grenze | älteste Nachrichten werden nicht angezeigt | [dozent.md](dozent.md) 6.4 |
+| S4 Befund 5 | Im Vorlagen-Editor sind lange MQTT-Topics in den Eingabefeldern gekürzt (beobachtet bei 100, 125 und 150 % Skalierung) | Befund, nicht beurteilt | Inhalt durch Klick ins Feld lesbar | [S4-Rückmeldung](../arbeitspakete/nachweise/S4/rueckmeldung.md#befunde-im-einzelnen) |
 | AP6 A7 | Wird eine Vorlage gelöscht und gleichnamig neu angelegt, beginnt ihre Version wieder bei 1; ein gleichzeitiger zweiter Bearbeiter derselben Datenbankdatei kann sie ohne Konfliktmeldung ersetzen | Akzeptiertes Restrisiko | im normalen Betrieb nicht erreichbar, die Anwendung läuft nur einmal je Benutzer | AP6 Kap. 10 |
 
 ## 5. Bridge-Oberfläche
 
 | Nr. | Einschränkung | Art | Folge | Quelle |
 |---|---|---|---|---|
-| S4, E-R-12 | Anzeige über 100 % Skalierung und in kleinen Fenstern nicht geprüft. Die Oberfläche ist nicht DPI-bewusst; bei mehr als 100 % ist die Schrift voraussichtlich unscharf | Nicht nachgewiesen | bis zum Prüftermin bei Darstellungsproblemen 100 % verwenden | AP7.5 Nr. 2; Restarbeitsplanung 4 |
-| AP11 Ü-3, Ü-4 | Im kleinsten Fenster ist die Zuordnungstabelle sehr niedrig, bei langen Fehlermeldungen fast nicht sichtbar. Auf kleinen oder stark skalierten Bildschirmen ist das Startfenster rechnerisch zu hoch (nicht beobachtet) | Grenze | Fenster vergrössern bzw. 100 % Skalierung verwenden | [AP11-Protokoll](../arbeitspakete/AP11_qualitaetssicherung.md) 5 |
+| S4 Befund 1, E-R-12 | Die Oberfläche ist nicht DPI-bewusst. Bei 125 % und 150 % Skalierung ist die Schrift unscharf, aber lesbar; bei 100 % ist sie scharf | Bekanntes Verhalten (Entscheid E-R-12 vom 28.12.2026: nur dokumentieren) | für scharfe Schrift 100 % verwenden | AP7.5 Nr. 2; [S4-Rückmeldung](../arbeitspakete/nachweise/S4/rueckmeldung.md#befunde-im-einzelnen) |
+| S4 Befund 2 | Reiter «Diagnose»: die Spalte «Meldung» ist abgeschnitten, eine waagrechte Bildlaufleiste fehlt (beobachtet bei 100, 125 und 150 %, in allen geprüften Fenstergrössen) | Befund, nicht beurteilt | die volle Meldung steht nur für den letzten Versuch im Statusbereich | [S4-Rückmeldung](../arbeitspakete/nachweise/S4/rueckmeldung.md#befunde-im-einzelnen) |
+| S4 Befund 3 | In der kleinsten Fenstergrösse ist die Rückmeldung nach «Mapping-Datei übernehmen» rechts abgeschnitten (z. B. «… ist ak»), ohne Bildlauf; bei 100 % ist dort auch der Spaltenkopf «Übersetzung» abgeschnitten (beobachtet bei 150 % und 100 %) | Befund, nicht beurteilt | der Schluss der Rückmeldung ist in dieser Fenstergrösse nicht lesbar | [S4-Rückmeldung](../arbeitspakete/nachweise/S4/rueckmeldung.md#befunde-im-einzelnen) |
+| AP11 Ü-3, Ü-4; S4 Befund 4 | Im kleinsten Fenster ist die Zuordnungstabelle sehr niedrig, bei langen Fehlermeldungen fast nicht sichtbar; beim Prüftermin S4 zeigte sie 2 Zeilen und das Diagnose-Protokoll 3 Zeilen (100, 125 und 150 %). Zur niedrigen Tabelle bei 150 % in der kleinsten Fenstergrösse: laut Auftraggeber nicht störend. Auf kleinen oder stark skalierten Bildschirmen ist das Startfenster rechnerisch zu hoch (nicht beobachtet) | Grenze | Fenster vergrössern bzw. 100 % Skalierung verwenden | [AP11-Protokoll](../arbeitspakete/AP11_qualitaetssicherung.md) 5; [S4-Rückmeldung](../arbeitspakete/nachweise/S4/rueckmeldung.md#befunde-im-einzelnen) |
 | AP7.5 Nr. 5 | Scheitert eine Übernahme nach dem Speichern, meldet der Kern fälschlich «nicht gespeichert»; die Oberfläche zeigt «Speicherzustand unklar» | Grenze | Vorgehen in [bridge.md](bridge.md) 9, Nr. 3 | AP7.5 Nr. 5 |
 | AP7.5 Nr. 1 | Meldung `invalid command name "…_takt"` beim Schliessen | Bekanntes Verhalten | harmlos | AP7.5 Nr. 1 |
 | AP7.5 Nr. 3 | Änderung der Windows-Systemzeit erst nach Neustart berücksichtigt | Grenze | Zeitangaben danach vorsichtig lesen | AP7.5 Nr. 3 |
 | AP7.5 Nr. 9 | Bezeichnungen eingehender Telegramme im KNX-Monitor nur offline geprüft | Nicht nachgewiesen | keine bekannte Auswirkung | Entscheidungsprotokoll P1 |
 | AP7.5 Nr. 10 | Bildlauf verschiebt sich bei vielen Telegrammen um einzelne Zeilen | Bekanntes Verhalten | Auswahl aufheben | AP7.5 Nr. 10 |
 
-Für die Dozenten-Anwendung steht die Prüfung bei geänderter Skalierung ebenfalls aus (S4), dazu OA-4: waagrechter
-Bildlauf (B1) und Knopfzustand beim Doppelstart (G8). Der Prüftermin ist verschoben; eine automatisierte Vorprüfung
-ersetzt ihn nicht.
+**Prüftermin S4/OA-4 vom 28.12.2026:** Beide Anwendungen sind bei 100, 125 und 150 % Skalierung in mehreren
+Fenstergrössen geprüft (Standard, kleinste, maximiert; nicht jede Kombination); Ergebnis S4: bestanden mit Befund. Die Befunde stehen in den
+Tabellen der Kapitel 4 und 5. Zu OA-4:
+
+- **B1 (waagrechter Bildlauf im Reiter «Simulatoren»):** nicht auslösbar. In der kleinsten Fenstergrösse bei
+  150 % erscheint keine waagrechte Bildlaufleiste; alle Spalten bis «Aktionen» sind sichtbar und alle Knöpfe
+  bedienbar. Vom Auftraggeber als erledigt entschieden.
+- **G8 (Knopfzustand beim Doppelstart):** bestanden. Nach dem Klick auf «Start» ist «Start» sofort ausgegraut;
+  weitere Klicks bleiben ohne Wirkung.
+
+Nachweise: [S4-Nachweise](../arbeitspakete/nachweise/S4/LIESMICH.md).
 
 ## 6. Installation
 

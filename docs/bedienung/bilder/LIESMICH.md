@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Stand** | 11.12.2026: Aufnahmeaufträge bereit, **noch keine Aufnahme erstellt** |
+| **Stand** | 28.12.2026: alle zwölf Aufnahmen erstellt, vom Auftraggeber freigegeben (MN-1) und unverändert eingebunden; `C:\GA-Bilder\` noch nicht gelöscht (Kapitel 4, Schritt 3) |
 | **Zeitpunkt** | möglich ab sofort, am besten nach dem S4-Prüftermin und dem Entscheid E-R-12; AP11 hat keinen Code geändert |
 | **Freigabe** | Sichtprüfung durch den Auftraggeber (MN-1), danach Einbinden in [dozent.md](../dozent.md) und [bridge.md](../bridge.md) |
 | **Grundlage** | [AP12-Konzept](../../arbeitspakete/AP12_konzept_dokumentation.md), Kapitel 4 |
@@ -169,17 +169,17 @@ verdeckt den Inhalt.
 
 ## 5. Stand
 
-| Nr. | Aufnahme | Sichtprüfung (MN-1) | Eingebunden |
-|---|---|---|---|
-| BA-1 | offen | offen | nein |
-| BA-2 | offen | offen | nein |
-| BA-3 | offen | offen | nein |
-| BA-4 | offen | offen | nein |
-| BA-5 | offen | offen | nein |
-| BA-6 | offen | offen | nein |
-| BA-7 | offen | offen | nein |
-| BA-8 | offen | offen | nein |
-| BA-9 | offen | offen | nein |
-| BA-10 | offen | offen | nein |
-| BA-11 | offen | offen | nein |
-| BA-12 | offen | offen | nein |
+| Nr. | Aufnahme | Sichtprüfung (MN-1) | Eingebunden | Bemerkung |
+|---|---|---|---|---|
+| BA-1 | 28.12.2026 | freigegeben | ja: dozent.md 4.2, Abb. 1 | – |
+| BA-2 | 28.12.2026 | freigegeben | ja: dozent.md 4.3, Abb. 2 | «Prüfen», «Speichern», «Verwerfen» nicht im Bild (keine neue Aufnahme, Entscheid Auftraggeber); in der Bildunterschrift vermerkt |
+| BA-3 | 28.12.2026 | freigegeben | ja: dozent.md 4.5, Abb. 4 | Kopf des Abschnitts Team 2 aus dem Bild gerollt; Häkchenfeld sichtbar, nicht gesetzt |
+| BA-4 | 28.12.2026 | freigegeben | ja: dozent.md 4.6, Abb. 5 | – |
+| BA-5 | 28.12.2026 | freigegeben | ja: dozent.md 4.4, Abb. 3 | – |
+| BA-6 | 28.12.2026 | freigegeben | ja: dozent.md 5, Abb. 6 (Verweis in Kapitel 3) | – |
+| BA-7 | 28.12.2026 | freigegeben | ja: dozent.md 6.2, Abb. 7 | keine Zeile «Online-Status» im Bild («möglichst») |
+| BA-8 | 28.12.2026 | freigegeben | ja: dozent.md 7.2, Abb. 8 | – |
+| BA-9 | 28.12.2026 | freigegeben | ja: bridge.md 7.2, Abb. 1 (Verweis in 7.1) | KNX nicht verbunden; in der Bildunterschrift vermerkt |
+| BA-10 | 28.12.2026 | freigegeben | ja: bridge.md 7.3, Abb. 2 | nur die Rückfrage; Pfad `C:/GA-Bilder/…` |
+| BA-11 | 28.12.2026 | freigegeben | ja: bridge.md 7.4, Abb. 3 | – |
+| BA-12 | 28.12.2026 | freigegeben | ja: bridge.md 7.5, Abb. 4 | – |

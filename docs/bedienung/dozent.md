@@ -123,7 +123,7 @@ gespeichert sind; ungespeicherte Änderungen bleiben zwar im Editor stehen, gelt
 
 ## 3. Gemeinsamer MQTT-Broker
 
-Das Formular «Gemeinsamer MQTT-Broker» steht oben im Reiter «Simulatoren».
+Das Formular «Gemeinsamer MQTT-Broker» steht oben im Reiter «Simulatoren» (Abbildung 6 in Kapitel 5).
 
 | Feld | Regel |
 |---|---|
@@ -155,11 +155,6 @@ Länge der Topic-Basis ab:
 
 ## 4. Reiter «Mappings»
 
-![Reiter «Mappings» ohne Vorlagen](../arbeitspakete/nachweise/AP5.2/AP5.2_G01_start_reiter_mappings.png)
-
-*Abbildung 1: Reiter «Mappings» nach dem ersten Start, noch ohne Vorlagen. Aufnahme aus der AP5.2-Abnahme; der
-später ergänzte Reiter «MQTT-Monitor» und die Schaltfläche «Aktualisieren» fehlen darin.*
-
 ### 4.1 Zweck
 
 Ein **Mapping** legt fest, welche MQTT-Nachrichten die KNX-MQTT-Bridge eines Teams in KNX-Telegramme umsetzt und
@@ -180,6 +175,11 @@ umgekehrt. Jede **Zuordnung** (eine Zeile) verbindet:
 - Die Bridge eines Teams arbeitet mit der exportierten Teamkopie dieses Teams.
 
 ### 4.2 Aufbau des Reiters
+
+![Reiter «Mappings» mit geöffneter Vorlage](bilder/BA-01_dozent_mappings_uebersicht.png)
+
+*Abbildung 1: Reiter «Mappings». Links die Vorlage «S4-Prüfvorlage» und die Teamkopien von Team 1 bis 10 mit Status,
+rechts die Vorlage im Editor. Aufnahme vom 28.12.2026 mit Testdaten.*
 
 **Linke Seite:**
 
@@ -246,6 +246,12 @@ Der Infoblock zeigt «Version», «Geändert», «Zuordnungen» und «Verwendet 
 3. Doppelte MQTT-Werte in einer Übersetzung sind nicht erlaubt; die Anwendung sendet dann nichts und meldet
    «Doppelte MQTT-Werte in einer Übersetzung – bitte bereinigen. Es wurde nichts gesendet.»
 
+![Vorlage mit ungespeicherter Änderung und aufgeklappter Übersetzung](bilder/BA-02_dozent_vorlage_bearbeiten.png)
+
+*Abbildung 2: Vorlage im Editor mit ungespeicherter Änderung («● geändert»; Bezeichnung in Zeile 1 geändert) und
+aufgeklappter Übersetzung in Zeile 10 mit drei Wertpaaren. Die Schaltflächen «Prüfen», «Speichern» und «Verwerfen»
+liegen ausserhalb des Bildausschnitts. Aufnahme vom 28.12.2026 mit Testdaten, Fenster maximiert.*
+
 > **Hinweis:** Wechselt man zu einer anderen Vorlage oder einem Team, während «● geändert» angezeigt wird, fragt die
 > Anwendung: «Ungespeicherte Änderungen verwerfen?»
 
@@ -268,6 +274,11 @@ Löschen bestätigt die Rückfrage, dass das Team danach kein Mapping hat und di
 sind, nur in der Teamkopie oder nur in der Vorlage vorkommen, und eine geänderte Reihenfolge. Die Tabelle markiert
 Unterschiede mit `≠` (geändert), `−` und `+`.
 
+![Teamkopie von Team 3 im Editor](bilder/BA-05_dozent_teamkopie.png)
+
+*Abbildung 3: Teamkopie von Team 3 im Editor: Infoblock mit Status «○ ohne Vorlage», Zuordnungen, Schaltflächen und
+der zugeklappte Bereich «Vergleich mit Vorlage». Aufnahme vom 28.12.2026 mit Testdaten.*
+
 **Team ohne Teamkopie:** Der Editor zeigt «Team n hat noch keine Teamkopie.» mit den Schaltflächen
 «Vorlage zuweisen …» und «Importieren …».
 
@@ -286,6 +297,13 @@ Unterschiede mit `≠` (geändert), `−` und `+`.
    nur die fehlgeschlagenen. «Fertig» schliesst.
 
 Abbrechen vor der Schlussfrage: «Zuweisen abgebrochen – es wurde nichts gespeichert.»
+
+![Vorschau beim Zuweisen an Team 2 und Team 4](bilder/BA-03_dozent_zuweisen_vorschau.png)
+
+*Abbildung 4: Schritt 2 – Vorschau für Team 2 und Team 4. Team 2 hat bereits eine Teamkopie; ohne das Häkchen
+«Ersetzen der Teamkopie bestätigen» steht «würde nicht gesendet – Bestätigung fehlt». Team 4 erhält eine neue
+Teamkopie. Der Anfang der Vorschau ist nach oben aus dem Bildausschnitt gerollt. Aufnahme vom 28.12.2026 mit
+Testdaten.*
 
 ### 4.6 Export und Import (JSON-Dateien)
 
@@ -307,6 +325,12 @@ Bridge übernommen wird.
 4. Bestätigen.
 
 > **Hinweis:** Nach dem Import hat die Teamkopie keine Verbindung zu einer Vorlage mehr (Status «○ ohne Vorlage»).
+
+![Vorschau beim Import einer Teamkopie in Team 4](bilder/BA-04_dozent_import_vorschau.png)
+
+*Abbildung 5: Vorschau für den Import der Datei `mehrteam_v3_team2.json` in Team 4. Die Datei gehört zu Team 2;
+solange das Häkchen «Datei von Team 2 in Team 4 übernehmen» fehlt, ist «Importieren» ausgegraut. Aufnahme vom
+28.12.2026 mit Testdaten.*
 
 **Import einer Vorlage** (links «Importieren …»):
 
@@ -411,11 +435,11 @@ DPT bilden (Kapitel 4.7). Eine dritte aktive Zeile «MQTT → KNX» auf diesem T
 
 ## 5. Reiter «Simulatoren»
 
-![Reiter «Simulatoren» mit drei laufenden Simulatoren](../arbeitspakete/nachweise/AP5.2/AP5.2_G13_drei_teams_laufen.png)
+![Reiter «Simulatoren» mit laufenden, startenden und gestoppten Simulatoren](bilder/BA-06_dozent_simulatoren.png)
 
-*Abbildung 2: Reiter «Simulatoren» mit gespeichertem Broker; Teams 1, 2 und 4 laufen, Team 3 ist inaktiv. Aufnahme
-aus der AP5.2-Abnahme (Topic-Basis zu Testzwecken «Abnahme 2»); der später ergänzte Reiter «MQTT-Monitor» fehlt
-darin. Die Spalte «Aktionen» liegt rechts ausserhalb des Bildausschnitts.*
+*Abbildung 6: Reiter «Simulatoren» mit dem Formular «Gemeinsamer MQTT-Broker» (Kapitel 3) und der Tabelle «Teams
+und Simulatoren» einschliesslich der Spalte «Aktionen». Team 1 und Team 2 «läuft», Team 3 «startet …», die übrigen
+Teams «gestoppt». Aufnahme vom 28.12.2026 mit Testdaten.*
 
 ### 5.1 Zweck
 
@@ -560,6 +584,12 @@ automatisch». Der Monitor versucht es selbständig erneut, im Abstand von 1 bis
 | QoS | 0, 1 oder 2, wie vom Sender veröffentlicht |
 | Retained | `ja` nur für gespeicherte Meldungen, die der Broker beim Verbinden ausliefert; live weitergeleitete Nachrichten zeigen immer `nein` |
 
+![MQTT-Monitor mit angehaltener Anzeige](bilder/BA-07_dozent_mqtt_monitor.png)
+
+*Abbildung 7: MQTT-Monitor mit Statusblock «verbunden seit …» und angehaltener Anzeige («Anzeige angehalten – 17 neue
+Nachricht(en) warten.»); die Tabelle zeigt Nachrichten der Simulatoren von Team 1 bis 3. Aufnahme vom 28.12.2026
+mit Testdaten.*
+
 ### 6.3 Bedienung
 
 - **Start:** Der Monitor verbindet sich beim Öffnen der Anwendung automatisch, sobald ein gültiger Broker gespeichert
@@ -618,6 +648,11 @@ Meldungen gezählt wurden. Die Auswahl gilt bis zum Schliessen der Anwendung.
 | Empfangen | Uhrzeit des Empfangs in der Dozenten-Anwendung (Tooltip: vollständiger Zeitstempel) |
 | Quelle | `live` (während die Anwendung verbunden war gemeldet) oder `gespeicherte Meldung` (vom Broker beim Verbinden ausgeliefert; ursprünglicher Zeitpunkt unbekannt) |
 | Hinweis | `kein Wert`, Kennzeichnung nach Kapitel 7.3, `inaktiv` bei einer inaktiven Zuordnung |
+
+![Reiter «Zustände» für Team 1 mit bestätigtem Wert](bilder/BA-08_dozent_zustaende.png)
+
+*Abbildung 8: Reiter «Zustände» für Team 1 mit Bridge «● online»; «Büro Status» (`0/0/2`) zeigt `ON` mit Quelle
+`live`, die Spalte «Hinweis» ist leer. Aufnahme vom 28.12.2026 mit Testdaten und KNX Virtual, Fenster maximiert.*
 
 **«Nicht im Team-Mapping»** (nur sichtbar, wenn vorhanden): `…/status`-Topics, die das Team meldet, die aber zu
 keiner meldenden Zuordnung des Team-Mappings passen. Spalte «Grund»:
@@ -730,5 +765,5 @@ eintritt.
   `%LOCALAPPDATA%\Transferarbeit-GA` kopieren; Befehle in [installation.md](installation.md), Kapitel 5.2.
 - **Wiederherstellen und Update:** [installation.md](installation.md), Kapitel 5.3 und 6.
 - **Einzelne Mappings sichern:** als JSON exportieren (Kapitel 4.6).
-- **Grenzen der Lösung:** [einschraenkungen.md](einschraenkungen.md). Nicht geprüft ist derzeit die Anzeige bei einer
-  Windows-Skalierung über 100 %.
+- **Grenzen der Lösung:** [einschraenkungen.md](einschraenkungen.md). Die Anzeige bei 100, 125 und 150 %
+  Windows-Skalierung ist am 28.12.2026 geprüft (S4); die Befunde stehen dort in Kapitel 4.

@@ -265,6 +265,8 @@ Statusmeldungen von KNX an MQTT.
 
 ### 7.1 Statusbereich (oben)
 
+Abbildung 1 in Kapitel 7.2 zeigt den Statusbereich zusammen mit dem Reiter «Zuordnungen».
+
 | Anzeige | Bedeutung |
 |---|---|
 | Team | Teamnummer der Bridge |
@@ -291,6 +293,12 @@ Verbindungsversuche belegen.
 
 Die Ansicht wird etwa alle 2 s aus der laufenden Konfiguration aktualisiert.
 
+![Bridge mit Statusbereich und Reiter «Zuordnungen»](bilder/BA-09_bridge_zuordnungen.png)
+
+*Abbildung 1: Bridge Team 1 mit Statusbereich und Reiter «Zuordnungen»; die erste Zeile ist ausgewählt, der
+Detailbereich zeigt die vollständigen Topics. MQTT ist verbunden. KNX steht auf «? unbekannt», weil die Aufnahme
+ohne KNX-Schnittstelle entstand. Aufnahme vom 28.12.2026 mit Testdaten.*
+
 ### 7.3 Mapping-Datei übernehmen
 
 Eine Mapping-Datei ist ein **Team-Mapping** im Austauschformat des Projekts (JSON, z. B. aus der
@@ -300,6 +308,10 @@ Dozenten-Anwendung exportiert) für **dasselbe Team**, höchstens 1 MB und 500 Z
    Bridge läuft, keine Übernahme läuft und nicht beendet wird.
 2. Im Dialog «Mapping-Datei wählen» die JSON-Datei auswählen (Abbruch: nichts geschieht).
 3. Die Rückfrage «Mapping-Datei übernehmen?» zeigt Team, Dateiname und vollständigen Pfad. Mit «Ja» bestätigen.
+   ![Rückfrage «Mapping-Datei übernehmen?»](bilder/BA-10_bridge_mapping_uebernehmen.png)
+
+   *Abbildung 2: Rückfrage mit Team, Dateiname und vollständigem Pfad. Die Datei liegt hier in einem neutralen
+   Beispielordner. Aufnahme vom 28.12.2026 mit Testdaten.*
 4. Die Meldungsleiste zeigt «Mapping-Datei wird geprüft und übernommen …». Prüfung, Speichern und Umschalten
    übernimmt der Bridge-Kern; das Ergebnis erscheint nach wenigen Sekunden.
 
@@ -336,6 +348,11 @@ Zeigt die KNX-Telegramme der laufenden Bridge, **neueste oben**, höchstens 500 
 
 Farben: ausgehend blau, Sendefehler rot, Echo und ignorierte Telegramme grau.
 
+![KNX-Monitor mit eingehendem und ausgehendem Telegramm](bilder/BA-11_bridge_knx_monitor.png)
+
+*Abbildung 3: KNX-Monitor mit KNX und MQTT verbunden; darin ein ausgehendes Telegramm auf `0/0/1` («gesendet») und
+ein eingehendes Telegramm auf `0/0/2` («Büro Status»). Aufnahme vom 28.12.2026 mit Testdaten und KNX Virtual.*
+
 | Bedienung | Wirkung |
 |---|---|
 | «Anhalten» / «Fortsetzen» | Anzeige einfrieren bzw. weiterführen; die Bridge erfasst weiter, beim Fortsetzen wird nachgeführt |
@@ -356,6 +373,11 @@ höchstens die letzten 500 Telegramme; ältere fallen heraus und werden dort gez
   technischen Namen. Verlust- und Fehlerzähler mit Wert > 0 sind rot hervorgehoben.
 
 Die Ansicht ist nur lesend; nichts in diesem Reiter verändert die Bridge.
+
+![Reiter «Diagnose»](bilder/BA-12_bridge_diagnose.png)
+
+*Abbildung 4: Reiter «Diagnose» mit KNX-/MQTT-Zustand, Übersicht, Protokoll und Zählern. Die Spalte «Meldung» ist
+rechts abgeschnitten (Kapitel 9, Nr. 5). Aufnahme vom 28.12.2026 mit Testdaten, ohne KNX-Schnittstelle.*
 
 ### 7.6 Fenster schliessen und beenden
 
@@ -391,7 +413,7 @@ Umlaute je nach Programm falsch. `bridge.log` ist davon nicht betroffen.
 | 2 | erwartetes Verhalten | MQTT ohne Broker | siehe Kapitel 6 |
 | 3 | bekannter Fehler (Kern) | Speicherstatus-Randfall bei der Übernahme: in einem seltenen Fehlerfall meldet der Kern «nicht gespeichert», obwohl die neue Datei gespeichert ist | Die GUI zeigt dann «Speicherzustand unklar». Vor weiteren Änderungen Reiter «Zuordnungen» (Hinweis «Gespeicherte Konfiguration ist nicht aktiv») und Diagnose prüfen; nach einem Neustart wird die gespeicherte Datei geladen |
 | 4 | bekannter Fehler (ohne Auswirkung) | Meldung `invalid command name "…_takt"` in der Konsole beim Schliessen | harmlos, keine Auswirkung auf das Beenden |
-| 5 | Einschränkung | Anzeigeskalierung (DPI) und Fenstergrösse nicht geprüft (Prüftermin S4 offen); Fensterhöhe wächst bei langen Meldungen | bei Darstellungsproblemen Fenster vergrössern oder 100 % Skalierung verwenden; über 100 % ist die Schrift voraussichtlich unscharf |
+| 5 | Einschränkung (S4, geprüft am 28.12.2026) | Anzeigeskalierung (DPI) und Fenstergrösse: bei 125 % und 150 % ist die Schrift unscharf, aber lesbar, bei 100 % scharf (Entscheid E-R-12: nur dokumentiert). Im Reiter «Diagnose» ist die Spalte «Meldung» abgeschnitten, ohne waagrechte Bildlaufleiste. In der kleinsten Fenstergrösse ist die Rückmeldung nach «Mapping-Datei übernehmen» rechts abgeschnitten; die Zuordnungstabelle zeigt dort 2 Zeilen, das Diagnose-Protokoll 3 Zeilen. Fensterhöhe wächst bei langen Meldungen | für scharfe Schrift 100 % Skalierung verwenden; die volle Meldung des letzten Verbindungsversuchs steht im Statusbereich. Einzelheiten: [einschraenkungen.md](einschraenkungen.md) Kapitel 5 |
 | 6 | Einschränkung | Bildlauf im KNX-Monitor kann sich bei ausgewählter Zeile und vielen Telegrammen um einzelne Zeilen verschieben | Auswahl aufheben, um wieder automatisch die neuesten Einträge zu sehen |
 | 7 | teilweise real geprüft | Senden an KNX ist seit AP7.6 mit KNX Virtual nachgewiesen. Die Bezeichnungen eingehender Telegramme in der Oberfläche sind nur in automatisierten Tests geprüft | keine bekannte Auswirkung |
 | 8 | Einschränkung | Zeitanzeige | eine Änderung der Windows-Systemzeit während des Betriebs wird erst nach einem Neustart berücksichtigt |
