@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Stand** | 11.12.2026: Installationsprüfung AP12-1b (09.12.2026) und Ablaufprüfung IV-9 (11.12.2026) eingearbeitet |
+| **Stand** | 29.12.2026: Ergebnisse vom 28.12.2026 (S4, IV-6, IV-9) eingearbeitet; zuvor 11.12.2026: Installationsprüfung AP12-1b (09.12.2026) und Ablaufprüfung IV-9 (11.12.2026) |
 | **Status** | inhaltlich vollständig, **noch nicht abgenommen**. Schritte mit **[zu verifizieren]** sind nicht geprüft; Übersicht in Kapitel 9 |
 | **Zielgruppe** | Lehrperson, die Dozenten-PC und Team-PCs einrichtet |
 | **Weiterführend** | [Bedienung Dozenten-Anwendung](dozent.md), [Bedienung Bridge](bridge.md), [Bekannte Einschränkungen](einschraenkungen.md), [Testmaterial](../../config/test/LIESMICH.md), [Tests](../../tests/LIESMICH.md) |
@@ -42,7 +42,7 @@ Kennzeichnung der Schritte:
 | pywebview (direkt) | **genau 6.2.1**; weitere Pakete kommen automatisch dazu (Kapitel 3.4) | ja (Dozenten-Anwendung) | [geprüft] AP1.1, AP1.4 |
 | Microsoft Edge WebView2 Runtime | 157.0 (AP1.1), 158.0 (Stand 09.12.2026) | ja (Dozenten-Anwendung) | [geprüft] auf dem Testrechner vorhanden; ohne WebView2 startet die Oberfläche nicht (AP1.1). Unter Windows 11 in der Regel vorinstalliert [zu verifizieren] |
 | Eclipse Mosquitto | 2.1.4 | ein erreichbarer MQTT-Broker ist Pflicht | [geprüft] AP5.2, AP7.4f-5, AP7.7, AP9 (lokal, `127.0.0.1`) |
-| KNX Virtual | Version im Projekt nicht dokumentiert | für KNX-Betrieb | [geprüft] Betrieb in AP7.5e5–AP9; Version [zu verifizieren] |
+| KNX Virtual | 2.6.1.0 auf dem Testrechner (ermittelt am 28.12.2026, IV-6) | für KNX-Betrieb | [geprüft] Betrieb in AP7.5e5–AP9 und am 28.12.2026; Version [geprüft]; Installation und Laden des Testprojekts [zu verifizieren] |
 | ETS6 | 6.4.1 auf dem Testrechner installiert (11.12.2026) | nur zum Einlesen des Testprojekts in KNX Virtual | [zu verifizieren] |
 | ETS-Testprojekt | `config/test/KNX Virtual Schalter.knxproj`, SHA-256 `f24b546c…c1b4b2` | für die Testanlage | [geprüft] [config/test/LIESMICH.md](../../config/test/LIESMICH.md) |
 | PyInstaller | 6.22.3 | nein (nur AP10, zurückgestellt) | `requirements-dev.txt`; für den Betrieb nicht installieren |
@@ -373,7 +373,8 @@ Die vollständige Liste steht in [einschraenkungen.md](einschraenkungen.md).
 
 ## 9. Stand der Installationsprüfungen IV-1 bis IV-10
 
-Stand 11.12.2026. «Offen» heisst: nicht geprüft, also kein Nachweis dafür, dass der Schritt funktioniert.
+Stand 29.12.2026 (IV-6 und IV-9 nach dem Prüftermin vom 28.12.2026 nachgeführt; übrige Zeilen Stand 11.12.2026).
+«Offen» heisst: nicht geprüft, also kein Nachweis dafür, dass der Schritt funktioniert.
 
 | Nr. | Prüfung | Kapitel | Stand | Belegt ist | Noch zu tun | Wer / was nötig |
 |---|---|---|---|---|---|---|
@@ -382,11 +383,12 @@ Stand 11.12.2026. «Offen» heisst: nicht geprüft, also kein Nachweis dafür, d
 | IV-3 | Neue venv, `pip install`, `pip check` | 3.3, 3.4 | **erledigt** (09.12.2026) | Exit-Code 0, keine Konflikte. Einschränkung: Die meisten Pakete kamen aus dem pip-Zwischenspeicher | – | – |
 | IV-4 | Prüfablauf 3.5 als Ganzes | 3.5 | **erledigt** (09.12.2026) | 1335 Tests OK; Start mit lokalem Broker; ohne KNX Virtual. Dozenten-Anwendung nur über den GUI-Selbsttest (103/103) | – | – |
 | IV-5 | Mosquitto installieren; Listener im Schulnetz; Firewall | 3.6 | **offen** | bestehende Installation, nur `127.0.0.1` | Installation; Verbindung von einem zweiten Rechner | Schulnetz, zweiter Rechner, Administratorrechte |
-| IV-6 | KNX Virtual: Version, Installation, Testprojekt laden | 3.7 | **offen** | Betrieb auf dem Testrechner (AP7.5e5–AP9) | Version notieren; Installation und Laden beschreiben | Auftraggeber (manuell) |
+| IV-6 | KNX Virtual: Version, Installation, Testprojekt laden | 3.7 | **teilweise:** Version erledigt (28.12.2026); Installation und Laden **offen** | Version 2.6.1.0 (Datei- und Produktversion von `KV.exe`); Betrieb auf dem Testrechner (AP7.5e5–AP9). Für Installation und Laden folgt daraus kein Nachweis | Installation und Laden des Testprojekts prüfen und beschreiben | Auftraggeber (manuell) |
 | IV-7 | WebView2 auf einem Rechner ohne Vorinstallation | 2 | **offen** | auf dem Testrechner vorhanden | Verhalten ohne WebView2 und Nachinstallation prüfen | Rechner ohne WebView2 |
 | IV-8 | Getrennte Dozenten- und Team-PCs (E1) | 4.1 | **offen**; bleibt als nicht nachgewiesen dokumentiert (Entscheid 11.12.2026) | alle Komponenten auf einem PC (AP9) | nur falls zwei PCs verfügbar sind | zweiter PC mit KNX Virtual |
-| IV-9 | Sicherung, Wiederherstellung, Update, Rückkehr | 5, 6 | **erledigt auf Dateiebene** (11.12.2026) | Befehle und Inhalte mit Kopien geprüft, Schema 2 → 3 und zurück | Sichtprüfung in den Fenstern der Anwendungen | Auftraggeber, etwa 15 Minuten |
+| IV-9 | Sicherung, Wiederherstellung, Update, Rückkehr | 5, 6 | **erledigt** (Dateiebene 11.12.2026, Sichtprüfung 28.12.2026) | Befehle und Inhalte mit Kopien geprüft, Schema 2 → 3 und zurück; Sichtprüfung IV-9a bis IV-9d in beiden Anwendungen bestanden, **mit Testdaten** in einem umgeleiteten Datenordner (vom Auftraggeber als ausreichend entschieden) | – | – |
 | IV-10 | Windows 10 | 2 | **offen** | nur Windows 11 Home | Kapitel 3 auf Windows 10 durchführen | Rechner mit Windows 10 |
 
-**Zusammenfassung:** erledigt IV-3 und IV-4; auf Dateiebene erledigt IV-9; offen IV-1, IV-2, IV-5, IV-6, IV-7, IV-8
-und IV-10.
+**Zusammenfassung (Stand 29.12.2026):** erledigt IV-3, IV-4 und IV-9; teilweise IV-6 (Version erledigt, Installation
+und Laden offen); offen IV-1, IV-2, IV-5, IV-7, IV-8 und IV-10. Bis 11.12.2026: erledigt IV-3 und IV-4; auf
+Dateiebene erledigt IV-9; offen die übrigen.

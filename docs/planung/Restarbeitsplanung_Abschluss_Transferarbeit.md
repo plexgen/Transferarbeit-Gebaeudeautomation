@@ -2,11 +2,11 @@
 
 | | |
 |---|---|
-| **Stand** | 09.12.2026 |
-| **Ausgangsbasis** | Commit `051a377` (AP9-Abschluss), `main` = `origin/main` |
+| **Stand** | 29.12.2026 (Kapitel 0.0 und 2.0); Kapitel 0 A bis E: 11.12.2026; übrige Kapitel 09.12.2026 mit Nachträgen |
+| **Ausgangsbasis** | Commit `051a377` (AP9-Abschluss, letzter Stand des Programmcodes). Aktuell `2874c7b` (28.12.2026), `main` = `origin/main`; `3cafb4f` und `4b1ff61` sind gepusht |
 | **Grundlagen** | [Bestandsaufnahme nach AP9](Bestandsaufnahme_nach_AP9_und_MultiProtokoll_Perspektive.md) (geprüft); `README.md`; `CLAUDE.md` Abschnitte 7 und 8; Zeitplan [AP2.1](../arbeitspakete/AP2.1_architektur.md); Protokolle unter `docs/arbeitspakete/` |
 | **Art** | zentrale Planung bis zur Abgabe. Sie legt **keine** Auftraggeberentscheide fest und gibt kein Arbeitspaket frei |
-| **Status** | vom Auftraggeber geprüft (09.12.2026). **Nachtrag 09.12.2026** (Folgeauftrag «Dokumentation vorbereiten und Restarbeiten weiterführen»): Herkunft der 15 AT geklärt (Kap. 2.4), Empfehlungen vertieft (Kap. 2.5), weitere Abweichungen (Kap. 2.6), S4-Prüfumgebung vorbereitet (Kap. 4.3), AP11-0 und AP12-0/AP12-1 erstellt (Kap. 5.5, 6.3). **Nachtrag 2, 09.12.2026** (Folgeauftrag «AP12-1b und Dokumentationsarbeiten fortsetzen»): Entscheide des Auftraggebers eingetragen (Kap. 2.0), AP12-1b durchgeführt (Kap. 6.3), AP7.4f-5-Widerspruch bereinigt und AP4-Empfehlung ergänzt (Kap. 2.6, 2.7), Budget nachgeführt (Kap. 7). **Nachtrag 3, 11.12.2026** (Folgeauftrag «AP12 fortsetzen und AP11 für die Durchführung vorbereiten»): Entscheide (Kap. 2.0), Korrekturen zu S4 (Kap. 4.3, 4.4), AP11-Regeln (Kap. 5.0), Stand AP12 (Kap. 6.3), nächste Schritte (Kap. 11). **Nachtrag 4, 11.12.2026** (Folgeauftrag «AP11 autonom durchführen …»): S4/OA-4 verschoben, AP11 ohne S4 durchgeführt, tatsächlicher Stand in Kap. 0 |
+| **Status** | vom Auftraggeber geprüft (09.12.2026). **Nachtrag 09.12.2026** (Folgeauftrag «Dokumentation vorbereiten und Restarbeiten weiterführen»): Herkunft der 15 AT geklärt (Kap. 2.4), Empfehlungen vertieft (Kap. 2.5), weitere Abweichungen (Kap. 2.6), S4-Prüfumgebung vorbereitet (Kap. 4.3), AP11-0 und AP12-0/AP12-1 erstellt (Kap. 5.5, 6.3). **Nachtrag 2, 09.12.2026** (Folgeauftrag «AP12-1b und Dokumentationsarbeiten fortsetzen»): Entscheide des Auftraggebers eingetragen (Kap. 2.0), AP12-1b durchgeführt (Kap. 6.3), AP7.4f-5-Widerspruch bereinigt und AP4-Empfehlung ergänzt (Kap. 2.6, 2.7), Budget nachgeführt (Kap. 7). **Nachtrag 3, 11.12.2026** (Folgeauftrag «AP12 fortsetzen und AP11 für die Durchführung vorbereiten»): Entscheide (Kap. 2.0), Korrekturen zu S4 (Kap. 4.3, 4.4), AP11-Regeln (Kap. 5.0), Stand AP12 (Kap. 6.3), nächste Schritte (Kap. 11). **Nachtrag 4, 11.12.2026** (Folgeauftrag «AP11 autonom durchführen …»): S4/OA-4 verschoben, AP11 ohne S4 durchgeführt, tatsächlicher Stand in Kap. 0. **Nachtrag 5, 11.12.2026:** Abgleich mit `3cafb4f`; alle offenen Punkte stehen in der [Abschluss-Checkliste](Abschluss_Checkliste.md) **Nachtrag 4, 29.12.2026** (Aufträge «Etappe 3 – Teil 1» und «Etappe 3 – AP11/AP12 weiterbearbeiten»): Ergebnisse des Prüftermins vom 28.12.2026 und Entscheide vom 28. und 29.12.2026 eingetragen (Kap. 0.0, 1.1, 2.0, 7.2, 9); AP10 erneut beurteilt (Kap. 2.0) |
 
 Kennzeichnung:
 - **[Beleg]:** Projektunterlagen, Quellcode, Git oder Messung am Testrechner.
@@ -22,9 +22,29 @@ Paket.
 
 ---
 
-## 0. Tatsächlicher Stand (11.12.2026)
+## 0. Tatsächlicher Stand (29.12.2026)
 
-Dieses Kapitel geht den übrigen vor.
+Dieses Kapitel geht den übrigen vor. Was konkret noch zu tun ist, steht in der
+[Abschluss-Checkliste](Abschluss_Checkliste.md).
+
+### 0.0 Nachtrag 29.12.2026
+
+| Punkt | Stand | Beleg |
+|---|---|---|
+| S4/OA-4 | **durchgeführt 28.12.2026:** S4 bestanden mit Befund (fünf Befunde); OA-4 B1 nicht auslösbar und erledigt, G8 bestanden; E-R-12 angenommen, keine Codeänderung | [nachweise/S4/](../arbeitspakete/nachweise/S4/LIESMICH.md), `4b1ff61` |
+| BA-1 bis BA-12 | erstellt, freigegeben, eingebunden | [bilder/LIESMICH.md](../bedienung/bilder/LIESMICH.md), `2874c7b` |
+| IV-9 | erledigt (Sichtprüfung mit Testdaten, als ausreichend entschieden) | [AP12-Protokoll](../arbeitspakete/AP12_dokumentation.md) 3c |
+| IV-6 | teilweise: Version KNX Virtual 2.6.1.0; Installation und Laden ungeprüft | AP12-Protokoll 3c |
+| AP11 | **fachlich dokumentiert, Abnahme ausstehend;** V-AP11-2 teilweise: S4-Befunde 2, 3 und 5 noch nicht klassifiziert | [AP11-Protokoll](../arbeitspakete/AP11_qualitaetssicherung.md) 4a, 7 |
+| AP12 | **fachlich dokumentiert, Abnahme ausstehend;** V-AP12-1 bis -7 erfüllt | AP12-Protokoll 3c |
+| AP5.2-OA-4, AP5.3-OP-1 | erledigt | AP5.2 Kap. 8b, AP5.3 Kap. 7 |
+| Programmcode | seit `051a377` unverändert; die Regression aus AP11 gilt weiter | `git diff 051a377 2874c7b -- src tests config original` leer |
+| Weiterhin ungeprüft | IV-1, IV-2 (Klon von GitHub), IV-5, IV-7, IV-8 / E1, IV-10, IV-6 Installation und Laden | `installation.md` 9 |
+| Offen beim Auftraggeber | Einordnung der S4-Befunde 2, 3 und 5; Abnahme AP11 und AP12; Schlussabnahme mit E-R-11; E-R-3 (Ist-Aufwand); Freigabe des Tags (E-R-15); persönliche Teile des Transferberichts; A-7 | Kap. 2.0, Checkliste |
+
+Die Abschnitte A bis E zeigen den Stand vom 11.12.2026.
+
+### Stand vom 11.12.2026 (Abschnitte A bis E)
 
 ### A. Autonom erledigt
 
@@ -41,10 +61,10 @@ Dieses Kapitel geht den übrigen vor.
 
 | Prüfung | Nötig | Blockiert |
 |---|---|---|
-| S4/OA-4 (verschoben) | Auftraggeber, etwa 1 bis 1,5 Stunden | Abschluss AP11, E-R-12 |
+| S4/OA-4 (verschoben) | Auftraggeber, etwa 1 bis 1,5 Stunden | Abschluss AP11, E-R-12; in AP12 die S4-Befunde (V-AP12-3) |
 | Aufnahmen BA-1 bis BA-12 und Sichtfreigabe | Auftraggeber; zwei davon mit KNX Virtual | Abschluss AP12 |
 | IV-6, IV-9 (Sichtprüfung) | Auftraggeber | nichts; sonst als ungeprüft dokumentiert |
-| IV-1, IV-2, IV-5, IV-7, IV-10 | weitere Rechner, Schulnetz | nichts; sonst als ungeprüft dokumentiert |
+| IV-1, IV-2, IV-5, IV-7, IV-8 (E1), IV-10 | weitere Rechner, Schulnetz | nichts; sonst als ungeprüft dokumentiert |
 | Schlussabnahme | Auftraggeber | Abgabe |
 
 ### C. Entscheide des Auftraggebers
@@ -55,7 +75,7 @@ Dieses Kapitel geht den übrigen vor.
 | OA-4 B1 | **entschieden 11.12.2026:** vorläufig offen | «In der automatischen Vorprüfung kein Fehler reproduziert; manuelle Sichtprüfung bei der vorgesehenen Skalierung ausstehend.» |
 | E-R-12 | Bridge-Anzeige korrigieren oder dokumentieren? | nach S4 |
 | `-text`-Regel für `nachweise/AP11/` | **entschieden und umgesetzt 11.12.2026** | nur dieser Pfad, geprüft |
-| Versionierung | Commit der Dokumentation seit 09.12.2026: Vorbereitung freigegeben, Commit noch nicht | nach Prüfung von Staging-Liste und Diff freigeben |
+| Versionierung | Commit der Dokumentation seit 09.12.2026: **erledigt 11.12.2026** (`3cafb4f`). Push: **nicht freigegeben** | Push nach Ihrer Freigabe |
 | E-R-3 | Ist-Aufwände ab 08.12.2026 | Angabe in Stunden |
 | E-R-14, E-R-15 | Ablage des Transferberichts, Git-Tag | wie in Kap. 2.1 |
 
@@ -73,7 +93,7 @@ Dieses Kapitel geht den übrigen vor.
 
 | Zeitraum | Autonom möglich | Manuell nötig |
 |---|---|---|
-| bis 18.12.2026 | Commit nach Freigabe | S4/OA-4, falls möglich |
+| bis 18.12.2026 | – | S4/OA-4, falls möglich; Entscheid über den Push |
 | 21.12.2026–08.01.2027 | Auswertung S4, Abschluss AP11 und AP12 | spätester S4-Termin, Aufnahmen, persönliche Teile des Berichts |
 | 11.–13.01.2027 | Abnahmeliste, Nachträge | Schlussabnahme |
 | 15.01.2027 | – | interne Abgabe |
@@ -89,8 +109,8 @@ Dieses Kapitel geht den übrigen vor.
 | AP1.2, AP1.3, AP1.4 | Machbarkeit SQLite, JS→Python→SQLite, paho/xknx/EXE | abgeschlossen (K4 in AP7.5e5/AP7.6 nachgewiesen) |
 | AP2, AP2.1 | Architektur, Entscheide, Zeitplan | Entscheide E1–E36 getroffen; AP2.1 **formale Freigabe offen**; Zeitplan (15 AT) überholt |
 | AP3 | Grundlagenmodule | ausgeführt, versioniert; **formale Freigabe offen** |
-| AP4 | Simulator für zehn Teams | abgeschlossen |
-| AP5, AP5.2, AP5.3 | Prozessverwaltung, Dozenten-Verwaltung, MQTT-Monitor | abgeschlossen; offen bleiben OA-3 (nicht freigegeben), OA-4 und S4 |
+| AP4 | Simulator für zehn Teams | umgesetzt, versioniert; **formale Freigabe offen** (Kap. 2.7) |
+| AP5, AP5.2, AP5.3 | Prozessverwaltung, Dozenten-Verwaltung, MQTT-Monitor | abgeschlossen; OA-4 und S4 erledigt am 28.12.2026 (Nachtrag 29.12.2026); OA-3 ist bekanntes Verhalten (E-R-8) |
 | AP5.3-OP-2 | Bedienungsanleitung Dozenten-Anwendung | abgeschlossen |
 | AP6 | Mapping-Verwaltung | abgeschlossen (A7 akzeptiertes Restrisiko) |
 | AP7.0c–AP7.3 | Detailkonzept, Bridge-Grundlagen, Engine, Konfiguration | abgenommen |
@@ -100,9 +120,9 @@ Dieses Kapitel geht den übrigen vor.
 | AP7.7 | Mehrteambetrieb, S1, S2 | abgeschlossen mit dokumentierter Einschränkung G1 |
 | AP8 | KNX-Aktorzustände | abgeschlossen |
 | **AP9** | Integrations- und Gesamttest | **abgeschlossen** (Freigabe 08.12.2026, `051a377`); V-AP9-8 erfüllt mit Einschränkung (kein Busmonitor-Nachweis); Nachweisgrenzen G1/E1 bleiben |
-| **AP11** | Qualitätssicherung und Fehlerbehebung | **autonomer Teil durchgeführt** (11.12.2026); Abschluss nach S4 (Muss) |
-| **AP12** | Installations- und Bedienungsdokumentation | **in Arbeit**, inhaltlich vollständig; Aufnahmen und Abnahme offen (Muss) |
-| AP10 | EXE-Builds | zurückgestellt (Kann) |
+| **AP11** | Qualitätssicherung und Fehlerbehebung | **autonomer Teil durchgeführt** (11.12.2026); Abschluss nach S4 (Muss). **Stand 29.12.2026:** fachlich dokumentiert, Abnahme ausstehend; V-AP11-2 teilweise (S4-Befunde 2, 3, 5 noch nicht klassifiziert) |
+| **AP12** | Installations- und Bedienungsdokumentation | **in Arbeit**, inhaltlich vollständig; Aufnahmen und Abnahme offen (Muss). **Stand 29.12.2026:** fachlich dokumentiert, Abnahme ausstehend; V-AP12-1 bis -7 erfüllt |
+| AP10 | EXE-Builds | zurückgestellt (Kann); am 29.12.2026 erneut beurteilt: bleibt zurückgestellt (Kap. 2.0, E-R-16) |
 
 ### 1.2 Soll-Ziele S1–S6
 
@@ -119,9 +139,12 @@ ist offen.** Geprüft ist bisher nur der MQTT-Monitor bei 100 % (AP5.3 Kap. 10, 
 | V-AP9-8 | «genau ein Telegramm je Befehl» nur indirekt nachgewiesen | AP9 Kap. 6.1 |
 | AP7.7-OP-4 | Einzelinstanz nur je PC | AP7.7 |
 | AP6 A7 | akzeptiertes Restrisiko | AP6 |
-| P6 | DPT 1.007/3.007 teilweise, 5.003 nicht prüfbar | Entscheidungsprotokoll |
+| P6 | DPT 1.007, 3.007 und 5.001 teilweise, 5.003 nicht prüfbar | Entscheidungsprotokoll |
 
 ### 1.4 Übergaben
+
+Stand 11.12.2026: AP7.7-OP-6 und -OP-7 in AP11 bewertet und dokumentiert (Q-1, Q-2), keine Codeänderung; AP7.7 Kap. 10.6
+erledigt.
 
 | Punkt | an | Inhalt |
 |---|---|---|
@@ -133,7 +156,7 @@ ist offen.** Geprüft ist bisher nur der MQTT-Monitor bei 100 % (AP5.3 Kap. 10, 
 
 ## 2. Offene Entscheidungen und formale Punkte
 
-### 2.0 Stand der Entscheide (09. und 11.12.2026)
+### 2.0 Stand der Entscheide (09., 11., 28. und 29.12.2026)
 
 | Nr. | Stand | Inhalt des Entscheids |
 |---|---|---|
@@ -144,14 +167,34 @@ ist offen.** Geprüft ist bisher nur der MQTT-Monitor bei 100 % (AP5.3 Kap. 10, 
 | E-R-5 | **ausdrücklich nicht freigegeben** | `.gitignore` bleibt unverändert; `bewertung/` wird nicht angetastet |
 | E-R-8 | **entschieden** | OA-3 funktional nicht ändern, nur dokumentieren (umgesetzt in `dozent.md` 5.3 und `einschraenkungen.md`) |
 | E-R-10 | **entschieden** | E1 bleibt als nicht nachgewiesen dokumentiert |
-| E-R-12 | **offen** bis zum S4-Prüftermin | – |
+| E-R-12 | **entschieden** (28.12.2026) | annehmen: Unschärfe der Bridge bei 125 und 150 % als bekannte Einschränkung dokumentieren, keine Codeänderung |
 | E-R-13 | **entschieden** | Ordner `docs/arbeitspakete/nachweise/S4/` und `docs/bedienung/bilder/` dürfen angelegt werden (je mit `LIESMICH.md` angelegt) |
 | E-R-11 | **entschieden** (11.12.2026) | formale Freigaben (AP1.1, AP2.1, AP3, AP4, AP7.4) gesammelt bei der Schlussabnahme |
 | Q-2 | **entschieden** (11.12.2026) | Option a: nur dokumentieren, Abhilfe `PYTHONIOENCODING=utf-8`; keine Codeänderung |
 | Q-14 | **entschieden** (11.12.2026) | direkte Versionen dokumentieren, Hinweis auf nicht festgelegte Folgeabhängigkeiten; keine vollständige Fixierung ohne gesonderte Freigabe |
 | AP11, geschützte Bereiche | **entschieden** (11.12.2026) | Fehler nur dokumentieren und übergeben |
 | `-text`-Regel für `nachweise/S4/` | **entschieden und umgesetzt** (11.12.2026) | nur dieser Pfad, geprüft |
-| E-R-6, E-R-7, E-R-9, E-R-14 bis E-R-16 | **offen** | Empfehlungen unverändert (Kap. 2.1). E-R-6 und E-R-7 sind nach der AP11-Regel faktisch zurückgestellt |
+| E-R-6, E-R-7, E-R-9, E-R-14 bis E-R-16 | **offen** (Stand 11.12.2026) | Empfehlungen unverändert (Kap. 2.1). E-R-6 und E-R-7 sind nach der AP11-Regel faktisch zurückgestellt |
+| E-R-6, E-R-7, E-R-9 | **entschieden** (29.12.2026) | bisherige Grenzen beibehalten (F2/F3, `--basis`, reiner Netzunterbruch); in `einschraenkungen.md` dokumentiert |
+| E-R-14 | **entschieden** (29.12.2026) | Transferbericht ausserhalb des Repositorys; der lokale Entwurf mit persönlichen Angaben wird nicht committet und nicht veröffentlicht |
+| E-R-15 | **teilweise** (29.12.2026) | Tagname `v1.0.0` vorgeschlagen; Erstellung und Push des Tags noch **nicht freigegeben** |
+| E-R-16 | **vor der Abgabe erneut beurteilen** (29.12.2026); Beurteilung siehe unten | AP10 bleibt vorerst zurückgestellt |
+| S4-Befunde 2, 3, 5 | **vorerst nicht klassifizieren** (29.12.2026) | V-AP11-2 bleibt teilweise; Angaben für die Einordnung: AP11-Protokoll Kap. 4a |
+| Q-8 / B-150-dlg | **entschieden** (29.12.2026) | als abgelegt akzeptiert; kein weitergehender Funktionsnachweis |
+| IV-6 (OF-3) | **entschieden** (29.12.2026) | Version 2.6.1.0 genügt für den Versionsnachweis; Installation und Laden bleiben ungeprüft |
+| IV-9 (OF-4) | **entschieden** (29.12.2026) | Sichtprüfung mit Testdaten genügt |
+| E-R-3 | weiterhin **offen** (29.12.2026) | Ist-Aufwand ab 08.12.2026 noch nicht erfasst; keine Schätzung |
+| Lokale Planungsdateien | **entschieden** (29.12.2026) | nach der Nachführung gezielt für einen eigenen Commit vorbereiten; ohne `Transferbericht_Entwurf.md` |
+| A-7 | **entschieden** (29.12.2026) | `C:\GA-Bilder\` vorerst nicht löschen |
+
+**Beurteilung AP10 (E-R-16), 29.12.2026 [Einschätzung]:** AP10 ist ein Kann-Ziel. Nach `CLAUDE.md` 7 kommen optionale
+Funktionen erst in Frage, wenn die Muss-Ziele zuverlässig erfüllt sind, und nur nach Freigabe. Die Muss-Pakete AP11
+und AP12 sind fachlich dokumentiert, aber nicht abgenommen; V-AP11-2 ist teilweise erfüllt. Bis zur internen Abgabe
+am 15.01.2027 stehen zudem die Schlussabnahme und der Transferbericht an. Eine Umsetzung würde ausserdem eine
+Paketinstallation (nur nach Freigabe, `CLAUDE.md` 3) und eine Prüfung der erzeugten Programme verlangen (Plan R7:
+0,5–2,5 AT, Kap. 3). Ergebnis:
+**AP10 bleibt zurückgestellt.** Eine neue Entscheidung ist nicht nötig; die Bestätigung gehört zur Schlussabnahme
+(SA-1: «Kann-Ziele (AP10 zurückgestellt)»). Aus dieser Beurteilung folgt keine Arbeit.
 
 E-R-5 und E-R-10 (E1) hat der Auftraggeber am 11.12.2026 bestätigt. Die Kapitel 2.1 bis 2.5 zeigen den Stand vor den
 Entscheiden.
@@ -268,7 +311,7 @@ Prüfrechnung: Die Werktage vom 07.12.2026 bis 15.01.2027 ohne 25.12.2026 und 01
 | R6 | **Transferbericht**, ab R3 parallel | Pflicht (separat) | R3/R4 für Ergebnisse | etwa 4 AT (Erstschätzung des Auftraggebers vom 05.12.2026, im Repository nicht dokumentiert; bitte bestätigen) |
 | R7 | optional: E1-Test (E-R-10), OA-3 (E-R-8), AP10 (E-R-16) | Kann | Freigabe | 0,5–2,5 AT |
 
-Zeitlicher Vorschlag [Einschätzung]; die interne Abgabe ist am 15.01.2027:
+Zeitlicher Vorschlag vom 09.12.2026 [Einschätzung]; **massgebend ist Kap. 0 E** (Stand 11.12.2026; aktueller Stand in Kap. 0.0 und in der [Abschluss-Checkliste](Abschluss_Checkliste.md)). Die interne Abgabe ist am 15.01.2027:
 
 | Zeitraum | Schritte |
 |---|---|
@@ -562,6 +605,8 @@ Ergebnis 1335 Tests grün, GUI-Selbsttest 103/103; Einzelheiten im [AP12-Protoko
 | Bestandsaufnahme, Statusbereinigung, diese Planung | 09.12.2026 | **noch nicht erfasst** (E-R-3) |
 | Folgeaufträge AP12-0/-1, AP11-0, AP12-1b, Dokumentation | 09.12.2026 | **noch nicht erfasst** (E-R-3) |
 | Folgeaufträge AP12-Dokumentation, AP11 und S4-Vorbereitung | 11.12.2026 | **noch nicht erfasst** (E-R-3) |
+| Prüftermin S4/OA-4, Aufnahmen, Etappen 1 und 2 | 28.12.2026 | **noch nicht erfasst** (E-R-3) |
+| Bestandsaufnahme, Etappe 3 | 29.12.2026 | **noch nicht erfasst** (E-R-3) |
 
 ### 7.3 Plan und Restschätzung der offenen Arbeiten
 
@@ -610,7 +655,7 @@ AP12-1 (Installation) und der Transferbericht können parallel laufen.
 | SA-2 | formale Freigaben AP1.1, AP2.1, AP3, AP4, AP7.4 (E-R-11), Nachträge in den Protokollen |
 | SA-3 | Abschlussregression (aus AP11, falls danach nur Dokumentation geändert wurde) und Prüfsummen |
 | SA-4 | Statusnachführung README, `CLAUDE.md` und diese Planung |
-| SA-5 | Commit und Push nach Freigabe; Git-Tag auf dem Abgabestand (E-R-15) |
+| SA-5 | Commit und Push nach Freigabe; Git-Tag auf dem Abgabestand (E-R-15; vorgeschlagener Name `v1.0.0`, Erstellung noch nicht freigegeben) |
 | SA-6 | Übergabe an den Transferbericht: Verweise auf Protokolle, Nachweise und Tag |
 
 ---
@@ -627,12 +672,25 @@ AP12-1 (Installation) und der Transferbericht können parallel laufen.
 
 ## 11. Empfohlene nächste Schritte
 
+Stand 29.12.2026 [Einschätzung]:
+
+1. **Commit** der nachgeführten Protokolle und Planungsdateien, ohne `Transferbericht_Entwurf.md` (E-R-14).
+2. **S4-Befunde 2, 3 und 5 einordnen**, sobald der Auftraggeber entscheidet (AP11 Kap. 4a).
+3. **Abnahme AP11 und AP12** durch den Auftraggeber.
+4. **Transferbericht:** persönliche Teile ergänzen; der Bericht liegt ausserhalb des Repositorys (E-R-14).
+5. **Schlussabnahme** (Kap. 9), danach Tag nach Freigabe (E-R-15) und Abgabe.
+
+Die Punkte 1 bis 4 der folgenden Liste vom 11.12.2026 sind erledigt (Push von `3cafb4f` am 28.12.2026, Prüftermin,
+E-R-12, OA-4 B1, Aufnahmen); AP11 und AP12 sind fachlich dokumentiert, aber nicht abgenommen.
+
 Stand 11.12.2026, nach AP11:
 
-1. **Commit freigeben** (Kap. 0 C). Das geht ohne Bedienung und sichert die Arbeit seit dem 09.12.2026.
+1. **Über den Push entscheiden:** Commit `3cafb4f` liegt erst lokal vor (Kap. 0 C).
 2. **S4/OA-4-Termin** festlegen: [Prüfliste](../arbeitspakete/nachweise/S4/pruefliste.md), spätestens 08.01.2027.
 3. **AP11 abschliessen:** Befunde einordnen, E-R-12 und OA-4 B1 entscheiden.
 4. **AP12 abschliessen:** Aufnahmen, letzte Durchsicht, Abnahme.
 5. **Transferbericht:** persönliche Teile ergänzen ([Entwurf](Transferbericht_Entwurf.md)) und mit dem Bewertungsraster
    abgleichen.
 6. **Schlussabnahme** (Kap. 9).
+
+Einzelschritte: [Abschluss-Checkliste](Abschluss_Checkliste.md).

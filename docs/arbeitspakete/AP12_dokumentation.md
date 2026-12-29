@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| **Stand** | 11.12.2026 |
-| **Status** | **in Arbeit**. Anleitungen, Einschränkungsliste und Aufnahmeaufträge inhaltlich vollständig (Kapitel 3 und 3a); **AP12-1b** (Kapitel 2) und **IV-9 auf Dateiebene** (Kapitel 2a) durchgeführt; Abgleich nach AP11 in Kapitel 3b. Offen: manuelle Prüfungen, Aufnahmen, Durchsicht nach S4. AP12 ist nicht abgeschlossen und nicht abgenommen |
-| **Freigabe** | «Folgeauftrag – AP12-1b und Dokumentationsarbeiten fortsetzen» (09.12.2026) und «Folgeauftrag – AP12 fortsetzen und AP11 für die Durchführung vorbereiten» (11.12.2026); ohne Commit und Push |
+| **Stand** | 11.12.2026; nachgeführt 29.12.2026 (Prüftermin vom 28.12.2026, Commits `4b1ff61` und `2874c7b`) |
+| **Status** | **fachlich dokumentiert, noch durch den Auftraggeber abzunehmen** (Stand 29.12.2026). V-AP12-1 bis V-AP12-7 erfüllt (Kapitel 3c). Ungeprüft bleiben IV-1, IV-2 (Klon von GitHub), IV-5, IV-7, IV-8 (E1) und IV-10 sowie bei IV-6 Installation und Laden des Testprojekts; sie sind in `installation.md` Kapitel 9 als ungeprüft gekennzeichnet. Stand 11.12.2026: in Arbeit; Anleitungen, Einschränkungsliste und Aufnahmeaufträge inhaltlich vollständig (Kapitel 3 und 3a); AP12-1b (Kapitel 2) und IV-9 auf Dateiebene (Kapitel 2a) durchgeführt; Abgleich nach AP11 in Kapitel 3b |
+| **Freigabe** | «Folgeauftrag – AP12-1b und Dokumentationsarbeiten fortsetzen» (09.12.2026) und «Folgeauftrag – AP12 fortsetzen und AP11 für die Durchführung vorbereiten» (11.12.2026); ohne Commit und Push. Bilder und S4-Befunde: Auftrag «Etappe 2» (28.12.2026), veröffentlicht mit `2874c7b`; Nachführung: Auftrag «Etappe 3 – Teil 1» (29.12.2026) |
 | **Grundlagen** | [AP12-Konzept](AP12_konzept_dokumentation.md); [installation.md](../bedienung/installation.md); [Restarbeitsplanung](../planung/Restarbeitsplanung_Abschluss_Transferarbeit.md), Kapitel 6 |
 | **Ist-Aufwand** | **noch nicht erfasst** (keine belastbare Zeitaufzeichnung) |
 
@@ -62,10 +62,10 @@
 | IV-1 | Python-Installation auf einem frischen Rechner | kein frischer Rechner |
 | IV-2 | Klonen von GitHub | nur lokaler Klon; kein Zugriff nach aussen vorgesehen |
 | IV-5 | Mosquitto-Installation, Betrieb im Netz, Firewall | nur bestehende Installation, nur `127.0.0.1` |
-| IV-6 | KNX Virtual und Laden des ETS-Testprojekts | manuell; vom Auftrag ausgenommen |
+| IV-6 | KNX Virtual und Laden des ETS-Testprojekts | manuell; vom Auftrag ausgenommen. **Nachtrag 29.12.2026:** Version am 28.12.2026 nachgewiesen (Kapitel 3c); Installation und Laden weiterhin ungeprüft |
 | IV-7 | WebView2 auf einem Zielrechner ohne Vorinstallation | kein Zielrechner |
 | IV-8 | Getrennte Dozenten- und Team-PCs (E1) | ein PC |
-| IV-9 | Sicherung, Wiederherstellung und Update als vollständiger Ablauf | am 09.12.2026 nur Migration und JSON-Rundreise (Nr. 11, 12); seit 11.12.2026 auf Dateiebene geprüft (Kapitel 2a), Sichtprüfung in den Fenstern offen |
+| IV-9 | Sicherung, Wiederherstellung und Update als vollständiger Ablauf | am 09.12.2026 nur Migration und JSON-Rundreise (Nr. 11, 12); seit 11.12.2026 auf Dateiebene geprüft (Kapitel 2a), Sichtprüfung in den Fenstern offen. **Nachtrag 29.12.2026:** Sichtprüfung IV-9a bis IV-9d am 28.12.2026 mit Testdaten bestanden (Kapitel 3c) |
 | IV-10 | Windows 10 | kein Rechner |
 | – | Echter Start der Dozenten-Anwendung (`app.py`) aus der neuen venv | nur über den GUI-Selbsttest belegt (Nr. 10) |
 
@@ -99,8 +99,8 @@ nicht verwendet. Rohdaten: `%LOCALAPPDATA%\Temp\transferarbeit_ap12_iv9\` und `�
 | Vollständige Einschränkungsliste (Entscheid für eigene Datei) | [einschraenkungen.md](../bedienung/einschraenkungen.md) | neu, Entwurf |
 | Hinweis OA-3 als bekanntes Verhalten; Verweise | [dozent.md](../bedienung/dozent.md) Kapitel 5.3 | ergänzt |
 | Hinweise `basis` (AP7.7-OP-3) und G1/E1; Verweise | [bridge.md](../bedienung/bridge.md) Kapitel 4.5, 10, 11 | ergänzt |
-| Drehbuch für BA-1 bis BA-12 | [bilder/LIESMICH.md](../bedienung/bilder/LIESMICH.md) | neu; Aufnahmen noch nicht erstellt |
-| Ablage der S4-Nachweise | [nachweise/S4/LIESMICH.md](nachweise/S4/LIESMICH.md) | neu; Prüftermin offen (E-R-12) |
+| Drehbuch für BA-1 bis BA-12 | [bilder/LIESMICH.md](../bedienung/bilder/LIESMICH.md) | neu; Aufnahmen noch nicht erstellt (**Nachtrag 29.12.2026:** erstellt und eingebunden, Kapitel 3c) |
+| Ablage der S4-Nachweise | [nachweise/S4/LIESMICH.md](nachweise/S4/LIESMICH.md) | neu; Prüftermin offen (E-R-12) (**Nachtrag 29.12.2026:** abgelegt mit `4b1ff61`, E-R-12 entschieden) |
 
 Die Bedienungsanleitungen sind damit **nicht** auf den Stand nach AP11 geprüft; das bleibt Teil von AP12-2/-6.
 
@@ -126,11 +126,11 @@ AP11 hat keinen Code geändert; Anleitungen und Programm passen deshalb weiterhi
 | Prüfung | Ergebnis |
 |---|---|
 | Versionen in `installation.md` gegen den Testrechner | Python 3.14.10, WebView2 158.0.4370.61, Mosquitto 2.1.4 und alle 12 Pakete stimmen; ETS 6.4.1 ergänzt |
-| Version von KNX Virtual | nicht ermittelbar (kein Eintrag in den installierten Programmen); IV-6 bleibt offen |
+| Version von KNX Virtual | nicht ermittelbar (kein Eintrag in den installierten Programmen); IV-6 bleibt offen. **Nachtrag 29.12.2026:** am 28.12.2026 aus der laufenden Programmdatei ermittelt (Kapitel 3c) |
 | Einschränkungsliste | um die Befunde Ü-3 und Ü-4 aus AP11 ergänzt |
 | Links in allen geänderten Dokumenten | keine defekten |
 
-### Abnahmekriterien
+### Abnahmekriterien (Stand 11.12.2026; aktueller Stand in Kapitel 3c)
 
 | Nr. | Stand |
 |---|---|
@@ -142,7 +142,7 @@ AP11 hat keinen Code geändert; Anleitungen und Programm passen deshalb weiterhi
 | V-AP12-6 AP7.7 Kap. 10.6, Entscheidungsprotokoll | erfüllt |
 | V-AP12-7 keine Doppelungen | erfüllt |
 
-### Fehlende manuelle Nachweise, einzeln
+### Fehlende manuelle Nachweise, einzeln (Stand 11.12.2026; aktueller Stand in Kapitel 3c)
 
 | Nr. | Nachweis | Nötig |
 |---|---|---|
@@ -160,9 +160,52 @@ AP11 hat keinen Code geändert; Anleitungen und Programm passen deshalb weiterhi
 | IV-9 | Sichtprüfung nach Wiederherstellung und Update | Auftraggeber, etwa 15 Minuten |
 | IV-10 | Windows 10 | Rechner mit Windows 10 |
 
+## 3c. Ergebnisse vom 28.12.2026 und Stand 29.12.2026
+
+Prüftermin S4/OA-4 mit Sichtprüfung IV-9, KNX-Teil (IV-6, BA-8, BA-11) und Aufnahmen BA-1 bis BA-12; Belege:
+[Rückmeldung](nachweise/S4/rueckmeldung.md), [Arbeitsprotokoll](nachweise/S4/pruefprotokoll_20261228.md)
+(veröffentlicht mit `4b1ff61`). Bilder und S4-Befunde in den Anleitungen: Commit `2874c7b`.
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| MN-2: S4/OA-4 | S4 bestanden mit Befund (fünf Befunde); OA-4 B1 nicht auslösbar und erledigt, G8 bestanden; E-R-12 angenommen, keine Codeänderung | Rückmeldung; Entscheide des Auftraggebers im Arbeitsprotokoll |
+| AP12-4, MN-1: BA-1 bis BA-12 | alle zwölf erstellt, vom Auftraggeber freigegeben, unverändert eingebunden in `dozent.md` (BA-1 bis BA-8) und `bridge.md` (BA-9 bis BA-12) | [bilder/LIESMICH.md](../bedienung/bilder/LIESMICH.md) Kapitel 5; `2874c7b` |
+| S4-Befunde in der Einschränkungsliste | Befunde 1 bis 5 sowie B1 und G8 in `einschraenkungen.md` Kapitel 4 und 5; Befunde 2, 3 und 5 als «Befund, nicht beurteilt» | `2874c7b` |
+| IV-9: Sichtprüfung | **IV-9a bis IV-9d bestanden, mit Testdaten** aus der Prüfumgebung: Sichern nach `installation.md` 5.2 und Wiederherstellen nach 5.3 in einem umgeleiteten Datenordner im Prüfordner (IV-9a), Daten in der Dozenten-Anwendung (IV-9b) und in der Bridge (IV-9c) wie vorher, Datenbank im alten Format geöffnet mit angelegter Sicherung `dozent.db.v2.bak` (IV-9d); der echte Datenordner blieb unverändert. **Entscheid 29.12.2026:** die Sichtprüfung mit Testdaten genügt | Arbeitsprotokoll, IV-9a bis IV-9d |
+| IV-6: KNX Virtual | **Version 2.6.1.0 nachgewiesen** (Datei- und Produktversion von `KV.exe`, aus der laufenden Datei gelesen). **Entscheid 29.12.2026:** genügt für den Versionsnachweis. **Installation** und **Laden des Testprojekts** sind **ungeprüft**; aus dem Versionsnachweis folgt kein Nachweis dafür | Arbeitsprotokoll, IV-6 |
+| MN-3 (freiwillig) | nicht durchgeführt | – |
+
+**Abnahmekriterien (Stand 29.12.2026):**
+
+| Nr. | Stand |
+|---|---|
+| V-AP12-1 Installationsanleitung | inhaltlich erfüllt; IV-1, IV-2, IV-5, IV-7, IV-8 und IV-10 sowie bei IV-6 Installation und Laden ungeprüft und so gekennzeichnet; IV-6 Version nachgewiesen |
+| V-AP12-2 Update und Wiederherstellung | **erfüllt**: Dateiebene (11.12.2026, Kapitel 2a) und Sichtprüfung IV-9a bis IV-9d mit Testdaten (28.12.2026) |
+| V-AP12-3 Einschränkungen | **erfüllt**: S4-Befunde ergänzt (`einschraenkungen.md` 4 und 5) |
+| V-AP12-4 Bildschirmaufnahmen | **erfüllt**: Mapping-Verwaltung mit Liste (BA-1), Bearbeiten (BA-2, BA-5), Zuweisen (BA-3) und Import (BA-4); Hauptreiter der Dozenten-Anwendung (BA-6 bis BA-8) und der Bridge (BA-9, BA-11, BA-12). Bei BA-2 liegen «Prüfen», «Speichern» und «Verwerfen» ausserhalb des Bildausschnitts (in der Bildunterschrift vermerkt) |
+| V-AP12-5 README | erfüllt (Stand 11.12.2026) |
+| V-AP12-6 AP7.7 Kap. 10.6, Entscheidungsprotokoll | erfüllt (Stand 11.12.2026) |
+| V-AP12-7 keine Doppelungen | erfüllt (Stand 11.12.2026) |
+
+**Ungeprüft bleiben** (in `installation.md` Kapitel 9 so gekennzeichnet, blockieren die Abgabe nicht): IV-1 (Rechner
+ohne Python), IV-2 (Klon von GitHub; nur lokaler Klon geprüft), IV-5 (Schulnetz, Firewall), IV-6 Installation und
+Laden des Testprojekts, IV-7 (Rechner ohne WebView2), IV-8 / E1 (mehrere PCs; bleibt nicht nachgewiesen), IV-10
+(Windows 10).
+
 ## 4. Offen
+
+**Stand 29.12.2026:**
+
+- Abnahme AP12 durch den Auftraggeber (AP12-6).
+- Externe Prüfungen nach Kapitel 3c, sofern Rechner und Netz verfügbar werden; sonst bleiben sie ungeprüft.
+- MN-3 (freiwillig).
+- Erledigt am 29.12.2026: `installation.md` Kapitel 9 (IV-6 teilweise, IV-9 erledigt) und die Tabelle der
+  Voraussetzungen (Version KNX Virtual) sind nachgeführt.
+
+**Stand 11.12.2026:**
 
 - Manuelle Prüfungen: IV-1, IV-2, IV-5 bis IV-8 und IV-10; bei IV-9 nur noch die Sichtprüfung.
 - MN-1 (Sichtfreigabe BA-1 bis BA-12), MN-2 (S4-Ergebnis, E-R-12), MN-3 (optional).
 - AP12-4 (Aufnahmen, manuell) und AP12-6 (Abnahme, letzte Durchsicht nach S4). AP12-5 ist erledigt.
-- Versionierung dieser Dateien (nicht freigegeben).
+- Versionierung dieser Dateien (nicht freigegeben). Nachtrag 29.12.2026: versioniert und gepusht mit `3cafb4f`,
+  `4b1ff61` und `2874c7b`.

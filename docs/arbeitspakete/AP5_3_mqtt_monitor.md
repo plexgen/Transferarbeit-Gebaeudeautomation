@@ -247,8 +247,8 @@ Prüfung durch den Auftraggeber (Bedienung von Hand, Skalierung) ist **nicht** e
 | E4 | Zwei Dozenten-Anwendungen mit derselben Basis auf verschiedenen Rechnern hätten dieselbe Client-ID und würden sich gegenseitig trennen (wie bei der Bridge, F-F). |
 | E5 | Die angezeigte QoS ist min(QoS Sender, 2), also die QoS des Senders. |
 | E6 | Mosquitto unter Windows wird im realen Test mit `terminate()` beendet (ohne Persistenz, nur Testinstanz). |
-| OA-3 | bleibt offen (Entscheid Nr. 4). |
-| OP-1 | Manuelle Bedienprüfung des Reiters durch den Auftraggeber (inkl. S4, Skalierung) ausstehend. **Nachtrag:** für den MQTT-Monitor einschliesslich Fenstergrössen erledigt (Kapitel 10, 6/6); S4 bleibt offen. |
+| OA-3 | bleibt offen (Entscheid Nr. 4). **Nachtrag 29.12.2026:** Entscheid 09.12.2026 (E-R-8): bekanntes Verhalten, nicht ändern, nur dokumentieren. |
+| OP-1 | Manuelle Bedienprüfung des Reiters durch den Auftraggeber (inkl. S4, Skalierung) ausstehend. **Nachtrag:** für den MQTT-Monitor einschliesslich Fenstergrössen erledigt (Kapitel 10, 6/6); S4 bleibt offen. **Nachtrag 29.12.2026:** S4 am 28.12.2026 geprüft, bestanden mit Befund; der Reiter «MQTT-Monitor» war in den Zellen der Dozenten-Anwendung bei 100, 125 und 150 % enthalten, die S4-Befunde betreffen ihn nicht (Befund 5 betrifft den Vorlagen-Editor). OP-1 damit **erledigt**. Belege: [S4-Rückmeldung](nachweise/S4/rueckmeldung.md) (Commit `4b1ff61`). |
 | OP-2 | `docs/bedienung/dozent.md` beschreibt nur Broker und MQTT-Monitor; Mappings und Simulatoren sind noch nicht beschrieben. **Nachtrag:** erledigt; Anleitung vervollständigt und versioniert (Commit `b43f8f9c98f49dfcfe4b71b8221b145a30a1f857`, gepusht). |
 | OP-3 | README-Projektstand und Budgetangaben in README/CLAUDE.md nicht nachgeführt (nur nach Freigabe). |
 | OP-4 | Versionierung (Commit, Push) erst nach Review und gesonderter Freigabe. **Nachtrag:** Review und lokaler Commit freigegeben und durchgeführt (Kapitel 11); Push nach gesonderter Freigabe als Fast-Forward von `e8f95fe` auf `47ec7d3` durchgeführt. **Nachtrag:** Push nach gesonderter Freigabe durchgeführt (`e8f95fe..47ec7d3`). |

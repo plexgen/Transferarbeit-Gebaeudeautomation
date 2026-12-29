@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Datum** | 05.12.2026 |
-| **Status** | umgesetzt, offline geprüft und manuell abgenommen (G1–G14, Z1, Z2 am 05.12.2026); freigegebene Nacharbeit B1, B2, B4, B5, B6 umgesetzt (06.12.2026, Kapitel 6b); visuelle Abnahme B1/B2 im echten Fenster (06.12.2026, Kapitel 6c): B2 bestanden, B1 teilweise bestanden; **abgeschlossen** und versioniert (Commit «AP5.2: Abnahme dokumentieren und abschliessen»); offen bleiben OA-3 (nicht freigegeben) und OA-4 (Kapitel 8, Stand 07.12.2026 unverändert); OA-1 durch AP7.7 erledigt (Nachtrag 06.12.2026) |
+| **Status** | umgesetzt, offline geprüft und manuell abgenommen (G1–G14, Z1, Z2 am 05.12.2026); freigegebene Nacharbeit B1, B2, B4, B5, B6 umgesetzt (06.12.2026, Kapitel 6b); visuelle Abnahme B1/B2 im echten Fenster (06.12.2026, Kapitel 6c): B2 bestanden, B1 teilweise bestanden; **abgeschlossen** und versioniert (Commit «AP5.2: Abnahme dokumentieren und abschliessen»); offen bleiben OA-3 (nicht freigegeben) und OA-4 (Kapitel 8, Stand 07.12.2026 unverändert); OA-1 durch AP7.7 erledigt (Nachtrag 06.12.2026). **Nachtrag 29.12.2026:** OA-4 erledigt (Prüftermin 28.12.2026: B1 nicht auslösbar und vom Auftraggeber als erledigt entschieden, G8 bestanden, Kapitel 8b); OA-3 bleibt bekanntes Verhalten (Entscheid 09.12.2026) |
 | **Grundlage** | Auftrag «AP5.2 – Vollständige Implementierung der Dozenten-Verwaltung» (05.12.2026) mit den Festlegungen in [entscheidungsprotokoll.md](../architektur/entscheidungsprotokoll.md), Abschnitt «Festlegungen zu AP5.2» |
 | **Vorgänger** | AP5 ([AP5_prozessverwaltung.md](AP5_prozessverwaltung.md)), AP6; Git-Stand `cc2d7a4` |
 | **Ergebnis** | Offline-Regression nach der Nacharbeit 1185/1185 OK (Grundlagen 284, Bridge 501, GUI 143, Dozent 221, Simulator 36; vorher 1180/1180); S3-Härtetests K-S3-1…7 bestanden, harter Abbruch höchstens **0,0084 s** (Kriterium 2 s) |
@@ -317,8 +317,8 @@ nach der Nacharbeit (6b, 1185/1185).
 |---|---|---|
 | OA-1 | **S2-E – Einzelinstanz der Team-Bridge:** bereits freigegeben, aber **nicht eingebunden**. Das Modul `common/einzelinstanz.py` ist vorbereitet; Einbindung in `src/bridge` (CLI und GUI), Sperrdatei je Bridge-Datenordner, Tests und Dokumentation fehlen | **erledigt** durch AP7.7 (Nachtrag 06.12.2026): Sperre `<Teamordner>/bridge.lock` in CLI und GUI; offline 9 Tests (`tests/bridge/test_ap7_7_einzelinstanz.py`, auch mit echten Prozessen); real T6 bestanden (zweiter Start → Exit 2 nach 1,33 s, erste Instanz unbeeinflusst); Protokoll [AP7_7_mehrteambetrieb.md](AP7_7_mehrteambetrieb.md), S2; Commit `e8f95fe` |
 | OA-2 | Manuelle Abnahme der Dozenten-Oberfläche im echten pywebview-Fenster | **durchgeführt** (Kapitel 6a): 16/16 bestanden; B1, B2, B4, B5, B6 behoben (6b) |
-| OA-3 | B3: «startet» bis 20 s trotz bestehender Verbindung | **offen**, nicht freigegeben; Lösung mit dem MQTT-Monitor (AP5.3) |
-| OA-4 | Visuelle Kontrolle von B1 und B2 im echten Fenster nach der Nacharbeit; G8 (Knopfzustand) | **teilweise erledigt** (Kapitel 6c): B2 visuell abgeschlossen; B1 visuell teilweise geprüft, waagrechtes Scrollen **offen**; G8 nicht erneut geprüft, **offen**. Prüfanleitung: Kapitel 8a (Nachtrag 06.12.2026); offen bis zur Bestätigung durch den Auftraggeber |
+| OA-3 | B3: «startet» bis 20 s trotz bestehender Verbindung | **offen**, nicht freigegeben; Lösung mit dem MQTT-Monitor (AP5.3). **Nachtrag 29.12.2026:** Entscheid 09.12.2026 (E-R-8): bekanntes Verhalten, nicht ändern, nur dokumentieren (`dozent.md` 5.3, `einschraenkungen.md` 4) |
+| OA-4 | Visuelle Kontrolle von B1 und B2 im echten Fenster nach der Nacharbeit; G8 (Knopfzustand) | **teilweise erledigt** (Kapitel 6c): B2 visuell abgeschlossen; B1 visuell teilweise geprüft, waagrechtes Scrollen **offen**; G8 nicht erneut geprüft, **offen**. Prüfanleitung: Kapitel 8a (Nachtrag 06.12.2026); offen bis zur Bestätigung durch den Auftraggeber. **Nachtrag 29.12.2026: erledigt** (Kapitel 8b) |
 
 ### 8a. Prüfanleitung OA-4 (Nachtrag 06.12.2026)
 
@@ -351,6 +351,21 @@ sich so nicht auslösen (Kapitel 6c). Es wird deshalb über die Windows-Anzeiges
 Ergebnis pro Punkt «bestanden» oder «nicht bestanden» mit kurzer Beobachtung an den Projektverantwortlichen bzw.
 Claude Code zurückmelden; danach wird OA-4 hier nachgeführt. Die Prüfung bei geänderter Skalierung berührt auch S4
 (OP-1); sie ersetzt die S4-Prüfung nicht.
+
+### 8b. Ergebnis OA-4 (Nachtrag 29.12.2026)
+
+Geprüft am 28.12.2026 durch den Auftraggeber im Prüftermin S4/OA-4 (nach der berichtigten Prüfanleitung der
+[S4-Prüfliste](nachweise/S4/pruefliste.md); siehe AP11-Protokoll Ü-5). Belege:
+[Rückmeldung](nachweise/S4/rueckmeldung.md) und [Arbeitsprotokoll](nachweise/S4/pruefprotokoll_20261228.md)
+(Commit `4b1ff61`).
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| G8 | **bestanden:** «Start» anklickbar; nach dem Klick «startet …», «Start» sofort grau, «Stopp» anklickbar; weitere Klicks ohne Wirkung; im Prüfzeitraum genau eine Verbindung des Team-1-Simulators am Broker; nach «Stopp» «Start» wieder anklickbar | Arbeitsprotokoll G8-1 bis G8-6, Broker-Protokoll |
+| B1 | **nicht auslösbar:** bei Mindestgrösse und 150 % keine waagrechte Bildlaufleiste; alle Spalten bis «Aktionen» sichtbar, alle Knöpfe bedienbar. Entscheid Auftraggeber: **B1 erledigt**. Das waagrechte Scrollen selbst bleibt damit visuell nicht nachgewiesen | Arbeitsprotokoll B1-1, B1-2 |
+
+Die Aufnahmen zu OA-4 sind nicht abgelegt (fremdes Fenster im Bild); G8 ist durch das Broker- und das
+Arbeitsprotokoll, B1 durch das Arbeitsprotokoll belegt (Entscheid 28.12.2026, keine Wiederholung).
 
 ## 9. Integrität
 

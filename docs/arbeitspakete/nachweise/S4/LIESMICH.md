@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Stand** | 28.12.2026: Prüftermin durchgeführt; Rückmeldung und Nachweise nach Freigabe des Auftraggebers abgelegt (noch nicht versioniert) |
+| **Stand** | 28.12.2026: Prüftermin durchgeführt; Rückmeldung und Nachweise nach Freigabe des Auftraggebers abgelegt; versioniert und gepusht mit Commit `4b1ff61` (Nachtrag 29.12.2026) |
 | **Prüfliste** | [pruefliste.md](pruefliste.md) |
 | **Formular** | [rueckmeldung_vorlage.md](rueckmeldung_vorlage.md); ausgefüllt: [rueckmeldung.md](rueckmeldung.md) |
 | **Arbeitsprotokoll** | [pruefprotokoll_20261228.md](pruefprotokoll_20261228.md) |

@@ -109,7 +109,8 @@ Stand 06.12.2026 (Vorgaben des Auftraggebers vom 05.12.2026, ergänzt um den Auf
 
 ## 8. Projektstand
 
-Stand 09.12.2026: AP9-Abschlusscommit `051a377` (main = origin/main). Massgebliche
+Stand 29.12.2026: `2874c7b` (main = origin/main); Programmcode seit dem AP9-Abschlusscommit `051a377`
+unverändert. Massgebliche
 Restarbeits- und Abschlussplanung: `docs/planung/Restarbeitsplanung_Abschluss_Transferarbeit.md`.
 Einzelheiten im README (Abschnitt «Projektstand») und in den Protokollen unter
 `docs/arbeitspakete/`. Die Bezeichnungen OP-n sind je Protokoll nummeriert; im Zweifel mit
@@ -143,22 +144,25 @@ Paket angeben (z. B. AP7.7-OP-3).
   Regressionseinschränkung), AP7.7 (mit dokumentierter Einschränkung G1; erledigt
   auch OA-1), AP5.3-OP-2 (Bedienungsanleitung `docs/bedienung/dozent.md`), AP5.3-OP-3
   (Projektdokumentation und AP5.3-Nachweise).
-- **Offen:** AP11 (Qualitätssicherung
-  und Fehlerbehebung; Kurzkonzept AP11-0 und `docs/arbeitspakete/AP11_pruefliste.md` vorbereitet;
-  autonomer Teil am 11.12.2026 durchgeführt, Protokoll `docs/arbeitspakete/AP11_qualitaetssicherung.md`;
-  Abschluss nach S4/OA-4, Prüftermin verschoben),
-  AP12 (Installations- und Bedienungsdokumentation; Stand 11.12.2026: Anleitungen inhaltlich vollständig, AP12-1b und IV-9 auf Dateiebene
-  geprüft; Aufnahmen, Durchsicht und Abnahme offen; Protokoll `docs/arbeitspakete/AP12_dokumentation.md`);
-  Soll-Ziel S4 (OP-1: DPI- und Fensterprüfung beider Anwendungen; Prüfliste
-  `docs/arbeitspakete/nachweise/S4/pruefliste.md`); OA-4 (manuelle visuelle Prüfung B1 waagrechter Bildlauf und G8
-  Knopfzustand durch den Auftraggeber, Prüfanleitung AP5.2 Kapitel 8a); aktuelle
-  Bildschirmaufnahmen der Dozenten-Anwendung (Reiter «Mappings», Zuweisen, Import,
-  Bearbeiten einer Zuordnung; bei der AP6-Abnahme wurden keine erstellt).
-- **Formal offen:** Freigaben AP1.1, AP2.1, AP3, AP4 und AP7.4 (Gesamtabschluss; gesammelt in der
-  Schlussabnahme, E-R-11); Budgetfragen (Abschnitt 7).
+- **Erledigt am 28.12.2026 (gepusht mit `4b1ff61` und `2874c7b`):** Prüftermin S4/OA-4 (S4 bestanden mit Befund;
+  OA-4 B1 nicht auslösbar und erledigt, G8 bestanden; E-R-12 angenommen, keine Codeänderung; Nachweise
+  `docs/arbeitspakete/nachweise/S4/`); Bildschirmaufnahmen BA-1 bis BA-12 freigegeben und in `dozent.md` und
+  `bridge.md` eingebunden; S4-Befunde in `docs/bedienung/einschraenkungen.md`; Sichtprüfung IV-9 (mit Testdaten);
+  IV-6: Version KNX Virtual 2.6.1.0 (Installation und Laden ungeprüft). Damit auch AP5.2-OA-4 und AP5.3-OP-1 erledigt.
+- **Fachlich dokumentiert, Abnahme durch den Auftraggeber ausstehend (Stand 29.12.2026):** AP11 (Protokoll
+  `docs/arbeitspakete/AP11_qualitaetssicherung.md`; V-AP11-2 **teilweise**: S4-Befunde 2, 3 und 5 noch nicht
+  klassifiziert, Kapitel 4a) und AP12 (Protokoll `docs/arbeitspakete/AP12_dokumentation.md`; V-AP12-1 bis -7
+  erfüllt; IV-1, IV-2, IV-5, IV-7, IV-8 und IV-10 ungeprüft).
+- **Formal offen:** Abnahme AP11 und AP12; Freigaben AP1.1, AP2.1, AP3, AP4 und AP7.4 (Gesamtabschluss; gesammelt
+  in der Schlussabnahme, E-R-11); Budgetfragen (Abschnitt 7; Ist-Aufwand ab 08.12.2026 noch nicht erfasst, E-R-3).
 - **Entschieden (09./11.12.2026):** OA-3 bleibt bekanntes Verhalten; Q-2 und Q-14 (AP11) nur dokumentieren;
   in AP11 werden Fehler in geschützten Bereichen nur dokumentiert und übergeben.
-- **Zurückgestellt:** AP10 (Kann-Ziel).
+- **Entschieden (28./29.12.2026):** S4 «mit Befund», E-R-12 annehmen, B1 erledigt; S4-Befunde 2, 3 und 5 vorerst
+  nicht klassifizieren; Q-8 als abgelegt akzeptiert; IV-6 Version genügt; IV-9 mit Testdaten genügt; E-R-6, E-R-7
+  und E-R-9 Grenzen belassen; E-R-14 Transferbericht ausserhalb des Repositorys, der lokale Entwurf mit
+  persönlichen Angaben wird nicht committet; E-R-15 Tag `v1.0.0` nur als Vorschlag; `C:\GA-Bilder\` vorerst nicht
+  löschen (A-7).
+- **Zurückgestellt:** AP10 (Kann-Ziel); am 29.12.2026 erneut beurteilt, bleibt zurückgestellt (E-R-16).
 - **Nicht Teil der Transferarbeit:** Erweiterung um weitere Bussysteme (BACnet, Modbus u. a.);
   nur unverbindliche Perspektive in
   `docs/planung/Bestandsaufnahme_nach_AP9_und_MultiProtokoll_Perspektive.md`.

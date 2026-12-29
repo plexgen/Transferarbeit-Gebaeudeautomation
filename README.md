@@ -10,7 +10,8 @@ wird vor der Umsetzung vorgeschlagen und erst nach Freigabe ausgeführt.
 
 ## Projektstand
 
-Stand: 11.12.2026, nach dem AP9-Abschlusscommit `051a377` auf `main` (= `origin/main`). Die massgebliche Restarbeits-
+Stand: 29.12.2026, auf Grundlage von `2874c7b` auf `main` (= `origin/main`); der Programmcode ist seit dem
+AP9-Abschlusscommit `051a377` unverändert. Die massgebliche Restarbeits-
 und Abschlussplanung steht in [docs/planung/Restarbeitsplanung_Abschluss_Transferarbeit.md](docs/planung/Restarbeitsplanung_Abschluss_Transferarbeit.md). Status gemäss den Protokollen in
 `docs/arbeitspakete/`; «versioniert» und «gepusht» sind durch die Git-Historie belegt. Bis 30.11.2026 (AP7.5f5)
 war diese Übersicht nicht nachgeführt.
@@ -29,8 +30,8 @@ war diese Übersicht nicht nachgeführt.
 | AP3 | Gemeinsame Grundlagenmodule | ausgeführt, versioniert; Freigabe laut Protokoll ausstehend |
 | AP4 | Hallenbad-Simulator für bis zu zehn Teams erweitern | umgesetzt und versioniert; formale Freigabe in der Schlussabnahme (E-R-11) |
 | AP5 | Prozessverwaltung der Simulatoren | **abgeschlossen** (Abschlussfreigabe 07.12.2026), versioniert; M5 in AP5.2 (G14) bestanden (Nachtrag im Protokoll) |
-| AP5.2 | Dozenten-Anwendung: gemeinsamer Broker, Teams, Simulatorsteuerung (Soll-Ziele S3, S6) | **abgeschlossen**, versioniert und gepusht (`b9cbce4`); offen OA-3, OA-4 (OA-1 durch AP7.7 erledigt) |
-| AP5.3 | Dozenten-Anwendung: MQTT-Monitor, Client-ID-Regel (Soll-Ziel S5) | **abgeschlossen**, versioniert und gepusht (`47ec7d3`; Protokollkorrektur `918d3c6`); offen OP-1 (S4), OA-3 |
+| AP5.2 | Dozenten-Anwendung: gemeinsamer Broker, Teams, Simulatorsteuerung (Soll-Ziele S3, S6) | **abgeschlossen**, versioniert und gepusht (`b9cbce4`); OA-4 erledigt (Prüftermin 28.12.2026); OA-3 bekanntes Verhalten (Entscheid 09.12.2026); OA-1 durch AP7.7 erledigt |
+| AP5.3 | Dozenten-Anwendung: MQTT-Monitor, Client-ID-Regel (Soll-Ziel S5) | **abgeschlossen**, versioniert und gepusht (`47ec7d3`; Protokollkorrektur `918d3c6`); OP-1 erledigt (S4 am 28.12.2026); OA-3 bekanntes Verhalten (Entscheid 09.12.2026) |
 | OP-2 (AP5.3) | Bedienungsanleitung der Dozenten-Anwendung (Dokumentationspunkt aus AP5.3) | **abgeschlossen**, versioniert und gepusht (`b43f8f9`) |
 | AP6 | Mapping-Verwaltung der Dozenten-Anwendung | abgeschlossen: Mapping-Verwaltung; 5c-4 entfällt (E-1); A6 behoben, A7 akzeptiert; manuelle Abnahme bestätigt |
 | AP7.0c | Detailkonzept KNX-MQTT-Bridge | Fassung 8 fachlich freigegeben (Entscheide E20–E34) |
@@ -41,13 +42,14 @@ war diese Übersicht nicht nachgeführt.
 | AP7.7 | Mehrteambetrieb und reale Tests (Soll-Ziele S1, S2) | **abgeschlossen mit dokumentierter Einschränkung** (G1: kein gleichzeitiger Mehrtunnelbetrieb auf einem KNX Virtual), versioniert und gepusht (`e8f95fe`) |
 | AP8 | KNX-Aktorzustände in der Dozenten-Anwendung (Reiter «Zustände») | **abgeschlossen**: elf Abnahmekriterien erfüllt, Realtest R1–R11 mit KNX Virtual bestanden; versioniert und gepusht (`e2de537`) |
 | AP9 | Integrationstests, Gesamttest mit mehreren Teams (Plan AP2.1) | **abgeschlossen** (Freigabe 08.12.2026), versioniert und gepusht (`051a377`): 3 getrennte Bridge-Prozesse, 10 Simulatoren und Dozenten-Anwendung am echten Broker; Isolation, Broker-Neustart, P8-Messung; KNX nur **sequenziell** mit je einem Tunnel (G1). V-AP9-1 bis -7 und -9 bis -12 erfüllt; V-AP9-8 erfüllt mit Einschränkung («genau ein Telegramm je Befehl» nur indirekt nachgewiesen, kein Busmonitor) |
-| AP11, AP12 | Qualitätssicherung und Fehlerbehebung; Installations- und Bedienungsdokumentation (Plan AP2.1) | offen; vorbereitet am 09.12.2026: AP11-0 Kurzkonzept (erweitert), AP12-0 Gliederung, AP12-1 Entwurf der Installationsanleitung, AP12-1b Installationsprüfung in neuer venv durchgeführt (1335 Tests grün). Stand 11.12.2026: Anleitungen und Einschränkungsliste inhaltlich vollständig (nicht abgenommen), S4/OA-4-Prüfunterlagen bereit (Termin verschoben). AP11 am 11.12.2026 ohne S4/OA-4 durchgeführt: dreimal 1335 Tests und GUI-Selbsttest 103/103 bestanden, keine Codeänderung; Abschluss von AP11 und AP12 offen |
-| AP10 | EXE-Builds (Kann-Ziel) | zurückgestellt |
+| AP11, AP12 | Qualitätssicherung und Fehlerbehebung; Installations- und Bedienungsdokumentation (Plan AP2.1) | **fachlich dokumentiert, Abnahme durch den Auftraggeber ausstehend** (Stand 29.12.2026). AP11: dreimal 1335 Tests und GUI-Selbsttest 103/103 bestanden (11.12.2026), keine Codeänderung; Prüftermin S4/OA-4 am 28.12.2026 (S4 bestanden mit Befund, OA-4 B1 erledigt, G8 bestanden, E-R-12 angenommen); V-AP11-2 **teilweise**, weil die S4-Befunde 2, 3 und 5 noch nicht klassifiziert sind. AP12: V-AP12-1 bis -7 erfüllt; BA-1 bis BA-12 eingebunden (`2874c7b`), S4-Befunde in der Einschränkungsliste; IV-9 erledigt, IV-6 teilweise (Version); IV-1, IV-2, IV-5, IV-7, IV-8 und IV-10 ungeprüft. Vorbereitung und Durchführung seit 09.12.2026: Protokolle AP11 und AP12 |
+| AP10 | EXE-Builds (Kann-Ziel) | zurückgestellt; am 29.12.2026 erneut beurteilt: bleibt zurückgestellt, weil AP11 und AP12 noch nicht abgenommen sind (Restarbeitsplanung, E-R-16) |
 
-Offene Punkte (Auswahl): Soll-Ziel S4 (DPI- und Fensterprüfung beider Oberflächen, OP-1 in AP5.3), OA-3 (Online-Meldung
-an die Prozessverwaltung; nicht freigegeben), OA-4 (AP5.2: manuelle visuelle Prüfung B1 waagrechter Bildlauf und G8
-Knopfzustand, Prüfanleitung Kapitel 8a); fehlende aktuelle Bildschirmaufnahmen der Dozenten-Anwendung (Reiter
-«Mappings», Zuweisen, Import, Bearbeiten einer Zuordnung). OA-1 ist durch AP7.7 erledigt.
+Offene Punkte (Stand 29.12.2026): Abnahme von AP11 und AP12; Einordnung der S4-Befunde 2, 3 und 5 (AP11, Kapitel 4a);
+Schlussabnahme. Erledigt am 28.12.2026: Soll-Ziel S4 (bestanden mit Befund, Befunde in
+[einschraenkungen.md](docs/bedienung/einschraenkungen.md)), OA-4 (B1 erledigt, G8 bestanden) und die
+Bildschirmaufnahmen BA-1 bis BA-12. OA-3 bleibt bekanntes Verhalten (Entscheid 09.12.2026); OA-1 ist durch AP7.7
+erledigt.
 
 Nach AP9 weiterhin offen bzw. nicht nachweisbar (Nummern OP-n aus dem AP7.7-Protokoll; Einzelheiten im
 [AP9-Protokoll](docs/arbeitspakete/AP9_gesamttest.md), Kapitel 9 und 10):
@@ -62,7 +64,8 @@ Nach AP9 weiterhin offen bzw. nicht nachweisbar (Nummern OP-n aus dem AP7.7-Prot
 - **Übergeben:** OP-6 und OP-7 an AP11; AP7.7 Kapitel 10.6 an AP12.
 - **Befund P8 an den Auftraggeber:** CPU-Zeit der Simulatoren deutlich unter der AP4-Baseline; Ursache nicht
   untersucht.
-- **Formal offen:** Freigaben AP1.1, AP2.1, AP3, AP4 und AP7.4 (gesammelt in der Schlussabnahme, E-R-11);
+- **Formal offen:** Abnahme AP11 und AP12; Freigaben AP1.1, AP2.1, AP3, AP4 und AP7.4 (gesammelt in der
+  Schlussabnahme, E-R-11);
   Budgetfragen (unten).
 
 Eine mögliche spätere Erweiterung um weitere Bussysteme (BACnet, Modbus u. a.) ist **nicht** Teil der
@@ -174,11 +177,13 @@ Exit-Codes, Bedienung der Reiter «Zuordnungen», «KNX-Monitor» und «Diagnose
 |---|---|
 | [docs/planung/Restarbeitsplanung_Abschluss_Transferarbeit.md](docs/planung/Restarbeitsplanung_Abschluss_Transferarbeit.md) | Restarbeits- und Abschlussplanung: Status, offene Entscheide, S4/OA-4-Prüfliste, AP11, AP12, Budget |
 | [docs/planung/Transferbericht_Vorbereitung.md](docs/planung/Transferbericht_Vorbereitung.md) | Vorbereitung Transferbericht: Gliederung und belegbare Inhalte (kein Bericht) |
+| [docs/planung/Transferbericht_Entwurf.md](docs/planung/Transferbericht_Entwurf.md) | Transferbericht (Entwurf mit Platzhaltern). Der Transferbericht selbst liegt ausserhalb des Repositorys (E-R-14) |
+| [docs/planung/Abschluss_Checkliste.md](docs/planung/Abschluss_Checkliste.md) | alle offenen Schritte bis zur Abgabe |
 | [docs/bedienung/installation.md](docs/bedienung/installation.md) | Installation, Start, Update und Wiederherstellung (nicht abgenommen; ungeprüfte Schritte gekennzeichnet, Stand IV-1 bis IV-10 in Kapitel 9) |
 | [docs/bedienung/einschraenkungen.md](docs/bedienung/einschraenkungen.md) | Bekannte Einschränkungen und Nachweisgrenzen der Lösung |
-| [docs/bedienung/bilder/LIESMICH.md](docs/bedienung/bilder/LIESMICH.md) | Aufnahmeaufträge BA-1 bis BA-12 (Aufnahmen offen) |
-| [docs/arbeitspakete/AP12_dokumentation.md](docs/arbeitspakete/AP12_dokumentation.md) | Protokoll AP12 (in Arbeit): Ergebnisse AP12-1b, Stand der Dokumentation |
-| [docs/arbeitspakete/nachweise/S4/LIESMICH.md](docs/arbeitspakete/nachweise/S4/LIESMICH.md) | S4/OA-4: Ablage der Nachweise, [Prüfliste](docs/arbeitspakete/nachweise/S4/pruefliste.md) und Rückmeldeformular (Prüftermin offen) |
+| [docs/bedienung/bilder/LIESMICH.md](docs/bedienung/bilder/LIESMICH.md) | Aufnahmeaufträge BA-1 bis BA-12 und Stand (alle zwölf erstellt, freigegeben und eingebunden) |
+| [docs/arbeitspakete/AP12_dokumentation.md](docs/arbeitspakete/AP12_dokumentation.md) | Protokoll AP12 (fachlich dokumentiert, Abnahme ausstehend): Ergebnisse AP12-1b, IV-6, IV-9, Stand der Dokumentation |
+| [docs/arbeitspakete/nachweise/S4/LIESMICH.md](docs/arbeitspakete/nachweise/S4/LIESMICH.md) | S4/OA-4: Ablage der Nachweise, [Prüfliste](docs/arbeitspakete/nachweise/S4/pruefliste.md) und Rückmeldung (Prüftermin am 28.12.2026 durchgeführt) |
 | [docs/arbeitspakete/AP12_konzept_dokumentation.md](docs/arbeitspakete/AP12_konzept_dokumentation.md) | AP12-0: Gliederung der Dokumentation, fehlende Bilder und Nachweise |
 | [docs/arbeitspakete/AP11_konzept_qualitaetssicherung.md](docs/arbeitspakete/AP11_konzept_qualitaetssicherung.md) | AP11: [AP11_qualitaetssicherung.md](docs/arbeitspakete/AP11_qualitaetssicherung.md): Protokoll; Kurzkonzept; [AP11_pruefliste.md](docs/arbeitspakete/AP11_pruefliste.md): ausführbare Prüfliste |
 | [docs/planung/Bestandsaufnahme_nach_AP9_und_MultiProtokoll_Perspektive.md](docs/planung/Bestandsaufnahme_nach_AP9_und_MultiProtokoll_Perspektive.md) | Bestandsaufnahme nach AP9; unverbindliche Perspektive weitere Bussysteme |
