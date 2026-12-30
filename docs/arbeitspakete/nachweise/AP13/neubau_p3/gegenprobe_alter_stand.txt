@@ -1,0 +1,43 @@
+.FF.FF
+======================================================================
+FAIL: test_arbeitsdatei_nach_exportdatei (test_fenster.TestMeldungNachOeffnen.test_arbeitsdatei_nach_exportdatei)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "%USERPROFILE%\AppData\Local\Temp\transferarbeit_ap13_p3\gegenprobe\tests\editor\test_fenster.py", line 297, in test_arbeitsdatei_nach_exportdatei
+    self.assertTrue(self.f.meldungstext.startswith("Geladen (Arbeitsdatei)."), self.f.meldungstext)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : Geladen (geöffnete Datei: neu.json). Änderungen gelangen erst mit «Speichern» in die Arbeitsdatei.
+
+======================================================================
+FAIL: test_exportdatei_nach_arbeitsdatei (test_fenster.TestMeldungNachOeffnen.test_exportdatei_nach_arbeitsdatei)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "%USERPROFILE%\AppData\Local\Temp\transferarbeit_ap13_p3\gegenprobe\tests\editor\test_fenster.py", line 286, in test_exportdatei_nach_arbeitsdatei
+    self.assertTrue(self.f.meldungstext.startswith("Geladen (geöffnete Datei: neu.json)."), self.f.meldungstext)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : Geladen (Arbeitsdatei). Änderungen gelangen erst mit «Speichern» in die Arbeitsdatei.
+
+======================================================================
+FAIL: test_sicherung_ueber_oeffnen (test_fenster.TestMeldungNachOeffnen.test_sicherung_ueber_oeffnen)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "%USERPROFILE%\AppData\Local\Temp\transferarbeit_ap13_p3\gegenprobe\tests\editor\test_fenster.py", line 313, in test_sicherung_ueber_oeffnen
+    self.assertTrue(self.f.meldungstext.startswith(f"Geladen (Sicherung: {sicherung.name})."),
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                    self.f.meldungstext)
+                    ^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : Geladen (Arbeitsdatei). Änderungen gelangen erst mit «Speichern» in die Arbeitsdatei.
+
+======================================================================
+FAIL: test_vorlage (test_fenster.TestMeldungNachOeffnen.test_vorlage)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "%USERPROFILE%\AppData\Local\Temp\transferarbeit_ap13_p3\gegenprobe\tests\editor\test_fenster.py", line 303, in test_vorlage
+    self.assertTrue(self.f.meldungstext.startswith("Vorlage als Kopie für Team 1 geladen."), self.f.meldungstext)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : Geladen (Arbeitsdatei). Änderungen gelangen erst mit «Speichern» in die Arbeitsdatei.
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.352s
+
+FAILED (failures=4)

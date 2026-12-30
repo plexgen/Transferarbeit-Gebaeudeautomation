@@ -1,0 +1,5 @@
+﻿Aufraeumen Rechner 1, 30.12.2026 12:12:47
+--- Lauscher auf TCP 1883 (erwartet: keiner)
+keiner
+--- Firewall-Regel 'Transferarbeit ZR MQTT (Test)' (erwartet: nicht vorhanden)
+nicht vorhanden

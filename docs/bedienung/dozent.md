@@ -10,6 +10,10 @@ der KNX-MQTT-Bridge. Entwicklerdetails, Entscheide und Testnachweise stehen im
 [Bedienungsanleitung der Bridge](bridge.md) beschrieben. Installation, Update und Sicherung:
 [installation.md](installation.md); Grenzen der Lösung: [einschraenkungen.md](einschraenkungen.md).
 
+> **Seit AP13 (29.12.2026):** Die Teams bearbeiten ihre Mapping-Konfiguration selbständig mit dem
+> [Mapping-Editor](team_editor.md). Die Datei des Teams ist massgebend (E37). Die Lehrperson **kann** Teamdateien
+> empfangen, ansehen und importieren (Kapitel 4.6 und 4.10), muss es aber nicht.
+
 **Inhalt**
 
 1. Start
@@ -411,6 +415,20 @@ Inaktive Zuordnungen werden bei diesen Regeln nicht berücksichtigt.
 - Um die neue Version zu übernehmen, die Vorlage erneut zuweisen (Kapitel 4.5). Eigene Änderungen der Teamkopie gehen
   dabei verloren; die Vorschau zeigt sie vorher.
 - Auch eine gespeicherte Teamkopie wirkt erst in der Bridge, wenn sie exportiert und dort übernommen wurde.
+
+### 4.10 Teams mit eigenem Mapping-Editor (AP13)
+
+Seit AP13 bearbeiten die Teams ihre Konfiguration selbst im [Mapping-Editor](team_editor.md). Für die Lehrperson
+gilt (Entscheid E37):
+
+| Punkt | Regel |
+|---|---|
+| Massgebende Fassung | die Arbeitsdatei des Teams `%LOCALAPPDATA%\Transferarbeit-GA\bridge\team<N>\team_mapping.json` auf dem Team-PC; die Bridge verwendet sie, nachdem das Team sie dort übernommen hat |
+| Teamkopie in der Datenbank | bleibt ein **eigener** Stand der Lehrperson; sie wird **nicht** automatisch mit der Datei des Teams abgeglichen |
+| Datei an das Team geben | wie bisher «Exportieren …». Das Team öffnet die Datei im Editor; die eigene Arbeitsdatei wird erst nach der Rückfrage «Arbeitsdatei ersetzen» und mit vorheriger Sicherung ersetzt. **Nichts wird unbemerkt überschrieben.** |
+| Vorlage an das Team geben | Vorlage exportieren; der Editor öffnet sie nur als Kopie für das Team, die Vorlage bleibt unverändert |
+| Datei des Teams ansehen oder importieren | Das Team exportiert im Editor («Exportieren …»). Die Lehrperson importiert mit «Importieren …» (Kapitel 4.6): Vorschau ansehen, bei Bedarf übernehmen. Der Import ändert nur die Datenbank, nie die Datei des Teams |
+| Voraussetzung | keine: Teams arbeiten auch ohne Datenbank und ohne Datei der Lehrperson |
 
 ### 4.9 Beispiele aus den Testdaten
 

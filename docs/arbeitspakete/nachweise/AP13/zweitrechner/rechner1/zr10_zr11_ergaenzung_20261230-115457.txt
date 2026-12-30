@@ -1,0 +1,18 @@
+﻿Ergaenzung zu zr10_auszug_20261230-113154.txt (SHA-256 1177e74d6aecb7be9d66a12f5f5ee88e10453f5e19786a0e09a23e5aa3d5109f) und zr11_auszug_20261230-115132.txt (SHA-256 4659ceb5ff4bc41cad7a7b39100b240e1c328097cdaba7a3e539c2b94e790523), beide unveraendert
+Erstellt 2026-12-30T11:54:57 durch Rechner 1
+
+--- ZR-10, Angabe des Auftraggebers
+OFF-Befehl 11:31:35 (R1): genau ein Telegramm 0/0/1 = 0 bestaetigt, D7/ch1 OFF.
+
+--- bridge.log Rechner 2 (Uhr Rechner 2), vom Auftraggeber uebermittelt, Auszug der Zeilen ab 11:29
+2026-12-30 11:29:26,430 WARNING bridge.lebenszyklus: MQTT: MQTT getrennt: Unspecified error
+2026-12-30 11:29:37,472 INFO bridge.lebenszyklus: MQTT: MQTT verbunden.
+2026-12-30 11:48:03,452 WARNING bridge.lebenszyklus: MQTT: MQTT getrennt: Unspecified error
+2026-12-30 11:48:10,585 INFO bridge.lebenszyklus: MQTT: MQTT verbunden.
+(keine KNX-Trennung, keine weiteren Eintraege bis zur Uebermittlung)
+
+--- Zuordnung
+ZR-10: Broker-Ende 11:29:32.85 (R1) <-> Bridge 'getrennt' 11:29:26.43 (R2); Wiederverbindung 11:29:44 (R1) <-> 'verbunden' 11:29:37.47 (R2). Uhrabweichung damit ca. 6,4-6,5 s (R2 geht nach).
+ZR-11: Bridge 'getrennt' 11:48:03.45 (R2) = ca. 11:48:10 (R1), nach dem Broker-Timeout 11:48:06 (R1); 'verbunden' 11:48:10.59 (R2) = 11:48:17 (R1, Broker-Log).
+Die Bridge-Trennung liegt rund 20 s VOR der notierten WLAN-Ausschaltzeit 11:48:23 (R2). Zwischen 11:48:10 und Uebermittlung keine weitere Trennung.
+Folgerung: Der beobachtete Abbruch ist sicher der einzige im Zeitraum. Die notierten WLAN-Zeiten passen nicht dazu; wahrscheinlich wurden sie nachtraeglich bzw. verspaetet notiert (WLAN tatsaechlich aus spaetestens ca. 11:47:43 R2, da das Keepalive ca. 11:47:50 R1 fehlte). Nicht abschliessend belegt.

@@ -46,8 +46,9 @@ Diese Regeln gelten für jede Arbeit in diesem Projektverzeichnis.
 | `src/bridge/` | KNX-MQTT-Bridge |
 | `src/dozent/` | Werkzeuge für die Lehrperson |
 | `src/common/` | Gemeinsam genutzte Bausteine |
+| `src/editor/` | Mapping-Editor der Teams (seit AP13, Freigabe 29.12.2026) |
 | `src/web/` | Weboberfläche |
-| `tests/` | Tests |
+| `tests/` | Tests (seit AP13 mit Bereich `tests/editor/`, Freigabe 29.12.2026) |
 | `scripts/` | Hilfsskripte |
 
 - Leere Ordner enthalten eine `.gitkeep`-Datei.
@@ -87,9 +88,12 @@ Stand 06.12.2026 (Vorgaben des Auftraggebers vom 05.12.2026, ergänzt um den Auf
   Abschluss ist erwünscht.
 - Geleisteten Aufwand, verfügbare Tage und technische Obergrenze getrennt führen;
   Dokumentationsaufwand als solchen ausweisen. Keine Doppelzählung.
-- Offen (Auftraggeber): ob die 30 AT den geleisteten Aufwand einschliessen, ob
-  Dokumentationsaufwand wie OP-2 dazu zählt und wie die 28 AT auf die
-  Arbeitspakete verteilt werden. Nicht eigenmächtig festlegen.
+- **Entscheide des Auftraggebers vom 30.12.2026 (F-13):** Die 30-AT-Obergrenze schliesst die
+  bis 06.12.2026 kumuliert geführten 6,75 AT ein. Dokumentationsaufwand wie OP-2 zählt nicht zur
+  30-AT-Obergrenze. AP5.3 (1,00 AT) ist eine Schätzung, kein belegter Ist-Aufwand. Die Verteilung
+  der 28 AT entfällt. E-R-3 gilt unverändert: kein belegter Gesamtverbrauch seit 07.12.2026, die
+  Einhaltung der Obergrenze ist weder belegt noch widerlegt; keine Verbrauchszahl ableiten. Offen
+  bleibt die Unstimmigkeit, dass die 6,75 AT OP-2 und AP5.3 enthalten.
 - Priorität: Muss vor Soll vor Kann. Optionale Funktionen erst, wenn die
   Muss-Ziele zuverlässig erfüllt sind, und nur nach Freigabe.
 - Die Freigaberegeln für Arbeitspakete (Abschnitt 2) gelten unverändert.
@@ -101,6 +105,8 @@ Stand 06.12.2026 (Vorgaben des Auftraggebers vom 05.12.2026, ergänzt um den Auf
   Umrechnung 8,0 h/AT seit 09.12.2026); Planwert laut Konzept 2,05 AT (davon Konzept 0,35 AT).
 - AP9 (08.12.2026): Ist-Aufwand **noch nicht erfasst**; Planungsbasis laut Konzept
   2,15 AT (Plan AP2.1: 1,50 AT). Die Planungsbasis nicht als Ist-Aufwand übernehmen.
+- Ab 08.12.2026: Ist-Aufwand **nicht erfasst** (Entscheid 29.12.2026, E-R-3). Keine Schätzung und keine
+  nachträgliche Rekonstruktion von Stunden.
 - **Überholt:** Gesamtbudget 15 AT, 0,25 verbraucht, 14,75 verfügbar
   (Entscheidung E14, 20.11.2026; davor 10 AT). Zeitplan
   `docs/arbeitspakete/AP2.1_architektur.md` und
@@ -109,8 +115,9 @@ Stand 06.12.2026 (Vorgaben des Auftraggebers vom 05.12.2026, ergänzt um den Auf
 
 ## 8. Projektstand
 
-Stand 29.12.2026: `2874c7b` (main = origin/main); Programmcode seit dem AP9-Abschlusscommit `051a377`
-unverändert. Massgebliche
+Stand 30.12.2026 (Etappe 5, AP10 und AP13; Zweitrechner-Test am 30.12.2026): `a5e8b69` (main = origin/main); Programmcode seit dem AP9-Abschlusscommit
+`051a377` bis auf die AP10-Änderung in `src/dozent/prozesse.py` und den neuen Mapping-Editor `src/editor/` (AP13)
+unverändert (uncommittet); Hilfsskript `scripts/zr_rechner2.ps1` nach dem Test korrigiert (F-9c, uncommittet). Massgebliche
 Restarbeits- und Abschlussplanung: `docs/planung/Restarbeitsplanung_Abschluss_Transferarbeit.md`.
 Einzelheiten im README (Abschnitt «Projektstand») und in den Protokollen unter
 `docs/arbeitspakete/`. Die Bezeichnungen OP-n sind je Protokoll nummeriert; im Zweifel mit
@@ -149,12 +156,21 @@ Paket angeben (z. B. AP7.7-OP-3).
   `docs/arbeitspakete/nachweise/S4/`); Bildschirmaufnahmen BA-1 bis BA-12 freigegeben und in `dozent.md` und
   `bridge.md` eingebunden; S4-Befunde in `docs/bedienung/einschraenkungen.md`; Sichtprüfung IV-9 (mit Testdaten);
   IV-6: Version KNX Virtual 2.6.1.0 (Installation und Laden ungeprüft). Damit auch AP5.2-OA-4 und AP5.3-OP-1 erledigt.
-- **Fachlich dokumentiert, Abnahme durch den Auftraggeber ausstehend (Stand 29.12.2026):** AP11 (Protokoll
-  `docs/arbeitspakete/AP11_qualitaetssicherung.md`; V-AP11-2 **teilweise**: S4-Befunde 2, 3 und 5 noch nicht
-  klassifiziert, Kapitel 4a) und AP12 (Protokoll `docs/arbeitspakete/AP12_dokumentation.md`; V-AP12-1 bis -7
-  erfüllt; IV-1, IV-2, IV-5, IV-7, IV-8 und IV-10 ungeprüft).
-- **Formal offen:** Abnahme AP11 und AP12; Freigaben AP1.1, AP2.1, AP3, AP4 und AP7.4 (Gesamtabschluss; gesammelt
-  in der Schlussabnahme, E-R-11); Budgetfragen (Abschnitt 7; Ist-Aufwand ab 08.12.2026 noch nicht erfasst, E-R-3).
+- **Formell abgenommen am 29.12.2026 (Etappe 5):** AP11 **mit Einschränkung** (Protokoll
+  `docs/arbeitspakete/AP11_qualitaetssicherung.md` Kapitel 9: S4-Befunde 2, 3 und 5 bleiben «nicht beurteilt» und
+  nicht klassifiziert, weder K2 noch K3; V-AP11-2 bleibt teilweise; S4-Gesamturteil unverändert) und AP12 (Protokoll
+  `docs/arbeitspakete/AP12_dokumentation.md`; V-AP12-1 bis -7 erfüllt). Ungeprüft: IV-1, IV-5, IV-7, IV-8, IV-10,
+  IV-6 Installation und Laden; IV-2 teilweise (Klon von GitHub nur auf diesem PC, 29.12.2026, 1335 Tests OK).
+- **Gesamtschlussabnahme erteilt am 30.12.2026** durch den Auftraggeber (V-1; persönliche Bestätigung; dokumentierte
+  Einschränkungen und offene Nachweise akzeptiert; Vorlage `docs/planung/Schlussabnahme_Vorlage.md` vom Auftraggeber
+  ausgefüllt; Protokoll `docs/arbeitspakete/nachweise/Schlussabnahme_Transferarbeit.md` Abschnitt 8, nachgeführt V-2).
+  **Vollzogen am 30.12.2026:** gemeinsame Abnahme von AP1.1, AP2.1, AP3, AP4 und AP7.4 (E-R-11, genehmigt am
+  29.12.2026; persönliche Bestätigung des Auftraggebers je Paket). **Separate Prüfung und Freigabe von AP2.1 und AP3
+  erteilt am 30.12.2026** (V-3, Protokoll Abschnitt 2a; Einschränkungen laut Bemerkungen bleiben bestehen). Commit,
+  Push, Tag `v1.0.0` und Tag-Push vom Auftraggeber am 30.12.2026 freigegeben, gebunden an die Reihenfolge im Protokoll
+  Abschnitt 7 (Commit erst nach den Statusnachführungen und der kurzen A-9-Nachprüfung); **noch nicht ausgeführt**.
+  Budget: Abgrenzungen entschieden (F-13, 30.12.2026), Einhaltung der Obergrenze weder belegt noch widerlegt
+  (Abschnitt 7).
 - **Entschieden (09./11.12.2026):** OA-3 bleibt bekanntes Verhalten; Q-2 und Q-14 (AP11) nur dokumentieren;
   in AP11 werden Fehler in geschützten Bereichen nur dokumentiert und übergeben.
 - **Entschieden (28./29.12.2026):** S4 «mit Befund», E-R-12 annehmen, B1 erledigt; S4-Befunde 2, 3 und 5 vorerst
@@ -162,7 +178,44 @@ Paket angeben (z. B. AP7.7-OP-3).
   und E-R-9 Grenzen belassen; E-R-14 Transferbericht ausserhalb des Repositorys, der lokale Entwurf mit
   persönlichen Angaben wird nicht committet; E-R-15 Tag `v1.0.0` nur als Vorschlag; `C:\GA-Bilder\` vorerst nicht
   löschen (A-7).
-- **Zurückgestellt:** AP10 (Kann-Ziel); am 29.12.2026 erneut beurteilt, bleibt zurückgestellt (E-R-16).
+- **Entschieden (29.12.2026, Etappe 5):** AP10 wird wieder aufgenommen und soll vor der Abgabe umgesetzt werden;
+  danach SA-3 erneut; Tagname `v1.0.0` bestätigt, Erstellung und Push **nicht freigegeben**; anonymisierte Vorlage
+  `docs/planung/Transferbericht_Entwurf.md` bleibt im Repository, die persönliche lokale Fassung wird nie
+  committet, gelesen oder übernommen; Zeitraum der Transferarbeit 11.11.2026 bis 17.01.2027.
+- **Umgesetzt und geprüft am 29.12.2026, fachlich und formell abgenommen am 29.12.2026 (Entscheid des Auftraggebers,
+  bestätigt am 30.12.2026), uncommittet:** AP10 (EXE-Builds, Kann-Ziel; Protokoll
+  `docs/arbeitspakete/AP10_exe.md`, Nachweise `docs/arbeitspakete/nachweise/AP10/`). Neu: `scripts/exe_bauen.py`,
+  `scripts/exe_dozent.py`, `scripts/exe_bridge.py`, `tests/dozent/test_ap10_exe_befehl.py`; geändert:
+  `src/dozent/prozesse.py`. EXE nur ausserhalb von OneDrive bauen (`%LOCALAPPDATA%\Temp\transferarbeit_exe`),
+  nie ins Repository. Nur auf diesem PC geprüft, KNX aus der EXE ungeprüft. SA-3 danach: zweimal 1348 Tests OK,
+  GUI-Selbsttest 103/103, Prüfsummen gültig. `.gitattributes`-Regel `nachweise/AP10/** -text` ergänzt (freigegeben).
+- **Umgesetzt am 29.12.2026, formell abgenommen mit dokumentierten Restpunkten und Einschränkungen am 30.12.2026
+  (Entscheid F-3 des Auftraggebers, Protokoll Kapitel 12), uncommittet:** AP13 (Mapping-Editor der Teams, Entscheid E37: die
+  Mapping-Datei des Teams ist massgebend; Protokoll `docs/arbeitspakete/AP13_team_mapping_editor.md`, Konzept
+  `docs/arbeitspakete/AP13_konzept_team_editor.md`, Anleitung `docs/bedienung/team_editor.md`, Nachweise
+  `docs/arbeitspakete/nachweise/AP13/`). Neu `src/editor/`, `tests/editor/` (109 Tests), `scripts/exe_editor.py`;
+  `scripts/exe_bauen.py` baut zusätzlich `editor.exe`. Bridge, Dozenten-Anwendung und `common` unverändert. EXE-Prüfung
+  14/14 nur auf diesem PC. SA-3 danach: zweimal 1457 Tests OK, GUI-Selbsttest 103/103, Prüfsummen gültig.
+  Nachprüfung 29.12.2026 (Protokoll Kapitel 6a): `.gitattributes`-Regel `nachweise/AP13/** -text` ergänzt
+  (freigegeben, im frischen Klon geprüft); Strg+S: Ursache war `SendKeys` (Num Lock), mit Tastaturereignissen genügt
+  ein Druck (19/19), keine Codeänderung; Übernahme mit `bridge.exe` am lokalen Broker real geprüft (ohne KNX);
+  wesentliche Knöpfe der EXE praktisch bedient; Befund P-1 (doppelte Rückfrage beim Export) nach Freigabe in
+  `src/editor/fenster.py` behoben (Kapitel 6b), `editor.exe` neu gebaut und geprüft (Kapitel 6c, Build
+  `%LOCALAPPDATA%\Temp\transferarbeit_exe_ap13b`, 14/14); Befund P-3 (Meldungstext nach «Öffnen …») nach Freigabe
+  behoben (Kapitel 6d; 6 neue Tests, Editor 115 Tests; SA-3 zweimal 1463 OK), `editor.exe` erneut gebaut und geprüft
+  (`%LOCALAPPDATA%\Temp\transferarbeit_exe_ap13c`, 14/14, P-1 und P-3 in der EXE belegt). Vorkommnis: ein Fehlstart
+  ohne `--konfig` legte `%LOCALAPPDATA%\Transferarbeit-GA\bridge\team1\editor.lock` an (nach Freigabe gelöscht).
+  **Zweitrechner-Test Szenario L am 30.12.2026 durchgeführt** (AP13-Protokoll Kapitel 6e, Nachweise
+  `docs/arbeitspakete/nachweise/AP13/zweitrechner/`, anonymisiert): Rechner 2 war eine VM auf einem separaten
+  Notebook (Intel Pentium Gold; Virtualisierungssoftware und Windows-Version nicht dokumentiert); ZR-0/1, ZR-3 bis ZR-12
+  und ZR-14 bis ZR-16 bestanden bzw. gemessen, ZR-11 mit Befund; ZR-13/Szenario I ausgenommen; ZR-2 nicht
+  nachgewiesen (kein Testnachweis, kein Ersatztest; Entscheid des Auftraggebers vom 30.12.2026);
+  ZR-16 Dienst und Netzwerkprofil ohne eigene Nachweisdatei (als Einschränkung akzeptiert, Entscheid des Auftraggebers
+  vom 30.12.2026). F-9a entfällt (VM wird nach dem Test gelöscht, Entscheid
+  Auftraggeber 30.12.2026); F-9b (Nachweise) und F-9c (`scripts/zr_rechner2.ps1`, nur lokal geprüft, nicht auf
+  Rechner 2 eingesetzt) erledigt; F-9e (lokale Reste auf Rechner 1) nicht freigegeben. Testplan und Startanleitung in
+  `docs/planung/` sind nicht nachgeführt. Offen: Bildschirmaufnahmen BA-13 bis BA-15
+  als nachgelagerte Dokumentationsergänzung (Erstellung nicht freigegeben).
 - **Nicht Teil der Transferarbeit:** Erweiterung um weitere Bussysteme (BACnet, Modbus u. a.);
   nur unverbindliche Perspektive in
   `docs/planung/Bestandsaufnahme_nach_AP9_und_MultiProtokoll_Perspektive.md`.

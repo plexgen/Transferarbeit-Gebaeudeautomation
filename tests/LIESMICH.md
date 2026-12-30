@@ -1,6 +1,6 @@
 # Tests – Übersicht und Startbefehle
 
-Stand: 08.12.2026 (AP9: neuer Offline-Integrationstest `tests/dozent/test_ap9_gesamt.py`, Abschnitte 2 und 3.2); zuvor 06.12.2026 (AP5.3: neue Offline-Tests `tests/grundlagen/test_ap5_3_s5.py` und `tests/dozent/test_ap5_3_monitor.py`, Testdatenbank `_altbestand_v2.dozentdb`, realer Monitor-Test `tests/integration_mqtt/test_ap5_3_monitor_mosquitto.py`, Abschnitte 2, 3.2 und 4.4); zuvor am selben Tag (AP7.7: neue Offline-Tests `test_ap7_7_*.py` in `tests/grundlagen`, `tests/bridge` und `tests/gui`, Abschnitt 3.2); zuvor 05.12.2026 (AP7.7-0: nur Stand-Zeile nachgeführt); zuvor 30.11.2026 (AP7.6c: Offline-Kettentest mit dem Testprofil; AP7.6b: Testprofil-Test; beide in `tests/bridge`, Abschnitt 3.2); zuvor AP7.5f4 (Abschnitt 5 «Separater Online-MQTT-Test» ergänzt, Fälle 3 und 4 angepasst); erstellt 29.11.2026 (AP7.5f3). Zentrale Anleitung für alle Testbereiche unter `tests/`. Für die realen
+Stand: 29.12.2026 (AP13: neuer Bereich `tests/editor` für den Mapping-Editor der Teams, Abschnitte 1, 2, 3.1 und 3.2); zuvor 08.12.2026 (AP9: neuer Offline-Integrationstest `tests/dozent/test_ap9_gesamt.py`, Abschnitte 2 und 3.2); zuvor 06.12.2026 (AP5.3: neue Offline-Tests `tests/grundlagen/test_ap5_3_s5.py` und `tests/dozent/test_ap5_3_monitor.py`, Testdatenbank `_altbestand_v2.dozentdb`, realer Monitor-Test `tests/integration_mqtt/test_ap5_3_monitor_mosquitto.py`, Abschnitte 2, 3.2 und 4.4); zuvor am selben Tag (AP7.7: neue Offline-Tests `test_ap7_7_*.py` in `tests/grundlagen`, `tests/bridge` und `tests/gui`, Abschnitt 3.2); zuvor 05.12.2026 (AP7.7-0: nur Stand-Zeile nachgeführt); zuvor 30.11.2026 (AP7.6c: Offline-Kettentest mit dem Testprofil; AP7.6b: Testprofil-Test; beide in `tests/bridge`, Abschnitt 3.2); zuvor AP7.5f4 (Abschnitt 5 «Separater Online-MQTT-Test» ergänzt, Fälle 3 und 4 angepasst); erstellt 29.11.2026 (AP7.5f3). Zentrale Anleitung für alle Testbereiche unter `tests/`. Für die realen
 MQTT-Integrationstests gilt zusätzlich `tests/integration_mqtt/LIESMICH.md`; diese Anleitung wiederholt deren
 Einzelheiten nicht.
 
@@ -25,7 +25,7 @@ Einzelheiten nicht.
 - Alle Befehle vom Projektordner aus starten.
 - Immer mit `-B` (keine `.pyc`-Dateien im synchronisierten Projektordner) und `-W error::DeprecationWarning`
   (veraltete Aufrufe gelten als Fehler).
-- Für `tests/gui` eine Windows-Bildschirmsitzung (Tk). Ohne Bildschirmsitzung werden die GUI-Tests mit
+- Für `tests/gui` und die Oberflächentests in `tests/editor` eine Windows-Bildschirmsitzung (Tk). Ohne Bildschirmsitzung werden die GUI-Tests mit
   Begründung übersprungen, nicht als bestanden gewertet.
 
 ## 2. Testbereiche
@@ -37,6 +37,7 @@ Einzelheiten nicht.
 | Statische Architekturprüfungen der Bridge | `tests/bridge` (Auswahl, Abschnitt 3.3) | automatisiert; Quelltextanalyse | offline |
 | Bridge-GUI (`src/bridge/gui/`) | `tests/gui` | automatisiert mit echter Tk-Instanz und Fake-Bridge; enthält `test_statisch.py` | offline; Bildschirmsitzung nötig |
 | Dozenten-Anwendung (`src/dozent/`) | `tests/dozent` | automatisiert; AP5.2: `test_ap5_2_verwaltung.py` (Teams, Broker, Simulatorsteuerung über die API, Einzelinstanz, Logdatei, Weboberfläche statisch), `test_windows_job.py` (Härtetests K-S3-1…7 zum Job Object, startet und beendet echte Testprozesse hart); AP5.3: `test_ap5_3_monitor.py` (MQTT-Monitor mit nachgebildetem Paho-Client, API, App-Start und -Ende, Oberfläche statisch; ein Fall mit echtem Paho gegen `127.0.0.1:1`); AP9: `test_ap9_gesamt.py` (echter Monitor mit drei echten Bridges an einem nachgebildeten Broker, Abschnitt 3.2) | offline; A20 in `test_prozesse_simulator.py` startet den echten Simulator gegen `127.0.0.1:1` (lokal, absichtlich nicht erreichbar). Sperr- und Logdatei der App werden in den Tests immer in einen temporären `LOCALAPPDATA`-Ordner umgeleitet |
+| Mapping-Editor der Teams (`src/editor/`, AP13) | `tests/editor` | automatisiert; Modell, Integration mit den echten Bausteinen der Bridge (`AktiveKonfiguration`) und der Dozenten-Anwendung (`MappingVerwaltung` mit temporärer Datenbank), Tk-Oberfläche mit ersetzten Dialogen, Programmeinstieg (`test_main.py` startet einmal `python -m editor --help` als Unterprozess) | offline; Bildschirmsitzung für `test_fenster.py` und `test_main.TestStart` |
 | Simulator (`src/simulator/`) | `tests/simulator`, Muster `test_[pst]*.py` | automatisiert; MQTT nachgebildet | offline |
 | Simulator mit öffentlichem Broker | `tests/simulator/test_mqtt_echt.py` | automatisiert, **nicht** Teil der Offline-Regression | **extern:** `test.mosquitto.org:1883` (E12) |
 | Reale MQTT-Integration der Bridge | `tests/integration_mqtt/test_mosquitto.py` | automatisiert, nur mit Umgebungsvariablen | **lokal** (eigene Mosquitto-Instanz) oder **extern** (bestehender Broker) |
@@ -59,7 +60,10 @@ python -B -W error::DeprecationWarning -m unittest discover -s tests/bridge     
 python -B -W error::DeprecationWarning -m unittest discover -s tests/gui        -t tests/gui        -p "test_*.py"
 python -B -W error::DeprecationWarning -m unittest discover -s tests/dozent     -t tests/dozent     -p "test_*.py"
 python -B -W error::DeprecationWarning -m unittest discover -s tests/simulator  -t tests/simulator  -p "test_[pst]*.py"
+python -B -W error::DeprecationWarning -m unittest discover -s tests/editor     -t tests/editor     -p "test_*.py"
 ```
+
+Der Bereich `tests/editor` ist seit AP13 (29.12.2026) Teil der Offline-Regression und von SA-3.
 
 In `tests/grundlagen`, `tests/bridge`, `tests/gui` und `tests/dozent` erfasst `test_*.py` dieselben Dateien
 wie das in älteren Protokollen verwendete `test*.py`. Für neue Läufe gilt einheitlich `test_*.py`, damit
@@ -109,6 +113,13 @@ das Muster nie versehentlich auf `tests/simulator` übertragen wird.
     Abweisung ohne KNX, später verbundener Monitor.
   - Nachweisart ausschliesslich offline. Kein Nachweis des echten KNX-Mehrteambetriebs; der reale Gesamttest ist
     im Protokoll `docs/arbeitspakete/AP9_gesamttest.md` beschrieben.
+- AP13 (offline, keine Verbindung zu MQTT oder KNX): `tests/editor`, 115 Tests (seit der Behebung P-3 am 29.12.2026; zuvor 109), etwa 3 s.
+  - `test_modell.py`: Laden, Bearbeiten aller Felder, Anlegen und Löschen, Aktivieren, Ablehnen ungültiger und
+    fremder Dateien, atomares Speichern, Konflikt, Sicherungen, Export, Teamtrennung.
+  - `test_integration.py`: Übernahme der gespeicherten Datei mit dem echten `AktiveKonfiguration.uebernehmen`, Start
+    nach Neustart (`starten`), Ablehnung durch die Bridge eines anderen Teams, Gleichwertigkeit der Prüfung mit der
+    Bridge (20 Fälle), Vorlage in der Datenbank unverändert, Import der Teamdatei durch die Dozenten-Anwendung.
+  - `test_fenster.py`, `test_main.py`: Oberfläche und Programmeinstieg; Dialoge sind ersetzt, nur temporäre Ordner.
 
 ### 3.3 Statische Architekturprüfungen
 

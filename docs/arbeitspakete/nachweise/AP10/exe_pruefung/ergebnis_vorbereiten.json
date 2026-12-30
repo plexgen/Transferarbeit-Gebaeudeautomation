@@ -1,0 +1,8 @@
+{
+  "appdata": "%USERPROFILE%\\AppData\\Local\\Temp\\transferarbeit_ap10\\appdata",
+  "db": "%USERPROFILE%\\AppData\\Local\\Temp\\transferarbeit_ap10\\appdata\\Transferarbeit-GA\\dozent.db",
+  "broker": "127.0.0.1:1883",
+  "basis": "AP10-Test",
+  "bridge_einrichten_exit": 0,
+  "bridge_einrichten_ausgabe": "INFO bridge.main: bridge.json für Team 1 geschrieben (Teamordner «team1»): Broker 127.0.0.1:1883, KNX 127.0.0.1:3671, Topic-Basis B-TGA-23-T-a. Start mit: python -m bridge --team 1\n"
+}

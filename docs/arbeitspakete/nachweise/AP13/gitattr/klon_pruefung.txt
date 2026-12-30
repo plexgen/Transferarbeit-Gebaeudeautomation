@@ -1,0 +1,30 @@
+Wirkung der Regel docs/arbeitspakete/nachweise/AP13/** -text im frischen Klon (29.12.2026)
+Prüf-Repositorys ausserhalb des Projekts: quelle_mit_regel (.gitattributes des Projekts) und quelle_ohne_regel
+(.gitattributes ohne die AP13-Zeile), je Inhalt nachweise/AP13 vom 29.12.2026 vor dieser Prüfung; Commit mit
+core.autocrlf=false, Klon mit: git -c core.autocrlf=true clone
+git --version: git version 2.56.1.windows.1
+
+== mit_regel
+core.autocrlf im Klon: true
+AP13-Zeile in .gitattributes: 1
+docs/arbeitspakete/nachweise/AP13/LIESMICH.md: text: unset
+docs/arbeitspakete/nachweise/AP13/SHA256SUMS.txt: text: unset
+docs/arbeitspakete/nachweise/AP13/sa3/gui_selbsttest.txt: text: unset
+docs/arbeitspakete/nachweise/AP13/werkzeug/exe_pruefung.ps1: text: unset
+Dateien: 24 davon mit CRLF: 0
+sha256sum -c SHA256SUMS.txt: OK 19, FAILED 0
+
+== ohne_regel
+core.autocrlf im Klon: true
+AP13-Zeile in .gitattributes: 0
+docs/arbeitspakete/nachweise/AP13/LIESMICH.md: text: set
+docs/arbeitspakete/nachweise/AP13/SHA256SUMS.txt: text: auto
+docs/arbeitspakete/nachweise/AP13/sa3/gui_selbsttest.txt: text: auto
+docs/arbeitspakete/nachweise/AP13/werkzeug/exe_pruefung.ps1: text: auto
+Dateien: 24 davon mit CRLF: 22
+sha256sum -c SHA256SUMS.txt: OK 0, FAILED 19
+
+== Arbeitskopie (Projekt)
+docs/arbeitspakete/nachweise/AP13/LIESMICH.md: text: unset
+docs/arbeitspakete/nachweise/AP13/sa3/gui_selbsttest.txt: text: unset
+docs/bedienung/team_editor.md: text: set

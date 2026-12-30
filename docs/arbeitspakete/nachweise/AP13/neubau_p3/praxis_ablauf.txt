@@ -1,0 +1,193 @@
+### 0 Fehlstart ohne --konfig (Benutzerordner verwendet, ohne Aenderung geschlossen); Neustart mit --konfig Pruefordner
+8981762  'Mapping-Editor – Team 1'  39,39 - 1592,968
+vorne: True
+Bild 'Mapping-Editor – Team 1' Ursprung 39,39 Groesse 1553x929 vorne: True
+### 1 Oeffnen Exportdatei neu.json (nach Arbeitsdatei)
+geklickt 245,295 x1
+Taste ctrl+a
+getippt: 81 Zeichen
+Taste enter
+8981762  'Mapping-Editor – Team 1'  39,39 - 1592,968
+vorne: True
+Bild 'Mapping-Editor – Team 1' Ursprung 39,39 Groesse 1553x929 vorne: True
+### 2 Oeffnen Arbeitsdatei team_mapping.json (nach Exportdatei)
+geklickt 245,295 x1
+658652  'Mapping-Datei öffnen'  51,86 - 1331,886
+8981762  'Mapping-Editor – Team 1'  39,39 - 1592,968
+vorne: True
+Bild 'Mapping-Datei öffnen' Ursprung 51,86 Groesse 1280x800 vorne: True
+(keine Rueckfrage: Inhalt neu.json = Arbeitsdatei; Dateidialog direkt offen)
+Taste ctrl+a
+getippt: 122 Zeichen
+Taste enter
+8981762  'Mapping-Editor – Team 1'  39,39 - 1592,968
+vorne: True
+Bild 'Mapping-Editor – Team 1' Ursprung 39,39 Groesse 1553x929 vorne: True
+### 3 Oeffnen Vorlage vorlage.json
+geklickt 245,295 x1
+789724  'Mapping-Datei öffnen'  51,86 - 1331,886
+8981762  'Mapping-Editor – Team 1'  39,39 - 1592,968
+vorne: True
+Taste ctrl+a
+getippt: 85 Zeichen
+Taste enter
+8981762  '? Mapping-Editor – Team 1'  39,39 - 1695,968
+vorne: True
+Bild '? Mapping-Editor – Team 1' Ursprung 39,39 Groesse 1656x929 vorne: True
+### 4 Oeffnen Sicherung ueber Oeffnen (nach Vorlage, ungespeichert)
+geklickt 245,295 x1
+3345742  'Ungespeicherte Änderungen'  998,686 - 1588,935
+8981762  '? Mapping-Editor – Team 1'  39,39 - 1695,968
+vorne: True
+Bild 'Ungespeicherte Änderungen' Ursprung 998,686 Groesse 590x249 vorne: True
+Rueckfrage 'Ungespeicherte Aenderungen' mit Nein (verwerfen)
+geklickt 1363,892 x1
+11144506  'Mapping-Datei öffnen'  51,86 - 1331,886
+8981762  '? Mapping-Editor – Team 1'  39,39 - 1695,968
+vorne: True
+Taste ctrl+a
+getippt: 164 Zeichen
+Taste enter
+8981762  'Mapping-Editor – Team 1'  39,39 - 1784,968
+vorne: True
+Bild 'Mapping-Editor – Team 1' Ursprung 39,39 Groesse 1745x929 vorne: True
+### 5 Oeffnen abgebrochen (Esc im Dateidialog)
+geklickt 245,295 x1
+1904040  'Mapping-Datei öffnen'  51,86 - 1331,886
+8981762  'Mapping-Editor – Team 1'  39,39 - 1784,968
+vorne: True
+Taste esc
+8981762  'Mapping-Editor – Team 1'  39,39 - 1784,968
+vorne: True
+Bild 'Mapping-Editor – Team 1' Ursprung 39,39 Groesse 1745x929 vorne: True
+### 6 Oeffnen defekte Datei kaputt.json (Ladefehler)
+geklickt 245,295 x1
+3607886  'Mapping-Datei öffnen'  51,86 - 1331,886
+8981762  'Mapping-Editor – Team 1'  39,39 - 1784,968
+vorne: True
+Taste ctrl+a
+getippt: 84 Zeichen
+Taste enter
+8457506  'Nicht geladen'  975,686 - 1611,935
+8981762  'Mapping-Editor – Team 1'  39,39 - 1784,968
+vorne: True
+Bild 'Nicht geladen' Ursprung 975,686 Groesse 636x249 vorne: True
+Fehlermeldung mit Enter bestaetigt
+Taste enter
+8981762  'Mapping-Editor – Team 1'  39,39 - 1784,968
+vorne: True
+Bild 'Mapping-Editor – Team 1' Ursprung 39,39 Groesse 1745x929 vorne: True
+### 7 Oeffnen Datei von Team 2 team2_fremd.json (Ladefehler)
+geklickt 245,295 x1
+1772908  'Mapping-Datei öffnen'  51,86 - 1331,886
+8981762  'Mapping-Editor – Team 1'  39,39 - 1784,968
+vorne: True
+Taste ctrl+a
+getippt: 89 Zeichen
+Taste enter
+8848468  'Nicht geladen'  975,693 - 1611,932
+8981762  'Mapping-Editor – Team 1'  39,39 - 1784,968
+vorne: True
+Bild 'Nicht geladen' Ursprung 975,693 Groesse 636x239 vorne: True
+Fehlermeldung mit Enter bestaetigt
+Taste enter
+8981762  'Mapping-Editor – Team 1'  39,39 - 1784,968
+vorne: True
+Bild 'Mapping-Editor – Team 1' Ursprung 39,39 Groesse 1745x929 vorne: True
+### 8 Export auf vorhandene eigene Datei eigen.json (P-1)
+eigen.json vorher 
+geklickt 1137,295 x1
+1249474  ''  1137,321 - 1391,396
+11472186  ''  1137,321 - 1398,404
+1379638  'Exportieren'  51,86 - 1331,886
+8981762  'Mapping-Editor – Team 1'  39,39 - 1784,968
+vorne: True
+1249474  ''  1137,321 - 1391,396
+11472186  ''  1137,321 - 1398,404
+1379638  'Exportieren'  51,86 - 1331,886
+8981762  'Mapping-Editor – Team 1'  39,39 - 1784,968
+vorne: True
+Bild '' Ursprung 1137,321 Groesse 254x75 vorne: True
+(Hashwert vorher: siehe hash_vorher.txt; Exportdialog offen, vorne lag ein Tooltip)
+Taste ctrl+a
+getippt: 83 Zeichen
+Taste enter
+5770662  'Datei überschreiben'  1004,686 - 1580,935
+8981762  'Mapping-Editor – Team 1'  39,39 - 1784,968
+vorne: True
+Bild 'Datei überschreiben' Ursprung 1004,686 Groesse 576x249 vorne: True
+Rueckfrage mit Ja bestaetigt
+geklickt 1359,892 x1
+8981762  'Mapping-Editor – Team 1'  39,39 - 1784,968
+vorne: True
+eigen.json nachher 3df4593a4f1c43e5
+Bild 'Mapping-Editor – Team 1' Ursprung 39,39 Groesse 1745x929 vorne: True
+### 9.1 Export auf geschuetztes Ziel aktive_konfiguration.json
+vorher a509174d028bd09d911640fb5aa84e3145f66877c24d05840e6c3e0e0698b4dd
+geklickt 1137,295 x1
+3476714  ''  1137,321 - 1391,396
+200866  ''  1137,321 - 1398,404
+1510646  'Exportieren'  51,86 - 1331,886
+8981762  'Mapping-Editor – Team 1'  39,39 - 1784,968
+vorne: True
+Taste ctrl+a
+getippt: 130 Zeichen
+Taste enter
+5967270  'Nicht exportiert'  989,686 - 1597,935
+8981762  'Mapping-Editor – Team 1'  39,39 - 1784,968
+vorne: True
+Bild 'Nicht exportiert' Ursprung 989,686 Groesse 608x249 vorne: True
+Taste enter
+8981762  'Mapping-Editor – Team 1'  39,39 - 1784,968
+vorne: True
+nachher a509174d028bd09d911640fb5aa84e3145f66877c24d05840e6c3e0e0698b4dd gleich: True
+### 9.2 Export auf geschuetztes Ziel team_mapping.json
+vorher 6580876dab428211cf8ee81c001c291eab6961af89e85266c76956eed4456694
+geklickt 1137,295 x1
+6556998  ''  1137,321 - 1391,396
+1182946  ''  1137,321 - 1398,404
+6295750  'Exportieren'  51,86 - 1331,886
+8981762  'Mapping-Editor – Team 1'  39,39 - 1784,968
+vorne: True
+Taste ctrl+a
+getippt: 122 Zeichen
+Taste enter
+6098342  'Nicht exportiert'  1020,693 - 1569,932
+8981762  'Mapping-Editor – Team 1'  39,39 - 1784,968
+vorne: True
+Bild 'Nicht exportiert' Ursprung 1020,693 Groesse 549x239 vorne: True
+Taste enter
+8981762  'Mapping-Editor – Team 1'  39,39 - 1784,968
+vorne: True
+nachher 6580876dab428211cf8ee81c001c291eab6961af89e85266c76956eed4456694 gleich: True
+### 9.3 Export auf geschuetztes Ziel team2_fremd.json
+vorher f2df5ccf72926d170a9fff39e49cb9b64e5649fb7574f23b0b1da3425e160fee
+geklickt 1137,295 x1
+7211372  ''  1137,321 - 1391,396
+10751264  ''  1137,321 - 1398,404
+1903864  'Exportieren'  51,86 - 1331,886
+8981762  'Mapping-Editor – Team 1'  39,39 - 1784,968
+vorne: True
+Taste ctrl+a
+getippt: 89 Zeichen
+Taste enter
+6229414  'Nicht exportiert'  1007,693 - 1583,932
+8981762  'Mapping-Editor – Team 1'  39,39 - 1784,968
+vorne: True
+Bild 'Nicht exportiert' Ursprung 1007,693 Groesse 576x239 vorne: True
+Taste enter
+8981762  'Mapping-Editor – Team 1'  39,39 - 1784,968
+vorne: True
+nachher f2df5ccf72926d170a9fff39e49cb9b64e5649fb7574f23b0b1da3425e160fee gleich: True
+### 10 Strg+S (Tastatur, ein Druck), geladen ist die Sicherung
+Sicherungen vorher 2
+Taste ctrl+s
+8981762  'Mapping-Editor – Team 1'  39,39 - 1592,968
+vorne: True
+Bild 'Mapping-Editor – Team 1' Ursprung 39,39 Groesse 1553x929 vorne: True
+### 11 Schliessen (WM_CLOSE) und Neustart
+beendet: True
+3345658  'Mapping-Editor – Team 1'  117,117 - 1670,1046
+vorne: True
+Bild 'Mapping-Editor – Team 1' Ursprung 117,117 Groesse 1553x929 vorne: True
+beendet: True

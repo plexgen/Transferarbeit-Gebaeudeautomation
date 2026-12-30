@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Stand** | 11.12.2026; nachgeführt 29.12.2026 (Prüftermin vom 28.12.2026, Commits `4b1ff61` und `2874c7b`) |
-| **Status** | **fachlich dokumentiert, noch durch den Auftraggeber abzunehmen** (Stand 29.12.2026). V-AP12-1 bis V-AP12-7 erfüllt (Kapitel 3c). Ungeprüft bleiben IV-1, IV-2 (Klon von GitHub), IV-5, IV-7, IV-8 (E1) und IV-10 sowie bei IV-6 Installation und Laden des Testprojekts; sie sind in `installation.md` Kapitel 9 als ungeprüft gekennzeichnet. Stand 11.12.2026: in Arbeit; Anleitungen, Einschränkungsliste und Aufnahmeaufträge inhaltlich vollständig (Kapitel 3 und 3a); AP12-1b (Kapitel 2) und IV-9 auf Dateiebene (Kapitel 2a) durchgeführt; Abgleich nach AP11 in Kapitel 3b |
+| **Status** | **formell abgenommen** (Entscheid des Auftraggebers vom 29.12.2026, Auftrag «Etappe 5»); V-AP12-1 bis V-AP12-7 erfüllt (Kapitel 3c). IV-2 seit 29.12.2026 **teilweise**: Klon von GitHub auf diesem PC geprüft, zweiter Rechner offen (Kapitel 3d). Ungeprüft bleiben IV-1, IV-5, IV-7, IV-8 (E1) und IV-10 sowie bei IV-6 Installation und Laden des Testprojekts; sie sind in `installation.md` Kapitel 9 als ungeprüft gekennzeichnet. Stand 11.12.2026: in Arbeit; Anleitungen, Einschränkungsliste und Aufnahmeaufträge inhaltlich vollständig (Kapitel 3 und 3a); AP12-1b (Kapitel 2) und IV-9 auf Dateiebene (Kapitel 2a) durchgeführt; Abgleich nach AP11 in Kapitel 3b |
 | **Freigabe** | «Folgeauftrag – AP12-1b und Dokumentationsarbeiten fortsetzen» (09.12.2026) und «Folgeauftrag – AP12 fortsetzen und AP11 für die Durchführung vorbereiten» (11.12.2026); ohne Commit und Push. Bilder und S4-Befunde: Auftrag «Etappe 2» (28.12.2026), veröffentlicht mit `2874c7b`; Nachführung: Auftrag «Etappe 3 – Teil 1» (29.12.2026) |
 | **Grundlagen** | [AP12-Konzept](AP12_konzept_dokumentation.md); [installation.md](../bedienung/installation.md); [Restarbeitsplanung](../planung/Restarbeitsplanung_Abschluss_Transferarbeit.md), Kapitel 6 |
 | **Ist-Aufwand** | **noch nicht erfasst** (keine belastbare Zeitaufzeichnung) |
@@ -192,11 +192,52 @@ ohne Python), IV-2 (Klon von GitHub; nur lokaler Klon geprüft), IV-5 (Schulnetz
 Laden des Testprojekts, IV-7 (Rechner ohne WebView2), IV-8 / E1 (mehrere PCs; bleibt nicht nachgewiesen), IV-10
 (Windows 10).
 
+## 3d. IV-2: Klon von GitHub auf diesem PC (29.12.2026)
+
+Auftrag «Etappe 5» (29.12.2026): zusätzlicher Klon direkt von GitHub in einem Ordner ausserhalb von OneDrive, als
+**ergänzender Nachweis für diesen PC**. Ein Test auf einem zweiten PC ist damit **nicht** erbracht.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Klon | `git clone` von GitHub am 29.12.2026, 11:15, nach `%LOCALAPPDATA%\Temp\transferarbeit_iv2\klon` (ausserhalb von OneDrive); Anmeldung über die auf diesem PC gespeicherten Git-Zugangsdaten |
+| Stand | HEAD `a5e8b69` (= `origin/main`); 603 Dateien, Index identisch mit dem Arbeitsrepository; Arbeitsbaum sauber |
+| Nicht veröffentlicht | `bewertung/` fehlt im Klon (wie vorgesehen); `Transferbericht_Entwurf.md` nur als anonymisierte Vorlage |
+| Integrität | ETS-Projekt SHA-256 `f24b546c…` unverändert; Prüfsummen AP7.7 96/96, AP9 169/169, AP11 33/33, S4 26/26 gültig (`-text`-Regeln wirken) |
+| Prüfung nach `installation.md` 3.5 | `python -B -m bridge --help` Exit-Code 0; `pip check` ohne Befund; paho-mqtt 2.2.0, xknx 3.20.0, pywebview 6.2.1 |
+| Offline-Regression nach `tests/LIESMICH.md` 3.1 im Klon | grundlagen 312, bridge 539, gui 146, dozent 302, simulator 36 = **1335 Tests, alle OK**; Arbeitsbaum danach weiterhin sauber |
+
+**Grenzen:** dieselbe venv und derselbe Rechner wie bisher (keine Neuinstallation, keine neue venv); kein
+GUI-Selbsttest im Klon. Die Ausgaben liegen im Prüfordner `%LOCALAPPDATA%\Temp\transferarbeit_iv2\ausgabe\` und
+sind nicht im Repository abgelegt (ein Nachweisordner bräuchte eine Freigabe, `CLAUDE.md` 4).
+
 ## 4. Offen
 
-**Stand 29.12.2026:**
+**Stand 29.12.2026 (Etappe 5):** AP12 ist formell abgenommen. Offen bleiben nur die als ungeprüft gekennzeichneten
+externen Prüfungen (IV-1, IV-2 zweiter Rechner, IV-5, IV-6 Installation und Laden, IV-7, IV-8, IV-10) und MN-3.
+Mit AP10 kommt ein Abschnitt zu den EXE-Programmen in `installation.md` hinzu ([AP10-Konzept](AP10_konzept_exe.md) U-7).
 
-- Abnahme AP12 durch den Auftraggeber (AP12-6).
+**Nachtrag 29.12.2026 (AP13):** Neu ist die Anleitung für die Teams [team_editor.md](../bedienung/team_editor.md);
+nachgeführt sind `dozent.md` (4.10), `bridge.md` (1, 7.3), `installation.md` (4.6, 5.1, 5.2, 8) und
+`einschraenkungen.md` (Kapitel 8). Die Bildschirmaufnahmen BA-13 bis BA-15 sind beauftragt, aber noch nicht erstellt
+(MN-1). Diese Ergänzungen gehören zu AP13 ([Protokoll](AP13_team_mapping_editor.md) Kapitel 7); die Abnahme von AP12
+bleibt unberührt.
+
+**Nachtrag 30.12.2026 (Zweitrechner-Test, [AP13-Protokoll](AP13_team_mapping_editor.md) Kapitel 6e):** In
+`installation.md` Kapitel 9 sind nachgeführt:
+- **IV-5:** Die Verbindung von einem zweiten Rechner wurde nur zu einem Test-Broker aus dem Skript geprüft, nicht zum
+  installierten Dienst. IV-5 bleibt offen.
+- **IV-6:** Das Testprojekt wurde im Zweitrechner-Test geladen und verwendet (Angabe des Auftraggebers). Die
+  Installation von KNX Virtual bleibt ungeprüft; IV-6 bleibt teilweise.
+- **IV-8:** präzisiert: Ein separater Rechner für ein Team wurde geprüft; mehrere Team-PCs bzw. Mehrteam-Betrieb sind
+  damit nicht nachgewiesen; E1 bleibt «nicht nachgewiesen» (Entscheid des Auftraggebers vom 30.12.2026). IV-8 bleibt
+  offen.
+- IV-2 ist unverändert, weil im Test kein Klon von GitHub auf dem zweiten Rechner erfolgte.
+
+Die Abnahme von AP12 bleibt unberührt.
+
+**Stand 29.12.2026 (Etappe 3):**
+
+- Abnahme AP12 durch den Auftraggeber (AP12-6). **Nachtrag Etappe 5: erledigt.**
 - Externe Prüfungen nach Kapitel 3c, sofern Rechner und Netz verfügbar werden; sonst bleiben sie ungeprüft.
 - MN-3 (freiwillig).
 - Erledigt am 29.12.2026: `installation.md` Kapitel 9 (IV-6 teilweise, IV-9 erledigt) und die Tabelle der

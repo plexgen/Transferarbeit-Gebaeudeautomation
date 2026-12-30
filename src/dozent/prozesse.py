@@ -48,6 +48,9 @@ from simulator import hallenbad  # noqa: E402
 log = logging.getLogger("dozent.prozesse")
 
 SIMULATOR_SKRIPT = _SRC / "simulator" / "hallenbad.py"
+# AP10: Betriebsart der Dozenten-EXE. Die EXE startet sich selbst als Simulator (P3, AP1.4); das Startskript
+# scripts/exe_dozent.py erkennt diese beiden ersten Argumente und ruft simulator.hallenbad.main() auf.
+EXE_MODUS_SIMULATOR = ("--modus", "simulator")
 
 # --- Festlegungen AP5 (D2, D3, D5) -------------------------------------------------
 NEUSTART_WARTEZEITEN = (5.0, 15.0, 30.0)   # Wartezeit vor Versuch 1, 2, 3
@@ -144,9 +147,15 @@ class SimulatorKonfig:
 
 
 def simulator_befehl(konfig):
-    """Kommandozeile für einen Simulator. EXE-Betrieb (ohne Python-Skript) folgt in AP10."""
+    """Kommandozeile für einen Simulator (Liste; Pfade mit Leerzeichen setzt subprocess korrekt in Anführungszeichen).
+
+    - Entwicklungsbetrieb (venv): [python, -B, src/simulator/hallenbad.py, Argumente …]
+    - EXE-Betrieb (AP10, sys.frozen): [Dozenten-EXE, --modus, simulator, Argumente …]. sys.executable ist dann die
+      EXE selbst; ein Python-Skript oder ein Projektpfad wird nicht verwendet.
+    Beide Formen haben drei feste Elemente vor den Argumenten des Simulators.
+    """
     if getattr(sys, "frozen", False):
-        raise RuntimeError("Start der Simulatoren aus der EXE ist noch nicht umgesetzt (AP10).")
+        return [sys.executable, *EXE_MODUS_SIMULATOR, *konfig.argumente()]
     return [sys.executable, "-B", str(SIMULATOR_SKRIPT), *konfig.argumente()]
 
 

@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Datum** | 11.12.2026; nachgeführt 29.12.2026 (Ergebnisse des Prüftermins S4/OA-4 vom 28.12.2026) |
-| **Status** | **fachlich dokumentiert, noch durch den Auftraggeber abzunehmen.** Q-4 und Q-8 eingeordnet; bei Q-13 sind die S4-Befunde 2, 3 und 5 **noch nicht klassifiziert** (Entscheid 29.12.2026), weil ihre Unterrichtsrelevanz nicht beurteilt ist (Kapitel 4a). V-AP11-2 deshalb weiterhin teilweise. AP11 ist nicht formell abgeschlossen |
+| **Status** | **formell abgenommen mit Einschränkung** (Entscheid des Auftraggebers vom 29.12.2026, Auftrag «Etappe 5»; Kapitel 9). Einschränkung: Die S4-Befunde 2, 3 und 5 bleiben «nicht beurteilt» und **nicht klassifiziert**; V-AP11-2 bleibt teilweise. Stand davor (29.12.2026, Etappe 3): **fachlich dokumentiert, noch durch den Auftraggeber abzunehmen.** Q-4 und Q-8 eingeordnet; bei Q-13 sind die S4-Befunde 2, 3 und 5 **noch nicht klassifiziert** (Entscheid 29.12.2026), weil ihre Unterrichtsrelevanz nicht beurteilt ist (Kapitel 4a). V-AP11-2 deshalb weiterhin teilweise. AP11 ist nicht formell abgeschlossen |
 | **Freigabe** | «AP11 darf jetzt durchgeführt werden.» (Folgeauftrag «AP11 autonom durchführen und AP12 abschliessen vorbereiten», 11.12.2026); Nachführung: Auftrag «Etappe 3 – Teil 1» (29.12.2026) |
 | **Grundlagen** | [AP11-Konzept](AP11_konzept_qualitaetssicherung.md), [AP11-Prüfliste](AP11_pruefliste.md) |
 | **Nachweise** | [nachweise/AP11/](nachweise/AP11/LIESMICH.md); Prüftermin S4/OA-4: [nachweise/S4/](nachweise/S4/LIESMICH.md) (Commit `4b1ff61`) |
@@ -161,6 +161,33 @@ geprüften Zustand (gestoppte Simulatoren) gibt es dazu keinen Anlass.
 | 1 | Prüftermin S4/OA-4; Q-4, Q-8, Q-13 einordnen | Prüftermin am 28.12.2026 erledigt; Q-4 und Q-8 eingeordnet; Q-13 **teilweise**: Befunde 2, 3 und 5 noch nicht klassifiziert (Kapitel 4a), Einordnung durch den Auftraggeber offen |
 | 2 | Entscheid E-R-12 | erledigt 28.12.2026: annehmen, keine Codeänderung |
 | 3 | OA-4 B1 | erledigt 28.12.2026: nicht auslösbar, vom Auftraggeber als erledigt entschieden |
-| 4 | Abnahme durch den Auftraggeber | **ausstehend** |
+| 4 | Abnahme durch den Auftraggeber | **erledigt 29.12.2026:** abgenommen mit Einschränkung (Kapitel 9) |
 
 Wird danach Code geändert, sind T-2a und T-2b zu wiederholen.
+
+## 9. Abnahme (29.12.2026)
+
+**Entscheid des Auftraggebers** (Auftrag «Etappe 5 – Entscheidumsetzung und Vorbereitung der Schlussabnahme»,
+29.12.2026): «AP11 wird mit Einschränkung formell abgenommen.»
+
+| Punkt | Festlegung |
+|---|---|
+| S4-Befunde 2, 3 und 5 | bleiben ausdrücklich «nicht beurteilt» und **nicht klassifiziert**; weder K2 noch K3 (Kapitel 4a). In `einschraenkungen.md` als «Befund, nicht beurteilt» geführt |
+| V-AP11-2 | bleibt **teilweise** |
+| V-AP11-3 | gilt nur für die klassifizierten Befunde: dort kein K1 und kein K2; zu den Befunden 2, 3 und 5 keine Aussage |
+| S4-Gesamturteil | «bestanden mit Befund» (28.12.2026) bleibt unverändert |
+| übrige Kriterien | V-AP11-1 und V-AP11-4 bis V-AP11-7 erfüllt (Kapitel 7) |
+
+**Folge für AP10:** AP10 wurde am 29.12.2026 wieder aufgenommen und ändert voraussichtlich Code
+([AP10-Konzept](AP10_konzept_exe.md)). Die Regression dieses Protokolls (Stand `051a377`) gilt nur bis dahin; danach
+ist sie als Schlussregression SA-3 zu wiederholen ([Restarbeitsplanung](../planung/Restarbeitsplanung_Abschluss_Transferarbeit.md)
+Kapitel 9).
+
+Nachtrag 29.12.2026: AP10 ist umgesetzt (eine Änderung in `src/dozent/prozesse.py`, 13 neue Tests). SA-3 wurde
+wiederholt: zweimal 1348 Tests OK, GUI-Selbsttest 103/103, `pip check` ohne Befund, statische Prüfungen 33 OK,
+Prüfsummen gültig ([AP10-Protokoll](AP10_exe.md) Kapitel 6). Die Abnahme von AP11 bleibt davon unberührt.
+
+Nachtrag 29.12.2026 (AP13): Mit dem Mapping-Editor der Teams kommt neuer Code in `src/editor/` und ein sechster
+Testbereich `tests/editor/` hinzu; bestehender Code und bestehende Tests sind nicht geändert. SA-3 wurde mit sechs
+Bereichen wiederholt ([AP13-Protokoll](AP13_team_mapping_editor.md) Kapitel 9). Die Qualitätsprüfung von AP11 (Stand
+`051a377`) erfasst den Editor nicht; seine Prüfung steht im AP13-Protokoll. Die Abnahme von AP11 bleibt unberührt.

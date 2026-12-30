@@ -1,0 +1,228 @@
+﻿ZR-14 Laufzeit Befehl -> Rueckmeldung, Szenario L (LAN/WLAN), 30.12.2026, Uhr Rechner 1 (alle Zeitstempel von einer Uhr)
+Erstellt 2026-12-30T11:28:06. 10 Befehle abwechselnd ON/OFF, Abstand ca. 5 s, Sender zr_rechner1.ps1 senden (QoS 1, 127.0.0.1).
+Set = Eingang /set im Mitschnitt; Status = /status der Bridge im Mitschnitt; Gesendet = Zeitstempel vor mosquitto_pub (gesendet.txt).
+
+Nr Wert Gesendet     Set          Status       Set->Status ms  Gesendet->Status ms
+1  ON   11:27:02.660 11:27:02.679 11:27:02.798 119 138
+2  OFF  11:27:08.235 11:27:08.253 11:27:08.353 100 118
+3  ON   11:27:13.719 11:27:13.738 11:27:13.822  84 103
+4  OFF  11:27:19.207 11:27:19.224 11:27:19.312  88 105
+5  ON   11:27:24.688 11:27:24.706 11:27:24.825 119 137
+6  OFF  11:27:30.172 11:27:30.189 11:27:30.272  83 100
+7  ON   11:27:35.656 11:27:35.674 11:27:35.799 125 143
+8  OFF  11:27:41.156 11:27:41.174 11:27:41.249  75  93
+9  ON   11:27:46.641 11:27:46.661 11:27:46.753  92 112
+10 OFF  11:27:52.112 11:27:52.131 11:27:52.261 130 149
+Set->Status: min 75, max 130, Mittel 101,5 ms (n=10). Gesendet->Status: min 93, max 149, Mittel 119,8 ms.
+Alle mosquitto_pub rc=0; je Befehl genau eine /set- und eine /status-Zeile, keine weiteren Zeilen.
+Broker-Log: 10 PUBLISH an ga-t1-br-53475435 (/set), 10 PUBACK der Bridge, 10 PUBLISH der Bridge (/status), keine Trennung, kein Fehler.
+Laufzeit enthaelt: Broker R1 -> WLAN -> Bridge R2 -> KNX Virtual (Schreiben 0/0/1, Rueckmeldung 0/0/2) -> Bridge -> WLAN -> Broker R1.
+Kein Abnahmekriterium (Testplan). Vergleich mit Szenario I offen (ZR-13/I ausgeschlossen).
+
+--- Mitschnitt 11:27:02 bis 11:27:53
+2026-12-30T11:27:02.679000000 r0 B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set ON
+2026-12-30T11:27:02.798000000 r0 B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/status ON
+2026-12-30T11:27:08.253000000 r0 B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set OFF
+2026-12-30T11:27:08.353000000 r0 B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/status OFF
+2026-12-30T11:27:13.738000000 r0 B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set ON
+2026-12-30T11:27:13.822000000 r0 B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/status ON
+2026-12-30T11:27:19.224000000 r0 B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set OFF
+2026-12-30T11:27:19.312000000 r0 B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/status OFF
+2026-12-30T11:27:24.706000000 r0 B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set ON
+2026-12-30T11:27:24.825000000 r0 B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/status ON
+2026-12-30T11:27:30.189000000 r0 B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set OFF
+2026-12-30T11:27:30.272000000 r0 B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/status OFF
+2026-12-30T11:27:35.674000000 r0 B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set ON
+2026-12-30T11:27:35.799000000 r0 B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/status ON
+2026-12-30T11:27:41.174000000 r0 B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set OFF
+2026-12-30T11:27:41.249000000 r0 B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/status OFF
+2026-12-30T11:27:46.661000000 r0 B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set ON
+2026-12-30T11:27:46.753000000 r0 B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/status ON
+2026-12-30T11:27:52.131000000 r0 B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set OFF
+2026-12-30T11:27:52.261000000 r0 B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/status OFF
+
+--- gesendet.txt 11:27
+2026-12-30T11:27:02.660 gesendet rc=0 B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set ON
+2026-12-30T11:27:08.235 gesendet rc=0 B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set OFF
+2026-12-30T11:27:13.719 gesendet rc=0 B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set ON
+2026-12-30T11:27:19.207 gesendet rc=0 B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set OFF
+2026-12-30T11:27:24.688 gesendet rc=0 B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set ON
+2026-12-30T11:27:30.172 gesendet rc=0 B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set OFF
+2026-12-30T11:27:35.656 gesendet rc=0 B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set ON
+2026-12-30T11:27:41.156 gesendet rc=0 B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set OFF
+2026-12-30T11:27:46.641 gesendet rc=0 B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set ON
+2026-12-30T11:27:52.112 gesendet rc=0 B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set OFF
+
+--- Broker-Log 11:27:02 bis 11:27:53 ohne Keepalive
+2026-12-30T11:27:02: New connection from 127.0.0.1:53526 on port 1883.
+2026-12-30T11:27:02: New client connected from 127.0.0.1:53526 as zr-senden-1 (p4, c1, k60).
+2026-12-30T11:27:02: No will message specified.
+2026-12-30T11:27:02: Sending CONNACK to zr-senden-1 (0, 0)
+2026-12-30T11:27:02: Received PUBLISH from zr-senden-1 (d0, q1, r0, m1, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set', ... (2 bytes))
+2026-12-30T11:27:02: Sending PUBLISH to ga-t1-br-53475435 (d0, q1, r0, m1, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set', ... (2 bytes))
+2026-12-30T11:27:02: Sending PUBLISH to zr-mitschnitt-1 (d0, q0, r0, m0, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set', ... (2 bytes))
+2026-12-30T11:27:02: Sending PUBLISH to ga-dz-53475435 (d0, q1, r0, m5, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set', ... (2 bytes))
+2026-12-30T11:27:02: Sending PUBACK to zr-senden-1 (m1, rc0)
+2026-12-30T11:27:02: Client zr-senden-1 [127.0.0.1:53526] disconnected: connection closed by client.
+2026-12-30T11:27:02: Received PUBACK from ga-dz-53475435 (Mid: 5, RC:0)
+2026-12-30T11:27:02: Received PUBACK from ga-t1-br-53475435 (Mid: 1, RC:0)
+2026-12-30T11:27:02: Received PUBLISH from ga-t1-br-53475435 (d0, q1, r1, m5, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/status', ... (2 bytes))
+2026-12-30T11:27:02: Sending PUBLISH to zr-mitschnitt-1 (d0, q0, r0, m0, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/status', ... (2 bytes))
+2026-12-30T11:27:02: Sending PUBLISH to ga-dz-53475435 (d0, q1, r0, m6, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/status', ... (2 bytes))
+2026-12-30T11:27:02: Sending PUBACK to ga-t1-br-53475435 (m5, rc0)
+2026-12-30T11:27:02: Received PUBACK from ga-dz-53475435 (Mid: 6, RC:0)
+2026-12-30T11:27:08: New connection from 127.0.0.1:53529 on port 1883.
+2026-12-30T11:27:08: New client connected from 127.0.0.1:53529 as zr-senden-1 (p4, c1, k60).
+2026-12-30T11:27:08: No will message specified.
+2026-12-30T11:27:08: Sending CONNACK to zr-senden-1 (0, 0)
+2026-12-30T11:27:08: Received PUBLISH from zr-senden-1 (d0, q1, r0, m1, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set', ... (3 bytes))
+2026-12-30T11:27:08: Sending PUBLISH to ga-t1-br-53475435 (d0, q1, r0, m2, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set', ... (3 bytes))
+2026-12-30T11:27:08: Sending PUBLISH to zr-mitschnitt-1 (d0, q0, r0, m0, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set', ... (3 bytes))
+2026-12-30T11:27:08: Sending PUBLISH to ga-dz-53475435 (d0, q1, r0, m7, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set', ... (3 bytes))
+2026-12-30T11:27:08: Sending PUBACK to zr-senden-1 (m1, rc0)
+2026-12-30T11:27:08: Client zr-senden-1 [127.0.0.1:53529] disconnected: connection closed by client.
+2026-12-30T11:27:08: Received PUBACK from ga-dz-53475435 (Mid: 7, RC:0)
+2026-12-30T11:27:08: Received PUBACK from ga-t1-br-53475435 (Mid: 2, RC:0)
+2026-12-30T11:27:08: Received PUBLISH from ga-t1-br-53475435 (d0, q1, r1, m6, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/status', ... (3 bytes))
+2026-12-30T11:27:08: Sending PUBLISH to zr-mitschnitt-1 (d0, q0, r0, m0, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/status', ... (3 bytes))
+2026-12-30T11:27:08: Sending PUBLISH to ga-dz-53475435 (d0, q1, r0, m8, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/status', ... (3 bytes))
+2026-12-30T11:27:08: Sending PUBACK to ga-t1-br-53475435 (m6, rc0)
+2026-12-30T11:27:08: Received PUBACK from ga-dz-53475435 (Mid: 8, RC:0)
+2026-12-30T11:27:13: New connection from 127.0.0.1:53532 on port 1883.
+2026-12-30T11:27:13: New client connected from 127.0.0.1:53532 as zr-senden-1 (p4, c1, k60).
+2026-12-30T11:27:13: No will message specified.
+2026-12-30T11:27:13: Sending CONNACK to zr-senden-1 (0, 0)
+2026-12-30T11:27:13: Received PUBLISH from zr-senden-1 (d0, q1, r0, m1, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set', ... (2 bytes))
+2026-12-30T11:27:13: Sending PUBLISH to ga-t1-br-53475435 (d0, q1, r0, m3, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set', ... (2 bytes))
+2026-12-30T11:27:13: Sending PUBLISH to zr-mitschnitt-1 (d0, q0, r0, m0, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set', ... (2 bytes))
+2026-12-30T11:27:13: Sending PUBLISH to ga-dz-53475435 (d0, q1, r0, m9, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set', ... (2 bytes))
+2026-12-30T11:27:13: Sending PUBACK to zr-senden-1 (m1, rc0)
+2026-12-30T11:27:13: Client zr-senden-1 [127.0.0.1:53532] disconnected: connection closed by client.
+2026-12-30T11:27:13: Received PUBACK from ga-dz-53475435 (Mid: 9, RC:0)
+2026-12-30T11:27:13: Received PUBACK from ga-t1-br-53475435 (Mid: 3, RC:0)
+2026-12-30T11:27:13: Received PUBLISH from ga-t1-br-53475435 (d0, q1, r1, m7, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/status', ... (2 bytes))
+2026-12-30T11:27:13: Sending PUBLISH to zr-mitschnitt-1 (d0, q0, r0, m0, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/status', ... (2 bytes))
+2026-12-30T11:27:13: Sending PUBLISH to ga-dz-53475435 (d0, q1, r0, m10, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/status', ... (2 bytes))
+2026-12-30T11:27:13: Sending PUBACK to ga-t1-br-53475435 (m7, rc0)
+2026-12-30T11:27:13: Received PUBACK from ga-dz-53475435 (Mid: 10, RC:0)
+2026-12-30T11:27:19: New connection from 127.0.0.1:53535 on port 1883.
+2026-12-30T11:27:19: New client connected from 127.0.0.1:53535 as zr-senden-1 (p4, c1, k60).
+2026-12-30T11:27:19: No will message specified.
+2026-12-30T11:27:19: Sending CONNACK to zr-senden-1 (0, 0)
+2026-12-30T11:27:19: Received PUBLISH from zr-senden-1 (d0, q1, r0, m1, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set', ... (3 bytes))
+2026-12-30T11:27:19: Sending PUBLISH to ga-t1-br-53475435 (d0, q1, r0, m4, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set', ... (3 bytes))
+2026-12-30T11:27:19: Sending PUBLISH to zr-mitschnitt-1 (d0, q0, r0, m0, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set', ... (3 bytes))
+2026-12-30T11:27:19: Sending PUBLISH to ga-dz-53475435 (d0, q1, r0, m11, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set', ... (3 bytes))
+2026-12-30T11:27:19: Sending PUBACK to zr-senden-1 (m1, rc0)
+2026-12-30T11:27:19: Client zr-senden-1 [127.0.0.1:53535] disconnected: connection closed by client.
+2026-12-30T11:27:19: Received PUBACK from ga-dz-53475435 (Mid: 11, RC:0)
+2026-12-30T11:27:19: Received PUBACK from ga-t1-br-53475435 (Mid: 4, RC:0)
+2026-12-30T11:27:19: Received PUBLISH from ga-t1-br-53475435 (d0, q1, r1, m8, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/status', ... (3 bytes))
+2026-12-30T11:27:19: Sending PUBLISH to zr-mitschnitt-1 (d0, q0, r0, m0, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/status', ... (3 bytes))
+2026-12-30T11:27:19: Sending PUBLISH to ga-dz-53475435 (d0, q1, r0, m12, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/status', ... (3 bytes))
+2026-12-30T11:27:19: Sending PUBACK to ga-t1-br-53475435 (m8, rc0)
+2026-12-30T11:27:19: Received PUBACK from ga-dz-53475435 (Mid: 12, RC:0)
+2026-12-30T11:27:24: New connection from 127.0.0.1:53538 on port 1883.
+2026-12-30T11:27:24: New client connected from 127.0.0.1:53538 as zr-senden-1 (p4, c1, k60).
+2026-12-30T11:27:24: No will message specified.
+2026-12-30T11:27:24: Sending CONNACK to zr-senden-1 (0, 0)
+2026-12-30T11:27:24: Received PUBLISH from zr-senden-1 (d0, q1, r0, m1, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set', ... (2 bytes))
+2026-12-30T11:27:24: Sending PUBLISH to ga-t1-br-53475435 (d0, q1, r0, m5, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set', ... (2 bytes))
+2026-12-30T11:27:24: Sending PUBLISH to zr-mitschnitt-1 (d0, q0, r0, m0, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set', ... (2 bytes))
+2026-12-30T11:27:24: Sending PUBLISH to ga-dz-53475435 (d0, q1, r0, m13, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set', ... (2 bytes))
+2026-12-30T11:27:24: Sending PUBACK to zr-senden-1 (m1, rc0)
+2026-12-30T11:27:24: Client zr-senden-1 [127.0.0.1:53538] disconnected: connection closed by client.
+2026-12-30T11:27:24: Received PUBACK from ga-dz-53475435 (Mid: 13, RC:0)
+2026-12-30T11:27:24: Received PUBACK from ga-t1-br-53475435 (Mid: 5, RC:0)
+2026-12-30T11:27:24: Received PUBLISH from ga-t1-br-53475435 (d0, q1, r1, m9, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/status', ... (2 bytes))
+2026-12-30T11:27:24: Sending PUBLISH to zr-mitschnitt-1 (d0, q0, r0, m0, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/status', ... (2 bytes))
+2026-12-30T11:27:24: Sending PUBLISH to ga-dz-53475435 (d0, q1, r0, m14, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/status', ... (2 bytes))
+2026-12-30T11:27:24: Sending PUBACK to ga-t1-br-53475435 (m9, rc0)
+2026-12-30T11:27:24: Received PUBACK from ga-dz-53475435 (Mid: 14, RC:0)
+2026-12-30T11:27:30: New connection from 127.0.0.1:53541 on port 1883.
+2026-12-30T11:27:30: New client connected from 127.0.0.1:53541 as zr-senden-1 (p4, c1, k60).
+2026-12-30T11:27:30: No will message specified.
+2026-12-30T11:27:30: Sending CONNACK to zr-senden-1 (0, 0)
+2026-12-30T11:27:30: Received PUBLISH from zr-senden-1 (d0, q1, r0, m1, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set', ... (3 bytes))
+2026-12-30T11:27:30: Sending PUBLISH to ga-t1-br-53475435 (d0, q1, r0, m6, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set', ... (3 bytes))
+2026-12-30T11:27:30: Sending PUBLISH to zr-mitschnitt-1 (d0, q0, r0, m0, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set', ... (3 bytes))
+2026-12-30T11:27:30: Sending PUBLISH to ga-dz-53475435 (d0, q1, r0, m15, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set', ... (3 bytes))
+2026-12-30T11:27:30: Sending PUBACK to zr-senden-1 (m1, rc0)
+2026-12-30T11:27:30: Client zr-senden-1 [127.0.0.1:53541] disconnected: connection closed by client.
+2026-12-30T11:27:30: Received PUBACK from ga-dz-53475435 (Mid: 15, RC:0)
+2026-12-30T11:27:30: Received PUBACK from ga-t1-br-53475435 (Mid: 6, RC:0)
+2026-12-30T11:27:30: Received PUBLISH from ga-t1-br-53475435 (d0, q1, r1, m10, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/status', ... (3 bytes))
+2026-12-30T11:27:30: Sending PUBLISH to zr-mitschnitt-1 (d0, q0, r0, m0, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/status', ... (3 bytes))
+2026-12-30T11:27:30: Sending PUBLISH to ga-dz-53475435 (d0, q1, r0, m16, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/status', ... (3 bytes))
+2026-12-30T11:27:30: Sending PUBACK to ga-t1-br-53475435 (m10, rc0)
+2026-12-30T11:27:30: Received PUBACK from ga-dz-53475435 (Mid: 16, RC:0)
+2026-12-30T11:27:35: New connection from 127.0.0.1:53546 on port 1883.
+2026-12-30T11:27:35: New client connected from 127.0.0.1:53546 as zr-senden-1 (p4, c1, k60).
+2026-12-30T11:27:35: No will message specified.
+2026-12-30T11:27:35: Sending CONNACK to zr-senden-1 (0, 0)
+2026-12-30T11:27:35: Received PUBLISH from zr-senden-1 (d0, q1, r0, m1, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set', ... (2 bytes))
+2026-12-30T11:27:35: Sending PUBLISH to ga-t1-br-53475435 (d0, q1, r0, m7, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set', ... (2 bytes))
+2026-12-30T11:27:35: Sending PUBLISH to zr-mitschnitt-1 (d0, q0, r0, m0, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set', ... (2 bytes))
+2026-12-30T11:27:35: Sending PUBLISH to ga-dz-53475435 (d0, q1, r0, m17, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set', ... (2 bytes))
+2026-12-30T11:27:35: Sending PUBACK to zr-senden-1 (m1, rc0)
+2026-12-30T11:27:35: Client zr-senden-1 [127.0.0.1:53546] disconnected: connection closed by client.
+2026-12-30T11:27:35: Received PUBACK from ga-dz-53475435 (Mid: 17, RC:0)
+2026-12-30T11:27:35: Received PUBACK from ga-t1-br-53475435 (Mid: 7, RC:0)
+2026-12-30T11:27:35: Received PUBLISH from ga-t1-br-53475435 (d0, q1, r1, m11, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/status', ... (2 bytes))
+2026-12-30T11:27:35: Sending PUBLISH to zr-mitschnitt-1 (d0, q0, r0, m0, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/status', ... (2 bytes))
+2026-12-30T11:27:35: Sending PUBLISH to ga-dz-53475435 (d0, q1, r0, m18, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/status', ... (2 bytes))
+2026-12-30T11:27:35: Sending PUBACK to ga-t1-br-53475435 (m11, rc0)
+2026-12-30T11:27:35: Received PUBACK from ga-dz-53475435 (Mid: 18, RC:0)
+2026-12-30T11:27:41: New connection from 127.0.0.1:53551 on port 1883.
+2026-12-30T11:27:41: New client connected from 127.0.0.1:53551 as zr-senden-1 (p4, c1, k60).
+2026-12-30T11:27:41: No will message specified.
+2026-12-30T11:27:41: Sending CONNACK to zr-senden-1 (0, 0)
+2026-12-30T11:27:41: Received PUBLISH from zr-senden-1 (d0, q1, r0, m1, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set', ... (3 bytes))
+2026-12-30T11:27:41: Sending PUBLISH to ga-t1-br-53475435 (d0, q1, r0, m8, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set', ... (3 bytes))
+2026-12-30T11:27:41: Sending PUBLISH to zr-mitschnitt-1 (d0, q0, r0, m0, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set', ... (3 bytes))
+2026-12-30T11:27:41: Sending PUBLISH to ga-dz-53475435 (d0, q1, r0, m19, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set', ... (3 bytes))
+2026-12-30T11:27:41: Sending PUBACK to zr-senden-1 (m1, rc0)
+2026-12-30T11:27:41: Client zr-senden-1 [127.0.0.1:53551] disconnected: connection closed by client.
+2026-12-30T11:27:41: Received PUBACK from ga-dz-53475435 (Mid: 19, RC:0)
+2026-12-30T11:27:41: Received PUBACK from ga-t1-br-53475435 (Mid: 8, RC:0)
+2026-12-30T11:27:41: Received PUBLISH from ga-t1-br-53475435 (d0, q1, r1, m12, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/status', ... (3 bytes))
+2026-12-30T11:27:41: Sending PUBLISH to zr-mitschnitt-1 (d0, q0, r0, m0, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/status', ... (3 bytes))
+2026-12-30T11:27:41: Sending PUBLISH to ga-dz-53475435 (d0, q1, r0, m20, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/status', ... (3 bytes))
+2026-12-30T11:27:41: Sending PUBACK to ga-t1-br-53475435 (m12, rc0)
+2026-12-30T11:27:41: Received PUBACK from ga-dz-53475435 (Mid: 20, RC:0)
+2026-12-30T11:27:46: New connection from 127.0.0.1:53554 on port 1883.
+2026-12-30T11:27:46: New client connected from 127.0.0.1:53554 as zr-senden-1 (p4, c1, k60).
+2026-12-30T11:27:46: No will message specified.
+2026-12-30T11:27:46: Sending CONNACK to zr-senden-1 (0, 0)
+2026-12-30T11:27:46: Received PUBLISH from zr-senden-1 (d0, q1, r0, m1, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set', ... (2 bytes))
+2026-12-30T11:27:46: Sending PUBLISH to ga-t1-br-53475435 (d0, q1, r0, m9, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set', ... (2 bytes))
+2026-12-30T11:27:46: Sending PUBLISH to zr-mitschnitt-1 (d0, q0, r0, m0, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set', ... (2 bytes))
+2026-12-30T11:27:46: Sending PUBLISH to ga-dz-53475435 (d0, q1, r0, m21, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set', ... (2 bytes))
+2026-12-30T11:27:46: Sending PUBACK to zr-senden-1 (m1, rc0)
+2026-12-30T11:27:46: Client zr-senden-1 [127.0.0.1:53554] disconnected: connection closed by client.
+2026-12-30T11:27:46: Received PUBACK from ga-dz-53475435 (Mid: 21, RC:0)
+2026-12-30T11:27:46: Received PUBACK from ga-t1-br-53475435 (Mid: 9, RC:0)
+2026-12-30T11:27:46: Received PUBLISH from ga-t1-br-53475435 (d0, q1, r1, m13, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/status', ... (2 bytes))
+2026-12-30T11:27:46: Sending PUBLISH to zr-mitschnitt-1 (d0, q0, r0, m0, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/status', ... (2 bytes))
+2026-12-30T11:27:46: Sending PUBLISH to ga-dz-53475435 (d0, q1, r0, m22, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/status', ... (2 bytes))
+2026-12-30T11:27:46: Sending PUBACK to ga-t1-br-53475435 (m13, rc0)
+2026-12-30T11:27:46: Received PUBACK from ga-dz-53475435 (Mid: 22, RC:0)
+2026-12-30T11:27:52: New connection from 127.0.0.1:53557 on port 1883.
+2026-12-30T11:27:52: New client connected from 127.0.0.1:53557 as zr-senden-1 (p4, c1, k60).
+2026-12-30T11:27:52: No will message specified.
+2026-12-30T11:27:52: Sending CONNACK to zr-senden-1 (0, 0)
+2026-12-30T11:27:52: Received PUBLISH from zr-senden-1 (d0, q1, r0, m1, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set', ... (3 bytes))
+2026-12-30T11:27:52: Sending PUBLISH to ga-t1-br-53475435 (d0, q1, r0, m10, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set', ... (3 bytes))
+2026-12-30T11:27:52: Sending PUBLISH to zr-mitschnitt-1 (d0, q0, r0, m0, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set', ... (3 bytes))
+2026-12-30T11:27:52: Sending PUBLISH to ga-dz-53475435 (d0, q1, r0, m23, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set', ... (3 bytes))
+2026-12-30T11:27:52: Sending PUBACK to zr-senden-1 (m1, rc0)
+2026-12-30T11:27:52: Client zr-senden-1 [127.0.0.1:53557] disconnected: connection closed by client.
+2026-12-30T11:27:52: Received PUBACK from ga-dz-53475435 (Mid: 23, RC:0)
+2026-12-30T11:27:52: Received PUBACK from ga-t1-br-53475435 (Mid: 10, RC:0)
+2026-12-30T11:27:52: Received PUBLISH from ga-t1-br-53475435 (d0, q1, r1, m14, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/status', ... (3 bytes))
+2026-12-30T11:27:52: Sending PUBLISH to zr-mitschnitt-1 (d0, q0, r0, m0, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/status', ... (3 bytes))
+2026-12-30T11:27:52: Sending PUBLISH to ga-dz-53475435 (d0, q1, r0, m24, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/status', ... (3 bytes))
+2026-12-30T11:27:52: Sending PUBACK to ga-t1-br-53475435 (m14, rc0)
+2026-12-30T11:27:52: Received PUBACK from ga-dz-53475435 (Mid: 24, RC:0)
+
+--- Ausstehend (nur Rechner 2): Anzahl ausgehender Telegramme 0/0/1 im KNX-Monitor (erwartet 10), Endzustand D7/ch1 (erwartet OFF).

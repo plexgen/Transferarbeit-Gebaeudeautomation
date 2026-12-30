@@ -1,0 +1,17 @@
+Fenster: 'Mapping-Editor - Team 1'
+A Nach dem Start: Vordergrund = editor (Editor: True)
+B Fremdfenster gestartet: Vordergrund = python
+B AppActivate -> True; Vordergrund danach = editor (Editor: True)
+B AppActivate: 1 Tastendruck -> 0 neue Sicherung(en) nach 3000 ms
+C1 Klick Titelleiste: 1 Tastendruck -> 1 neue Sicherung(en) nach 100 ms
+C2 Klick Titelleiste (vorher Fremdfenster vorne): 1 Tastendruck -> 0 neue Sicherung(en) nach 3000 ms
+C3 Klick Titelleiste: 1 Tastendruck -> 1 neue Sicherung(en) nach 100 ms
+C4 Klick Titelleiste (vorher Fremdfenster vorne): 1 Tastendruck -> 1 neue Sicherung(en) nach 100 ms
+C5 Klick Titelleiste: 1 Tastendruck -> 1 neue Sicherung(en) nach 100 ms
+C6 Klick Titelleiste (vorher Fremdfenster vorne): 1 Tastendruck -> 1 neue Sicherung(en) nach 100 ms
+C7 Klick Titelleiste: 1 Tastendruck -> 1 neue Sicherung(en) nach 100 ms
+C8 Klick Titelleiste (vorher Fremdfenster vorne): 1 Tastendruck -> 1 neue Sicherung(en) nach 100 ms
+C9 Klick Titelleiste: 1 Tastendruck -> 1 neue Sicherung(en) nach 100 ms
+C10 Klick Titelleiste (vorher Fremdfenster vorne): 1 Tastendruck -> 1 neue Sicherung(en) nach 100 ms
+Sicherungen gesamt: 9
+Editor geschlossen: True, Exit-Code 0

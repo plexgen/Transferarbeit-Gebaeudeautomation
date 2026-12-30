@@ -1,0 +1,78 @@
+### 1 Zeile 2 waehlen, Aktiv ein/aus, Speichern (Knopf)
+geklickt 812,732 x1
+geklickt 905,1029 x1
+geklickt 1260,568 x1
+331136  'Mapping-Editor - Team 1'  312,312 - 1865,1241
+vorne: True
+team_mapping_20261229-151622-201082.json
+### 2 Export auf neue Datei neu.json
+geklickt 1410,568 x1
+Taste ctrl+a
+getippt: 81 Zeichen
+Taste enter
+331136  'Mapping-Editor - Team 1'  312,312 - 1865,1241
+vorne: True
+eigen.json
+neu.json
+team2_fremd.json
+### 3 Export auf vorhandene eigene Datei eigen.json
+geklickt 1410,568 x1
+Taste ctrl+a
+getippt: 83 Zeichen
+Taste enter
+397500  'Datei �berschreiben'  1004,686 - 1580,935
+331136  'Mapping-Editor - Team 1'  312,312 - 1865,1241
+vorne: True
+Bild 'Datei �berschreiben' Ursprung 1004,686 Groesse 576x249 vorne: True
+### 3b Rueckfrage mit Ja bestaetigen
+geklickt 1359,891 x1
+331136  'Mapping-Editor - Team 1'  312,312 - 1865,1241
+vorne: True
+da25c36007516d96
+### 4 Export auf geschuetztes Ziel aktive_konfiguration.json
+geklickt 1410,568 x1
+Taste ctrl+a
+getippt: 130 Zeichen
+Taste enter
+1312628  'Nicht exportiert'  989,686 - 1597,935
+331136  'Mapping-Editor - Team 1'  312,312 - 1865,1241
+vorne: True
+Taste enter
+### 4 Export auf geschuetztes Ziel team_mapping.json
+geklickt 1410,568 x1
+Taste ctrl+a
+getippt: 122 Zeichen
+Taste enter
+1443700  'Nicht exportiert'  1020,693 - 1569,932
+331136  'Mapping-Editor - Team 1'  312,312 - 1865,1241
+vorne: True
+Taste enter
+### 4 Export auf geschuetztes Ziel team2_fremd.json
+geklickt 1410,568 x1
+Taste ctrl+a
+getippt: 89 Zeichen
+Taste enter
+1574772  'Nicht exportiert'  1007,693 - 1583,932
+331136  'Mapping-Editor - Team 1'  312,312 - 1865,1241
+vorne: True
+Taste enter
+### 5 Oeffnen neu.json
+geklickt 519,568 x1
+Taste ctrl+a
+getippt: 81 Zeichen
+Taste enter
+331136  'Mapping-Editor - Team 1'  312,312 - 1865,1241
+vorne: True
+Bild 'Mapping-Editor - Team 1' Ursprung 312,312 Groesse 1553x929 vorne: True
+Beobachtung 5: Kopfzeile 'Geladen: geöffnete Datei: neu.json', Meldungszeile 'Geladen (Arbeitsdatei). …' (Befund P-3)
+### 6 Schliessen ohne Aenderungen
+geklickt 1818,335 x1
+INFORMATION: Es werden keine Aufgaben mit den angegebenen Kriterien ausgef�hrt.
+### 7 Neustart
+331050  'Mapping-Editor - Team 1'  39,39 - 1592,968
+vorne: True
+Bild 'Mapping-Editor - Team 1' Ursprung 39,39 Groesse 1553x929 vorne: True
+### 8 Strg+S (Tastatur, ein Druck)
+Taste ctrl+s
+Sicherungen 1 -> 2
+### 9 Hashes nachher

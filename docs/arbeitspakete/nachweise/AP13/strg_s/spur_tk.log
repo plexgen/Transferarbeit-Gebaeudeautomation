@@ -1,0 +1,68 @@
+1798548063.480 focus_get=None
+1798548063.510 FocusIn w=. keysym=?? state=?? focus=.
+1798548064.484 focus_get=.
+1798548064.941 FocusOut w=. keysym=?? state=?? focus=None
+1798548065.486 focus_get=None
+1798548066.499 focus_get=None
+1798548066.887 FocusIn w=. keysym=?? state=?? focus=.
+1798548066.887 FocusOut w=. keysym=?? state=?? focus=None
+1798548066.890 FocusIn w=. keysym=?? state=?? focus=.
+1798548067.500 focus_get=.
+1798548067.725 KeyPress w=. keysym=Num_Lock state=8 focus=.
+1798548067.727 KeyRelease w=. keysym=Num_Lock state=0 focus=.
+1798548067.728 KeyPress w=. keysym=Control_L state=8 focus=.
+1798548067.729 KeyPress w=. keysym=s state=8 focus=.
+1798548067.729 KeyRelease w=. keysym=s state=8 focus=.
+1798548067.729 KeyRelease w=. keysym=Control_L state=8 focus=.
+1798548067.729 KeyPress w=. keysym=Num_Lock state=8 focus=.
+1798548067.729 KeyRelease w=. keysym=Num_Lock state=0 focus=.
+1798548068.509 focus_get=.
+1798548069.513 focus_get=.
+1798548070.525 focus_get=.
+1798548071.482 KeyPress w=. keysym=Control_L state=0 focus=.
+1798548071.483 SPEICHERN
+1798548071.488 KeyPress w=. keysym=s state=4 focus=.
+1798548071.494 KeyRelease w=. keysym=s state=4 focus=.
+1798548071.494 KeyRelease w=. keysym=Control_L state=4 focus=.
+1798548071.539 focus_get=.
+1798548071.596 FocusOut w=. keysym=?? state=?? focus=None
+1798548072.126 FocusIn w=. keysym=?? state=?? focus=.
+1798548072.528 KeyPress w=. keysym=Num_Lock state=8 focus=.
+1798548072.529 KeyRelease w=. keysym=Num_Lock state=0 focus=.
+1798548072.531 KeyPress w=. keysym=Control_L state=0 focus=.
+1798548072.531 KeyPress w=. keysym=s state=8 focus=.
+1798548072.531 KeyRelease w=. keysym=s state=8 focus=.
+1798548072.531 KeyRelease w=. keysym=Control_L state=8 focus=.
+1798548072.532 KeyPress w=. keysym=Num_Lock state=8 focus=.
+1798548072.532 KeyRelease w=. keysym=Num_Lock state=0 focus=.
+1798548072.539 focus_get=.
+1798548073.547 focus_get=.
+1798548074.556 focus_get=.
+1798548075.557 focus_get=.
+1798548076.308 KeyPress w=. keysym=Control_L state=0 focus=.
+1798548076.309 SPEICHERN
+1798548076.318 KeyPress w=. keysym=s state=4 focus=.
+1798548076.324 KeyRelease w=. keysym=s state=4 focus=.
+1798548076.324 KeyRelease w=. keysym=Control_L state=4 focus=.
+1798548076.423 FocusOut w=. keysym=?? state=?? focus=None
+1798548076.557 focus_get=None
+1798548076.945 FocusIn w=. keysym=?? state=?? focus=.
+1798548077.353 KeyPress w=. keysym=Control_L state=0 focus=.
+1798548077.354 SPEICHERN
+1798548077.358 KeyPress w=. keysym=s state=4 focus=.
+1798548077.363 KeyRelease w=. keysym=s state=4 focus=.
+1798548077.363 KeyRelease w=. keysym=Control_L state=4 focus=.
+1798548077.567 focus_get=.
+1798548077.870 KeyPress w=. keysym=Control_L state=0 focus=.
+1798548077.871 SPEICHERN
+1798548077.876 KeyPress w=. keysym=s state=4 focus=.
+1798548077.884 KeyRelease w=. keysym=s state=4 focus=.
+1798548077.884 KeyRelease w=. keysym=Control_L state=4 focus=.
+1798548077.985 FocusOut w=. keysym=?? state=?? focus=None
+1798548078.512 FocusIn w=. keysym=?? state=?? focus=.
+1798548078.576 focus_get=.
+1798548078.928 KeyPress w=. keysym=Control_L state=0 focus=.
+1798548078.928 SPEICHERN
+1798548078.935 KeyPress w=. keysym=s state=4 focus=.
+1798548078.942 KeyRelease w=. keysym=s state=4 focus=.
+1798548078.942 KeyRelease w=. keysym=Control_L state=4 focus=.

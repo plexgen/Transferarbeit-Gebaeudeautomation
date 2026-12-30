@@ -1,0 +1,14 @@
+AP13 - Bestandsaufnahme des Neubaus mit Behebung P-1 und P-3, erstellt 29.12.2026 15:44
+
+[editor] Dateien: 42, Groesse: 37.0 MiB
+  Pflichtdatei editor.exe: vorhanden
+  SHA-256 editor.exe: \7d35bccae542c9956b92055bc1404e5cdab02b67c184912e28b02c1e8cefb67  (4074743 Bytes, Stand 29.12.2026 15:36)
+  Eingebettete Entwicklungs-/OneDrive-/Benutzerpfade (laut exe_bauen.py): 0
+  Bauprotokoll: 90 Zeilen; 'Build complete!': ja; ERROR-Zeilen: 0; WARNING-Zeilen: 0
+  PyInstaller 6.22.3, Python 3.14.10
+  Quelldateien src/editor vor und nach dem Bau gleich: 0 von 4
+
+Ausgabe exe_bauen.py:
+AP10 – EXE bauen | Python 3.14.10 | PyInstaller 6.22.3
+Zielordner: %USERPROFILE%\AppData\Local\Temp\transferarbeit_exe_ap13c
+[OK] editor: Exit-Code 0, 7.7 s, 42 Dateien, 37.0 MB, fehlende Pflichtdateien keine, Hinweise «missing module» 24, eingebettete Entwicklungspfade 0

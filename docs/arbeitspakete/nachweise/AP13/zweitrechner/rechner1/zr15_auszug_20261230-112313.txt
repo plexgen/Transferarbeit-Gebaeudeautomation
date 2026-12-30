@@ -1,0 +1,31 @@
+﻿ZR-15 Datenhoheit, Szenario L, 30.12.2026 (Variante A, Uebertragung durch den Auftraggeber)
+Erstellt 2026-12-30T11:23:13 durch Rechner 1
+
+--- Pruefsummen Teamordner Team 1 auf Rechner 2 (Ausgabe zr_rechner2.ps1, vom Auftraggeber uebermittelt)
+vor_zr15, 11:15:34 (Uhr Rechner 2) und nach_zr15, 11:22:18 (Uhr Rechner 2), identisch:
+75bbad8b289d6885a8a10bff6fd1b34b4f868950a67631145c6b3ea29e9382e0  aktive_konfiguration.json
+0c9246a6c5cd28d09a42267034a044bd1488eeeb7fafda8ce441471f4ca893d9  bridge.json
+de2006ab37360f274e4dbe37244872fdfa7294c1de7126f5eb794607f25e5886  team_mapping.json
+Vergleich (alle 64 Zeichen): alle drei gleich; ebenfalls gleich wie vor_zr9 und nach_neustart.
+
+--- Dateien in C:\Users\<BENUTZER>\AppData\Local\Temp\transferarbeit_zr\zr15
+e94ad60f2ad9aeb068140cc98fcc5640335ce3f9e9dc5cc44eb229740c19cc4d    808  dozent_export_team1.json
+921a25d8421d49d84e5f7e24ea52f31c07a3c7d285da3ffb38029546b32fcf06    720  team1_mapping.json
+team1_mapping.json: Export des Teams aus editor.exe auf Rechner 2 (exportiert 2026-12-30T10:17:03Z); vom Auftraggeber in den Download-Ordner von Rechner 1 uebertragen, von dort unveraendert kopiert (gleiche SHA-256).
+dozent_export_team1.json: Export der Teamkopie Team 1 aus der Dozenten-Anwendung (Test-Datenbank dozent_zr.db, exportiert 2026-12-30T10:20:32Z).
+
+--- Ablauf auf Rechner 1 (Dozenten-Anwendung PID 24872, Bedienung durch Claude per UI Automation)
+11:19-11:20 Mappings > Team 1 > Importieren ... > Datei zr15\team1_mapping.json; Vorschau: Ziel Team 1, 2 Zuordnungen, Team in der Datei 1, neue Teamkopie; Rueckfrage bestaetigt.
+Meldung: Datei <team1_mapping.json> in Team 1 importiert: <Mehrteamtest V3 Team 1 (Testmaterial, kein Standard)>, Version 1. Die Teamkopie hat keinen Vorlagenbezug (Status <ohne Vorlage>).
+11:20 Exportieren ...: Meldung 'exportiert als team01_Mehrteamtest_V3_Team_1_Testmaterial_kein_Standard_v1.json'.
+
+--- Vorkommnis beim Export
+Der im Dialog 'Speichern unter' per WM_SETTEXT gesetzte Pfad wurde nicht uebernommen; der Dialog speicherte mit seinem Vorschlag im zuletzt verwendeten Ordner, einem OneDrive-Ordner des Benutzers ausserhalb des Projekts (11:20:35, 808 Bytes, SHA-256 e94ad60f2ad9aeb068140cc98fcc5640335ce3f9e9dc5cc44eb229740c19cc4d).
+Die Datei wurde unveraendert nach zr15\dozent_export_team1.json kopiert und nach Freigabe des Auftraggebers am Fehlablageort geloescht (Pruefsumme vor dem Loeschen geprueft). Keine anderen Dateien betroffen. Inhalt: nur Testmaterial.
+
+--- Einordnung
+Nachgewiesen: Import und Export der Lehrperson auf Rechner 1 aendern die Dateien des Teams auf Rechner 2 nicht (SHA-256 vor/nach gleich). Der Import aenderte nur die Test-Datenbank.
+Nicht Teil von ZR-15: Weitergabe der exportierten Datei an das Team.
+
+--- Broker-Log waehrend ZR-15 (11:15 bis 11:23, ohne Keepalive)
+(Ende Logauszug)

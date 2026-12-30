@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Datum** | 20.11.2026 |
-| **Status** | ausgeführt und präzisiert, Prüfung und Freigabe durch den Auftraggeber ausstehend |
+| **Status** | ausgeführt und präzisiert; **separate Prüfung und Freigabe durch den Auftraggeber erteilt am 30.12.2026** (V-3, [Schlussabnahmeprotokoll](nachweise/Schlussabnahme_Transferarbeit.md) Abschnitt 2a): «Ich erteile die separate Freigabe für AP2.1.» Bemerkung des Auftraggebers: «Die Architekturentscheidungen sind nachvollziehbar dokumentiert. Der überholte Zeitplan und die dokumentierten technischen Einschränkungen bleiben ausdrücklich bestehen.» Historischer Stand vom 20.11.2026: Prüfung und Freigabe durch den Auftraggeber ausstehend. **Nachtrag 29.12.2026:** Der Auftraggeber hat die gemeinsame formelle Abnahme dieses Pakets mit AP1.1, AP2.1, AP3, AP4 und AP7.4 für die Schlussabnahme genehmigt (E-R-11; Auftrag «Etappe 5»); **vollzogen am 30.12.2026** mit der persönlichen Bestätigung des Auftraggebers für dieses Paket ([Schlussabnahmeprotokoll](nachweise/Schlussabnahme_Transferarbeit.md) Abschnitt 2). Die Gesamtschlussabnahme der Transferarbeit ist am 30.12.2026 erteilt (Schlussabnahmeprotokoll Abschnitt 8). Dokumentierte Einschränkungen und offene Nachweise bleiben bestehen; der Zeitplan (15 AT) bleibt als überholter, historischer Planungsstand erhalten (`CLAUDE.md` 7) |
 | **Vorgänger** | AP2 – Architekturvorschlag (im Dialog erarbeitet, ohne Dateien) |
 | **Nachfolger** | gemäss Freigabe (vorgesehen: AP1.4, danach AP3) – **nicht begonnen** |
 
@@ -67,6 +67,9 @@ Versions- oder Backup-Verwaltung. Nachweis des atomaren Speicherns unter Windows
 15 Arbeitstage gesamt, 0,25 verbraucht, 14,75 verfügbar (vorher 10 / 0,25 / 9,75).
 
 ## Aktualisierter Projektzeitplan (15 Arbeitstage)
+
+> **Historischer Planungsstand vom 20.11.2026, überholt** (Budgetbasis heute: `CLAUDE.md` Abschnitt 7). Dieser
+> Zeitplan bleibt bei der separaten Freigabe vom 30.12.2026 ausdrücklich als historischer Stand erhalten.
 
 ### Grundlage
 
@@ -201,3 +204,8 @@ in allen Markdown-Dateien:
 Architekturdokumentation erstellt, präzisiert und kontrolliert; Zeitplan auf 15 Arbeitstage angepasst.
 AP2.1 gilt erst nach Prüfung und ausdrücklicher Freigabe durch den Auftraggeber als abgeschlossen.
 AP1.4 und AP3 wurden nicht begonnen.
+
+**Nachtrag 30.12.2026:** Die oben verlangte Prüfung und ausdrückliche Freigabe ist erteilt (V-3,
+[Schlussabnahmeprotokoll](nachweise/Schlussabnahme_Transferarbeit.md) Abschnitt 2a): «Ich erteile die separate
+Freigabe für AP2.1.» Der überholte Zeitplan und die dokumentierten technischen Einschränkungen bleiben ausdrücklich
+bestehen. Die beiden Sätze oben sind der historische Stand vom 20.11.2026.

@@ -1,0 +1,40 @@
+{
+  "format": "transferarbeit-ga-mapping",
+  "format_version": 1,
+  "art": "team",
+  "team": 1,
+  "name": "Team 1 Praxispruefung",
+  "exportiert": "2026-12-29T12:55:16.919+00:00",
+  "zuordnungen": [
+    {
+      "bezeichnung": "Licht Büro",
+      "topic": "Beleuchtung/Buero/Licht",
+      "gruppenadresse": "1/1/1",
+      "dpt": "1.001",
+      "richtung": "mqtt_zu_knx",
+      "uebersetzung": {
+        "ein": "ON",
+        "aus": "OFF"
+      },
+      "aktiv": true
+    },
+    {
+      "bezeichnung": "Licht Flur",
+      "topic": "Beleuchtung/Flur/Licht",
+      "gruppenadresse": "1/1/3",
+      "dpt": "1.001",
+      "richtung": "mqtt_zu_knx",
+      "uebersetzung": null,
+      "aktiv": false
+    },
+    {
+      "bezeichnung": "Licht Büro Status",
+      "topic": "Beleuchtung/Buero/Licht",
+      "gruppenadresse": "1/1/2",
+      "dpt": "1.001",
+      "richtung": "knx_zu_mqtt",
+      "uebersetzung": null,
+      "aktiv": true
+    }
+  ]
+}

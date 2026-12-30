@@ -1,0 +1,58 @@
+﻿ZR-11 kurzer Netzunterbruch Rechner 2, Szenario L, 30.12.2026
+Erstellt 2026-12-30T11:51:32 durch Rechner 1. Log und Mitschnitt: Uhr Rechner 1. Rechner 2 geht ca. 7 s nach (ZR-6-Ergaenzung).
+
+--- Broker-Log 11:46:30 bis 11:51:16, alle Zeilen der Bridge (ohne PINGRESP)
+2026-12-30T11:46:50: Received PINGREQ from ga-t1-br-53475435
+2026-12-30T11:47:20: Received PINGREQ from ga-t1-br-53475435
+2026-12-30T11:48:06: Client ga-t1-br-53475435 [192.168.0.23:33092] disconnected: exceeded timeout.
+2026-12-30T11:48:17: New connection from 192.168.0.23:50482 on port 1883.
+2026-12-30T11:48:17: New client connected from 192.168.0.23:50482 as ga-t1-br-53475435 (p4, c1, k30).
+2026-12-30T11:48:17: Sending CONNACK to ga-t1-br-53475435 (0, 0)
+2026-12-30T11:48:17: Received SUBSCRIBE from ga-t1-br-53475435
+2026-12-30T11:48:17: ga-t1-br-53475435 1 B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set
+2026-12-30T11:48:17: Sending SUBACK to ga-t1-br-53475435
+2026-12-30T11:48:17: Received PUBLISH from ga-t1-br-53475435 (d0, q1, r1, m20, 'B-TGA-23-T-a/team1/bridge/status', ... (6 bytes))
+2026-12-30T11:48:17: Sending PUBACK to ga-t1-br-53475435 (m20, rc0)
+2026-12-30T11:48:47: Received PINGREQ from ga-t1-br-53475435
+2026-12-30T11:49:17: Received PINGREQ from ga-t1-br-53475435
+2026-12-30T11:49:22: Sending PUBLISH to ga-t1-br-53475435 (d0, q1, r0, m1, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set', ... (2 bytes))
+2026-12-30T11:49:22: Received PUBACK from ga-t1-br-53475435 (Mid: 1, RC:0)
+2026-12-30T11:49:22: Received PUBLISH from ga-t1-br-53475435 (d0, q1, r1, m21, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/status', ... (2 bytes))
+2026-12-30T11:49:22: Sending PUBACK to ga-t1-br-53475435 (m21, rc0)
+2026-12-30T11:49:27: Received PUBLISH from ga-t1-br-53475435 (d0, q1, r1, m22, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/status', ... (3 bytes))
+2026-12-30T11:49:27: Sending PUBACK to ga-t1-br-53475435 (m22, rc0)
+2026-12-30T11:49:48: Received PINGREQ from ga-t1-br-53475435
+2026-12-30T11:50:18: Received PINGREQ from ga-t1-br-53475435
+2026-12-30T11:50:49: Received PINGREQ from ga-t1-br-53475435
+
+--- Will-Zustellung 11:48:06
+2026-12-30T11:48:06: Client ga-t1-br-53475435 [192.168.0.23:33092] disconnected: exceeded timeout.
+2026-12-30T11:48:06: Sending PUBLISH to zr-mitschnitt-1 (d0, q0, r0, m0, 'B-TGA-23-T-a/team1/bridge/status', ... (7 bytes))
+2026-12-30T11:48:06: Sending PUBLISH to ga-dz-53475435 (d0, q1, r0, m6, 'B-TGA-23-T-a/team1/bridge/status', ... (7 bytes))
+2026-12-30T11:48:06: Received PUBACK from ga-dz-53475435 (Mid: 6, RC:0)
+
+--- Mitschnitt 11:46:30 bis 11:51:16
+2026-12-30T11:48:06.001000000 r0 B-TGA-23-T-a/team1/bridge/status offline
+2026-12-30T11:48:17.263000000 r0 B-TGA-23-T-a/team1/bridge/status online
+2026-12-30T11:49:22.322000000 r0 B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set ON
+2026-12-30T11:49:22.420000000 r0 B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/status ON
+2026-12-30T11:49:27.606000000 r0 B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/status OFF
+
+--- gesendet.txt
+2026-12-30T11:49:22.302 gesendet rc=0 B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set ON
+
+--- Angaben des Auftraggebers (Uhr Rechner 2)
+WLAN aus 11:48:23, ein 11:48:39 (Unterbruch 16 s); danach IPv4 192.168.0.23; Bridge-Anzeige: Kontakt verloren und wieder hergestellt.
+Nach dem ON-Befehl: ON (Telegramm bestaetigt); danach D7/ch1 direkt auf OFF geschaltet.
+
+--- Zeitliche Zuordnung (Umrechnung +7 s auf Uhr Rechner 1)
+WLAN aus ca. 11:48:30, ein ca. 11:48:46 (R1).
+Broker: Timeout 11:48:06 und Wiederverbindung 11:48:17 liegen VOR dem angegebenen Ausschalten; die Keepalives 11:48:47 und 11:49:17 kamen an.
+Befund: Die angegebenen Uhrzeiten passen nicht zum Broker-Log. Entweder weichen die notierten Zeiten ab (z. B. Minute/Sekunde vertauscht oder nachtraeglich geschaetzt),
+oder die Verbindung riss bereits zwischen 11:47:20 und 11:47:50 (R1) aus anderem Grund ab und der WLAN-Unterbruch 11:48:30-11:48:46 (R1) blieb am Broker unsichtbar.
+Klaerung offen: bridge.log auf Rechner 2 (zr_rechner2.ps1 sammeln) zeigt Trennung und Wiederverbindung mit Uhr Rechner 2.
+
+--- Einordnung
+Nachgewiesen (R1): Trennung durch Keepalive-Timeout mit Will 'offline' 11:48:06; Wiederverbindung ohne Eingriff 11:48:17 (CONNACK 0, SUBSCRIBE /set, 'online'); danach stabil.
+Nachgewiesen (R1): ZR-5 nach Unterbruch: ON 11:49:22 an Bridge zugestellt, /status ON nach 98 ms; ZR-6 nach Unterbruch: /status OFF 11:49:27.606 ohne /set.
+Offen: Ursache und Zeitpunkt des Verbindungsabbruchs (siehe oben).

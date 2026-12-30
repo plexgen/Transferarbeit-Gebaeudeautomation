@@ -1,0 +1,88 @@
+Befehl: %USERPROFILE%\venvs\transferarbeit\Scripts\python.exe -m PyInstaller --noconfirm --clean --onedir --windowed --name bridge --paths "<Projekt>\src" --distpath %USERPROFILE%\AppData\Local\Temp\transferarbeit_exe\dist --workpath %USERPROFILE%\AppData\Local\Temp\transferarbeit_exe\work --specpath %USERPROFILE%\AppData\Local\Temp\transferarbeit_exe\spec "<Projekt>\scripts\exe_bridge.py"
+
+88 INFO: PyInstaller: 6.22.3, contrib hooks: 2026.10
+89 INFO: Python: 3.14.10
+115 INFO: Platform: Windows-11-10.0.26300-SP0
+115 INFO: Python environment: %USERPROFILE%\venvs\transferarbeit
+117 INFO: wrote %USERPROFILE%\AppData\Local\Temp\transferarbeit_exe\spec\bridge.spec
+118 INFO: Removing temporary files and cleaning cache in %USERPROFILE%\AppData\Local\pyinstaller
+119 INFO: Module search paths (PYTHONPATH):
+['%USERPROFILE%\\AppData\\Local\\Temp\\transferarbeit_exe',
+ '%USERPROFILE%\\AppData\\Local\\Programs\\Python\\Python314\\python314.zip',
+ '%USERPROFILE%\\AppData\\Local\\Programs\\Python\\Python314\\DLLs',
+ '%USERPROFILE%\\AppData\\Local\\Programs\\Python\\Python314\\Lib',
+ '%USERPROFILE%\\AppData\\Local\\Programs\\Python\\Python314',
+ '%USERPROFILE%\\venvs\\transferarbeit',
+ '%USERPROFILE%\\venvs\\transferarbeit\\Lib\\site-packages',
+ '<Projekt>\\scripts',
+ '<Projekt>\\src']
+347 INFO: checking Analysis
+347 INFO: Building Analysis because Analysis-00.toc is non existent
+347 INFO: Looking for Python shared library...
+347 INFO: Using Python shared library: %USERPROFILE%\AppData\Local\Programs\Python\Python314\python314.dll
+347 INFO: Running Analysis Analysis-00.toc
+347 INFO: Target bytecode optimization level: 0
+347 INFO: Initializing module dependency graph...
+348 INFO: Initializing module graph hook caches...
+356 INFO: Analyzing modules for base_library.zip ...
+1487 INFO: Processing standard module hook 'hook-encodings.py' from '%USERPROFILE%\\venvs\\transferarbeit\\Lib\\site-packages\\PyInstaller\\hooks'
+1919 INFO: Processing standard module hook 'hook-math.py' from '%USERPROFILE%\\venvs\\transferarbeit\\Lib\\site-packages\\PyInstaller\\hooks'
+2292 INFO: Processing standard module hook 'hook-difflib.py' from '%USERPROFILE%\\venvs\\transferarbeit\\Lib\\site-packages\\PyInstaller\\hooks'
+2300 INFO: Processing standard module hook 'hook-heapq.py' from '%USERPROFILE%\\venvs\\transferarbeit\\Lib\\site-packages\\PyInstaller\\hooks'
+2641 INFO: Processing standard module hook 'hook-pickle.py' from '%USERPROFILE%\\venvs\\transferarbeit\\Lib\\site-packages\\PyInstaller\\hooks'
+3609 INFO: Caching module dependency graph...
+3627 INFO: Analyzing <Projekt>\scripts\exe_bridge.py
+3634 INFO: Processing pre-find-module-path hook 'hook-tkinter.py' from '%USERPROFILE%\\venvs\\transferarbeit\\Lib\\site-packages\\PyInstaller\\hooks\\pre_find_module_path'
+3636 INFO: TclTkInfo: initializing cached Tcl/Tk info...
+3854 INFO: Processing standard module hook 'hook-_tkinter.py' from '%USERPROFILE%\\venvs\\transferarbeit\\Lib\\site-packages\\PyInstaller\\hooks'
+3900 INFO: Processing standard module hook 'hook-sysconfig.py' from '%USERPROFILE%\\venvs\\transferarbeit\\Lib\\site-packages\\PyInstaller\\hooks'
+3904 INFO: Processing standard module hook 'hook-_ctypes.py' from '%USERPROFILE%\\venvs\\transferarbeit\\Lib\\site-packages\\PyInstaller\\hooks'
+4065 INFO: Processing standard module hook 'hook-multiprocessing.util.py' from '%USERPROFILE%\\venvs\\transferarbeit\\Lib\\site-packages\\PyInstaller\\hooks'
+4130 INFO: Processing standard module hook 'hook-xml.py' from '%USERPROFILE%\\venvs\\transferarbeit\\Lib\\site-packages\\PyInstaller\\hooks'
+4651 INFO: Processing pre-safe-import-module hook 'hook-typing_extensions.py' from '%USERPROFILE%\\venvs\\transferarbeit\\Lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+4652 INFO: SetuptoolsInfo: initializing cached setuptools info...
+5318 INFO: Processing standard module hook 'hook-xml.dom.domreg.py' from '%USERPROFILE%\\venvs\\transferarbeit\\Lib\\site-packages\\PyInstaller\\hooks'
+5484 INFO: Processing standard module hook 'hook-xml.etree.cElementTree.py' from '%USERPROFILE%\\venvs\\transferarbeit\\Lib\\site-packages\\PyInstaller\\hooks'
+5486 INFO: Processing standard module hook 'hook-cryptography.py' from '%USERPROFILE%\\venvs\\transferarbeit\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+6349 INFO: hook-cryptography: cryptography does not seem to be using dynamically linked OpenSSL.
+6706 INFO: Processing standard module hook 'hook-platform.py' from '%USERPROFILE%\\venvs\\transferarbeit\\Lib\\site-packages\\PyInstaller\\hooks'
+7302 INFO: Processing module hooks (post-graph stage)...
+7309 INFO: Processing standard module hook 'hook-_tkinter.py' from '%USERPROFILE%\\venvs\\transferarbeit\\Lib\\site-packages\\PyInstaller\\hooks'
+7312 INFO: Performing binary vs. data reclassification (10 entries)
+7313 INFO: Looking for ctypes DLLs
+7323 INFO: Analyzing run-time hooks ...
+7325 INFO: Including run-time hook 'pyi_rth_inspect.py' from '%USERPROFILE%\\venvs\\transferarbeit\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+7327 INFO: Including run-time hook 'pyi_rth_cryptography_openssl.py' from '%USERPROFILE%\\venvs\\transferarbeit\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\rthooks'
+7327 INFO: Including run-time hook 'pyi_rth_pkgutil.py' from '%USERPROFILE%\\venvs\\transferarbeit\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+7329 INFO: Including run-time hook 'pyi_rth_multiprocessing.py' from '%USERPROFILE%\\venvs\\transferarbeit\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+7330 INFO: Including run-time hook 'pyi_rth__tkinter.py' from '%USERPROFILE%\\venvs\\transferarbeit\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+7336 INFO: Creating base_library.zip...
+7347 INFO: Looking for dynamic libraries
+7635 INFO: Extra DLL search directories (AddDllDirectory): []
+7636 INFO: Extra DLL search directories (PATH): []
+7786 INFO: Warnings written to %USERPROFILE%\AppData\Local\Temp\transferarbeit_exe\work\bridge\warn-bridge.txt
+7807 INFO: Graph cross-reference written to %USERPROFILE%\AppData\Local\Temp\transferarbeit_exe\work\bridge\xref-bridge.html
+7822 INFO: checking PYZ
+7822 INFO: Building PYZ because PYZ-00.toc is non existent
+7822 INFO: Building PYZ (ZlibArchive) %USERPROFILE%\AppData\Local\Temp\transferarbeit_exe\work\bridge\PYZ-00.pyz
+7991 INFO: Building PYZ (ZlibArchive) %USERPROFILE%\AppData\Local\Temp\transferarbeit_exe\work\bridge\PYZ-00.pyz completed successfully.
+7997 INFO: checking PKG
+7997 INFO: Building PKG because PKG-00.toc is non existent
+7997 INFO: Building PKG (CArchive) bridge.pkg
+8006 INFO: Building PKG (CArchive) bridge.pkg completed successfully.
+8006 INFO: Bootloader %USERPROFILE%\venvs\transferarbeit\Lib\site-packages\PyInstaller\bootloader\Windows-64bit-intel\runw.exe
+8007 INFO: checking EXE
+8007 INFO: Building EXE because EXE-00.toc is non existent
+8007 INFO: Building EXE from EXE-00.toc
+8007 INFO: Copying bootloader EXE to %USERPROFILE%\AppData\Local\Temp\transferarbeit_exe\work\bridge\bridge.exe
+8010 INFO: Copying icon to EXE
+8011 INFO: Copying 0 resources to EXE
+8011 INFO: Embedding manifest in EXE
+8013 INFO: Appending PKG archive to EXE
+8015 INFO: Fixing EXE headers
+8056 INFO: Building EXE from EXE-00.toc completed successfully.
+8057 INFO: checking COLLECT
+8057 INFO: Building COLLECT because COLLECT-00.toc is non existent
+8058 INFO: Building COLLECT COLLECT-00.toc
+8101 INFO: Building COLLECT COLLECT-00.toc completed successfully.
+8102 INFO: Build complete! The results are available in: %USERPROFILE%\AppData\Local\Temp\transferarbeit_exe\dist

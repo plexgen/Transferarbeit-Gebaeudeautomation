@@ -1,0 +1,8 @@
+AP13 - Bestandsaufnahme des geprueften Builds (ohne Neubau), erstellt 29.12.2026 12:31
+
+[editor] Dateien: 42, Groesse: 37.0 MB
+  Pflichtdatei editor.exe: vorhanden
+  SHA-256 editor.exe: 7f8721314dab7c100f6fb44bdf7a9521016d143f9eeb39443ed638bc05afb710  (4074675 Bytes, Stand 29.12.2026 12:25)
+  Eingebettete Entwicklungs-/OneDrive-/Benutzerpfade: 0
+  Bauprotokoll: 91 Zeilen; 'Build complete!': ja; ERROR-Zeilen: 0; WARNING-Zeilen: 0
+  PyInstaller 6.22.3, Python 3.14.10

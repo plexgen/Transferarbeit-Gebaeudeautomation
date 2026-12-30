@@ -1,0 +1,110 @@
+Befehl: %USERPROFILE%\venvs\transferarbeit\Scripts\python.exe -m PyInstaller --noconfirm --clean --onedir --windowed --name dozent --paths "<Projekt>\src" --distpath %USERPROFILE%\AppData\Local\Temp\transferarbeit_exe\dist --workpath %USERPROFILE%\AppData\Local\Temp\transferarbeit_exe\work --specpath %USERPROFILE%\AppData\Local\Temp\transferarbeit_exe\spec --add-data "<Projekt>\src\web;web" "<Projekt>\scripts\exe_dozent.py"
+
+145 INFO: PyInstaller: 6.22.3, contrib hooks: 2026.10
+146 INFO: Python: 3.14.10
+173 INFO: Platform: Windows-11-10.0.26300-SP0
+173 INFO: Python environment: %USERPROFILE%\venvs\transferarbeit
+175 INFO: wrote %USERPROFILE%\AppData\Local\Temp\transferarbeit_exe\spec\dozent.spec
+176 INFO: Removing temporary files and cleaning cache in %USERPROFILE%\AppData\Local\pyinstaller
+178 INFO: Module search paths (PYTHONPATH):
+['%USERPROFILE%\\AppData\\Local\\Temp\\transferarbeit_exe',
+ '%USERPROFILE%\\AppData\\Local\\Programs\\Python\\Python314\\python314.zip',
+ '%USERPROFILE%\\AppData\\Local\\Programs\\Python\\Python314\\DLLs',
+ '%USERPROFILE%\\AppData\\Local\\Programs\\Python\\Python314\\Lib',
+ '%USERPROFILE%\\AppData\\Local\\Programs\\Python\\Python314',
+ '%USERPROFILE%\\venvs\\transferarbeit',
+ '%USERPROFILE%\\venvs\\transferarbeit\\Lib\\site-packages',
+ '<Projekt>\\scripts',
+ '<Projekt>\\src']
+430 INFO: Appending 'datas' from .spec
+430 INFO: checking Analysis
+430 INFO: Building Analysis because Analysis-00.toc is non existent
+431 INFO: Looking for Python shared library...
+431 INFO: Using Python shared library: %USERPROFILE%\AppData\Local\Programs\Python\Python314\python314.dll
+431 INFO: Running Analysis Analysis-00.toc
+431 INFO: Target bytecode optimization level: 0
+431 INFO: Initializing module dependency graph...
+431 INFO: Initializing module graph hook caches...
+527 INFO: Analyzing modules for base_library.zip ...
+1688 INFO: Processing standard module hook 'hook-encodings.py' from '%USERPROFILE%\\venvs\\transferarbeit\\Lib\\site-packages\\PyInstaller\\hooks'
+1978 INFO: Processing standard module hook 'hook-math.py' from '%USERPROFILE%\\venvs\\transferarbeit\\Lib\\site-packages\\PyInstaller\\hooks'
+2869 INFO: Processing standard module hook 'hook-difflib.py' from '%USERPROFILE%\\venvs\\transferarbeit\\Lib\\site-packages\\PyInstaller\\hooks'
+2879 INFO: Processing standard module hook 'hook-heapq.py' from '%USERPROFILE%\\venvs\\transferarbeit\\Lib\\site-packages\\PyInstaller\\hooks'
+2949 INFO: Processing standard module hook 'hook-pickle.py' from '%USERPROFILE%\\venvs\\transferarbeit\\Lib\\site-packages\\PyInstaller\\hooks'
+3984 INFO: Caching module dependency graph...
+4003 INFO: Analyzing <Projekt>\scripts\exe_dozent.py
+4158 INFO: Processing standard module hook 'hook-platform.py' from '%USERPROFILE%\\venvs\\transferarbeit\\Lib\\site-packages\\PyInstaller\\hooks'
+4188 INFO: Processing standard module hook 'hook-sysconfig.py' from '%USERPROFILE%\\venvs\\transferarbeit\\Lib\\site-packages\\PyInstaller\\hooks'
+4193 INFO: Processing standard module hook 'hook-_ctypes.py' from '%USERPROFILE%\\venvs\\transferarbeit\\Lib\\site-packages\\PyInstaller\\hooks'
+4270 INFO: Processing pre-safe-import-module hook 'hook-typing_extensions.py' from '%USERPROFILE%\\venvs\\transferarbeit\\Lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+4272 INFO: SetuptoolsInfo: initializing cached setuptools info...
+4886 INFO: Processing standard module hook 'hook-multiprocessing.util.py' from '%USERPROFILE%\\venvs\\transferarbeit\\Lib\\site-packages\\PyInstaller\\hooks'
+4956 INFO: Processing standard module hook 'hook-xml.py' from '%USERPROFILE%\\venvs\\transferarbeit\\Lib\\site-packages\\PyInstaller\\hooks'
+5478 INFO: Processing standard module hook 'hook-sqlite3.py' from '%USERPROFILE%\\venvs\\transferarbeit\\Lib\\site-packages\\PyInstaller\\hooks'
+6070 INFO: Processing standard module hook 'hook-xml.dom.domreg.py' from '%USERPROFILE%\\venvs\\transferarbeit\\Lib\\site-packages\\PyInstaller\\hooks'
+6241 INFO: Processing standard module hook 'hook-xml.etree.cElementTree.py' from '%USERPROFILE%\\venvs\\transferarbeit\\Lib\\site-packages\\PyInstaller\\hooks'
+6243 INFO: Processing standard module hook 'hook-cryptography.py' from '%USERPROFILE%\\venvs\\transferarbeit\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+7130 INFO: hook-cryptography: cryptography does not seem to be using dynamically linked OpenSSL.
+7865 INFO: Processing standard module hook 'hook-webview.py' from '%USERPROFILE%\\venvs\\transferarbeit\\Lib\\site-packages\\webview\\__pyinstaller'
+8024 INFO: Processing standard module hook 'hook-webbrowser.py' from '%USERPROFILE%\\venvs\\transferarbeit\\Lib\\site-packages\\PyInstaller\\hooks'
+8342 INFO: Processing pre-safe-import-module hook 'hook-gi.py' from '%USERPROFILE%\\venvs\\transferarbeit\\Lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+8439 INFO: Processing standard module hook 'hook-clr.py' from '%USERPROFILE%\\venvs\\transferarbeit\\Lib\\site-packages\\pythonnet\\_pyinstaller'
+8452 INFO: Processing standard module hook 'hook-clr_loader.py' from '%USERPROFILE%\\venvs\\transferarbeit\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+8535 INFO: Processing standard module hook 'hook-pycparser.py' from '%USERPROFILE%\\venvs\\transferarbeit\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+8683 INFO: Processing standard module hook 'hook-setuptools.py' from '%USERPROFILE%\\venvs\\transferarbeit\\Lib\\site-packages\\PyInstaller\\hooks'
+8694 INFO: Processing pre-safe-import-module hook 'hook-distutils.py' from '%USERPROFILE%\\venvs\\transferarbeit\\Lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+8717 INFO: Processing pre-safe-import-module hook 'hook-jaraco.py' from '%USERPROFILE%\\venvs\\transferarbeit\\Lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+8718 INFO: Setuptools: 'jaraco' appears to be a full setuptools-vendored copy - creating alias to 'setuptools._vendor.jaraco'!
+8725 INFO: Processing pre-safe-import-module hook 'hook-more_itertools.py' from '%USERPROFILE%\\venvs\\transferarbeit\\Lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+8726 INFO: Setuptools: 'more_itertools' appears to be a setuptools-vendored copy - creating alias to 'setuptools._vendor.more_itertools'!
+8827 INFO: Processing standard module hook 'hook-_osx_support.py' from '%USERPROFILE%\\venvs\\transferarbeit\\Lib\\site-packages\\PyInstaller\\hooks'
+8840 INFO: Processing pre-safe-import-module hook 'hook-packaging.py' from '%USERPROFILE%\\venvs\\transferarbeit\\Lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+9048 INFO: Processing standard module hook 'hook-setuptools._vendor.jaraco.text.py' from '%USERPROFILE%\\venvs\\transferarbeit\\Lib\\site-packages\\PyInstaller\\hooks'
+9049 INFO: Processing pre-safe-import-module hook 'hook-importlib_resources.py' from '%USERPROFILE%\\venvs\\transferarbeit\\Lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+9056 INFO: Processing pre-safe-import-module hook 'hook-backports.py' from '%USERPROFILE%\\venvs\\transferarbeit\\Lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+9056 INFO: Setuptools: 'backports' appears to be a full setuptools-vendored copy - creating alias to 'setuptools._vendor.backports'!
+9434 INFO: Processing pre-safe-import-module hook 'hook-tomli.py' from '%USERPROFILE%\\venvs\\transferarbeit\\Lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+9435 INFO: Setuptools: 'tomli' appears to be a setuptools-vendored copy - creating alias to 'setuptools._vendor.tomli'!
+9949 INFO: Processing pre-safe-import-module hook 'hook-wheel.py' from '%USERPROFILE%\\venvs\\transferarbeit\\Lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+9949 INFO: Setuptools: 'wheel' appears to be a setuptools-vendored copy - creating alias to 'setuptools._vendor.wheel'!
+10623 INFO: Processing module hooks (post-graph stage)...
+10623 WARNING: Hidden import "pycparser.lextab" not found!
+10623 WARNING: Hidden import "pycparser.yacctab" not found!
+10671 INFO: Performing binary vs. data reclassification (37 entries)
+10688 INFO: Looking for ctypes DLLs
+10716 INFO: Analyzing run-time hooks ...
+10719 INFO: Including run-time hook 'pyi_rth_inspect.py' from '%USERPROFILE%\\venvs\\transferarbeit\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+10722 INFO: Including run-time hook 'pyi_rth_cryptography_openssl.py' from '%USERPROFILE%\\venvs\\transferarbeit\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\rthooks'
+10724 INFO: Including run-time hook 'pyi_rth_pkgutil.py' from '%USERPROFILE%\\venvs\\transferarbeit\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+10726 INFO: Including run-time hook 'pyi_rth_multiprocessing.py' from '%USERPROFILE%\\venvs\\transferarbeit\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+10727 INFO: Including run-time hook 'pyi_rth_setuptools.py' from '%USERPROFILE%\\venvs\\transferarbeit\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+10735 INFO: Creating base_library.zip...
+10747 INFO: Looking for dynamic libraries
+11252 INFO: Extra DLL search directories (AddDllDirectory): []
+11252 INFO: Extra DLL search directories (PATH): []
+11397 INFO: Warnings written to %USERPROFILE%\AppData\Local\Temp\transferarbeit_exe\work\dozent\warn-dozent.txt
+11431 INFO: Graph cross-reference written to %USERPROFILE%\AppData\Local\Temp\transferarbeit_exe\work\dozent\xref-dozent.html
+11452 INFO: checking PYZ
+11452 INFO: Building PYZ because PYZ-00.toc is non existent
+11452 INFO: Building PYZ (ZlibArchive) %USERPROFILE%\AppData\Local\Temp\transferarbeit_exe\work\dozent\PYZ-00.pyz
+11721 INFO: Building PYZ (ZlibArchive) %USERPROFILE%\AppData\Local\Temp\transferarbeit_exe\work\dozent\PYZ-00.pyz completed successfully.
+11736 INFO: checking PKG
+11736 INFO: Building PKG because PKG-00.toc is non existent
+11736 INFO: Building PKG (CArchive) dozent.pkg
+11747 INFO: Building PKG (CArchive) dozent.pkg completed successfully.
+11747 INFO: Bootloader %USERPROFILE%\venvs\transferarbeit\Lib\site-packages\PyInstaller\bootloader\Windows-64bit-intel\runw.exe
+11747 INFO: checking EXE
+11748 INFO: Building EXE because EXE-00.toc is non existent
+11748 INFO: Building EXE from EXE-00.toc
+11748 INFO: Copying bootloader EXE to %USERPROFILE%\AppData\Local\Temp\transferarbeit_exe\work\dozent\dozent.exe
+11752 INFO: Copying icon to EXE
+11754 INFO: Copying 0 resources to EXE
+11754 INFO: Embedding manifest in EXE
+11756 INFO: Appending PKG archive to EXE
+11759 INFO: Fixing EXE headers
+11803 INFO: Building EXE from EXE-00.toc completed successfully.
+11804 INFO: checking COLLECT
+11804 INFO: Building COLLECT because COLLECT-00.toc is non existent
+11805 INFO: Building COLLECT COLLECT-00.toc
+11867 INFO: Building COLLECT COLLECT-00.toc completed successfully.
+11869 INFO: Build complete! The results are available in: %USERPROFILE%\AppData\Local\Temp\transferarbeit_exe\dist

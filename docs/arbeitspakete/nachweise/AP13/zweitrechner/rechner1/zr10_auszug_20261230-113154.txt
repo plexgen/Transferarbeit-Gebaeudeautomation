@@ -1,0 +1,119 @@
+﻿ZR-10 Broker-Neustart auf Rechner 1, Szenario L, 30.12.2026 (Uhr Rechner 1)
+Erstellt 2026-12-30T11:31:54 durch Rechner 1
+
+--- Ablauf (Ausgaben von zr_rechner1.ps1)
+11:29:31 Kopien vor dem Neustart (neue Dateien):
+  0a81be3ca20d1a883944bb363d0dd93f37772da4ad93c0550a48d38804a03050  mosquitto_vor_zr10_20261230-112931.log
+  7b6cf20cfb00dc4e316f00c63fc8fcaa7d0fa6cabf7b05f71c9f9ceea0cbea5d  mosquitto_vor_zr10_20261230-112931.conf
+11:29:32.601 mitschnitt-stopp: Mitschnitt beendet (PID 33036); Datei mitschnitt_team1_20261230-101618.txt abgeschlossen, 33 Zeilen, SHA-256 431a2654e9d40ea1adeaf684a74d1a4f272c9c9ac4a30fa4c661cfca5e2bea57
+11:29:32.849 broker-stopp: Test-Broker beendet (PID 28216) (Stop-Process, harter Abbruch); danach kein Listener auf 1883
+11:29:41.287 broker-start -Adresse 192.168.0.27 (Pause 8 s): Test-Broker laeuft, PID 15172; Listener 127.0.0.1:1883 und 192.168.0.27:1883; kein Firewall-Dialog
+11:29:45.296 mitschnitt-start: PID 20788, neue Datei mitschnitt_team1_20261230-112945.txt
+mosquitto.conf neu geschrieben (nur Zeitstempelzeile anders), SHA-256 jetzt 855f4f3b75f40f95edc5a7f121756f9826bd0e1556cfb6d789483c78dd8451b4
+mosquitto.log: Broker haengt an; die ersten 785 Zeilen sind identisch mit der Kopie.
+
+--- Broker-Log ab dem Stopp (11:29:32 bis 11:31:36, ohne Keepalive)
+2026-12-30T11:29:32: Client zr-mitschnitt-1 [127.0.0.1:55397] disconnected: connection closed by client.
+2026-12-30T11:29:43: mosquitto version 2.1.4 starting
+2026-12-30T11:29:43: Config loaded from C:\Users\<BENUTZER>\AppData\Local\Temp\transferarbeit_zr\broker\mosquitto.conf.
+2026-12-30T11:29:43: Bridge support available.
+2026-12-30T11:29:43: Persistence support available.
+2026-12-30T11:29:43: TLS support available.
+2026-12-30T11:29:43: TLS-PSK support available.
+2026-12-30T11:29:43: Websockets support available.
+2026-12-30T11:29:43: Opening ipv4 listen socket on port 1883.
+2026-12-30T11:29:43: Opening ipv4 listen socket on port 1883.
+2026-12-30T11:29:43: mosquitto version 2.1.4 running
+2026-12-30T11:29:44: New connection from 192.168.0.23:33092 on port 1883.
+2026-12-30T11:29:44: New client connected from 192.168.0.23:33092 as ga-t1-br-53475435 (p4, c1, k30).
+2026-12-30T11:29:44: Will message specified (7 bytes) (r1, q1).
+2026-12-30T11:29:44: 	B-TGA-23-T-a/team1/bridge/status
+2026-12-30T11:29:44: Sending CONNACK to ga-t1-br-53475435 (0, 0)
+2026-12-30T11:29:44: Received SUBSCRIBE from ga-t1-br-53475435
+2026-12-30T11:29:44: 	B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set (QoS 1)
+2026-12-30T11:29:44: ga-t1-br-53475435 1 B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set
+2026-12-30T11:29:44: Sending SUBACK to ga-t1-br-53475435
+2026-12-30T11:29:44: New connection from 127.0.0.1:64180 on port 1883.
+2026-12-30T11:29:44: Received PUBLISH from ga-t1-br-53475435 (d0, q1, r1, m16, 'B-TGA-23-T-a/team1/bridge/status', ... (6 bytes))
+2026-12-30T11:29:44: Sending PUBACK to ga-t1-br-53475435 (m16, rc0)
+2026-12-30T11:29:44: New client connected from 127.0.0.1:64180 as ga-dz-53475435 (p4, c1, k30).
+2026-12-30T11:29:44: No will message specified.
+2026-12-30T11:29:44: Sending CONNACK to ga-dz-53475435 (0, 0)
+2026-12-30T11:29:44: Received SUBSCRIBE from ga-dz-53475435
+2026-12-30T11:29:44: 	B-TGA-23-T-a/+/# (QoS 2)
+2026-12-30T11:29:44: ga-dz-53475435 2 B-TGA-23-T-a/+/#
+2026-12-30T11:29:44: Sending SUBACK to ga-dz-53475435
+2026-12-30T11:29:44: Sending PUBLISH to ga-dz-53475435 (d0, q1, r1, m1, 'B-TGA-23-T-a/team1/bridge/status', ... (6 bytes))
+2026-12-30T11:29:44: Received PUBACK from ga-dz-53475435 (Mid: 1, RC:0)
+2026-12-30T11:29:45: New connection from 127.0.0.1:64183 on port 1883.
+2026-12-30T11:29:45: New client connected from 127.0.0.1:64183 as zr-mitschnitt-1 (p4, c1, k60).
+2026-12-30T11:29:45: No will message specified.
+2026-12-30T11:29:45: Sending CONNACK to zr-mitschnitt-1 (0, 0)
+2026-12-30T11:29:45: Received SUBSCRIBE from zr-mitschnitt-1
+2026-12-30T11:29:45: 	B-TGA-23-T-a/team1/# (QoS 0)
+2026-12-30T11:29:45: zr-mitschnitt-1 0 B-TGA-23-T-a/team1/#
+2026-12-30T11:29:45: Sending SUBACK to zr-mitschnitt-1
+2026-12-30T11:29:45: Sending PUBLISH to zr-mitschnitt-1 (d0, q0, r1, m0, 'B-TGA-23-T-a/team1/bridge/status', ... (6 bytes))
+2026-12-30T11:30:48: New connection from 127.0.0.1:64189 on port 1883.
+2026-12-30T11:30:48: New client connected from 127.0.0.1:64189 as zr-senden-1 (p4, c1, k60).
+2026-12-30T11:30:48: No will message specified.
+2026-12-30T11:30:48: Sending CONNACK to zr-senden-1 (0, 0)
+2026-12-30T11:30:48: Received PUBLISH from zr-senden-1 (d0, q1, r0, m1, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set', ... (2 bytes))
+2026-12-30T11:30:48: Sending PUBLISH to ga-t1-br-53475435 (d0, q1, r0, m1, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set', ... (2 bytes))
+2026-12-30T11:30:48: Sending PUBLISH to zr-mitschnitt-1 (d0, q0, r0, m0, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set', ... (2 bytes))
+2026-12-30T11:30:48: Sending PUBLISH to ga-dz-53475435 (d0, q1, r0, m2, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set', ... (2 bytes))
+2026-12-30T11:30:48: Sending PUBACK to zr-senden-1 (m1, rc0)
+2026-12-30T11:30:48: Client zr-senden-1 [127.0.0.1:64189] disconnected: connection closed by client.
+2026-12-30T11:30:48: Received PUBACK from ga-dz-53475435 (Mid: 2, RC:0)
+2026-12-30T11:30:48: Received PUBACK from ga-t1-br-53475435 (Mid: 1, RC:0)
+2026-12-30T11:30:48: Received PUBLISH from ga-t1-br-53475435 (d0, q1, r1, m17, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/status', ... (2 bytes))
+2026-12-30T11:30:48: Sending PUBLISH to zr-mitschnitt-1 (d0, q0, r0, m0, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/status', ... (2 bytes))
+2026-12-30T11:30:48: Sending PUBLISH to ga-dz-53475435 (d0, q1, r0, m3, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/status', ... (2 bytes))
+2026-12-30T11:30:48: Sending PUBACK to ga-t1-br-53475435 (m17, rc0)
+2026-12-30T11:30:48: Received PUBACK from ga-dz-53475435 (Mid: 3, RC:0)
+2026-12-30T11:31:35: New connection from 127.0.0.1:64205 on port 1883.
+2026-12-30T11:31:35: New client connected from 127.0.0.1:64205 as zr-senden-1 (p4, c1, k60).
+2026-12-30T11:31:35: No will message specified.
+2026-12-30T11:31:35: Sending CONNACK to zr-senden-1 (0, 0)
+2026-12-30T11:31:35: Received PUBLISH from zr-senden-1 (d0, q1, r0, m1, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set', ... (3 bytes))
+2026-12-30T11:31:35: Sending PUBLISH to ga-t1-br-53475435 (d0, q1, r0, m2, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set', ... (3 bytes))
+2026-12-30T11:31:35: Sending PUBLISH to zr-mitschnitt-1 (d0, q0, r0, m0, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set', ... (3 bytes))
+2026-12-30T11:31:35: Sending PUBLISH to ga-dz-53475435 (d0, q1, r0, m4, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set', ... (3 bytes))
+2026-12-30T11:31:35: Sending PUBACK to zr-senden-1 (m1, rc0)
+2026-12-30T11:31:35: Client zr-senden-1 [127.0.0.1:64205] disconnected: connection closed by client.
+2026-12-30T11:31:35: Received PUBACK from ga-dz-53475435 (Mid: 4, RC:0)
+2026-12-30T11:31:35: Received PUBACK from ga-t1-br-53475435 (Mid: 2, RC:0)
+2026-12-30T11:31:35: Received PUBLISH from ga-t1-br-53475435 (d0, q1, r1, m18, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/status', ... (3 bytes))
+2026-12-30T11:31:35: Sending PUBLISH to zr-mitschnitt-1 (d0, q0, r0, m0, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/status', ... (3 bytes))
+2026-12-30T11:31:35: Sending PUBLISH to ga-dz-53475435 (d0, q1, r0, m5, 'B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/status', ... (3 bytes))
+2026-12-30T11:31:35: Sending PUBACK to ga-t1-br-53475435 (m18, rc0)
+2026-12-30T11:31:35: Received PUBACK from ga-dz-53475435 (Mid: 5, RC:0)
+
+--- Keepalive der Bridge nach dem Neustart
+2026-12-30T11:30:11: Received PINGREQ from ga-t1-br-53475435
+2026-12-30T11:30:41: Received PINGREQ from ga-t1-br-53475435
+2026-12-30T11:31:12: Received PINGREQ from ga-t1-br-53475435
+
+--- Neuer Mitschnitt
+2026-12-30T11:29:45.772000000 r1 B-TGA-23-T-a/team1/bridge/status online
+2026-12-30T11:30:48.043000000 r0 B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set ON
+2026-12-30T11:30:48.129000000 r0 B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/status ON
+2026-12-30T11:31:35.691000000 r0 B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set OFF
+2026-12-30T11:31:35.791000000 r0 B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/status OFF
+
+--- gesendet.txt (ZR-10)
+2026-12-30T11:30:48.013 gesendet rc=0 B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set ON
+2026-12-30T11:31:35.671 gesendet rc=0 B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set OFF
+
+--- Dozenten-Anwendung (per UI Automation ausgelesen, 11:30)
+MQTT-Monitor: 'verbunden seit 11:29:44.147', '2 Verbindung(en), 1 Wiederverbindung(en), 1 Unterbrechung(en)'.
+Zustaende Team 1: Bridge '● online (gespeicherte Meldung, empfangen 11:29:44)'; Buero Status 'kein Wert' (Broker ohne Persistenz, erwartet).
+
+--- Angaben des Auftraggebers (Rechner 2)
+Nach dem ON-Befehl 11:30:48: genau 1 Telegramm (0/0/1 = 1), D7/ch1 ON.
+Nach dem OFF-Befehl 11:31:35: noch nicht bestaetigt.
+
+--- Einordnung
+Bridge und Monitor verbinden sich ohne Eingriff (Bridge 11:29:44, ca. 1 s nach Broker-Start, 11 s nach Broker-Ende).
+Keine Wiederholung alter Befehle: zwischen Neustart und 11:30:48 kein /set.
+Neuer Befehl wirkt genau einmal (ON: Bestaetigung Rechner 2; Rechner 1 je eine /set- und /status-Zeile fuer ON und OFF).

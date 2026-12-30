@@ -1,0 +1,30 @@
+Prüfung des gebündelten Moduls editor.fenster (29.12.2026), Werkzeug werkzeug/exe_inhalt_p3.py, Quelltext src/editor/fenster.py (Stand nach P-3)
+
+== %LOCALAPPDATA%/Temp/transferarbeit_exe_ap13c/dist/editor/editor.exe
+Archiv: PYZ.pyz | Modul editor.fenster gefunden
+P-1 confirmoverwrite im Aufruf: True
+P-1 Konstante False geladen: True
+P-3 oeffnen() ruft _geladen_text vor dem Laden auf: False
+P-3 _laden_ausfuehren() verwendet callable: True
+Funktionen im Modul: EXE 65, Quelltext 65
+Bytecode aller Funktionen gleich wie Quelltext: True
+
+== %LOCALAPPDATA%/Temp/transferarbeit_exe_ap13b/dist/editor/editor.exe
+Archiv: PYZ.pyz | Modul editor.fenster gefunden
+P-1 confirmoverwrite im Aufruf: True
+P-1 Konstante False geladen: True
+P-3 oeffnen() ruft _geladen_text vor dem Laden auf: True
+P-3 _laden_ausfuehren() verwendet callable: False
+Funktionen im Modul: EXE 65, Quelltext 65
+Bytecode aller Funktionen gleich wie Quelltext: False
+Abweichend: EditorFenster._laden_ausfuehren, EditorFenster.oeffnen
+
+== %LOCALAPPDATA%/Temp/transferarbeit_exe_ap13/dist/editor/editor.exe
+Archiv: PYZ.pyz | Modul editor.fenster gefunden
+P-1 confirmoverwrite im Aufruf: False
+P-1 Konstante False geladen: False
+P-3 oeffnen() ruft _geladen_text vor dem Laden auf: True
+P-3 _laden_ausfuehren() verwendet callable: False
+Funktionen im Modul: EXE 65, Quelltext 65
+Bytecode aller Funktionen gleich wie Quelltext: False
+Abweichend: EditorFenster._laden_ausfuehren, EditorFenster._speichern_dialog, EditorFenster.oeffnen

@@ -1,0 +1,76 @@
+﻿ZR-9 Neustart Rechner 2 (Variante A: Editor und Bridge vorher von Hand geschlossen), Szenario L, 30.12.2026
+Zeiten: Log und Mitschnitt Uhr Rechner 1; Angaben des Auftraggebers Uhr Rechner 2 (geht ca. 6-7 s nach, nach Neustart nicht neu vermessen)
+Quelle: C:\Users\<BENUTZER>\AppData\Local\Temp\transferarbeit_zr\broker\mosquitto.log und C:\Users\<BENUTZER>\AppData\Local\Temp\transferarbeit_zr\nachweise\mitschnitt_team1_20261230-101618.txt
+Auszug erstellt 2026-12-30T11:04:07 durch Rechner 1 (nur gelesen, Zeilen unveraendert uebernommen)
+
+--- Broker-Log 10:48:53 bis 2026-12-30T11:04:07 ohne Keepalive
+2026-12-30T10:49:28: Received PUBLISH from ga-t1-br-53475435 (d0, q1, r1, m3, 'B-TGA-23-T-a/team1/bridge/status', ... (7 bytes))
+2026-12-30T10:49:28: Sending PUBLISH to zr-mitschnitt-1 (d0, q0, r0, m0, 'B-TGA-23-T-a/team1/bridge/status', ... (7 bytes))
+2026-12-30T10:49:28: Sending PUBACK to ga-t1-br-53475435 (m3, rc0)
+2026-12-30T10:49:28: Received DISCONNECT from ga-t1-br-53475435
+2026-12-30T10:49:28: Client ga-t1-br-53475435 [192.168.0.23:24915] disconnected.
+2026-12-30T10:54:10: New connection from 192.168.0.23:23005 on port 1883.
+2026-12-30T10:54:10: Client 192.168.0.23 [192.168.0.23:23005] disconnected: connection closed by client.
+2026-12-30T10:57:01: New connection from 192.168.0.23:7797 on port 1883.
+2026-12-30T10:57:01: New client connected from 192.168.0.23:7797 as ga-t1-br-53475435 (p4, c1, k30).
+2026-12-30T10:57:01: Will message specified (7 bytes) (r1, q1).
+2026-12-30T10:57:01: 	B-TGA-23-T-a/team1/bridge/status
+2026-12-30T10:57:01: Sending CONNACK to ga-t1-br-53475435 (0, 0)
+2026-12-30T10:57:01: Received SUBSCRIBE from ga-t1-br-53475435
+2026-12-30T10:57:01: 	B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set (QoS 1)
+2026-12-30T10:57:01: ga-t1-br-53475435 1 B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set
+2026-12-30T10:57:01: Sending SUBACK to ga-t1-br-53475435
+2026-12-30T10:57:01: Received PUBLISH from ga-t1-br-53475435 (d0, q1, r1, m2, 'B-TGA-23-T-a/team1/bridge/status', ... (6 bytes))
+2026-12-30T10:57:01: Sending PUBLISH to zr-mitschnitt-1 (d0, q0, r0, m0, 'B-TGA-23-T-a/team1/bridge/status', ... (6 bytes))
+2026-12-30T10:57:01: Sending PUBACK to ga-t1-br-53475435 (m2, rc0)
+
+--- Keepalive der Bridge 10:48:53 bis 2026-12-30T11:04:07
+2026-12-30T10:49:08: Received PINGREQ from ga-t1-br-53475435
+2026-12-30T10:57:31: Received PINGREQ from ga-t1-br-53475435
+2026-12-30T10:58:02: Received PINGREQ from ga-t1-br-53475435
+2026-12-30T10:58:32: Received PINGREQ from ga-t1-br-53475435
+2026-12-30T10:59:02: Received PINGREQ from ga-t1-br-53475435
+2026-12-30T10:59:33: Received PINGREQ from ga-t1-br-53475435
+2026-12-30T11:00:03: Received PINGREQ from ga-t1-br-53475435
+2026-12-30T11:00:33: Received PINGREQ from ga-t1-br-53475435
+2026-12-30T11:01:03: Received PINGREQ from ga-t1-br-53475435
+2026-12-30T11:01:34: Received PINGREQ from ga-t1-br-53475435
+2026-12-30T11:02:04: Received PINGREQ from ga-t1-br-53475435
+2026-12-30T11:02:34: Received PINGREQ from ga-t1-br-53475435
+2026-12-30T11:03:04: Received PINGREQ from ga-t1-br-53475435
+2026-12-30T11:03:35: Received PINGREQ from ga-t1-br-53475435
+2026-12-30T11:04:05: Received PINGREQ from ga-t1-br-53475435
+
+--- Mitschnitt 10:48:53 bis 2026-12-30T11:04:07
+2026-12-30T10:49:28.010000000 r0 B-TGA-23-T-a/team1/bridge/status offline
+2026-12-30T10:57:01.669000000 r0 B-TGA-23-T-a/team1/bridge/status online
+
+--- Pruefsummen Teamordner Team 1 auf Rechner 2 (Ausgabe von zr_rechner2.ps1 pruefsummen, vom Auftraggeber uebermittelt)
+vor_zr9, 30.12.2026 10:47:17 (Uhr Rechner 2):
+75bbad8b289d6885a8a10bff6fd1b34b4f868950a67631145c6b3ea29e9382e0  aktive_konfiguration.json
+0c9246a6c5cd28d09a42267034a044bd1488eeeb7fafda8ce441471f4ca893d9  bridge.json
+de2006ab37360f274e4dbe37244872fdfa7294c1de7126f5eb794607f25e5886  team_mapping.json
+nach_neustart, 30.12.2026 11:02:01 (Uhr Rechner 2):
+75bbad8b289d6885a8a10bff6fd1b34b4f868950a67631145c6b3ea29e9382e0  aktive_konfiguration.json
+0c9246a6c5cd28d09a42267034a044bd1488eeeb7fafda8ce441471f4ca893d9  bridge.json
+de2006ab37360f274e4dbe37244872fdfa7294c1de7126f5eb794607f25e5886  team_mapping.json
+Vergleich (alle 64 Zeichen): alle drei gleich.
+Originaldateien auf Rechner 2: C:\ZR\rechner2\nachweise\pruefsummen_vor_zr9_*.txt und pruefsummen_nach_neustart_*.txt (genaue Namen dort ablesen)
+
+--- Pruefung Rechner 2 nach dem Neustart (vom Auftraggeber uebermittelt)
+rechner2_pruefen_20261230-105354.txt: bridge.exe OK, editor.exe OK; IPv4 192.168.0.23/24 (<WLAN-ADAPTER>); UDP 3671 belegt (KV, Prozess 12508); TcpTestSucceeded True, PingSucceeded False
+Gegenstueck Broker-Log: 10:54:10 TCP-Verbindung 192.168.0.23:23005 ohne MQTT-Anmeldung, vom Client geschlossen (siehe oben)
+
+--- Angaben des Auftraggebers auf Rechner 2 (von Rechner 1 nicht pruefbar)
+Editor und Bridge ueber die Fenster geschlossen (Bridge mit 'Ja'), danach Windows-Neustart 10:50.
+Nach der Anmeldung keine Programme automatisch gestartet (kein ETS); IPv4 192.168.0.23; KNX Virtual von Hand gestartet, D7/ch1 OFF.
+Bridge mit demselben Startbefehl wie zu Beginn gestartet, in einer Konsole mit Administratorrechten.
+Editor danach gestartet, laut Auftraggeber 'ohne Probleme'.
+Screenshot der Bridge in C:\ZR\rechner2\nachweise\ abgelegt; zeigt laut Auftraggeber zwei gruene Verbunden-Meldungen.
+
+--- Einordnung
+Nachgewiesen (Rechner 1): 'offline' 10:49:28 von der Bridge selbst mit DISCONNECT; neue Verbindung 10:57:01 von 192.168.0.23:7797, CONNACK 0, Will hinterlegt, SUBSCRIBE .../Buero/EIN_AUS/set QoS 1 mit SUBACK, 'online' retained mit PUBACK; danach Keepalive ohne Trennung.
+Nachgewiesen (Pruefsummen von Rechner 2): Arbeitsdatei, aktive Datei und bridge.json vor und nach dem Neustart gleich.
+Indiz: Das sofortige Abonnement ohne neue Uebernahme spricht dafuer, dass die uebernommene Mapping-Datei nach dem Neustart aktiv ist.
+Nicht ausdruecklich gemeldet: Anzahl aktiver Zuordnungen und Konfigurationsstand in der Bridge nach dem Neustart; Anzeige der zwei Zuordnungen im Editor. Beleg dafuer ist ggf. der Screenshot.
+Nicht durchgefuehrt: zr_rechner2.ps1 sammeln (bridge.log); Funktionstest MQTT/KNX nach dem Neustart (nicht Teil von ZR-9).

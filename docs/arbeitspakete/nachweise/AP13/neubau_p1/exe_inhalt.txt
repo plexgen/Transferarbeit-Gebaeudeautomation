@@ -1,0 +1,15 @@
+Prüfung des gebündelten Moduls editor.fenster (29.12.2026), Werkzeug werkzeug/exe_inhalt.py
+
+== %LOCALAPPDATA%/Temp/transferarbeit_exe_ap13b/dist/editor/editor.exe
+Archiv: PYZ.pyz | Modul editor.fenster gefunden
+Schlüsselwortnamen im Aufruf: [('parent', 'title', 'filetypes', 'defaultextension', 'initialdir', 'initialfile', 'confirmoverwrite')]
+confirmoverwrite im Aufruf: True
+Konstante False geladen: True
+Bytecode _speichern_dialog gleich wie aktueller Quelltext: True
+
+== %LOCALAPPDATA%/Temp/transferarbeit_exe_ap13/dist/editor/editor.exe
+Archiv: PYZ.pyz | Modul editor.fenster gefunden
+Schlüsselwortnamen im Aufruf: [('parent', 'title', 'filetypes', 'defaultextension', 'initialdir', 'initialfile')]
+confirmoverwrite im Aufruf: False
+Konstante False geladen: False
+Bytecode _speichern_dialog gleich wie aktueller Quelltext: False

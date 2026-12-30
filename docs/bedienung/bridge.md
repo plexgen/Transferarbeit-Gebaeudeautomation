@@ -30,7 +30,8 @@ Die Bridge gibt es in zwei Betriebsarten mit **gleichem Kern, gleichen Argumente
 
 Die Oberfläche **zeigt** Status, Zuordnungen, KNX-Telegramme und Diagnose an und kann **eine Mapping-Datei
 übernehmen**. Sie bearbeitet keine Zuordnungen, sendet keine eigenen Telegramme, zeigt keine MQTT-Nachrichten
-(Payloads) und keine dekodierten Werte an.
+(Payloads) und keine dekodierten Werte an. Zuordnungen bearbeiten die Teams seit AP13 mit dem eigenständigen
+[Mapping-Editor](team_editor.md); die Bridge übernimmt dessen Datei unverändert (Kapitel 7.3).
 
 ## 2. Voraussetzungen
 
@@ -301,8 +302,10 @@ ohne KNX-Schnittstelle entstand. Aufnahme vom 28.12.2026 mit Testdaten.*
 
 ### 7.3 Mapping-Datei übernehmen
 
-Eine Mapping-Datei ist ein **Team-Mapping** im Austauschformat des Projekts (JSON, z. B. aus der
-Dozenten-Anwendung exportiert) für **dasselbe Team**, höchstens 1 MB und 500 Zuordnungen.
+Eine Mapping-Datei ist ein **Team-Mapping** im Austauschformat des Projekts (JSON, aus dem
+[Mapping-Editor](team_editor.md) des Teams oder aus der Dozenten-Anwendung exportiert) für **dasselbe Team**,
+höchstens 1 MB und 500 Zuordnungen. Die Arbeitsdatei des Editors liegt im selben Teamordner
+(`team_mapping.json`); im Editor kopiert «Pfad kopieren» ihren Pfad für das Feld «Dateiname» des Dateidialogs.
 
 1. Im Reiter «Zuordnungen» auf **«Mapping-Datei übernehmen …»** klicken. Der Knopf ist nur aktiv, solange die
    Bridge läuft, keine Übernahme läuft und nicht beendet wird.
@@ -439,7 +442,8 @@ Vollständige Liste über alle Programme: [einschraenkungen.md](einschraenkungen
   Team auf zwei verschiedenen PCs wird nicht erkannt und ist zu vermeiden.
 - **Ein KNX-Tunnel je KNX Virtual:** Zwei Bridges mit je einem Tunnel auf demselben KNX Virtual funktionieren
   nicht zuverlässig (G1, AP7.7). Jedes Team braucht einen eigenen KNX Virtual auf dem eigenen Team-PC. Der Betrieb
-  mit mehreren PCs ist nicht real getestet (E1). Alle Grenzen: [einschraenkungen.md](einschraenkungen.md).
+  mit mehreren PCs ist nicht nachgewiesen (E1, Entscheid des Auftraggebers vom 30.12.2026): Geprüft ist ein separater Team-Rechner für ein Team
+  (Zweitrechner-Test 30.12.2026), nicht der Betrieb mit mehreren Team-PCs. Alle Grenzen: [einschraenkungen.md](einschraenkungen.md).
 
 ## 11. Weiterführende Dokumente
 
@@ -447,5 +451,6 @@ Vollständige Liste über alle Programme: [einschraenkungen.md](einschraenkungen
 - [Protokoll AP7.7 – Mehrteambetrieb, Einrichtung und Einzelinstanz](../arbeitspakete/AP7_7_mehrteambetrieb.md)
 - [AP7.4 – Kanäle, Sendewerk, Vermittler und Lebenszyklus](../arbeitspakete/AP7_4_kanaele_lebenszyklus.md)
 - [AP7.4f-5 – Reale MQTT-Integration mit Mosquitto](../arbeitspakete/AP7_4f5_mqtt_integration.md)
+- [Mapping-Editor der Teams (AP13)](team_editor.md)
 - [Gesamtarchitektur](../architektur/gesamtarchitektur.md)
 - [Entscheidungsprotokoll](../architektur/entscheidungsprotokoll.md)

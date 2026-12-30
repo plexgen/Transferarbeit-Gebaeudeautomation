@@ -1,0 +1,8 @@
+AP13 - Bestandsaufnahme des Neubaus mit Behebung P-1 (ohne erneuten Bau), erstellt 29.12.2026 15:18
+
+[editor] Dateien: 42, Groesse: 37.0 MB
+  Pflichtdatei editor.exe: vorhanden
+  SHA-256 editor.exe: 21b50124b75f8708a41744ba0d3edbce261df21c476c65a5f0428b4a00283640  (4074701 Bytes, Stand 29.12.2026 15:14)
+  Eingebettete Entwicklungs-/OneDrive-/Benutzerpfade: 0
+  Bauprotokoll: 90 Zeilen; 'Build complete!': ja; ERROR-Zeilen: 0; WARNING-Zeilen: 0
+  PyInstaller 6.22.3, Python 3.14.10

@@ -33,3 +33,6 @@ secrets/
 .idea/
 Thumbs.db
 desktop.ini
+
+# Bewertungsunterlagen (D5, Entscheid F-9d vom 30.12.2026)
+bewertung/

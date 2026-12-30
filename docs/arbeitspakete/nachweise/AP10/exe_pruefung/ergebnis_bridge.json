@@ -1,0 +1,41 @@
+{
+  "schritte": [
+    {
+      "schritt": "bridge.exe --help: Exit-Code 0",
+      "ok": true,
+      "details": "Exit 0"
+    },
+    {
+      "schritt": "bridge.exe ohne --team: Exit-Code 2, kein Fenster",
+      "ok": true,
+      "details": "Exit 2"
+    },
+    {
+      "schritt": "Fenster der Bridge-EXE erscheint",
+      "ok": true,
+      "details": "Fenster: KNX-MQTT-Bridge - Team 1"
+    },
+    {
+      "schritt": "Bridge meldet sich am Broker online",
+      "ok": true,
+      "details": "B-TGA-23-T-a/team1/bridge/status"
+    },
+    {
+      "schritt": "Fenster geschlossen (mit Rückfrage)",
+      "ok": true,
+      "details": "Rueckfrage bestaetigt mit 'Ja'"
+    },
+    {
+      "schritt": "bridge.exe beendet mit Exit-Code 0",
+      "ok": true,
+      "details": "Exit 0"
+    },
+    {
+      "schritt": "Offline-Meldung nach dem Schliessen",
+      "ok": true,
+      "details": ""
+    }
+  ],
+  "online_topic": "B-TGA-23-T-a/team1/bridge/status",
+  "ergebnis": "bestanden"
+}

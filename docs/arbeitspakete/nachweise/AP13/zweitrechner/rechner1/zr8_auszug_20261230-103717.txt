@@ -1,0 +1,40 @@
+﻿ZR-8 Neustart Bridge Team 1, Szenario L, 30.12.2026 (Uhr Rechner 1; Rechner 2 geht ca. 6-7 s nach)
+Quelle: C:\Users\<BENUTZER>\AppData\Local\Temp\transferarbeit_zr\broker\mosquitto.log und C:\Users\<BENUTZER>\AppData\Local\Temp\transferarbeit_zr\nachweise\mitschnitt_team1_20261230-101618.txt
+Auszug erstellt 2026-12-30T10:37:17 durch Rechner 1 (nur gelesen, Zeilen unveraendert uebernommen)
+
+--- Broker-Log 10:33:29 bis 2026-12-30T10:37:17 ohne Keepalive
+2026-12-30T10:34:15: Received PUBLISH from ga-t1-br-53475435 (d0, q1, r1, m8, 'B-TGA-23-T-a/team1/bridge/status', ... (7 bytes))
+2026-12-30T10:34:15: Sending PUBLISH to zr-mitschnitt-1 (d0, q0, r0, m0, 'B-TGA-23-T-a/team1/bridge/status', ... (7 bytes))
+2026-12-30T10:34:15: Sending PUBACK to ga-t1-br-53475435 (m8, rc0)
+2026-12-30T10:34:15: Received DISCONNECT from ga-t1-br-53475435
+2026-12-30T10:34:15: Client ga-t1-br-53475435 [192.168.0.23:23686] disconnected.
+2026-12-30T10:35:01: New connection from 192.168.0.23:24915 on port 1883.
+2026-12-30T10:35:01: New client connected from 192.168.0.23:24915 as ga-t1-br-53475435 (p4, c1, k30).
+2026-12-30T10:35:01: Will message specified (7 bytes) (r1, q1).
+2026-12-30T10:35:01: 	B-TGA-23-T-a/team1/bridge/status
+2026-12-30T10:35:01: Sending CONNACK to ga-t1-br-53475435 (0, 0)
+2026-12-30T10:35:01: Received SUBSCRIBE from ga-t1-br-53475435
+2026-12-30T10:35:01: 	B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set (QoS 1)
+2026-12-30T10:35:01: ga-t1-br-53475435 1 B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set
+2026-12-30T10:35:01: Sending SUBACK to ga-t1-br-53475435
+2026-12-30T10:35:01: Received PUBLISH from ga-t1-br-53475435 (d0, q1, r1, m2, 'B-TGA-23-T-a/team1/bridge/status', ... (6 bytes))
+2026-12-30T10:35:01: Sending PUBLISH to zr-mitschnitt-1 (d0, q0, r0, m0, 'B-TGA-23-T-a/team1/bridge/status', ... (6 bytes))
+2026-12-30T10:35:01: Sending PUBACK to ga-t1-br-53475435 (m2, rc0)
+
+--- Keepalive der Bridge 10:33:29 bis 2026-12-30T10:37:17 (vor und nach dem Neustart)
+2026-12-30T10:33:49: Received PINGREQ from ga-t1-br-53475435
+2026-12-30T10:35:31: Received PINGREQ from ga-t1-br-53475435
+2026-12-30T10:36:02: Received PINGREQ from ga-t1-br-53475435
+2026-12-30T10:36:32: Received PINGREQ from ga-t1-br-53475435
+2026-12-30T10:37:02: Received PINGREQ from ga-t1-br-53475435
+
+--- Mitschnitt 10:33:29 bis 2026-12-30T10:37:17
+2026-12-30T10:34:15.319000000 r0 B-TGA-23-T-a/team1/bridge/status offline
+2026-12-30T10:35:01.460000000 r0 B-TGA-23-T-a/team1/bridge/status online
+
+--- Einordnung
+Nachgewiesen (Rechner 1): Bridge meldete 10:34:15 selbst 'offline' (retained, PUBACK rc0) und trennte mit DISCONNECT; keine Will-Ausloesung.
+Nachgewiesen (Rechner 1): neue Verbindung von 192.168.0.23:24915 um 10:35:01, CONNACK 0, Will 'offline' erneut hinterlegt, 'online' retained mit PUBACK, SUBSCRIBE .../Buero/EIN_AUS/set QoS 1 mit SUBACK; danach Keepalive ohne Trennung.
+Indiz, kein abschliessender Nachweis: Das sofortige Abonnement beim Start spricht dafuer, dass die Bridge die zuletzt uebernommene Mapping-Datei selbst geladen hat.
+Ausstehend (nur auf Rechner 2 pruefbar): Anzeige zwei aktive Zuordnungen, Konfigurationsstand 'vollstaendig', KNX verbunden.
+Angabe des Auftraggebers: Bridge auf Rechner 2 ueber das Fenster beendet ('Ja') und mit zr_rechner2.ps1 start-bridge neu gestartet; Uhrzeiten auf Rechner 2 nicht uebermittelt.

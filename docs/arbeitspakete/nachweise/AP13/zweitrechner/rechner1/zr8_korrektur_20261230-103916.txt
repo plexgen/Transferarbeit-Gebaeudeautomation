@@ -1,0 +1,13 @@
+﻿ZR-8 Korrektur zur Nachweisdatei, erstellt 2026-12-30T10:39:16 durch Rechner 1
+
+Referenz zur Originaldatei (unveraendert):
+- Datei: zr8_auszug_20261230-103717.txt
+- SHA-256: c85eb2c5855ed42e57ea3a09d219499f33e509e628f90a7a70c9e8d3669c1ebb (bei Erstellung dieser Korrektur geprueft)
+
+Korrektur zur Angabe des Neustarts
+
+Die urspruengliche Nachweisdatei enthaelt die Angabe, die Bridge sei mit 'zr_rechner2.ps1 start-bridge' neu gestartet worden.
+Der Auftraggeber hat bestaetigt, dass er beim Neustart denselben Startbefehl wie beim ersten Start verwendet hat.
+Wortlaut der Bestaetigung: 'Ich habe den selben Startbefehl wieder genutzt wie zu Anfang.'
+
+Der konkrete Befehl wird durch diese Bestaetigung nicht nochmals unabhaengig belegt. Die urspruengliche Formulierung ist deshalb durch diese praezisere Angabe zu ersetzen.

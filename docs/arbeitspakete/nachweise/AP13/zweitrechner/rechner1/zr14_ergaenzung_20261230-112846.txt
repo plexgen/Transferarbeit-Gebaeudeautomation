@@ -1,0 +1,5 @@
+﻿Ergaenzung zu zr14_laufzeit_20261230-112806.txt (SHA-256 baf65b21b7a71cded94e1ab5fd07cbcda553b081a067160062d12ecc545dc8c4, unveraendert)
+Erstellt 2026-12-30T11:28:46 durch Rechner 1
+
+Angaben des Auftraggebers (Rechner 2): KNX-Monitor der Bridge zeigt 10 ausgehende Telegramme auf 0/0/1 fuer die 10 Befehle; D7/ch1 danach OFF.
+Damit: genau ein KNX-Telegramm je MQTT-Befehl (auch Beleg fuer ZR-5).

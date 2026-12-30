@@ -1,0 +1,118 @@
+1798548260: mosquitto version 2.1.4 starting
+1798548260: Config loaded from %USERPROFILE%\AppData\Local\Temp\transferarbeit_ap13\real\mosquitto.conf.
+1798548260: Bridge support available.
+1798548260: Persistence support available.
+1798548260: TLS support available.
+1798548260: TLS-PSK support available.
+1798548260: Websockets support available.
+1798548260: Opening ipv4 listen socket on port 1883.
+1798548260: mosquitto version 2.1.4 running
+1798548535: New connection from 127.0.0.1:60325 on port 1883.
+1798548535: New client connected from 127.0.0.1:60325 as ga-t1-br-53475435 (p4, c1, k30).
+1798548535: Will message specified (7 bytes) (r1, q1).
+1798548535: 	B-TGA-23-T-a/team1/bridge/status
+1798548535: Sending CONNACK to ga-t1-br-53475435 (0, 0)
+1798548535: Received PUBLISH from ga-t1-br-53475435 (d0, q1, r1, m1, 'B-TGA-23-T-a/team1/bridge/status', ... (6 bytes))
+1798548535: Sending PUBACK to ga-t1-br-53475435 (m1, rc0)
+1798548565: Received PINGREQ from ga-t1-br-53475435
+1798548565: Sending PINGRESP to ga-t1-br-53475435
+1798548578: Received SUBSCRIBE from ga-t1-br-53475435
+1798548578: 	B-TGA-23-T-a/team1/Beleuchtung/Buero/Licht/set (QoS 1)
+1798548578: ga-t1-br-53475435 1 B-TGA-23-T-a/team1/Beleuchtung/Buero/Licht/set
+1798548578: Sending SUBACK to ga-t1-br-53475435
+1798548578: Received SUBSCRIBE from ga-t1-br-53475435
+1798548578: 	B-TGA-23-T-a/team1/Beleuchtung/Flur/Licht/set (QoS 1)
+1798548578: ga-t1-br-53475435 1 B-TGA-23-T-a/team1/Beleuchtung/Flur/Licht/set
+1798548578: Sending SUBACK to ga-t1-br-53475435
+1798548596: Received PINGREQ from ga-t1-br-53475435
+1798548596: Sending PINGRESP to ga-t1-br-53475435
+1798548596: New connection from 127.0.0.1:60336 on port 1883.
+1798548596: New client connected from 127.0.0.1:60336 as auto-FD4112E7-1307-0F39-0EBA-248FD42AF12E (p4, c1, k60).
+1798548596: No will message specified.
+1798548596: Sending CONNACK to auto-FD4112E7-1307-0F39-0EBA-248FD42AF12E (0, 0)
+1798548596: Received PUBLISH from auto-FD4112E7-1307-0F39-0EBA-248FD42AF12E (d0, q1, r0, m1, 'B-TGA-23-T-a/team1/Beleuchtung/Buero/Licht/set', ... (3 bytes))
+1798548596: Sending PUBLISH to ga-t1-br-53475435 (d0, q1, r0, m1, 'B-TGA-23-T-a/team1/Beleuchtung/Buero/Licht/set', ... (3 bytes))
+1798548596: Sending PUBACK to auto-FD4112E7-1307-0F39-0EBA-248FD42AF12E (m1, rc0)
+1798548596: Client auto-FD4112E7-1307-0F39-0EBA-248FD42AF12E [127.0.0.1:60336] disconnected: connection closed by client.
+1798548596: Received PUBACK from ga-t1-br-53475435 (Mid: 1, RC:0)
+1798548597: New connection from 127.0.0.1:54116 on port 1883.
+1798548597: New client connected from 127.0.0.1:54116 as auto-0791FD06-BB7E-759B-51E1-95DDACF38713 (p4, c1, k60).
+1798548597: No will message specified.
+1798548597: Sending CONNACK to auto-0791FD06-BB7E-759B-51E1-95DDACF38713 (0, 0)
+1798548597: Received PUBLISH from auto-0791FD06-BB7E-759B-51E1-95DDACF38713 (d0, q1, r0, m1, 'B-TGA-23-T-a/team1/Beleuchtung/Buero/Licht/set', ... (10 bytes))
+1798548597: Sending PUBLISH to ga-t1-br-53475435 (d0, q1, r0, m2, 'B-TGA-23-T-a/team1/Beleuchtung/Buero/Licht/set', ... (10 bytes))
+1798548597: Sending PUBACK to auto-0791FD06-BB7E-759B-51E1-95DDACF38713 (m1, rc0)
+1798548597: Client auto-0791FD06-BB7E-759B-51E1-95DDACF38713 [127.0.0.1:54116] disconnected: connection closed by client.
+1798548597: Received PUBACK from ga-t1-br-53475435 (Mid: 2, RC:0)
+1798548598: New connection from 127.0.0.1:54119 on port 1883.
+1798548598: New client connected from 127.0.0.1:54119 as auto-B52A3CCB-2D6C-F2EB-8957-47AF1D8C1EE7 (p4, c1, k60).
+1798548598: No will message specified.
+1798548598: Sending CONNACK to auto-B52A3CCB-2D6C-F2EB-8957-47AF1D8C1EE7 (0, 0)
+1798548598: Received PUBLISH from auto-B52A3CCB-2D6C-F2EB-8957-47AF1D8C1EE7 (d0, q1, r0, m1, 'B-TGA-23-T-a/team1/Beleuchtung/Flur/Licht/set', ... (2 bytes))
+1798548598: Sending PUBLISH to ga-t1-br-53475435 (d0, q1, r0, m3, 'B-TGA-23-T-a/team1/Beleuchtung/Flur/Licht/set', ... (2 bytes))
+1798548598: Sending PUBACK to auto-B52A3CCB-2D6C-F2EB-8957-47AF1D8C1EE7 (m1, rc0)
+1798548598: Client auto-B52A3CCB-2D6C-F2EB-8957-47AF1D8C1EE7 [127.0.0.1:54119] disconnected: connection closed by client.
+1798548598: Received PUBACK from ga-t1-br-53475435 (Mid: 3, RC:0)
+1798548623: Received PUBLISH from ga-t1-br-53475435 (d0, q1, r1, m4, 'B-TGA-23-T-a/team1/bridge/status', ... (7 bytes))
+1798548623: Sending PUBACK to ga-t1-br-53475435 (m4, rc0)
+1798548623: Received DISCONNECT from ga-t1-br-53475435
+1798548623: Client ga-t1-br-53475435 [127.0.0.1:60325] disconnected.
+1798548631: New connection from 127.0.0.1:54122 on port 1883.
+1798548631: New client connected from 127.0.0.1:54122 as ga-t1-br-53475435 (p4, c1, k30).
+1798548631: Will message specified (7 bytes) (r1, q1).
+1798548631: 	B-TGA-23-T-a/team1/bridge/status
+1798548631: Sending CONNACK to ga-t1-br-53475435 (0, 0)
+1798548631: Received SUBSCRIBE from ga-t1-br-53475435
+1798548631: 	B-TGA-23-T-a/team1/Beleuchtung/Buero/Licht/set (QoS 1)
+1798548631: ga-t1-br-53475435 1 B-TGA-23-T-a/team1/Beleuchtung/Buero/Licht/set
+1798548631: Sending SUBACK to ga-t1-br-53475435
+1798548631: Received SUBSCRIBE from ga-t1-br-53475435
+1798548631: 	B-TGA-23-T-a/team1/Beleuchtung/Flur/Licht/set (QoS 1)
+1798548631: ga-t1-br-53475435 1 B-TGA-23-T-a/team1/Beleuchtung/Flur/Licht/set
+1798548631: Sending SUBACK to ga-t1-br-53475435
+1798548631: Received PUBLISH from ga-t1-br-53475435 (d0, q1, r1, m3, 'B-TGA-23-T-a/team1/bridge/status', ... (6 bytes))
+1798548631: Sending PUBACK to ga-t1-br-53475435 (m3, rc0)
+1798548661: Received PINGREQ from ga-t1-br-53475435
+1798548661: Sending PINGRESP to ga-t1-br-53475435
+1798548691: Received PINGREQ from ga-t1-br-53475435
+1798548691: Sending PINGRESP to ga-t1-br-53475435
+1798548721: Received PINGREQ from ga-t1-br-53475435
+1798548721: Sending PINGRESP to ga-t1-br-53475435
+1798548752: Received PINGREQ from ga-t1-br-53475435
+1798548752: Sending PINGRESP to ga-t1-br-53475435
+1798548782: Received PINGREQ from ga-t1-br-53475435
+1798548782: Sending PINGRESP to ga-t1-br-53475435
+1798548812: Received PINGREQ from ga-t1-br-53475435
+1798548812: Sending PINGRESP to ga-t1-br-53475435
+1798548842: Received PINGREQ from ga-t1-br-53475435
+1798548842: Sending PINGRESP to ga-t1-br-53475435
+1798548873: Received PINGREQ from ga-t1-br-53475435
+1798548873: Sending PINGRESP to ga-t1-br-53475435
+1798548903: Received PINGREQ from ga-t1-br-53475435
+1798548903: Sending PINGRESP to ga-t1-br-53475435
+1798548916: Received UNSUBSCRIBE from ga-t1-br-53475435
+1798548916: 	B-TGA-23-T-a/team1/Beleuchtung/Flur/Licht/set
+1798548916: ga-t1-br-53475435 B-TGA-23-T-a/team1/Beleuchtung/Flur/Licht/set
+1798548916: Sending UNSUBACK to ga-t1-br-53475435
+1798548921: New connection from 127.0.0.1:58748 on port 1883.
+1798548921: New client connected from 127.0.0.1:58748 as auto-1F6787D0-9C1C-8189-A5A3-688842AF34BF (p4, c1, k60).
+1798548921: No will message specified.
+1798548921: Sending CONNACK to auto-1F6787D0-9C1C-8189-A5A3-688842AF34BF (0, 0)
+1798548921: Received PUBLISH from auto-1F6787D0-9C1C-8189-A5A3-688842AF34BF (d0, q1, r0, m1, 'B-TGA-23-T-a/team1/Beleuchtung/Flur/Licht/set', ... (2 bytes))
+1798548921: Sending PUBACK to auto-1F6787D0-9C1C-8189-A5A3-688842AF34BF (m1, rc0)
+1798548921: Client auto-1F6787D0-9C1C-8189-A5A3-688842AF34BF [127.0.0.1:58748] disconnected: connection closed by client.
+1798548921: New connection from 127.0.0.1:58751 on port 1883.
+1798548921: New client connected from 127.0.0.1:58751 as auto-953822F8-9145-5523-96C2-978B3DCABA03 (p4, c1, k60).
+1798548921: No will message specified.
+1798548921: Sending CONNACK to auto-953822F8-9145-5523-96C2-978B3DCABA03 (0, 0)
+1798548921: Received PUBLISH from auto-953822F8-9145-5523-96C2-978B3DCABA03 (d0, q1, r0, m1, 'B-TGA-23-T-a/team1/Beleuchtung/Buero/Licht/set', ... (3 bytes))
+1798548921: Sending PUBLISH to ga-t1-br-53475435 (d0, q1, r0, m1, 'B-TGA-23-T-a/team1/Beleuchtung/Buero/Licht/set', ... (3 bytes))
+1798548921: Sending PUBACK to auto-953822F8-9145-5523-96C2-978B3DCABA03 (m1, rc0)
+1798548921: Client auto-953822F8-9145-5523-96C2-978B3DCABA03 [127.0.0.1:58751] disconnected: connection closed by client.
+1798548921: Received PUBACK from ga-t1-br-53475435 (Mid: 1, RC:0)
+1798548934: Received PINGREQ from ga-t1-br-53475435
+1798548934: Sending PINGRESP to ga-t1-br-53475435
+1798548956: Received PUBLISH from ga-t1-br-53475435 (d0, q1, r1, m5, 'B-TGA-23-T-a/team1/bridge/status', ... (7 bytes))
+1798548956: Sending PUBACK to ga-t1-br-53475435 (m5, rc0)
+1798548956: Received DISCONNECT from ga-t1-br-53475435
+1798548956: Client ga-t1-br-53475435 [127.0.0.1:54122] disconnected.

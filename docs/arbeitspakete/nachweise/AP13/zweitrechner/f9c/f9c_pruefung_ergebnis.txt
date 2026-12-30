@@ -1,0 +1,84 @@
+﻿=== P1 pruefen ohne -Ordner (Fehlerfall vor der Korrektur)
+Exit 0
+Pruefung Rechner 2, 30.12.2026 12:20:22, Computer <COMPUTER>, Team 1
+--- ZR-0 Pruefsummen der EXE (Soll: SHA256SUMS_exe.txt)
+OK      bridge/bridge.exe  45BC851652FB4FF574067DF607E9D7E2FA1DA07480B13D4B18C447090E2A5E7E
+OK      editor/editor.exe  653DAC829ED5616AF5EF3ADF9A63613A4E3CF3E277D7ADC5513E77B3FC82094B
+--- IPv4-Adressen (ohne 127.0.0.1 und 169.254.x.x)
+
+InterfaceAlias IPAddress    PrefixLength
+-------------- ---------    ------------
+WLAN           192.168.0.27           24
+
+
+
+--- KNX: UDP 3671 auf diesem Rechner belegt (KNX Virtual laeuft)?
+nein
+--- Teamordner C:\Users\<BENUTZER>\AppData\Local\Temp\claude\8a27c605535dfc89\aef16ec9-013a-4c47-ae7b-18e658ed147b\scratchpad\f9c_nachher\konfig\team1
+
+Name              Length LastWriteTime      
+----              ------ -------------      
+bridge.json           25 30.12.2026 12:20:22
+bridge.log            11 30.12.2026 12:20:22
+team_mapping.json      4 30.12.2026 12:20:22
+
+
+
+Gespeichert: C:\Users\<BENUTZER>\AppData\Local\Temp\claude\8a27c605535dfc89\aef16ec9-013a-4c47-ae7b-18e658ed147b\scratchpad\f9c_nachher\uebergabe\nachweise\rechner2_pruefen_20261230-122022.txt
+=== P2 pruefsummen ohne -Ordner
+Exit 0
+SHA-256 Teamordner C:\Users\<BENUTZER>\AppData\Local\Temp\claude\8a27c605535dfc89\aef16ec9-013a-4c47-ae7b-18e658ed147b\scratchpad\f9c_nachher\konfig\team1, 30.12.2026 12:20:23, Bezeichnung 'test'
+8ec794c45ca18f649d60459d7c1e99b5c07bfec62b8237671850927eee4826a8  bridge.json
+e3566b3a06430868d71e9287dfd6c6c520a3da027aabea01951d407ee131dc2f  team_mapping.json
+=== P3 sammeln ohne -Ordner
+Exit 0
+kopiert: bridge.json
+kopiert: bridge.log
+kopiert: team_mapping.json
+Ziel: C:\Users\<BENUTZER>\AppData\Local\Temp\claude\8a27c605535dfc89\aef16ec9-013a-4c47-ae7b-18e658ed147b\scratchpad\f9c_nachher\uebergabe\nachweise\teamordner_20261230-122023
+=== P4 pruefen mit -Ordner (bisheriger Umweg)
+Exit 0
+Pruefung Rechner 2, 30.12.2026 12:20:23, Computer <COMPUTER>, Team 1
+--- ZR-0 Pruefsummen der EXE (Soll: SHA256SUMS_exe.txt)
+OK      bridge/bridge.exe  45BC851652FB4FF574067DF607E9D7E2FA1DA07480B13D4B18C447090E2A5E7E
+OK      editor/editor.exe  653DAC829ED5616AF5EF3ADF9A63613A4E3CF3E277D7ADC5513E77B3FC82094B
+--- IPv4-Adressen (ohne 127.0.0.1 und 169.254.x.x)
+
+InterfaceAlias IPAddress    PrefixLength
+-------------- ---------    ------------
+WLAN           192.168.0.27           24
+
+
+
+--- KNX: UDP 3671 auf diesem Rechner belegt (KNX Virtual laeuft)?
+nein
+--- Teamordner C:\Users\<BENUTZER>\AppData\Local\Temp\claude\8a27c605535dfc89\aef16ec9-013a-4c47-ae7b-18e658ed147b\scratchpad\f9c_nachher\konfig\team1
+
+Name              Length LastWriteTime      
+----              ------ -------------      
+bridge.json           25 30.12.2026 12:20:22
+bridge.log            11 30.12.2026 12:20:22
+team_mapping.json      4 30.12.2026 12:20:22
+
+
+
+Gespeichert: C:\Users\<BENUTZER>\AppData\Local\Temp\claude\8a27c605535dfc89\aef16ec9-013a-4c47-ae7b-18e658ed147b\scratchpad\f9c_nachher\uebergabe\nachweise\rechner2_pruefen_20261230-122023.txt
+=== P5 pruefsummen mit -Ordner auf anderen Ordner
+Exit 0
+SHA-256 Teamordner C:\Users\<BENUTZER>\AppData\Local\Temp\claude\8a27c605535dfc89\aef16ec9-013a-4c47-ae7b-18e658ed147b\scratchpad\f9c_nachher\konfig\team1, 30.12.2026 12:20:24, Bezeichnung 'anders'
+8ec794c45ca18f649d60459d7c1e99b5c07bfec62b8237671850927eee4826a8  bridge.json
+e3566b3a06430868d71e9287dfd6c6c520a3da027aabea01951d407ee131dc2f  team_mapping.json
+=== Ergebnisdateien
+\anderer\nachweise\pruefsummen_anders_20261230-122024.txt
+\uebergabe\nachweise\pruefsummen_test_20261230-122023.txt
+\uebergabe\nachweise\rechner2_pruefen_20261230-122022.txt
+\uebergabe\nachweise\rechner2_pruefen_20261230-122023.txt
+\uebergabe\nachweise\teamordner_20261230-122023\bridge.json
+\uebergabe\nachweise\teamordner_20261230-122023\bridge.log
+\uebergabe\nachweise\teamordner_20261230-122023\team_mapping.json
+=== Nachweise im Arbeitsordner TEMP angelegt? (erwartet: nein)
+False
+=== Teamordner unveraendert
+bridge.json 25
+bridge.log 11
+team_mapping.json 4

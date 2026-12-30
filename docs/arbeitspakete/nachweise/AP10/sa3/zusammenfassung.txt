@@ -1,0 +1,14 @@
+lauf1 grundlagen rc=0
+lauf1 bridge rc=0
+lauf1 gui rc=0
+lauf1 dozent rc=0
+lauf1 simulator rc=0
+lauf2 grundlagen rc=0
+lauf2 bridge rc=0
+lauf2 gui rc=0
+lauf2 dozent rc=0
+lauf2 simulator rc=0
+gui_selbsttest rc=0
+pip_check rc=0
+statisch rc=0
+FERTIG

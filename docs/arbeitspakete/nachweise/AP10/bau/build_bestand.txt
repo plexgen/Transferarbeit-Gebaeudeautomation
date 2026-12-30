@@ -1,0 +1,17 @@
+AP10 - Bestandsaufnahme des geprueften Builds (ohne Neubau), erstellt 29.12.2026 11:41
+
+[dozent] Dateien: 67, Groesse: 39.5 MB
+  Pflichtdatei dozent.exe: vorhanden
+  Pflichtdatei _internal/web/index.html: vorhanden
+  Pflichtdatei _internal/web/app.js: vorhanden
+  SHA-256 dozent.exe: dd83888d57c9f2710a6a6a4af0ef4480597b492dab9e5d496ddbb9b80cf28595  (6721708 Bytes, Stand 29.12.2026 11:31)
+  Eingebettete Entwicklungs-/OneDrive-/Benutzerpfade: 0
+  Bauprotokoll: 112 Zeilen; 'Build complete!': ja; ERROR-Zeilen: 0; WARNING-Zeilen: 2
+  PyInstaller 6.22.3, Python 3.14.10
+
+[bridge] Dateien: 43, Groesse: 39.1 MB
+  Pflichtdatei bridge.exe: vorhanden
+  SHA-256 bridge.exe: eff2caff341ee924c145e063352b35e0c5eadeadd30beb9330c415122bda12a7  (4345436 Bytes, Stand 29.12.2026 11:31)
+  Eingebettete Entwicklungs-/OneDrive-/Benutzerpfade: 0
+  Bauprotokoll: 90 Zeilen; 'Build complete!': ja; ERROR-Zeilen: 0; WARNING-Zeilen: 0
+  PyInstaller 6.22.3, Python 3.14.10

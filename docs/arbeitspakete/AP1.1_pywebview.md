@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Datum** | 20.11.2026 |
-| **Status** | geprüft – technisch erfolgreich |
+| **Status** | geprüft – technisch erfolgreich. **Nachtrag 29.12.2026:** Der Auftraggeber hat die gemeinsame formelle Abnahme dieses Pakets mit AP1.1, AP2.1, AP3, AP4 und AP7.4 für die Schlussabnahme genehmigt (E-R-11; Auftrag «Etappe 5»); **vollzogen am 30.12.2026** mit der persönlichen Bestätigung des Auftraggebers für dieses Paket ([Schlussabnahmeprotokoll](nachweise/Schlussabnahme_Transferarbeit.md) Abschnitt 2). Die Gesamtschlussabnahme der Transferarbeit ist am 30.12.2026 erteilt (Schlussabnahmeprotokoll Abschnitt 8). Dokumentierte Einschränkungen und offene Nachweise bleiben bestehen |
 | **Vorgänger** | AP0.1 – Entwicklungsumgebung |
 | **Ergebnis** | ✅ machbar – JavaScript → Python → JavaScript funktioniert |
 

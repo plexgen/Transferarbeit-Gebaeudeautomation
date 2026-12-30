@@ -1,0 +1,9 @@
+{
+  "team": 1,
+  "broker": "192.168.0.27",
+  "port": 1883,
+  "knx_host": "127.0.0.1",
+  "knx_port": 3671,
+  "basis": "B-TGA-23-T-a",
+  "startabfrage": false
+}

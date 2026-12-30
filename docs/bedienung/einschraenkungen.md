@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | 28.12.2026, mit den Ergebnissen des S4/OA-4-Prüftermins vom 28.12.2026; noch nicht abgenommen (AP12-2) |
+| **Status** | 28.12.2026, mit den Ergebnissen des S4/OA-4-Prüftermins vom 28.12.2026; mit AP12 abgenommen am 29.12.2026. Nachtrag 29.12.2026: IV-2 und AP10 (Kapitel 6 und 7; AP10 umgesetzt, EXE-Grenzen in Kapitel 6); AP13 Mapping-Editor der Teams (Kapitel 8). Nachtrag 30.12.2026: Zweitrechner-Test (IV-Zeile und AP10 in Kapitel 6, AP13-7 in Kapitel 8) |
 | **Zielgruppe** | Lehrperson, Betreuung, Abnahme |
 
 Die Liste nennt, was die Lösung **nicht** kann und was **nicht nachgewiesen** ist. Die Spalte «Quelle» führt zu den
@@ -20,7 +20,8 @@ Einzelheiten. Punktnummern (OP-n) sind je Protokoll vergeben und deshalb mit dem
 
 1. **Je Team ein eigener PC mit eigenem KNX Virtual.** Zwei Bridges am selben KNX Virtual funktionieren nicht
    zuverlässig (G1).
-2. **Den Betrieb mit mehreren PCs vorher ausprobieren.** Er ist nicht real geprüft (E1).
+2. **Den Betrieb mit mehreren PCs vorher ausprobieren.** Er ist nicht nachgewiesen (E1); geprüft ist nur ein separater
+   Rechner für ein Team.
 3. **«startet …» beim Simulator bleibt etwa 20 Sekunden stehen.** Das ist normal (OA-3).
 4. **Fällt KNX aus, zeigt die Bridge das erst nach etwa 80 bis 110 Sekunden.**
 5. **Der Broker ist ohne Passwort offen.** Nur im geschlossenen Unterrichtsnetz betreiben (E12).
@@ -30,12 +31,12 @@ Einzelheiten. Punktnummern (OP-n) sind je Protokoll vergeben und deshalb mit dem
 | Nr. | Einschränkung | Art | Folge | Quelle |
 |---|---|---|---|---|
 | G1 (AP7.7-OP-2) | Ein zweiter KNX-Tunnel auf demselben KNX Virtual ist nicht zuverlässig; danach nahm KNX Virtual bis zum Neustart keinen Tunnel mehr an | Grenze | nie zwei Bridges an denselben KNX Virtual | AP7.7 Kap. 7 |
-| E1 (AP7.7-OP-9c) | Betrieb mit getrenntem Dozenten-PC und mehreren Team-PCs | Nicht nachgewiesen | Annahme; geprüft ist nur ein PC | AP7.7 Kap. 10.4, AP9 |
+| E1 (AP7.7-OP-9c) | Betrieb mit getrenntem Dozenten-PC und mehreren Team-PCs | Nicht nachgewiesen | Annahme; geprüft: ein PC (AP9) sowie ein separater Team-Rechner für ein Team (Zweitrechner-Test 30.12.2026, [AP13](../arbeitspakete/AP13_team_mapping_editor.md) 6e); mehrere Team-PCs bzw. Mehrteam-Betrieb nicht nachgewiesen. Einstufung «Nicht nachgewiesen» bestätigt (Entscheid des Auftraggebers vom 30.12.2026) | AP7.7 Kap. 10.4, AP9, AP13 6e |
 | AP7.7-OP-9a, -9b | zwei gleichzeitige Tunnel; dieselbe KNX-Rückmeldung gleichzeitig bei zwei Teams (nur offline geprüft) | Nicht nachgewiesen | wegen G1 real nicht prüfbar | AP7.7, AP9 |
 | AP7.7-OP-9d | reiner Netzunterbruch bei weiterlaufendem KNX Virtual | Nicht nachgewiesen | Wiederverbindung nach einem Neustart von KNX Virtual ist belegt | AP7.7 Kap. 10.5 |
 | V-AP9-8 | «genau ein Telegramm je Befehl» nur indirekt nachgewiesen, kein Busmonitor | Nicht nachgewiesen | keine bekannte Auswirkung | AP9 Kap. 6 |
 | AP7.7-OP-4 | Die Sperre gegen einen Doppelstart der Bridge wirkt nur auf einem PC | Grenze | dasselbe Team nie auf zwei PCs starten | AP7.7 Kap. 7 |
-| AP7.7-OP-3 | `--einrichten` setzt immer die Standard-Topic-Basis | Entscheid offen (E-R-7) | abweichende Basis in `bridge.json` von Hand eintragen | [bridge.md](bridge.md) 4.5 |
+| AP7.7-OP-3 | `--einrichten` setzt immer die Standard-Topic-Basis | Grenze, bewusst offen (F-9a, 30.12.2026) | abweichende Basis in `bridge.json` von Hand eintragen | [bridge.md](bridge.md) 4.5 |
 | AP7.5 Nr. 8 | KNX-Unterbruch wird erst nach etwa 80–110 s erkannt | Grenze | Anzeige «verbunden» kann so lange falsch sein | AP7.5 Kap. 11 |
 | – | Die Bridge fragt Zustände beim Start nicht ab | Grenze | Werte gelten erst nach der nächsten Meldung als bestätigt | [dozent.md](dozent.md) 7.5 |
 
@@ -61,8 +62,8 @@ Busmonitor aufgezeichnet (V-AP9-8).
 | Nr. | Einschränkung | Art | Folge | Quelle |
 |---|---|---|---|---|
 | Rundung | 5.001 löst auf etwa 0,39 %, 5.003 auf etwa 1,41° auf (z. B. 180° → 181°) | Grenze | kleine Abweichungen sind normal | AP1.4 |
-| F2 (AP7.7-OP-5) | 3.007 `STOP` wird als Rohwert 0 gesendet, die Original-Bridge sendete 8; beides ist ein KNX-Stopp | Entscheid offen (E-R-6) | Dimmstopp funktioniert mit der Testanlage | AP7.6 Kap. 15 Nr. 1 |
-| F3 (AP7.7-OP-5) | 1.007 nimmt zusätzlich `INCREASE`/`DECREASE` an; eine Übersetzung unterscheidet Gross- und Kleinschreibung | Entscheid offen (E-R-6) | Befehle genau so schreiben wie im Mapping | AP7.6 Kap. 15 Nr. 2, 3 |
+| F2 (AP7.7-OP-5) | 3.007 `STOP` wird als Rohwert 0 gesendet, die Original-Bridge sendete 8; beides ist ein KNX-Stopp | Grenze, bewusst offen (F-9c, 30.12.2026) | Dimmstopp funktioniert mit der Testanlage | AP7.6 Kap. 15 Nr. 1 |
+| F3 (AP7.7-OP-5) | 1.007 nimmt zusätzlich `INCREASE`/`DECREASE` an; eine Übersetzung unterscheidet Gross- und Kleinschreibung | Grenze, bewusst offen (F-9c, 30.12.2026) | Befehle genau so schreiben wie im Mapping | AP7.6 Kap. 15 Nr. 2, 3 |
 
 Alle Nachweise stammen von KNX Virtual, nicht von einer physischen KNX-Anlage.
 
@@ -109,11 +110,30 @@ Nachweise: [S4-Nachweise](../arbeitspakete/nachweise/S4/LIESMICH.md).
 |---|---|---|---|---|
 | Q-14 | Nur die drei direkten Pakete haben eine feste Version, neun mittelbare nicht | Grenze (Entscheid 11.12.2026) | nach jeder Neuinstallation prüfen | [installation.md](installation.md) 3.4 |
 | Q-2 (AP7.7-OP-7) | Umgeleitete Konsolenausgabe von Bridge und Dozenten-Anwendung ist cp1252 statt UTF-8 | Bekanntes Verhalten (Entscheid 11.12.2026) | vorher `$env:PYTHONIOENCODING = "utf-8"`; Protokolldateien sind nicht betroffen | [installation.md](installation.md) 3.5 |
-| IV-1, -2, -5 bis -8, -10 | Installation auf frischem Rechner, Klon von GitHub, Mosquitto im Netz, KNX Virtual, WebView2, mehrere PCs, Windows 10 | Nicht nachgewiesen | bei der ersten Einrichtung Zeit einplanen | [installation.md](installation.md) 9 |
+| IV-1, -2, -5 bis -8, -10 | Nicht nachgewiesen: Installation auf frischem Rechner, Klon von GitHub auf einem zweiten Rechner (auf diesem PC geprüft am 29.12.2026), Mosquitto im Netz als installierter Dienst, Installation von KNX Virtual, WebView2, mehrere Team-PCs bzw. Mehrteam-Betrieb, Windows 10. Nachgewiesen ist im Zweitrechner-Test vom 30.12.2026 nur: ein separater Team-Rechner (VM auf separatem Notebook) für ein Team, getrennt vom Dozenten-PC, im privaten WLAN mit Test-Broker und KNX Virtual ([AP13](../arbeitspakete/AP13_team_mapping_editor.md) 6e) | Nicht nachgewiesen | bei der ersten Einrichtung Zeit einplanen | [installation.md](installation.md) 9 |
 | – | Keine Anmeldung und keine Verschlüsselung am Broker | Grenze (E12) | nur im geschlossenen Unterrichtsnetz | [bridge.md](bridge.md) 10 |
+| AP10 | EXE-Programme auf dem Testrechner (Windows 11 Home) geprüft; `bridge.exe` und `editor.exe` liefen am 30.12.2026 zusätzlich im Zweitrechner-Test auf einem zweiten Rechner (VM auf separatem Notebook, Windows-Version nicht dokumentiert; [AP13](../arbeitspakete/AP13_team_mapping_editor.md) 6e); weitere PCs, Windows 10 und Rechner ohne WebView2 ungeprüft | Nicht nachgewiesen | vor dem Unterricht auf dem Zielrechner starten und einen Simulator testen | [installation.md](installation.md) 4.5, [AP10](../arbeitspakete/AP10_exe.md) |
+| AP10 | EXE ohne Code-Signatur; SmartScreen oder Virenscanner können warnen oder blockieren | Grenze | Start aus der venv bleibt der Regelweg | [installation.md](installation.md) 4.5 |
+| AP10 | In der EXE nur die Oberflächen: `--einrichten` und die Konsolenform der Bridge nur aus der venv; `bridge.exe --help` nennt als Aufruf «python -m bridge.gui» | Grenze | `bridge.json` aus der venv erzeugen | [installation.md](installation.md) 4.3, 4.5 |
 
 ## 7. Nicht Teil der Lösung
 
-- EXE-Programme (AP10, zurückgestellt).
+- Installationsprogramm, Code-Signatur und automatische Updates der EXE-Programme (AP10). Die EXE selbst sind seit
+  dem 29.12.2026 vorhanden und auf dem Testrechner geprüft; `bridge.exe` und `editor.exe` liefen zusätzlich im
+  Zweitrechner-Test vom 30.12.2026 (Kapitel 6).
 - Weitere Bussysteme wie BACnet oder Modbus.
-- Automatische Verteilung der Mappings an die Bridges.
+- Automatische Verteilung der Mappings an die Bridges. Seit AP13 bearbeiten die Teams ihre Datei selbst; übernommen
+  wird sie weiterhin von Hand in der Bridge (Kapitel 8).
+
+## 8. Mapping-Editor der Teams (AP13)
+
+| Nr. | Einschränkung | Art | Folge | Quelle |
+|---|---|---|---|---|
+| AP13-1 | Der Editor wirkt nicht direkt auf die laufende Bridge. Eine gespeicherte Änderung gilt erst nach «Mapping-Datei übernehmen …» in der Bridge | Grenze (bewusst, E37) | Das Team entscheidet, wann sich die Anlage ändert; die Zeile «Bridge: …» im Editor zeigt Abweichungen | [team_editor.md](team_editor.md) 7 |
+| AP13-2 | Die Teamkopie in der Datenbank der Lehrperson wird nicht automatisch mit der Datei des Teams abgeglichen | Grenze (E37, E4) | Abgleich nur über Export und Import | [dozent.md](dozent.md) 4.10 |
+| AP13-3 | Ungültige Zwischenstände lassen sich nicht speichern, nur korrigieren oder verwerfen | Grenze (bewusst) | grössere Umbauten schrittweise speichern | [team_editor.md](team_editor.md) 6 |
+| AP13-4 | Einzelinstanz je Team nur auf einem PC; auf einem Netzlaufwerk wird nicht gearbeitet | Grenze (wie AP7.7-OP-4) | ein Editor je Team-PC | [team_editor.md](team_editor.md) 3 |
+| AP13-5 | Kein DPI-Bewusstsein (wie die Bridge, E-R-12); Skalierung 125 und 150 % nicht eigens geprüft | Nicht nachgewiesen | 100 % verwenden, falls die Schrift stört | – |
+| AP13-6 | Tk-Knöpfe sind für die Windows-Bedienungshilfen (UI Automation) unbenannt. In der Nachprüfung vom 29.12.2026 wurden die wesentlichen Knöpfe, Dialoge und Rückfragen der EXE praktisch mit Maus und Tastatur bedient; nicht bedient wurden «Nach unten», «Paar entfernen», «Abbrechen» im Zuordnungsdialog, der Konfliktdialog und andere DPT als 1.001 (nur Tk-Tests). Die doppelte Rückfrage beim Export auf eine vorhandene Datei (Befund P-1) ist behoben, ebenso der falsche Meldungstext nach «Öffnen …» (Befund P-3); beide sind in der neu gebauten `editor.exe` (Build 15:36 Uhr) geprüft | Teilweise nachgewiesen | – | [AP13](../arbeitspakete/AP13_team_mapping_editor.md) 6a.3 |
+| AP13-7 | Mapping-Editor und EXE bis 29.12.2026 nur auf dem Testrechner geprüft. Die Übernahme mit `bridge.exe` ist dort real geprüft (lokaler Broker, zwei Übernahmen, Neustart, MQTT-Befehle), aber **ohne KNX**. Am 30.12.2026 zusätzlich im Zweitrechner-Test (Szenario L) auf einem zweiten Rechner (VM auf separatem Notebook) im privaten WLAN mit KNX Virtual geprüft; realer KNX-Bus, Schulnetz, Internet (Szenario I) und weitere PCs nicht geprüft | Teilweise nachgewiesen | Testplan mit zweitem Rechner: [Testplan_Zwei_Rechner.md](../planung/Testplan_Zwei_Rechner.md) (nicht nachgeführt) | [AP13](../arbeitspakete/AP13_team_mapping_editor.md) 6a.3 und 6e |
+| AP13-8 | Bildschirmaufnahmen BA-13 bis BA-15 des Editors noch nicht erstellt | Offen (Freigabe MN-1) | Anleitung zunächst ohne Abbildungen | [bilder/LIESMICH.md](bilder/LIESMICH.md) |

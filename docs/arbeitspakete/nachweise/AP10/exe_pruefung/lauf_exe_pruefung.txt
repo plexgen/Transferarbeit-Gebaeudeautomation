@@ -1,0 +1,29 @@
+11:40:07  --- Phase vorbereiten
+11:40:07  vorbereitet: %USERPROFILE%\AppData\Local\Temp\transferarbeit_ap10\appdata\Transferarbeit-GA\dozent.db; bridge --einrichten Exit 0
+11:40:07  Ergebnis abgelegt: ergebnis_vorbereiten.json
+11:40:07  --- Phase simulator
+11:40:10  Simulator direkt: Exit 0, 19 Nachrichten, Status online → offline → bestanden
+11:40:10  Ergebnis abgelegt: ergebnis_simulator.json
+11:40:10  --- Phase dozent
+11:40:11  OK  Fenster der Dozenten-EXE erscheint Fenster: Transferarbeit Geb�udeautomation
+11:40:11  OK  Reiter «Simulatoren» gewählt ausgeloest: 'Simulatoren' Nr. 1 von 1 aktiven
+11:40:12  OK  Knopf «Start» (Team 1) ausgelöst ausgeloest: 'Start' Nr. 1 von 10 aktiven
+11:40:12  OK  Kindprozess dozent.exe --modus simulator gestartet %USERPROFILE%\AppData\Local\Temp\transferarbeit_exe\dist\dozent\dozent.exe --modus simulator 1 --broker 127.0.0.1 --port 1883 --basis AP10-Test --intervall 5.0 --seed 4711
+11:40:12  OK  Messwerte von Team 1 am Broker 18 Nachrichten
+11:40:12  OK  Online-Status Team 1 online
+11:40:12  OK  Knopf «Stopp» (Team 1) ausgelöst ausgeloest: 'Stopp' Nr. 1 von 1 aktiven
+11:40:13  OK  Simulator nach «Stopp» beendet 
+11:40:13  OK  Offline-Status Team 1 nach «Stopp» offline
+11:40:14  OK  Zweiter Start (erster aktiver Start-Knopf) %USERPROFILE%\AppData\Local\Temp\transferarbeit_exe\dist\dozent\dozent.exe --modus simulator 2 --broker 127.0.0.1 --port 1883 --basis AP10-Test --intervall 5.0
+11:40:14  OK  Nach hartem Beenden der Dozenten-EXE kein Simulator mehr (Job Object) Kind-PID 32792
+11:40:14  OK  Keine dozent.exe aus dieser Prüfung mehr aktiv []
+11:40:15  Ergebnis abgelegt: ergebnis_dozent.json
+11:40:15  --- Phase bridge
+11:40:15  OK  bridge.exe --help: Exit-Code 0 Exit 0
+11:40:15  OK  bridge.exe ohne --team: Exit-Code 2, kein Fenster Exit 2
+11:40:16  OK  Fenster der Bridge-EXE erscheint Fenster: KNX-MQTT-Bridge - Team 1
+11:40:16  OK  Bridge meldet sich am Broker online B-TGA-23-T-a/team1/bridge/status
+11:40:17  OK  Fenster geschlossen (mit Rückfrage) Rueckfrage bestaetigt mit 'Ja'
+11:40:17  OK  bridge.exe beendet mit Exit-Code 0 Exit 0
+11:40:17  OK  Offline-Meldung nach dem Schliessen 
+11:40:18  Ergebnis abgelegt: ergebnis_bridge.json

@@ -1,0 +1,21 @@
+
+Nr Schritt                                                                        Ergebnis Detail                                                                                           
+-- -------                                                                        -------- ------                                                                                           
+ 1 editor.exe --help                                                              OK       Exit-Code 0                                                                                      
+ 2 editor.exe --team 11 (ungueltig)                                               OK       Exit-Code 2                                                                                      
+ 3 Start --team 1 mit Arbeitsdatei: Fenster erscheint                             OK       Fenstertitel 'Mapping-Editor – Team 1' (ohne Punkt: keine ungespeicherten Aenderungen)           
+ 4 Sperrdatei editor.lock im Teamordner                                           OK       vorhanden: True                                                                                  
+ 5 Zweiter Start Team 1: Meldungsfenster                                          OK       UIA: Fenster: Mapping-Editor läuft bereits                                                       
+ 6 Meldung mit OK bestaetigt, Exit-Code                                           OK       UIA: ausgeloest: 'OK' Nr. 1 von 1 aktiven; Exit-Code 2                                           
+ 7 Strg+S Team 1: Sicherung der vorherigen Fassung                                OK       Versuche Strg+S: 2; Fenster aktiviert: True; Sicherungen: 1; Sicherung = vorherige Fassung: True 
+ 8 Strg+S Team 1: Arbeitsdatei gueltig, Inhalt unveraendert                       FEHLER   FEHLER ModuleNotFoundError: No module named 'common'                                             
+ 9 Fenster schliessen (WM_CLOSE) nach dem Speichern                               OK       beendet: True, Exit-Code 0                                                                       
+10 Start --team 2 ohne Arbeitsdatei, mit aktiver Bridge-Konfiguration             OK       Fenstertitel '● Mapping-Editor – Team 2' (Punkt: noch nicht gespeichert)                         
+11 Strg+S Team 2: Arbeitsdatei angelegt, gleicher Inhalt wie aktive Konfiguration FEHLER   Versuche Strg+S: 2; Fenster aktiviert: True; FEHLER ModuleNotFoundError: No module named 'common'
+12 Aktive Bridge-Konfiguration Team 2 unveraendert                                OK       SHA-256 gleich: True                                                                             
+13 Fenster Team 2 schliessen                                                      OK       beendet: True, Exit-Code 0                                                                       
+14 Team 1: keine aktive Konfiguration, keine weiteren Dateien                     OK       aktive_konfiguration.json: False; weitere Dateien: 0                                             
+
+
+
+Gesamt: 12/14 OK

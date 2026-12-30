@@ -1,0 +1,6 @@
+﻿Ergaenzung zu zr3_zr6_auszug_20261230-112535.txt (SHA-256 bae62c2c5a645f497703b29b35299020d4d327252c6894a199b35732e9558f88, unveraendert)
+Erstellt 2026-12-30T11:26:50 durch Rechner 1
+
+Angaben des Auftraggebers (Uhr Rechner 2): D7/ch1 direkt auf ON um 11:23:56, direkt auf OFF um 11:25:00.
+Rechner 1 (Mitschnitt): /status ON 11:24:03.562, /status OFF 11:25:07.315.
+Daraus Uhrabweichung ca. 7 s (Rechner 2 geht nach; Angaben auf Rechner 2 sekundengenau), passend zu den frueheren 6-7 s.

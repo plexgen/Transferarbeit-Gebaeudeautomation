@@ -1,0 +1,28 @@
+--- src/editor/fenster.py (vor P-3)
++++ src/editor/fenster.py (nach P-3)
+@@ -238,6 +238,7 @@
+         return self.speichern() if antwort else True
+ 
+     def _laden_ausfuehren(self, aktion, erfolgstext):
++        # erfolgstext: Text oder Funktion; eine Funktion wird erst nach erfolgreichem Laden aufgerufen (P-3).
+         try:
+             aktion()
+         except (konf.KonfigurationsFehler, mapping.ValidierungsFehler, EditorFehler) as e:
+@@ -246,7 +247,7 @@
+             self._melden(FEHLER, "Nicht geladen", "\n".join(liste[:10]))
+             return False
+         self.anzeigen(auswahl=0)
+-        self.melden_leiste(INFO, erfolgstext)
++        self.melden_leiste(INFO, erfolgstext() if callable(erfolgstext) else erfolgstext)
+         return True
+ 
+     def neu(self):
+@@ -263,7 +264,7 @@
+         pfad = self._datei_oeffnen(str(self.modell.ordner))
+         if not pfad:
+             return False
+-        return self._laden_ausfuehren(lambda: self.modell.datei_laden(pfad), self._geladen_text())
++        return self._laden_ausfuehren(lambda: self.modell.datei_laden(pfad), self._geladen_text)
+ 
+     def aktive_laden(self):
+         if not self._verwerfen_erlaubt():

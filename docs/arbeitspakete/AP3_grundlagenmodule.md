@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | **Datum** | 20.11.2026 |
-| **Status** | ausgeführt, Prüfung und Freigabe durch den Auftraggeber ausstehend |
+| **Status** | ausgeführt; **separate Prüfung und Freigabe durch den Auftraggeber erteilt am 30.12.2026** (V-3, [Schlussabnahmeprotokoll](nachweise/Schlussabnahme_Transferarbeit.md) Abschnitt 2a): «Ich erteile die separate Freigabe für AP3.» Bemerkung des Auftraggebers: «Die Grundlagenmodule sind nachvollziehbar umgesetzt und dokumentiert. Die dokumentierten technischen Einschränkungen und die Grenzen der realen KNX-/MQTT-Nachweise bleiben ausdrücklich bestehen.» Historischer Stand vom 20.11.2026: Prüfung und Freigabe durch den Auftraggeber ausstehend. **Nachtrag 29.12.2026:** Der Auftraggeber hat die gemeinsame formelle Abnahme dieses Pakets mit AP1.1, AP2.1, AP3, AP4 und AP7.4 für die Schlussabnahme genehmigt (E-R-11; Auftrag «Etappe 5»); **vollzogen am 30.12.2026** mit der persönlichen Bestätigung des Auftraggebers für dieses Paket ([Schlussabnahmeprotokoll](nachweise/Schlussabnahme_Transferarbeit.md) Abschnitt 2). Die Gesamtschlussabnahme der Transferarbeit ist am 30.12.2026 erteilt (Schlussabnahmeprotokoll Abschnitt 8). Dokumentierte Einschränkungen und offene Nachweise bleiben bestehen |
 | **Vorgänger** | AP1.4 – Technische Machbarkeitstests (freigegeben) |
-| **Nachfolger** | AP4 – **nicht begonnen** |
+| **Nachfolger** | AP4 – **nicht begonnen** (historischer Stand vom 20.11.2026; AP4 ist inzwischen umgesetzt, siehe [AP4-Protokoll](AP4_simulator.md) und README) |
 | **Ergebnis** | ✅ 8 Module unter `src/common/`, **127/127 Tests bestanden** (115 ursprünglich + 3 DPT-Kompatibilität + 9 E16), `pip check` ohne Konflikte |
 
 ## Ziel und Abgrenzung

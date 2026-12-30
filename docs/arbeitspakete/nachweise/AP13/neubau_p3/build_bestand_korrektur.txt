@@ -1,0 +1,12 @@
+AP13 - Korrektur zu neubau_p3/build_bestand.txt (erstellt 29.12.2026)
+
+In build_bestand.txt, Zeile 5, ist die SHA-256 von editor.exe falsch wiedergegeben: mit vorangestelltem
+"\" und ohne das letzte Zeichen. Ursache: sha256sum maskiert die Ausgabe, wenn der Dateipfad einen
+Rueckstrich enthaelt; das Skript hat die ersten 64 Zeichen dieser maskierten Zeile uebernommen.
+Die Datei build_bestand.txt bleibt unveraendert (bestehender Nachweis).
+
+Richtig (neu berechnet aus dem Dateiinhalt, sha256sum < editor.exe):
+  SHA-256 editor.exe: 7d35bccae542c9956b92055bc1404e5cdab02b67c184912e28b02c1e8cefb672  (4074743 Bytes)
+  Zielordner: %LOCALAPPDATA%\Temp\transferarbeit_exe_ap13c\dist\editor\editor.exe
+
+Derselbe Wert steht im Protokoll AP13 Kapitel 6d und ist der Sollwert in der Uebergabe fuer den Zweitrechner-Test.

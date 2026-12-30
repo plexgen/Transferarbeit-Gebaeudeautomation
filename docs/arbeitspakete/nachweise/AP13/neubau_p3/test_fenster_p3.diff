@@ -1,0 +1,78 @@
+--- tests/editor/test_fenster.py (vor P-3)
++++ tests/editor/test_fenster.py (nach P-3)
+@@ -267,6 +267,75 @@
+         self.assertTrue(self.f.geschlossen)
+ 
+ 
++class TestMeldungNachOeffnen(TkBasis):
++    """Befund P-3: Die Meldungszeile nennt nach «Öffnen …» den tatsächlichen Ladeort, nicht die vorherige Quelle."""
++
++    def kopfzeile(self):
++        return self.f.quelle_label.cget("text")
++
++    def arbeitsdatei_anlegen(self):
++        self.laden(team_konfig(name="Arbeit"), "erst.json")
++        self.assertTrue(self.f.speichern())
++        self.assertTrue(self.f.arbeitsdatei_beim_start())
++        self.assertIn("Arbeitsdatei geladen", self.f.meldungstext)
++
++    def test_exportdatei_nach_arbeitsdatei(self):
++        self.arbeitsdatei_anlegen()
++        self.dateien.append(str(self.export(team_konfig(name="Neu"), "neu.json")))
++        self.assertTrue(self.f.oeffnen())
++        self.assertTrue(self.f.meldungstext.startswith("Geladen (geöffnete Datei: neu.json)."), self.f.meldungstext)
++        self.assertNotIn("Arbeitsdatei)", self.f.meldungstext)
++        self.assertIn("geöffnete Datei: neu.json", self.kopfzeile())
++
++    def test_arbeitsdatei_nach_exportdatei(self):
++        self.arbeitsdatei_anlegen()
++        self.dateien.append(str(self.export(team_konfig(name="Neu"), "neu.json")))
++        self.assertTrue(self.f.oeffnen())
++        self.antworten.append(False)                            # Änderungen gegenüber der Arbeitsdatei verwerfen
++        self.dateien.append(str(self.m.arbeitsdatei))
++        self.assertTrue(self.f.oeffnen())
++        self.assertTrue(self.f.meldungstext.startswith("Geladen (Arbeitsdatei)."), self.f.meldungstext)
++
++    def test_vorlage(self):
++        self.arbeitsdatei_anlegen()
++        self.dateien.append(str(self.export(vorlage_konfig(), "v.json")))
++        self.assertTrue(self.f.oeffnen())
++        self.assertTrue(self.f.meldungstext.startswith("Vorlage als Kopie für Team 1 geladen."), self.f.meldungstext)
++
++    def test_sicherung_ueber_oeffnen(self):
++        self.arbeitsdatei_anlegen()
++        self.f.name_var.set("Zwei")
++        self.assertTrue(self.f.speichern())
++        sicherung = self.m.sicherungen()[0]
++        self.dateien.append(str(sicherung))
++        self.assertTrue(self.f.oeffnen())
++        self.assertEqual(self.m.quelle_art, "sicherung")
++        self.assertTrue(self.f.meldungstext.startswith(f"Geladen (Sicherung: {sicherung.name})."),
++                        self.f.meldungstext)
++
++    def test_abbruch_laesst_stand_und_meldung(self):
++        self.arbeitsdatei_anlegen()
++        vorher = (self.f.meldungstext, self.kopfzeile(), self.m.quelle_art)
++        self.dateien.append("")                                 # Dateidialog abgebrochen
++        self.assertFalse(self.f.oeffnen())
++        self.assertEqual((self.f.meldungstext, self.kopfzeile(), self.m.quelle_art), vorher)
++
++    def test_ladefehler_meldet_fehler_statt_erfolg(self):
++        self.arbeitsdatei_anlegen()
++        kopf = self.kopfzeile()
++        for pfad in (self.datei("{kein json", "kaputt.json"), self.export(team_konfig(team=2), "team2.json"),
++                     self.extern / "fehlt.json"):
++            self.dateien.append(str(pfad))
++            self.assertFalse(self.f.oeffnen())
++            self.assertTrue(self.f.meldungstext.startswith("Die Datei wurde nicht geladen. Der bisherige Stand bleibt."),
++                            self.f.meldungstext)
++            self.assertNotIn("Geladen (", self.f.meldungstext)
++            self.assertEqual(self.meldungen[-1][0], ef.FEHLER)
++            self.assertEqual(self.kopfzeile(), kopf)
++            self.assertEqual(self.m.quelle_art, "arbeitsdatei")
++            self.assertEqual(self.m.name, "Arbeit")
++
++
+ @unittest.skipIf(TK_GRUND, TK_GRUND)
+ class TestDialog(TkBasis):
+     def dialog(self, zuordnung=None, index=None):

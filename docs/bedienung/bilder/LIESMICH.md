@@ -161,6 +161,26 @@ verdeckt den Inhalt.
 | Schritte | 1. Reiter «Diagnose» |
 | Muss zu sehen sein | KNX-/MQTT-Zustand, Übersicht, Protokoll und Zähler |
 
+### BA-13 bis BA-15 – Mapping-Editor der Teams (AP13, Auftrag vom 29.12.2026, noch nicht erstellt)
+
+Aufbau (im Projektordner, Skalierung 100 %): eine neutrale Teamdatei nach `C:\GA-Bilder\` kopieren, z. B.
+`config\test\mehrteam_v3_team1.json`, und den Editor mit einem eigenen Ordner starten, damit kein persönlicher Pfad
+im Fenster steht (Kopfzeile «Arbeitsdatei: …»):
+
+```powershell
+$py = "$env:USERPROFILE\venvs\transferarbeit\Scripts\python.exe"
+$env:PYTHONPATH = "src"
+& $py -B -m editor --team 1 --konfig C:\GA-Bilder\editor
+```
+
+| Nr. | Datei | Ziel | Schritte | Muss zu sehen sein |
+|---|---|---|---|---|
+| BA-13 | `BA-13_editor_uebersicht.png` | team_editor.md 4 | «Öffnen …» → `C:\GA-Bilder\mehrteam_v3_team1.json`; «Speichern» (im neuen Ordner ohne Rückfrage); eine Zeile wählen | Kopf mit Team, Name, Quelle, Zeile «Bridge: …»; Werkzeugleiste; Tabelle mit allen Spalten; Zeilenknöpfe; Meldung «Gespeichert …» |
+| BA-14 | `BA-14_editor_zuordnung.png` | team_editor.md 5 | erste Zuordnung wählen, «Bearbeiten …»; im Dialog DPT «1.008 – Auf/Ab» wählen und das Paar `auf` → `UP` hinzufügen; nach der Aufnahme «Abbrechen» | Dialog mit allen Feldern, DPT-Hinweis, Wertübersetzung mit Paaren, «Übernehmen»/«Abbrechen» |
+| BA-15 | `BA-15_editor_fehler.png` | team_editor.md 6 | eine Zuordnung duplizieren und aktivieren, «Prüfen» | rot hinterlegte Zeilen und Fehlerliste unten |
+
+Nach den Aufnahmen `C:\GA-Bilder\editor` löschen.
+
 ## 4. Reihenfolge und Abschluss
 
 1. Block A: BA-1, BA-2, BA-3, BA-4, BA-5, BA-6, BA-7, BA-10, BA-9, BA-12.
@@ -183,3 +203,6 @@ verdeckt den Inhalt.
 | BA-10 | 28.12.2026 | freigegeben | ja: bridge.md 7.3, Abb. 2 | nur die Rückfrage; Pfad `C:/GA-Bilder/…` |
 | BA-11 | 28.12.2026 | freigegeben | ja: bridge.md 7.4, Abb. 3 | – |
 | BA-12 | 28.12.2026 | freigegeben | ja: bridge.md 7.5, Abb. 4 | – |
+| BA-13 | **offen** | – | nein | Auftrag AP13 (29.12.2026); Aufnahme und Freigabe durch den Auftraggeber |
+| BA-14 | **offen** | – | nein | wie BA-13 |
+| BA-15 | **offen** | – | nein | wie BA-13 |

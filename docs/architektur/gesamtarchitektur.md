@@ -4,8 +4,8 @@ Projekt: KI-gestützte Erweiterung der Gebäudeautomation-Lernumgebung
 
 | | |
 |---|---|
-| **Stand** | 07.12.2026 (AP8: Reiter «Zustände» der Dozenten-Anwendung – KNX-Aktorzustände und Bridge-Status je Team aus der Verbindung des MQTT-Monitors, nur Anzeige; Kapitel 1 und 2 nachgeführt); zuvor 06.12.2026 (AP5.3: MQTT-Monitor der Dozenten-Anwendung und S5 – Client-IDs `ga-t<n>-sim-<8 Hex>`/`ga-dz-<8 Hex>`, Topic-Basis bis 32 Zeichen, Schema-Version 3; Kapitel 1.4, 2, 3.3, 3.4, 4.2, 5.1 nachgeführt); zuvor 05.12.2026 (AP5.2: Dozenten-Verwaltung – gemeinsamer Broker ohne Voreinstellung, Schema-Version 2, Teamverwaltung, Simulatorsteuerung in der Oberfläche, Einzelinstanz, Job Object (S3), Logdatei (S6); Kapitel 1, 2, 3.3, 4.2, 5, 7 nachgeführt); zuvor 29.11.2026 (AP7.5f3: Oberfläche der Bridge nach dem umgesetzten Stand von AP7.5 nachgeführt – Kapitel 1.2, 1.4, 5.1, 5.2, 6.6; erste reale KNX-Prüfung mit KNX Virtual in AP7.5e5); zuvor am selben Tag AP7.4f-5 (E36 – Broker frei konfigurierbar über IPv4 oder DNS, `broker` Pflicht; reale MQTT-Prüfung mit dem öffentlichen Mosquitto-Testbroker und einer lokalen Mosquitto-Testinstanz); zuvor am selben Tag AP7.4f-4c (E15-Zustände der Bridge sowie Beenden und Erstverbindung des MQTT-Kanals nach AP7.4f-4a/4b nachgeführt); vorher 28.11.2026 (AP7.4f-2: Bridge-Module, Threads und Regeln nach dem umgesetzten Stand von AP7.2–AP7.4 nachgeführt), 25.11.2026 (Nachtrag: Versionierung von Detailkonzept AP7.0c und Testmaterial mit dem ersten AP7-Commit `88bdde0`), 24.11.2026 (AP7.1 C5: Bridge nach E20–E34 nachgeführt) und 20.11.2026 |
-| **Status** | verbindlich auf Basis der Entscheidungen E1–E36 (inkl. Präzisierung E7.1; E35 aus AP7.4c; E36 aus AP7.4f-5) |
+| **Stand** | 29.12.2026 (AP13: Mapping-Editor der Teams und Datenhoheit E37 – Kapitel 1, 1.2, 4.1, 6.3a); zuvor 07.12.2026 (AP8: Reiter «Zustände» der Dozenten-Anwendung – KNX-Aktorzustände und Bridge-Status je Team aus der Verbindung des MQTT-Monitors, nur Anzeige; Kapitel 1 und 2 nachgeführt); zuvor 06.12.2026 (AP5.3: MQTT-Monitor der Dozenten-Anwendung und S5 – Client-IDs `ga-t<n>-sim-<8 Hex>`/`ga-dz-<8 Hex>`, Topic-Basis bis 32 Zeichen, Schema-Version 3; Kapitel 1.4, 2, 3.3, 3.4, 4.2, 5.1 nachgeführt); zuvor 05.12.2026 (AP5.2: Dozenten-Verwaltung – gemeinsamer Broker ohne Voreinstellung, Schema-Version 2, Teamverwaltung, Simulatorsteuerung in der Oberfläche, Einzelinstanz, Job Object (S3), Logdatei (S6); Kapitel 1, 2, 3.3, 4.2, 5, 7 nachgeführt); zuvor 29.11.2026 (AP7.5f3: Oberfläche der Bridge nach dem umgesetzten Stand von AP7.5 nachgeführt – Kapitel 1.2, 1.4, 5.1, 5.2, 6.6; erste reale KNX-Prüfung mit KNX Virtual in AP7.5e5); zuvor am selben Tag AP7.4f-5 (E36 – Broker frei konfigurierbar über IPv4 oder DNS, `broker` Pflicht; reale MQTT-Prüfung mit dem öffentlichen Mosquitto-Testbroker und einer lokalen Mosquitto-Testinstanz); zuvor am selben Tag AP7.4f-4c (E15-Zustände der Bridge sowie Beenden und Erstverbindung des MQTT-Kanals nach AP7.4f-4a/4b nachgeführt); vorher 28.11.2026 (AP7.4f-2: Bridge-Module, Threads und Regeln nach dem umgesetzten Stand von AP7.2–AP7.4 nachgeführt), 25.11.2026 (Nachtrag: Versionierung von Detailkonzept AP7.0c und Testmaterial mit dem ersten AP7-Commit `88bdde0`), 24.11.2026 (AP7.1 C5: Bridge nach E20–E34 nachgeführt) und 20.11.2026 |
+| **Status** | verbindlich auf Basis der Entscheidungen E1–E37 (inkl. Präzisierung E7.1; E35 aus AP7.4c; E36 aus AP7.4f-5; E37 aus AP13) |
 | **Entscheidungen** | [entscheidungsprotokoll.md](entscheidungsprotokoll.md) |
 
 Verweise wie (E7) beziehen sich auf das Entscheidungsprotokoll, (P4) auf dessen offene
@@ -19,6 +19,7 @@ beschreiben die vorgesehene Umsetzung und können sich in den Arbeitspaketen im 
 | **Dozenten-Anwendung** | Dozenten-PC | pywebview 6.2.1 (HTML/JS) + Python, SQLite | Teamverwaltung (max. 10), Broker-Konfiguration, Simulatoren starten/stoppen, Überwachung der MQTT-Kommunikation und Zustände, Anzeige der KNX-Aktorzustände und des Bridge-Status je Team (Reiter «Zustände», AP8; nur lesend), Verwaltung der Mapping-Vorlagen und Team-Mappings, JSON-Import/-Export |
 | **Hallenbad-Simulator** | Dozenten-PC, 1 Prozess pro Team (E9) | Python, Paho MQTT | Simulation des Hallenbads gemäss Original inkl. automatischem Filterfehler; Messwerte und Zustände über MQTT; Steuerung über MQTT |
 | **KNX-MQTT-Bridge** | Team-PC, 1 pro Team (E1) | Python, Tkinter, xknx 3.20.0, Paho MQTT | Generischer Bridge-Kern (E20): führt die MQTT↔KNX-Zuordnungen der aktiven Mapping-Konfiguration aus (JSON, E3, E15) – Gruppenadressen, Topics, DPT und Richtungen sind konfigurierbar; Ratenbegrenzung und Warteschlange (E28, E32). Die Funktionen der Original-Bridge (Licht, Dimmer, Rollladen, Jalousie) sind als Testprofil abbildbar, nicht fest eingebaut (E30) |
+| **Mapping-Editor** (AP13, E37) | Team-PC, höchstens 1 je Team | Python, Tkinter (`src/editor/`) | Eigenständiges Werkzeug des Teams: Mapping-Konfiguration im Austauschformat 1 anlegen, ändern, prüfen (gleiche Prüfkette wie die Übernahme der Bridge), atomar mit Sicherung speichern und exportieren. Schreibt nur die Arbeitsdatei `team_mapping.json` des eigenen Teams, nie die aktive Konfiguration der Bridge und nie die Datenbank; kein Netz |
 | **KNX Virtual + ETS-Projekt** | Team-PC | extern | KNX-Anlage, erreichbar unter `127.0.0.1:3671` (E1); das aktuelle ETS-Projekt ist Testmaterial (E20, E27) |
 | **MQTT-Broker** | extern | **ein gemeinsamer Broker für alle Teams**, ohne Voreinstellung: in der Dozenten-Anwendung (ab AP5.2) und in der Bridge (ab E36) über eine IPv4-Adresse oder einen DNS-Namen konfiguriert; ohne konfigurierten Broker startet kein Simulator. Der öffentliche Testbroker (E12) ist nur noch eine mögliche Einstellung, nie ein stiller Standard | Nachrichtenaustausch zwischen Dozenten-PC und Team-PCs |
 | **Gemeinsame Module** | in beiden Anwendungen | Python (`src/common/`) | Topics, MQTT-Hilfsfunktionen, Mapping-Modell und -Prüfung, DPT und Wertübersetzung, JSON-Import/-Export, Datenbankzugriff, Konfiguration |
@@ -110,6 +111,8 @@ src/
 ├── dozent/      app (Start, Einzelinstanz, Logdatei) · api · prozesse · windows_job (S3) · teams · mappings
 │                · monitor (MQTT-Monitor, AP5.3; Zustandsablage, AP8)  (umgesetzt in AP5, AP5.2, AP5.3, AP6
 │                und AP8)
+├── editor/      Mapping-Editor der Teams (AP13, E37): modell (Laden, Bearbeiten, Prüfen wie die Bridge, Speichern
+│                mit Konflikterkennung und Sicherung, Export) · fenster (Tkinter) · __main__ (--team, --konfig)
 └── web/         index.html · app.js (Mappings) · simulatoren.js (Simulatoren, AP5.2) · monitor.js (AP5.3)
                  · zustaende.js (Zustände, AP8) · style.css
 config/          Beispielkonfigurationen ohne Zugangsdaten
@@ -340,6 +343,7 @@ bei einer längeren Basis. Seit AP5.3 gilt die Regel oben. `topics.client_id` bi
 | **Sperr- und Logdatei** der Dozenten-Anwendung (AP5.2) | `dozent.lock` (Einzelinstanz), `dozent.log` mit `dozent.log.1` … `.4` (S6) | `%LOCALAPPDATA%\Transferarbeit-GA\dozent\` |
 | **JSON** Bridge-Konfiguration `bridge.json` | `team`, `broker`, `port`, `knx_host`, `knx_port`, `basis` (`broker` ab AP7.4f-5 Pflicht, IPv4-Adresse oder DNS-Name, kein Standardwert, E36); neu (optional, mit Standardwerten): `startabfrage` (`false`, E26), `telegrammrate` (20, 1–50), `warteschlange_max` (100, 1–1000), `gueltigkeit_s` (2,0, 0,5–30 s) (E28; umgesetzt in AP7.1 C4); wirksam erst nach Neustart (Leitplanke 4) | Team-PC, unter `%LOCALAPPDATA%\Transferarbeit-GA\bridge\` (Detailkonzept AP7.0c, 4.1 und 7.1; Umsetzung AP7.3) |
 | **JSON** aktive Mapping-Konfiguration der Bridge | zuletzt gültige, übernommene Zuordnungen (E15); exportierte Team-Datei im Format 1 | Team-PC, unter `%LOCALAPPDATA%\Transferarbeit-GA\bridge\` (Detailkonzept AP7.0c, 7.1; Umsetzung AP7.3) |
+| **JSON** Arbeitsdatei des Teams (AP13, E37) | `team_mapping.json`, Team-Mapping im Format 1; **massgebend** für das Team; schreibt nur der Mapping-Editor (atomar, vorher Sicherung in `editor_sicherungen\`, höchstens 20) | Team-PC, im Teamordner `%LOCALAPPDATA%\Transferarbeit-GA\bridge\team<n>\` |
 | **JSON** Mapping-Austausch | Vorlagen und Team-Mappings (Import/Export) | Datei |
 | **JSON** Beispiele | Beispielkonfigurationen ohne Zugangsdaten | `config/` im Projekt; Testmaterial der Testkonfiguration in `config/test/`: ETS-Projekt (unverändert, als Binärdatei geschützt) und `LIESMICH.md` (erstellt und geprüft, AP7.1 C6), mit dem ersten AP7-Commit `88bdde0` (24.11.2026) ins Repository aufgenommen |
 
@@ -592,6 +596,34 @@ kein umgedeuteter Standardwert, keine leere Tabelle) gelten in jeder Richtung. `
 - Zuweisen einer Vorlage an ein Team erzeugt eine unabhängige Kopie und vermerkt Vorlage und Vorlagenversion.
 - Spätere Änderungen an der Vorlage verändern bestehende Team-Mappings nicht.
 - Eine Vorlage wird nur durch ausdrückliches erneutes Zuweisen für ausgewählte Teams übernommen.
+
+### 6.3a Datenhoheit der Teams (E37, AP13)
+
+Die Teams bearbeiten ihre Mapping-Konfiguration selbständig im Mapping-Editor. Datenfluss:
+
+```
+Lehrperson (optional)                  Team-PC (Teamordner team<n>)
+dozent.db ──Export──► Datei ──Öffnen──► Mapping-Editor ──Speichern──► team_mapping.json (massgebend)
+   ▲                                        │   (Prüfung wie Bridge,       │
+   └────Import (Vorschau, Bestätigung)◄─Export   Sicherung, atomar)         │ «Mapping-Datei übernehmen …»
+                                                                           ▼
+                                               Bridge ──prüft erneut──► aktive_konfiguration.json (E15)
+```
+
+| Datenstand | Schreibt | Liest |
+|---|---|---|
+| Vorlage, Teamkopie in `dozent.db` | nur die Dozenten-Anwendung | Dozenten-Anwendung |
+| `team_mapping.json` | nur der Mapping-Editor des Teams | Editor, Bridge (bei der Übernahme) |
+| `editor_sicherungen\*.json` | nur der Mapping-Editor | Editor («Sicherung öffnen …») |
+| `aktive_konfiguration.json` | nur die Bridge | Bridge, Editor (nur lesen, Abgleich) |
+
+Schutzmassnahmen: Teamnummer beim Start (`--team N`); nur Dateien des eigenen Teams, eine Vorlage nur als Kopie für
+das Team; Einzelinstanz `editor.lock`; Erkennen fremder Änderungen der Arbeitsdatei über einen SHA-256-Fingerabdruck
+(Konflikt statt stillem Überschreiben); Rückfrage vor dem Ersetzen durch einen Inhalt aus anderer Quelle; Sicherung
+vor jedem Überschreiben; Export nie auf die aktive Datei der Bridge, die Arbeitsdatei, eine Vorlage oder die Datei
+eines anderen Teams. Die Teamkopie in der Datenbank wird nicht automatisch abgeglichen (E4: keine Live-Verteilung).
+Konzept und Nachweise: [AP13_konzept_team_editor.md](../arbeitspakete/AP13_konzept_team_editor.md),
+[AP13_team_mapping_editor.md](../arbeitspakete/AP13_team_mapping_editor.md).
 
 ### 6.4 Schutz vor gegenseitigem Überschreiben
 
