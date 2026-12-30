@@ -115,9 +115,9 @@ Stand 06.12.2026 (Vorgaben des Auftraggebers vom 05.12.2026, ergänzt um den Auf
 
 ## 8. Projektstand
 
-Stand 30.12.2026 (Etappe 5, AP10 und AP13; Zweitrechner-Test am 30.12.2026): `a5e8b69` (main = origin/main); Programmcode seit dem AP9-Abschlusscommit
+Stand 30.12.2026 (Etappe 5, AP10 und AP13; Zweitrechner-Test am 30.12.2026): `c73d363` = Release **v1.0.0** (main = origin/main, Tag gepusht am 30.12.2026); Programmcode seit dem AP9-Abschlusscommit
 `051a377` bis auf die AP10-Änderung in `src/dozent/prozesse.py` und den neuen Mapping-Editor `src/editor/` (AP13)
-unverändert (uncommittet); Hilfsskript `scripts/zr_rechner2.ps1` nach dem Test korrigiert (F-9c, uncommittet). Massgebliche
+unverändert; Hilfsskript `scripts/zr_rechner2.ps1` nach dem Test korrigiert (F-9c). Massgebliche
 Restarbeits- und Abschlussplanung: `docs/planung/Restarbeitsplanung_Abschluss_Transferarbeit.md`.
 Einzelheiten im README (Abschnitt «Projektstand») und in den Protokollen unter
 `docs/arbeitspakete/`. Die Bezeichnungen OP-n sind je Protokoll nummeriert; im Zweifel mit
@@ -168,7 +168,8 @@ Paket angeben (z. B. AP7.7-OP-3).
   29.12.2026; persönliche Bestätigung des Auftraggebers je Paket). **Separate Prüfung und Freigabe von AP2.1 und AP3
   erteilt am 30.12.2026** (V-3, Protokoll Abschnitt 2a; Einschränkungen laut Bemerkungen bleiben bestehen). Commit,
   Push, Tag `v1.0.0` und Tag-Push vom Auftraggeber am 30.12.2026 freigegeben, gebunden an die Reihenfolge im Protokoll
-  Abschnitt 7 (Commit erst nach den Statusnachführungen und der kurzen A-9-Nachprüfung); **noch nicht ausgeführt**.
+  Abschnitt 7 (Commit erst nach den Statusnachführungen und der kurzen A-9-Nachprüfung); **ausgeführt am 30.12.2026**
+  in dieser Reihenfolge: Commit `c73d363`, Push, annotierter Tag `v1.0.0` (Tag-Objekt `4215724e`), Tag-Push.
   Budget: Abgrenzungen entschieden (F-13, 30.12.2026), Einhaltung der Obergrenze weder belegt noch widerlegt
   (Abschnitt 7).
 - **Entschieden (09./11.12.2026):** OA-3 bleibt bekanntes Verhalten; Q-2 und Q-14 (AP11) nur dokumentieren;
@@ -179,18 +180,19 @@ Paket angeben (z. B. AP7.7-OP-3).
   persönlichen Angaben wird nicht committet; E-R-15 Tag `v1.0.0` nur als Vorschlag; `C:\GA-Bilder\` vorerst nicht
   löschen (A-7).
 - **Entschieden (29.12.2026, Etappe 5):** AP10 wird wieder aufgenommen und soll vor der Abgabe umgesetzt werden;
-  danach SA-3 erneut; Tagname `v1.0.0` bestätigt, Erstellung und Push **nicht freigegeben**; anonymisierte Vorlage
+  danach SA-3 erneut; Tagname `v1.0.0` bestätigt, Erstellung und Push **nicht freigegeben** *(Stand 29.12.2026; freigegeben
+  und ausgeführt am 30.12.2026)*; anonymisierte Vorlage
   `docs/planung/Transferbericht_Entwurf.md` bleibt im Repository, die persönliche lokale Fassung wird nie
   committet, gelesen oder übernommen; Zeitraum der Transferarbeit 11.11.2026 bis 17.01.2027.
 - **Umgesetzt und geprüft am 29.12.2026, fachlich und formell abgenommen am 29.12.2026 (Entscheid des Auftraggebers,
-  bestätigt am 30.12.2026), uncommittet:** AP10 (EXE-Builds, Kann-Ziel; Protokoll
+  bestätigt am 30.12.2026), committet mit `c73d363` (v1.0.0):** AP10 (EXE-Builds, Kann-Ziel; Protokoll
   `docs/arbeitspakete/AP10_exe.md`, Nachweise `docs/arbeitspakete/nachweise/AP10/`). Neu: `scripts/exe_bauen.py`,
   `scripts/exe_dozent.py`, `scripts/exe_bridge.py`, `tests/dozent/test_ap10_exe_befehl.py`; geändert:
   `src/dozent/prozesse.py`. EXE nur ausserhalb von OneDrive bauen (`%LOCALAPPDATA%\Temp\transferarbeit_exe`),
   nie ins Repository. Nur auf diesem PC geprüft, KNX aus der EXE ungeprüft. SA-3 danach: zweimal 1348 Tests OK,
   GUI-Selbsttest 103/103, Prüfsummen gültig. `.gitattributes`-Regel `nachweise/AP10/** -text` ergänzt (freigegeben).
 - **Umgesetzt am 29.12.2026, formell abgenommen mit dokumentierten Restpunkten und Einschränkungen am 30.12.2026
-  (Entscheid F-3 des Auftraggebers, Protokoll Kapitel 12), uncommittet:** AP13 (Mapping-Editor der Teams, Entscheid E37: die
+  (Entscheid F-3 des Auftraggebers, Protokoll Kapitel 12), committet mit `c73d363` (v1.0.0):** AP13 (Mapping-Editor der Teams, Entscheid E37: die
   Mapping-Datei des Teams ist massgebend; Protokoll `docs/arbeitspakete/AP13_team_mapping_editor.md`, Konzept
   `docs/arbeitspakete/AP13_konzept_team_editor.md`, Anleitung `docs/bedienung/team_editor.md`, Nachweise
   `docs/arbeitspakete/nachweise/AP13/`). Neu `src/editor/`, `tests/editor/` (109 Tests), `scripts/exe_editor.py`;

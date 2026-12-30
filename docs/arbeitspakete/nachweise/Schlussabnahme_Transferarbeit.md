@@ -167,6 +167,15 @@ jeweils der Inhalt.
   gemeinsamer Commit, danach Push, Tag `v1.0.0` auf dem gemeinsamen Commit, danach Push des Tags. V-5 bestätigt die
   Erfüllung der Voraussetzungen, führt aber selbst keine Git-Aktion aus. Die dokumentierten technischen Einschränkungen
   und offenen Nachweise bleiben unverändert bestehen.
+
+  *Nachtrag 30.12.2026 (Veröffentlichung):* Die vier freigegebenen Git-Schritte wurden am 30.12.2026 in der
+  festgelegten Reihenfolge ausgeführt: gemeinsamer Commit `c73d363db95abcdfa35f1e41ac10474eef6a8b8e` (37 Einträge,
+  208 Dateien; die sieben Einträge unter `docs/planung/` und `bewertung/` ausgeschlossen), Push von `main` nach
+  `origin` (`a5e8b69..c73d363`), annotierter Tag `v1.0.0` auf diesem Commit (Tag-Objekt
+  `4215724e77ae94a7fc50caa71bfff911278eb132`), Push des Tags. Der Tag `v1.0.0` bezeichnet den Stand dieses gemeinsamen
+  Commits; die vorstehenden Nachträge geben den damaligen Stand vor der Veröffentlichung wieder. Die Nachführung dieser
+  Dokumentation erfolgt in einem separaten Folge-Commit auf `main`, der nicht Teil von `v1.0.0` ist. Die dokumentierten
+  technischen Einschränkungen und offenen Nachweise bleiben unverändert bestehen.
 - Transferbericht: eigenständiger Liefergegenstand ausserhalb des Repositorys; keine Ist-Aufwände ausser den belegten.
 - Bildschirmaufnahmen BA-13 bis BA-15; lokale Reste nach der Abgabe.
 
