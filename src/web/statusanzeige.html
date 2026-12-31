@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+  <meta charset="utf-8">
+  <title>Statusanzeige – Transferarbeit Gebäudeautomation</title>
+  <link rel="stylesheet" href="statusanzeige.css">
+  <script src="statusanzeige.js" defer></script>
+</head>
+<body data-bereit="nein" data-dichte="voll" data-ansicht="uebersicht">
+  <header class="st-kopf">
+    <h1>Statusanzeige</h1>
+    <dl class="st-kopfdaten">
+      <dt>Topic-Basis</dt><dd id="st-basis">–</dd>
+      <dt>Monitor</dt><dd id="st-monitor">Wird geladen …</dd>
+      <dt>Letzte Abfrage</dt><dd id="st-abfrage">–</dd>
+    </dl>
+    <p class="st-nurlesen">Nur Anzeige – es wird nichts geschaltet oder gesendet.</p>
+  </header>
+
+  <div id="st-band" class="st-band" role="alert" hidden></div>
+  <div id="st-sammel" class="st-sammel" aria-live="polite"></div>
+
+  <main id="st-raster" class="st-raster" aria-label="Teams">
+    <p class="st-leer">Daten werden geladen …</p>
+  </main>
+
+  <section id="st-detail" class="st-detail" aria-labelledby="st-detail-titel" hidden>
+    <div class="st-detail-kopf">
+      <h2 id="st-detail-titel">Team</h2>
+      <button type="button" id="st-detail-zurueck">Zurück zur Übersicht (Esc)</button>
+    </div>
+    <div id="st-detail-inhalt"></div>
+  </section>
+
+  <footer class="st-fuss">
+    <details>
+      <summary>Legende und Hinweise</summary>
+      <ul class="st-legende">
+        <li><span class="led led-ein"></span> EIN / OK / online · <span class="led led-aus"></span> AUS / offline ·
+          <span class="led led-stoerung"></span> Störung · <span class="led led-unbekannt"></span> unbekannter Wert ·
+          <span class="led led-keine"></span> keine Daten</li>
+        <li>«Meldung des Simulators» ist der vom Simulator gesendete Text. Der Simulator meldet höchstens eine Meldung
+          gleichzeitig; spätere Regeln überschreiben frühere.</li>
+        <li>«Einstufung durch die Anzeige» ist keine Meldung des Simulators. Die Anzeige prüft aktuelle Messwerte selbst:
+          CO₂ über 1000 ppm und pH ausserhalb 6.8–7.8. Auch die Farbe der Meldung ist eine Einstufung durch die Anzeige.</li>
+        <li>Simulatorwerte gelten nach 15 s ohne Aktualisierung als veraltet. «vor Unterbruch»: empfangen vor der letzten
+          Wiederverbindung des Monitors. «gespeicherte Meldung»: vom Broker gespeichert, Zeitpunkt unbekannt.</li>
+        <li>Balken: Bereich aus der Begrenzung des Simulators; bei Strom, Wärme und PV aus der Rechenlogik des Simulators
+          abgeleitet. Aussentemperatur und Wind ohne Balken (keine Begrenzung).</li>
+        <li>Bridge: angezeigt wird nur die MQTT-Verbindung der Bridge. Der KNX-Verbindungszustand wird nicht über MQTT
+          gemeldet. Bezeichnungen stammen aus dem Team-Mapping der Dozenten-Anwendung; massgebend für den Betrieb ist
+          die Mapping-Datei des Teams (E37).</li>
+      </ul>
+    </details>
+  </footer>
+
+  <noscript><p class="st-leer">JavaScript ist deaktiviert – die Statusanzeige kann nicht angezeigt werden.</p></noscript>
+</body>
+</html>

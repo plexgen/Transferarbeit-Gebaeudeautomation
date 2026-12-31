@@ -2156,6 +2156,17 @@ async function loeschenAktion() {
   meldung("Vorlage «" + name + "» gelöscht.", "ok");
 }
 
+// ------------------------------------------------------------------ AP14: Statusanzeige (eigenes Fenster, nur Anzeige)
+
+async function statusanzeigeOeffnenAktion() {
+  const antwort = await aufrufen("statusfenster_oeffnen");
+  if (!antwort.ok) {
+    fehlerMelden(antwort);
+  } else if (antwort.daten && antwort.daten.zustand === "vorhanden") {
+    meldung("Die Statusanzeige ist bereits geöffnet und wurde hervorgeholt.", "hinweis");
+  }
+}
+
 // ------------------------------------------------------------------ Start
 
 function start() {
@@ -2170,6 +2181,7 @@ function start() {
   sperreSetzen();
   el("btn-aktualisieren").addEventListener("click", () => mitSperre(aktualisierenAktion));
   el("btn-neu").addEventListener("click", () => mitSperre(neuAktion));
+  el("btn-statusanzeige").addEventListener("click", () => mitSperre(statusanzeigeOeffnenAktion));     // AP14
   mitSperre(ladeAlles);
 }
 

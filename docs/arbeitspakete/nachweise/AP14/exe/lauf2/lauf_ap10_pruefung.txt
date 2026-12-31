@@ -1,0 +1,20 @@
+18:48:25  --- Phase vorbereiten
+18:48:25  vorbereitet: C:\Users\<Benutzer>\AppData\Local\Temp\transferarbeit_ap14_ap10pruefung\appdata\Transferarbeit-GA\dozent.db; bridge --einrichten Exit 0
+18:48:25  Ergebnis abgelegt: ergebnis_vorbereiten.json
+18:48:25  --- Phase simulator
+18:48:27  Simulator direkt: Exit 0, 19 Nachrichten, Status online → offline → bestanden
+18:48:27  Ergebnis abgelegt: ergebnis_simulator.json
+18:48:27  --- Phase dozent
+18:48:29  OK  Fenster der Dozenten-EXE erscheint Fenster: Transferarbeit Gebäudeautomation
+18:48:29  OK  Reiter «Simulatoren» gewählt ausgeloest: 'Simulatoren' Nr. 1 von 1 aktiven
+18:48:30  OK  Knopf «Start» (Team 1) ausgelöst ausgeloest: 'Start' Nr. 1 von 10 aktiven
+18:48:30  OK  Kindprozess dozent.exe --modus simulator gestartet C:\Users\<Benutzer>\AppData\Local\Temp\transferarbeit_exe_ap14\dist\dozent\dozent.exe --modus simulator 1 --broker 127.0.0.1 --port 1883 --basis AP10-Test --intervall 5.0 --seed 4711
+18:48:30  OK  Messwerte von Team 1 am Broker 18 Nachrichten
+18:48:30  OK  Online-Status Team 1 online
+18:48:30  OK  Knopf «Stopp» (Team 1) ausgelöst ausgeloest: 'Stopp' Nr. 1 von 1 aktiven
+18:48:31  OK  Simulator nach «Stopp» beendet 
+18:48:31  OK  Offline-Status Team 1 nach «Stopp» offline
+18:48:31  OK  Zweiter Start (erster aktiver Start-Knopf) C:\Users\<Benutzer>\AppData\Local\Temp\transferarbeit_exe_ap14\dist\dozent\dozent.exe --modus simulator 2 --broker 127.0.0.1 --port 1883 --basis AP10-Test --intervall 5.0
+18:48:32  OK  Nach hartem Beenden der Dozenten-EXE kein Simulator mehr (Job Object) Kind-PID 24396
+18:48:32  OK  Keine dozent.exe aus dieser Prüfung mehr aktiv []
+18:48:33  Ergebnis abgelegt: ergebnis_dozent.json

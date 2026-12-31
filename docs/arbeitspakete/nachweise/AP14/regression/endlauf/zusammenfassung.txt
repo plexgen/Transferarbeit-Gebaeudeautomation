@@ -1,0 +1,19 @@
+Beginn 18:51:59
+Lauf 1 grundlagen exit=0 Ran 312 tests in 9.618s OK 
+Lauf 1 bridge exit=0 Ran 539 tests in 53.983s OK 
+Lauf 1 gui exit=0 Ran 146 tests in 8.155s OK 
+Lauf 1 dozent exit=0 Ran 385 tests in 120.822s OK 
+Lauf 1 simulator exit=0 Ran 36 tests in 17.177s OK 
+Lauf 1 editor exit=0 Ran 115 tests in 2.773s OK 
+Lauf 2 grundlagen exit=0 Ran 312 tests in 9.509s OK 
+Lauf 2 bridge exit=0 Ran 539 tests in 54.389s OK 
+Lauf 2 gui exit=0 Ran 146 tests in 8.235s OK 
+Lauf 2 dozent exit=0 Ran 385 tests in 120.784s OK 
+Lauf 2 simulator exit=0 Ran 36 tests in 17.124s OK 
+Lauf 2 editor exit=0 Ran 115 tests in 2.863s OK 
+GUI exit=0 GUI-Selbsttest: 103/103 Fälle bestanden (78.6 s)
+Statusfenster exit=0 [19:01:14.985] Ergebnis: 35/35 bestanden
+Real exit=0 [19:04:14.102] Ergebnis: 14/14 bestanden
+Ende 19:04:15
+
+[exited with code 0]

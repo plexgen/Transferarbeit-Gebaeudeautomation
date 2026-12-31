@@ -1,0 +1,17 @@
+== Lauf 1 18:12:51
+grundlagen exit=0 Ran 312 tests in 9.757s OK 
+bridge exit=0 Ran 539 tests in 54.252s OK 
+gui exit=0 Ran 146 tests in 8.213s OK 
+dozent exit=0 Ran 384 tests in 131.980s OK 
+simulator exit=0 Ran 36 tests in 17.939s OK 
+editor exit=0 Ran 115 tests in 4.554s OK 
+== Lauf 2 18:16:41
+grundlagen exit=0 Ran 312 tests in 12.097s OK 
+bridge exit=0 Ran 539 tests in 67.366s OK 
+gui exit=0 Ran 146 tests in 10.737s OK 
+dozent exit=0 Ran 384 tests in 137.994s OK 
+simulator exit=0 Ran 36 tests in 18.158s OK 
+editor exit=0 Ran 115 tests in 5.190s OK 
+Ende 18:20:57
+
+[exited with code 0]

@@ -115,6 +115,11 @@ Stand 06.12.2026 (Vorgaben des Auftraggebers vom 05.12.2026, ergänzt um den Auf
 
 ## 8. Projektstand
 
+Nachtrag 31.12.2026 (AP14): **v1.1.0** = Veröffentlichung von AP14 (Statusanzeige der Dozenten-Anwendung, zusätzliches
+Kann-Ziel nach v1.0.0); `v1.0.0` und die Gesamtschlussabnahme bleiben unverändert. Programmcode gegenüber v1.0.0 nur in
+`src/dozent/` (`monitor.py`, `api.py`, `app.py`, neu `statusanzeige.py`) und `src/web/` (`index.html`, `app.js`, neu
+`statusanzeige.html`, `.js`, `.css`) geändert.
+
 Stand 30.12.2026 (Etappe 5, AP10 und AP13; Zweitrechner-Test am 30.12.2026): `c73d363` = Release **v1.0.0** (main = origin/main, Tag gepusht am 30.12.2026); Programmcode seit dem AP9-Abschlusscommit
 `051a377` bis auf die AP10-Änderung in `src/dozent/prozesse.py` und den neuen Mapping-Editor `src/editor/` (AP13)
 unverändert; Hilfsskript `scripts/zr_rechner2.ps1` nach dem Test korrigiert (F-9c). Massgebliche
@@ -218,6 +223,21 @@ Paket angeben (z. B. AP7.7-OP-3).
   Rechner 2 eingesetzt) erledigt; F-9e (lokale Reste auf Rechner 1) nicht freigegeben. Testplan und Startanleitung in
   `docs/planung/` sind nicht nachgeführt. Offen: Bildschirmaufnahmen BA-13 bis BA-15
   als nachgelagerte Dokumentationsergänzung (Erstellung nicht freigegeben).
+- **Umgesetzt und geprüft am 31.12.2026, mit Einschränkungen abgenommen am 31.12.2026 (Entscheid des Auftraggebers,
+  Protokoll Kapitel 11), veröffentlicht als v1.1.0:** AP14 (Statusanzeige der Dozenten-Anwendung, Entscheid E38:
+  zweites, rein lesendes pywebview-Fenster im selben Prozess, bestehende MQTT-Verbindung, keine neue Client-ID; Protokoll
+  `docs/arbeitspakete/AP14_statusanzeige.md`, Konzept `docs/arbeitspakete/AP14_konzept_statusanzeige.md`, Anleitung
+  `docs/bedienung/dozent.md` Kapitel 7a, Nachweise `docs/arbeitspakete/nachweise/AP14/`). Neu 70 Tests in
+  `tests/dozent/test_ap14_*.py`, Selbsttest `tests/dozent/statusanzeige_selbsttest.py`, Machbarkeitstest
+  `tests/pywebview_test/ap14_zweites_fenster.py`. SA-3 zweimal 1533 Tests OK, GUI-Selbsttest 103/103, Selbsttest
+  Statusfenster 35/35, Realtests 14/14 und 7/7 (KNX Virtual mit der Python-Bridge), EXE-Prüfung 15/15 (Build
+  `%LOCALAPPDATA%\Temp\transferarbeit_exe_ap14`, `scripts/exe_bauen.py` unverändert). Puls der Störungskachel nach
+  Lastbefund entfernt (O-16). K-20 (Last) gemessen und als ausreichend bewertet (Einzelmessung). Einschränkungen
+  (`docs/bedienung/einschraenkungen.md` Kapitel 9): keine Bildschirmleser-Unterstützung (B-4, akzeptiert, Verbesserung
+  wäre eigener Nacharbeitsumfang); Bridge-Neustart bei R-2, Graustufen (M-2) und Beamer (M-4) nicht durchgeführt;
+  K-15 mit Einschränkung, K-16 teilweise; nur auf diesem PC, KNX aus der EXE ungeprüft. `.gitattributes`-Regel
+  `nachweise/AP14/** -text` ergänzt (freigegeben). Budget (O-11): keine Umrechnung; die Bearbeitungszeiten von Claude
+  Code sind im Protokoll Kapitel 9 separat ausgewiesen und weder Aufwand der Person noch Budgetverbrauch.
 - **Nicht Teil der Transferarbeit:** Erweiterung um weitere Bussysteme (BACnet, Modbus u. a.);
   nur unverbindliche Perspektive in
   `docs/planung/Bestandsaufnahme_nach_AP9_und_MultiProtokoll_Perspektive.md`.

@@ -1,0 +1,190 @@
+/* Statusanzeige (AP14) – helles Design, Grundfarben wie style.css der Dozenten-Anwendung (F-6) */
+
+:root {
+  --text: #1a1a1a;
+  --hintergrund: #ffffff;
+  --flaeche: #f2f4f7;
+  --rand: #c5cbd3;
+  --akzent: #0b5394;
+  --ok: #1e6b2e;
+  --fehler: #a4161a;
+  --hinweis: #4a4a4a;
+  --warnung: #8a5a00;
+  /* AP14: Zustandsfarben (Kontrast zu Weiss mindestens 4.5:1) */
+  --led-ein: #1e8a3c;
+  --led-aus: #6b7280;
+  --stoerung: #b3121a;
+  --grenzwert: #b45309;
+  --hinweisgelb: #8a6d00;
+  --unbekannt: #6b21a8;
+  --balken: #0b5394;
+  --balken-grund: #e3e7ed;
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; min-height: 100%; }
+
+body {
+  font-family: "Segoe UI", Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.35;
+  color: var(--text);
+  background: var(--flaeche);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------------------------------------------------------------- Kopf, Bänder */
+
+.st-kopf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 2rem;
+  padding: 0.5rem 1rem;
+  background: var(--hintergrund);
+  border-bottom: 2px solid var(--akzent);
+}
+
+.st-kopf h1 { font-size: 1.4rem; margin: 0; }
+.st-kopfdaten { display: flex; flex-wrap: wrap; gap: 0.2rem 0.5rem; margin: 0; }
+.st-kopfdaten dt { color: var(--hinweis); }
+.st-kopfdaten dt::after { content: ":"; }
+.st-kopfdaten dd { margin: 0 1rem 0 0; font-weight: 600; }
+.st-nurlesen { margin: 0 0 0 auto; color: var(--hinweis); font-size: 0.9rem; }
+
+.st-band {
+  padding: 0.5rem 1rem;
+  background: var(--stoerung);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.st-sammel { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; padding: 0.4rem 1rem; font-weight: 600; }
+.st-sammel:empty { display: none; }
+.st-sammel .stufe-stoerung { color: var(--stoerung); }
+.st-sammel .stufe-grenzwert { color: var(--grenzwert); }
+.st-sammel .stufe-hinweis { color: var(--hinweisgelb); }
+
+.st-leer { padding: 2rem; color: var(--hinweis); font-size: 1.2rem; }
+
+/* ---------------------------------------------------------------- Raster und Kacheln */
+
+.st-raster {
+  display: grid;
+  gap: 0.8rem;
+  padding: 0.8rem 1rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+body[data-dichte="kompakt"] .st-raster { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+body[data-ansicht="detail"] .st-raster,
+body[data-ansicht="detail"] .st-sammel { display: none; }
+
+.kachel {
+  background: var(--hintergrund);
+  border: 2px solid var(--rand);
+  border-left-width: 8px;
+  border-radius: 6px;
+  padding: 0.6rem 0.8rem;
+  cursor: pointer;
+  min-width: 0;
+}
+
+.kachel:focus-visible { outline: 3px solid var(--akzent); outline-offset: 2px; }
+.kachel.kachel-stoerung { border-color: var(--stoerung); box-shadow: 0 0 0 2px var(--stoerung) inset; }
+.kachel.kachel-grenzwert { border-color: var(--grenzwert); }
+.kachel.kachel-hinweis { border-color: var(--hinweisgelb); }
+.kachel.kachel-ohne-daten { opacity: 0.85; }
+/* Keine Animation (Entscheid des Auftraggebers vom 31.12.2026 nach Lastmessung R-5): ein dauerhafter Puls belegte
+   die WebView2-Prozesse mit 67–75 % eines Kerns; Störungen sind statisch hervorgehoben (Rahmen, Text, Dreieck). */
+
+.kachel-kopf { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.8rem; }
+.kachel-kopf h2 { font-size: 1.3rem; margin: 0; }
+.kachel-hinweis-text { color: var(--warnung); font-weight: 600; font-size: 0.9rem; }
+
+.statuszeile { display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; margin: 0.3rem 0; font-size: 0.95rem; }
+
+.meldung { margin: 0.35rem 0; padding: 0.3rem 0.5rem; border-radius: 4px; background: var(--flaeche); }
+.meldung .titel { font-size: 0.8rem; color: var(--hinweis); display: block; }
+.meldung .text { font-weight: 700; }
+.meldung.stufe-stoerung { background: var(--stoerung); color: #ffffff; }
+.meldung.stufe-stoerung .titel { color: #ffffff; }
+.meldung.stufe-grenzwert { background: #fdebd3; color: #6b3400; }
+.meldung.stufe-hinweis { background: #fdf6c9; color: #5c4900; }
+.meldung.stufe-unbekannt { background: #efe4f8; color: var(--unbekannt); }
+.meldung.abgeleitet { background: var(--hintergrund); border: 2px dashed var(--grenzwert); color: #6b3400; }
+.meldung.abgeleitet .text { font-weight: 600; }
+
+/* ---------------------------------------------------------------- Messwerte und Balken */
+
+.werte { display: grid; grid-template-columns: minmax(7rem, auto) minmax(5.5rem, auto) 1fr; gap: 0.25rem 0.6rem;
+         align-items: center; margin: 0.3rem 0; }
+.wert-name { color: var(--hinweis); }
+.wert-zahl { font-size: 1.25rem; font-weight: 700; text-align: right; white-space: nowrap; }
+.wert-zahl .einheit { font-size: 0.85rem; font-weight: 400; margin-left: 0.2rem; }
+body[data-dichte="kompakt"] .wert-zahl { font-size: 1.05rem; }
+body[data-dichte="kompakt"] .werte { grid-template-columns: minmax(5.5rem, auto) minmax(4.5rem, auto) 1fr; }
+
+.balken { position: relative; height: 0.9rem; background: var(--balken-grund); border-radius: 3px; overflow: visible; }
+.balken .fuellung { position: absolute; left: 0; top: 0; bottom: 0; background: var(--balken); border-radius: 3px; }
+.balken .band { position: absolute; top: -2px; bottom: -2px; border: 2px solid var(--ok); border-radius: 3px; }
+.balken .marke { position: absolute; top: -4px; bottom: -4px; width: 3px; background: var(--grenzwert); }
+.balken.ausserhalb .fuellung { background: var(--grenzwert); }
+.balken-bereich { font-size: 0.75rem; color: var(--hinweis); }
+.ohne-balken { font-size: 0.8rem; color: var(--hinweis); }
+
+/* ---------------------------------------------------------------- Datenstände */
+
+.zusatz { font-size: 0.78rem; font-style: italic; color: var(--warnung); margin-left: 0.3rem; white-space: nowrap; }
+.stand-veraltet, .stand-vor_unterbruch, .stand-keine_verbindung { opacity: 0.55; font-style: italic; }
+.stand-keine_daten { color: var(--hinweis); }
+
+/* ---------------------------------------------------------------- LEDs (Form + Farbe + Text, nie Farbe allein) */
+
+.leds { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; margin: 0.35rem 0; }
+.led-eintrag { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.1rem 0.35rem; max-width: 100%; }
+.led-eintrag > span { white-space: nowrap; }
+.led-eintrag .led-text { font-weight: 700; }
+
+.led { display: inline-block; width: 1rem; height: 1rem; flex: none; vertical-align: middle; }
+.led-ein, .led-ok, .led-ja { background: var(--led-ein); border-radius: 50%; box-shadow: 0 0 4px var(--led-ein); }
+.led-aus, .led-nein { border: 3px solid var(--led-aus); border-radius: 50%; }
+.led-binaer { background: var(--akzent); border-radius: 50%; }
+.led-stoerung { background: var(--stoerung); clip-path: polygon(50% 0, 100% 100%, 0 100%); width: 1.15rem; }
+.led-unbekannt { background: var(--unbekannt); transform: rotate(45deg) scale(0.8); }
+.led-keine { border: 2px dashed var(--led-aus); border-radius: 50%; }
+
+/* ---------------------------------------------------------------- Bridge */
+
+.bridge { margin-top: 0.4rem; border-top: 1px solid var(--rand); padding-top: 0.3rem; }
+.bridge h3 { font-size: 0.95rem; margin: 0 0 0.2rem; }
+.bridge-zeilen { display: grid; grid-template-columns: minmax(6rem, 1fr) auto minmax(6rem, 12rem); gap: 0.2rem 0.6rem;
+                 align-items: center; font-size: 0.95rem; }
+.bridge-zeilen > span { min-width: 0; }
+.bridge-zeilen .zusatz { display: block; margin-left: 0; white-space: normal; }
+.bridge-zeilen .led-text + .ohne-balken { margin-left: 0.3rem; }
+.bridge-mehr, .bridge-leer { font-size: 0.85rem; color: var(--hinweis); }
+.bestaetigt { color: var(--ok); font-size: 0.8rem; font-style: normal; }
+
+.kachel-fuss { margin-top: 0.35rem; font-size: 0.85rem; color: var(--hinweis); }
+.kachel-fuss.stand-veraltet, .kachel-fuss.stand-keine_verbindung { color: var(--warnung); font-weight: 600;
+                                                                   opacity: 1; }
+
+/* ---------------------------------------------------------------- Detailansicht */
+
+.st-detail { padding: 0.8rem 1rem; }
+.st-detail-kopf { display: flex; align-items: center; gap: 1.5rem; }
+.st-detail-kopf h2 { font-size: 1.5rem; margin: 0; }
+.st-detail .kachel { cursor: default; max-width: 1200px; font-size: 1.1rem; }
+.st-detail .bridge-zeilen { grid-template-columns: minmax(8rem, 1fr) auto minmax(5rem, 10rem) auto auto; }
+
+/* ---------------------------------------------------------------- Fuss */
+
+.st-fuss { padding: 0.4rem 1rem 1rem; font-size: 0.9rem; color: var(--hinweis); }
+.st-legende { margin: 0.4rem 0; padding-left: 1.2rem; }
+.st-legende li { margin: 0.2rem 0; }
+.st-legende .led { width: 0.85rem; height: 0.85rem; }
+
+button { font: inherit; padding: 0.3rem 0.8rem; }

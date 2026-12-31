@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | 28.12.2026, mit den Ergebnissen des S4/OA-4-Prüftermins vom 28.12.2026; mit AP12 abgenommen am 29.12.2026. Nachtrag 29.12.2026: IV-2 und AP10 (Kapitel 6 und 7; AP10 umgesetzt, EXE-Grenzen in Kapitel 6); AP13 Mapping-Editor der Teams (Kapitel 8). Nachtrag 30.12.2026: Zweitrechner-Test (IV-Zeile und AP10 in Kapitel 6, AP13-7 in Kapitel 8) |
+| **Status** | 28.12.2026, mit den Ergebnissen des S4/OA-4-Prüftermins vom 28.12.2026; mit AP12 abgenommen am 29.12.2026. Nachtrag 29.12.2026: IV-2 und AP10 (Kapitel 6 und 7; AP10 umgesetzt, EXE-Grenzen in Kapitel 6); AP13 Mapping-Editor der Teams (Kapitel 8). Nachtrag 30.12.2026: Zweitrechner-Test (IV-Zeile und AP10 in Kapitel 6, AP13-7 in Kapitel 8). Nachtrag 31.12.2026: AP14 Statusanzeige (Kapitel 9; Kann-Ziel nach v1.0.0, noch nicht abgenommen) |
 | **Zielgruppe** | Lehrperson, Betreuung, Abnahme |
 
 Die Liste nennt, was die Lösung **nicht** kann und was **nicht nachgewiesen** ist. Die Spalte «Quelle» führt zu den
@@ -137,3 +137,17 @@ Nachweise: [S4-Nachweise](../arbeitspakete/nachweise/S4/LIESMICH.md).
 | AP13-6 | Tk-Knöpfe sind für die Windows-Bedienungshilfen (UI Automation) unbenannt. In der Nachprüfung vom 29.12.2026 wurden die wesentlichen Knöpfe, Dialoge und Rückfragen der EXE praktisch mit Maus und Tastatur bedient; nicht bedient wurden «Nach unten», «Paar entfernen», «Abbrechen» im Zuordnungsdialog, der Konfliktdialog und andere DPT als 1.001 (nur Tk-Tests). Die doppelte Rückfrage beim Export auf eine vorhandene Datei (Befund P-1) ist behoben, ebenso der falsche Meldungstext nach «Öffnen …» (Befund P-3); beide sind in der neu gebauten `editor.exe` (Build 15:36 Uhr) geprüft | Teilweise nachgewiesen | – | [AP13](../arbeitspakete/AP13_team_mapping_editor.md) 6a.3 |
 | AP13-7 | Mapping-Editor und EXE bis 29.12.2026 nur auf dem Testrechner geprüft. Die Übernahme mit `bridge.exe` ist dort real geprüft (lokaler Broker, zwei Übernahmen, Neustart, MQTT-Befehle), aber **ohne KNX**. Am 30.12.2026 zusätzlich im Zweitrechner-Test (Szenario L) auf einem zweiten Rechner (VM auf separatem Notebook) im privaten WLAN mit KNX Virtual geprüft; realer KNX-Bus, Schulnetz, Internet (Szenario I) und weitere PCs nicht geprüft | Teilweise nachgewiesen | Testplan mit zweitem Rechner: [Testplan_Zwei_Rechner.md](../planung/Testplan_Zwei_Rechner.md) (nicht nachgeführt) | [AP13](../arbeitspakete/AP13_team_mapping_editor.md) 6a.3 und 6e |
 | AP13-8 | Bildschirmaufnahmen BA-13 bis BA-15 des Editors noch nicht erstellt | Offen (Freigabe MN-1) | Anleitung zunächst ohne Abbildungen | [bilder/LIESMICH.md](bilder/LIESMICH.md) |
+
+## 9. Statusanzeige der Dozenten-Anwendung (AP14)
+
+Stand 31.12.2026; AP14 ist umgesetzt, geprüft und am 31.12.2026 mit diesen Einschränkungen abgenommen (O-15).
+
+| Nr. | Einschränkung | Art | Folge | Quelle |
+|---|---|---|---|---|
+| AP14-1 | Der KNX-Verbindungszustand der Bridge wird nicht über MQTT gemeldet. Die Anzeige «Bridge (MQTT-Verbindung)» zeigt nur den Online-Status am Broker | Grenze | KNX-Ausfälle sind in der Statusanzeige nicht erkennbar; die Bridge-Oberfläche zeigt sie (Kapitel 2) | [dozent.md](dozent.md) 7a.4 |
+| AP14-2 | Bezeichnungen der Bridge-Werte aus der Teamkopie der Dozenten-Anwendung, nicht aus der massgebenden Datei des Teams (E37) | Grenze | abweichende Topics erscheinen als «nicht im Team-Mapping» | [dozent.md](dozent.md) 7a.5 |
+| AP14-3 | Bildschirmleser (UI Automation) sehen von jeder Kachel nur «Team n – Detailansicht öffnen» und die Balkenbereiche, nicht die Werte, Meldungen und LEDs (Ursache: Kachel als Schaltfläche mit eigener Beschriftung) | Akzeptierte Einschränkung (Abnahme 31.12.2026); Verbesserung wäre eigener Nacharbeitsumfang | sehbehinderte Personen können die Kacheln nicht vorlesen lassen | [AP14](../arbeitspakete/AP14_statusanzeige.md) |
+| AP14-4 | Bei 10 Teams auf 1600 × 900 Pixeln sind 4 von 10 Kacheln ohne Bildlauf vollständig sichtbar | Grenze (gemessen) | Bildlauf, grösserer Bildschirm oder Vollbild | [AP14](../arbeitspakete/AP14_statusanzeige.md) |
+| AP14-5 | Lastmessung nur auf dem Testrechner: 10 Simulatoren, Statusfenster offen, eine Störung aktiv: WebView2 2,1 % eines Kerns, Python-Prozess der Dozenten-Anwendung 1,8 % (Endlauf). Einzelmessung, keine Zusage für andere Rechner | Bei der Abnahme als ausreichend bewertet | – | [AP14](../arbeitspakete/AP14_statusanzeige.md) |
+| AP14-6 | `dozent.exe` mit Statusanzeige nur auf dem Testrechner mit Simulatoren und lokalem Broker geprüft; KNX aus der EXE nicht geprüft (O-9). Der KNX-Realtest lief mit der Python-Fassung der Bridge an KNX Virtual. Zweiter Rechner, Skalierung über 100 %, Beamer und zweiter Bildschirm nicht geprüft | Nicht nachgewiesen | vor dem Unterricht ausprobieren | [AP14](../arbeitspakete/AP14_statusanzeige.md) |
+| AP14-7 | Ob `restore()`/`show()` ein verdecktes Statusfenster in den Vordergrund holt, ist nicht nachgewiesen (geprüft ist nur, dass kein zweites Fenster entsteht) | Nicht nachgewiesen | Fenster bei Bedarf über die Taskleiste holen | [AP14](../arbeitspakete/AP14_statusanzeige.md) |

@@ -1,0 +1,19 @@
+{
+  "befehl": "C:\\Users\\<Benutzer>\\AppData\\Local\\Temp\\transferarbeit_exe_ap14\\dist\\dozent\\dozent.exe --modus simulator 2 --broker 127.0.0.1 --port 1883 --basis AP10-Test --seed 4711 --intervall 1",
+  "exit": 0,
+  "nachrichten_team2": 19,
+  "messwerte_ok": true,
+  "status_waehrend_lauf": "online",
+  "status_nach_stopp": "offline",
+  "ausgabe": [
+    "==================================================",
+    " STARTING SIMULATOR FOR TEAM 2",
+    " MQTT PREFIX: AP10-Test/team2/hallenbad",
+    " Broker: 127.0.0.1:1883 | Client-ID: ga-t2-sim-53190477",
+    " Zufallsstartwert: 4711 | Intervall: 1 s",
+    "==================================================",
+    "[Team 2] Beenden (stop über stdin) nach 1 Schritten – melde offline und trenne MQTT",
+    "[Team 2] Simulator beendet."
+  ],
+  "ergebnis": "bestanden"
+}

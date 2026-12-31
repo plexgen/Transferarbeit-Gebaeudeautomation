@@ -4,8 +4,8 @@ Projekt: KI-gestützte Erweiterung der Gebäudeautomation-Lernumgebung
 
 | | |
 |---|---|
-| **Stand** | 29.12.2026 (AP13: E37 neu – Datenhoheit der Teams über ihre Mapping-Datei, Mapping-Editor; E1–E36 unverändert); zuvor 06.12.2026 (AP5.3: Festlegungen des Auftraggebers zu S5 und zum MQTT-Monitor festgehalten; siehe «Festlegungen zu AP5.3»; F-C mit S5 erledigt; keine Änderung an E1–E36); zuvor am selben Tag (AP7.7: Festlegungen des Auftraggebers zum Mehrteambetrieb, zur Einrichtung (S1) und zur Einzelinstanz der Bridge (S2) festgehalten; siehe «Festlegungen zu AP7.7»; keine Änderung an E1–E36); zuvor 05.12.2026 (AP5.2: Festlegungen des Auftraggebers zur Dozenten-Verwaltung festgehalten – E12 für die Dozenten-Anwendung präzisiert, Revision der AP5-Entscheide D1 und D5 durch S3 und S6; siehe «Festlegungen zu AP5.2»); zuvor am selben Tag (Nachtrag zu F-E: Testprofil und zugehörige AP7.6-Nachweise vollständig versioniert und auf `origin/main` veröffentlicht; zuvor am selben Tag lokaler Zwischenstand; keine neue Entscheidung); zuvor 04.12.2026 (AP7.6, K20: P1/K4 und P6 nach den realen Nachweisen aus AP7.6 nachgeführt, P6 nach DPT getrennt; keine neue Entscheidung); zuvor 29.11.2026 (AP7.5f3: E25 als umgesetzt gekennzeichnet, P1/K4 nach der manuellen KNX-Virtual-Abnahme AP7.5e5 differenziert nachgeführt); zuvor am selben Tag E36 neu (AP7.4f-5); vorher 28.11.2026 (Nachtrag zu E35, AP7.4f-3), 26.11.2026 (E35 ergänzt, AP7.4c), 25.11.2026 (Nachtrag: Versionierung mit dem ersten AP7-Commit `88bdde0`, V-4 verschoben), 24.11.2026 (E20–E34 ergänzt, AP7.1 C5) und 21.11.2026 |
-| **Status** | Entscheidungen E1–E37 vom Auftraggeber bestätigt und verbindlich (E7 präzisiert, E14 angepasst, E15–E19 neu, E20–E34 neu aus dem Detailkonzept AP7.0c, E35 neu aus AP7.4c, E36 neu aus AP7.4f-5 und präzisiert E12 für die Bridge, E37 neu aus AP13 – siehe «Änderungsverlauf»); technische Festlegungen T1–T8 aus AP3 umgesetzt (T3 präzisiert, T5 aufgehoben) |
+| **Stand** | 31.12.2026 (AP14: E38 neu – Statusanzeige als zweites Fenster der Dozenten-Anwendung; E1–E37 unverändert); zuvor 29.12.2026 (AP13: E37 neu – Datenhoheit der Teams über ihre Mapping-Datei, Mapping-Editor; E1–E36 unverändert); zuvor 06.12.2026 (AP5.3: Festlegungen des Auftraggebers zu S5 und zum MQTT-Monitor festgehalten; siehe «Festlegungen zu AP5.3»; F-C mit S5 erledigt; keine Änderung an E1–E36); zuvor am selben Tag (AP7.7: Festlegungen des Auftraggebers zum Mehrteambetrieb, zur Einrichtung (S1) und zur Einzelinstanz der Bridge (S2) festgehalten; siehe «Festlegungen zu AP7.7»; keine Änderung an E1–E36); zuvor 05.12.2026 (AP5.2: Festlegungen des Auftraggebers zur Dozenten-Verwaltung festgehalten – E12 für die Dozenten-Anwendung präzisiert, Revision der AP5-Entscheide D1 und D5 durch S3 und S6; siehe «Festlegungen zu AP5.2»); zuvor am selben Tag (Nachtrag zu F-E: Testprofil und zugehörige AP7.6-Nachweise vollständig versioniert und auf `origin/main` veröffentlicht; zuvor am selben Tag lokaler Zwischenstand; keine neue Entscheidung); zuvor 04.12.2026 (AP7.6, K20: P1/K4 und P6 nach den realen Nachweisen aus AP7.6 nachgeführt, P6 nach DPT getrennt; keine neue Entscheidung); zuvor 29.11.2026 (AP7.5f3: E25 als umgesetzt gekennzeichnet, P1/K4 nach der manuellen KNX-Virtual-Abnahme AP7.5e5 differenziert nachgeführt); zuvor am selben Tag E36 neu (AP7.4f-5); vorher 28.11.2026 (Nachtrag zu E35, AP7.4f-3), 26.11.2026 (E35 ergänzt, AP7.4c), 25.11.2026 (Nachtrag: Versionierung mit dem ersten AP7-Commit `88bdde0`, V-4 verschoben), 24.11.2026 (E20–E34 ergänzt, AP7.1 C5) und 21.11.2026 |
+| **Status** | Entscheidungen E1–E38 vom Auftraggeber bestätigt und verbindlich (E7 präzisiert, E14 angepasst, E15–E19 neu, E20–E34 neu aus dem Detailkonzept AP7.0c, E35 neu aus AP7.4c, E36 neu aus AP7.4f-5 und präzisiert E12 für die Bridge, E37 neu aus AP13, E38 neu aus AP14 – siehe «Änderungsverlauf»); technische Festlegungen T1–T8 aus AP3 umgesetzt (T3 präzisiert, T5 aufgehoben) |
 | **Erarbeitet in** | AP2 (Architekturvorschlag), dokumentiert in AP2.1 |
 | **Zugehörig** | [gesamtarchitektur.md](gesamtarchitektur.md) |
 
@@ -50,6 +50,7 @@ Projekt: KI-gestützte Erweiterung der Gebäudeautomation-Lernumgebung
 | E35 | KNX-Senden über die interne xknx-Schnittstelle `cemi_handler.send_telegram` (Option B) mit echter Rückmeldung über L_DATA_CON bzw. Ausnahmen; nur für xknx 3.20.0 freigegeben, Versionsprüfung beim Start. | verbindlich, **neu** (AP7.4c; konkretisiert E-7.4-6) |
 | E36 | Die Bridge hat keinen voreingestellten MQTT-Broker mehr: «broker» ist in `bridge.json` Pflicht. Jeder erreichbare MQTT-Broker kann über eine IPv4-Adresse oder einen DNS-Namen im selben Feld angesprochen werden; die Bridge selbst braucht dafür keine Internetverbindung. | verbindlich, **neu** (AP7.4f-5; präzisiert E12 für die Bridge) |
 | E37 | Für den Betrieb eines Teams ist dessen eigene Mapping-Datei (JSON, Format 1) massgebend. Das Team bearbeitet sie selbständig mit dem Mapping-Editor, ohne Freigabe durch die Lehrperson; die Bridge verwendet die Datei, die das Team übernimmt. Die Dozenten-Anwendung kann Teamdateien empfangen und importieren, das ist aber keine Voraussetzung; nichts überschreibt die Datei des Teams unbemerkt. | verbindlich, **neu** (AP13; E3, E4, E8, E15 unverändert) |
+| E38 | Die Statusanzeige ist ein zweites, eigenständiges Fenster der Dozenten-Anwendung im selben Prozess. Sie nutzt die bestehende MQTT-Verbindung des Monitors (keine zweite Verbindung, keine neue Client-ID), ist rein lesend (eigene Lese-API, keine Steuerfunktionen, keine MQTT-Publikationen) und wird zusammen mit dem Hauptfenster beendet. | verbindlich, **neu** (AP14; Kann-Ziel nach v1.0.0; E6, E11 und E37 unverändert) |
 
 ## Änderungsverlauf
 
@@ -81,6 +82,7 @@ Projekt: KI-gestützte Erweiterung der Gebäudeautomation-Lernumgebung
 | 05.12.2026 | F-E | **nachgeführt** (AP7.7-0, Veröffentlichung): Testprofil und zugehörige AP7.6-Nachweise mit den Commits `07c274322d2020857f19abf833bf2157c366c05f` und `8091a5497c17d1a2248a6ab0e2f15c717442edf6` vollständig versioniert und am 05.12.2026 auf `origin/main` veröffentlicht; keine neue Entscheidung |
 | 11.12.2026 | E14 | **überholt** durch Vorgaben des Auftraggebers vom 05.12.2026, bestätigt am 09. und 11.12.2026: 28 Arbeitstage ab 07.12.2026, höchstens 30 Arbeitstage technische Projektarbeit, 1 Arbeitstag = 8,0 Stunden. Der bisherige Wortlaut von E14 bleibt als historischer Stand erhalten |
 | 29.12.2026 | E37 | **neu** (AP13, Auftrag des Auftraggebers «Eigenständige Team-Mapping-Konfiguration mit separatem JSON-Editor»): Datenhoheit der Teams über ihre Mapping-Datei; Mapping-Editor `src/editor/`. E3, E4, E8 und E15 bleiben unverändert |
+| 31.12.2026 | E38 | **neu** (AP14, Auftrag des Auftraggebers «AP14 – Statusfenster für die Dozenten-Anwendung: Umsetzung mit Freigabe», Entscheide F-1 bis F-10, O-1, O-2, O-9, O-10, O-12): Statusanzeige als zweites Fenster; E6, E11 und E37 bleiben unverändert |
 | 05.12.2026 | E12, AP5 D1, D5 | **Festlegungen zu AP5.2** (Auftrag des Auftraggebers, siehe Abschnitt «Festlegungen zu AP5.2»): ein gemeinsamer Broker ohne Voreinstellung, in SQLite mit Topic-Basis (vorerst höchstens 12 Zeichen, Schema-Version 2); Team-Topics nur abgeleitet; keine MQTT-Befehle der Dozenten-Anwendung; Einzelinstanz; Abfrage im Sekundentakt (E6) bestätigt; Änderungen wirken beim nächsten Start. Soll-Ziel S3 revidiert D1 (Job Object), S6 revidiert D5 (Logdatei). E12 gilt für die Dozenten-Anwendung nur noch ohne voreingestellten Broker; der bisherige Wortlaut von E12 bleibt erhalten. Eine Nummerierung als E-Entscheide ist nicht vorgenommen (offen, Projektverantwortlicher) |
 
 ## Technische Festlegungen aus AP3
@@ -669,6 +671,28 @@ Bridge, atomares Speichern mit Sicherung und Konflikterkennung), `scripts/exe_ed
 [AP13_konzept_team_editor.md](../arbeitspakete/AP13_konzept_team_editor.md), Protokoll
 [AP13_team_mapping_editor.md](../arbeitspakete/AP13_team_mapping_editor.md), Bedienung
 [team_editor.md](../bedienung/team_editor.md).
+
+### E38 – Statusanzeige als zweites Fenster der Dozenten-Anwendung (AP14)
+
+**Entscheidung (31.12.2026, Auftraggeber):** Die Statusanzeige für Simulatoren und Bridges ist ein zweites,
+eigenständiges Fenster innerhalb der Dozenten-Anwendung (Variante A). Sie verwendet die bestehende MQTT-Verbindung
+des Monitors; es gibt keine zweite MQTT-Verbindung und keine neue Client-ID. Sie ist rein lesend: Das Fenster erhält
+eine eigene Lese-API mit genau einer Methode, zeigt keine Steuerbefehle an und veröffentlicht nichts. Schliesst die
+Lehrperson das Hauptfenster, wird das Statusfenster mit beendet. Einheiten nur soweit belegt (F-1), Balken für
+Strom, Wärme und PV aus abgeleiteten Bereichen (F-2), «veraltet» nach 15 s (F-3), abgeleitete Prüfungen für CO₂
+und pH als «Einstufung durch die Anzeige» (F-4), helles Design (F-6), angezeigt werden aktive Teams und Teams mit
+Daten (F-7, O-1).
+
+**Begründung:** Eine eigene App bräuchte eine eigene Client-ID und eine eigene Datenquelle für Mappings und Teams;
+mit der bestehenden ID würde sie den Monitor vom Broker trennen (Analyse AP14, Gesamtarchitektur Kapitel 3.3).
+
+**Abgrenzung:** AP14 ist ein Kann-Ziel nach v1.0.0. Gesamtschlussabnahme, Umfang der Transferarbeit und v1.0.0
+bleiben unverändert (F-9). Simulator, Bridge, Editor und `src/common/` sind nicht geändert. Der KNX-Verbindungszustand
+der Bridge wird nicht über MQTT gemeldet und deshalb nicht angezeigt.
+
+**Umsetzung:** Konzept [AP14_konzept_statusanzeige.md](../arbeitspakete/AP14_konzept_statusanzeige.md), Protokoll
+[AP14_statusanzeige.md](../arbeitspakete/AP14_statusanzeige.md). Nachtrag 31.12.2026: Puls der Störungskachel entfernt (O-16);
+AP14 mit Einschränkungen abgenommen (Protokoll Kapitel 11).
 
 ### Festlegungen zu AP5.2 (05.12.2026)
 

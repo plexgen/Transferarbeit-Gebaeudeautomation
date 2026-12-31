@@ -1,0 +1,84 @@
+{
+  "exit_code": 0,
+  "pywebview": "6.2.1",
+  "python": "3.14.10",
+  "pruefungen": [
+    {
+      "nr": "P-1",
+      "ok": true,
+      "text": "Statusfenster aus dem API-Thread erstellt (Rückgabe «neu»)"
+    },
+    {
+      "nr": "S-4a",
+      "ok": true,
+      "text": "zweite HTML-Seite geladen und pywebviewready ausgelöst"
+    },
+    {
+      "nr": "S-4b",
+      "ok": true,
+      "text": "vom selben lokalen Server ausgeliefert ('http://127.0.0.1:39075/status.html' / 'http://127.0.0.1:39075/haupt.html')"
+    },
+    {
+      "nr": "S-3a",
+      "ok": true,
+      "text": "JS-API des Statusfensters: ['lesen']"
+    },
+    {
+      "nr": "S-3b",
+      "ok": true,
+      "text": "Methoden des Hauptfensters im Statusfenster: undefined/undefined"
+    },
+    {
+      "nr": "S-3c",
+      "ok": true,
+      "text": "Lesemethode des Statusfensters aufrufbar"
+    },
+    {
+      "nr": "L-2",
+      "ok": true,
+      "text": "zweimal öffnen: Rückgaben 'vorhanden,vorhanden', erstellt 1, Fenster 2"
+    },
+    {
+      "nr": "L-3",
+      "ok": true,
+      "text": "Statusfenster geschlossen, Hauptfenster antwortet (True), Fenster 1"
+    },
+    {
+      "nr": "L-1",
+      "ok": true,
+      "text": "nach dem Schliessen erneut geöffnet (neues Fenster)"
+    },
+    {
+      "nr": "L-5",
+      "ok": true,
+      "text": "Rückfrage gefunden und abgebrochen (True); beide Fenster offen (True, True)"
+    },
+    {
+      "nr": "L-6",
+      "ok": true,
+      "text": "Öffnen nach Beginn des Beendens: 'abgelehnt'"
+    },
+    {
+      "nr": "L-4",
+      "ok": true,
+      "text": "Rückfrage bestätigt, Statusfenster mit geschlossen, webview.start() nach 1.17 s zurück"
+    }
+  ],
+  "protokoll": [
+    "[17:59:22.215] pywebview 6.2.1, Python 3.14.10",
+    "[17:59:23.159] P-1: BESTANDEN – Statusfenster aus dem API-Thread erstellt (Rückgabe «neu»)",
+    "[17:59:23.200] S-4a: BESTANDEN – zweite HTML-Seite geladen und pywebviewready ausgelöst",
+    "[17:59:23.200] S-4b: BESTANDEN – vom selben lokalen Server ausgeliefert ('http://127.0.0.1:39075/status.html' / 'http://127.0.0.1:39075/haupt.html')",
+    "[17:59:23.202] S-3a: BESTANDEN – JS-API des Statusfensters: ['lesen']",
+    "[17:59:23.202] S-3b: BESTANDEN – Methoden des Hauptfensters im Statusfenster: undefined/undefined",
+    "[17:59:23.210] S-3c: BESTANDEN – Lesemethode des Statusfensters aufrufbar",
+    "[17:59:23.273] L-2: BESTANDEN – zweimal öffnen: Rückgaben 'vorhanden,vorhanden', erstellt 1, Fenster 2",
+    "[17:59:23.315] L-3: BESTANDEN – Statusfenster geschlossen, Hauptfenster antwortet (True), Fenster 1",
+    "[17:59:23.396] L-1: BESTANDEN – nach dem Schliessen erneut geöffnet (neues Fenster)",
+    "[17:59:24.311] L-5: BESTANDEN – Rückfrage gefunden und abgebrochen (True); beide Fenster offen (True, True)",
+    "[17:59:24.681] Hauptfenster geschlossen – schliesse Statusfenster",
+    "[17:59:24.721] L-6: BESTANDEN – Öffnen nach Beginn des Beendens: 'abgelehnt'",
+    "[17:59:25.481] webview.start() zurückgekehrt; Ereignisse ['status_closed', 'haupt_closed', 'status_closed']",
+    "[17:59:25.481] L-4: BESTANDEN – Rückfrage bestätigt, Statusfenster mit geschlossen, webview.start() nach 1.17 s zurück"
+  ]
+}

@@ -31,6 +31,10 @@ AP8 (KNX-Aktorzustände): zustaende_abrufen(team) verbindet die Zustandsablage d
 aller Team-Mappings werden dem Monitor mitgeteilt (_bekannte_topics_abgleichen): beim Start, nach jeder
 erfolgreichen Mapping-Änderung und als Absicherung bei jedem Abruf. Nur lesend; keine sendende Methode.
 
+AP14 (Statusanzeige, E38): statusfenster_oeffnen() öffnet das Statusfenster oder holt es hervor (dozent.statusanzeige).
+Das Statusfenster hat eine eigene Lese-API (StatusApi) und kann keine Methode dieser Klasse aufrufen. Nach einer
+erfolgreichen Mapping-Änderung wird zusätzlich deren Mapping-Zwischenspeicher geleert.
+
 Dateidialoge (Machbarkeit AP6 Etappe 4.0): direkt aus dem API-Thread; Filter «JSON Dateien (*.json)»
 (ein Bindestrich in der Bezeichnung wird von pywebview abgelehnt); None = Abbruch; nur ein Dialog
 gleichzeitig. Einschränkung: Ein Fehler innerhalb von ShowDialog wird von pywebview nur protokolliert
@@ -60,6 +64,7 @@ from . import mappings as m
 from . import monitor as monitor_modul
 from .mappings import BestaetigungErforderlich, EingabeFehler, VorlageGeloescht
 from .prozesse import AKTIV as SIM_AKTIV
+from .statusanzeige import StatusfensterFehler
 from .teams import MAX_SEED, StartNichtMoeglich, TeamVerwaltung
 from common import broker as broker_modul
 from common.datenbank import MAX_TEAMNAME
@@ -156,6 +161,8 @@ class DozentenApi:
         self._monitor = monitor                  # AP5.3: MqttMonitor (None → Monitor nicht verfügbar)
         self._fenster = None
         self._dialog_sperre = threading.Lock()
+        self._statusfenster = None               # AP14: dozent.statusanzeige.Statusfenster (None → nicht verfügbar)
+        self._status_api = None                  # AP14: StatusApi des Statusfensters (Mapping-Zwischenspeicher)
 
     def _fenster_setzen(self, fenster):
         self._fenster = fenster
@@ -563,6 +570,8 @@ class DozentenApi:
         """Nach einer erfolgreichen Mapping-Änderung abgleichen; die Antwort bleibt unverändert."""
         if isinstance(antwort, dict) and antwort.get("ok"):
             self._bekannte_topics_abgleichen()
+            if self._status_api is not None:             # AP14
+                self._status_api._mapping_cache_leeren()
         return antwort
 
     def _absicherung(self, team, menge):
@@ -643,4 +652,21 @@ class DozentenApi:
                 "unbekannt": unbekannt,
                 "zaehler": {k: zaehler[k] for k in ("verworfen", "verdraengt", "leer", "plaetze_unbekannt")},
             }
+        return self._aufruf(f)
+
+    # ------------------------------------------------------------------ AP14: Statusanzeige
+
+    def _statusanzeige_setzen(self, statusfenster, status_api):
+        self._statusfenster, self._status_api = statusfenster, status_api
+
+    def statusfenster_oeffnen(self, *zuviel):
+        """AP14: Statusfenster öffnen bzw. hervorholen. Öffnet nur ein Fenster; sendet und schaltet nichts."""
+        def f():
+            _keine_zusatzargumente(zuviel)
+            if self._statusfenster is None:
+                raise _ApiFehler("nicht_verfuegbar", "Die Statusanzeige ist nicht verfügbar.")
+            try:
+                return self._statusfenster.oeffnen()
+            except StatusfensterFehler as e:
+                raise _ApiFehler(e.art, str(e)) from None
         return self._aufruf(f)

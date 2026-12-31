@@ -1,0 +1,18 @@
+[18:43:47.589] Werkzeug AP14 R-2 – Python 3.14.10
+[18:43:51.848] einrichten: Exit-Code 0 INFO bridge.main: bridge.json für Team 1 geschrieben (Teamordner «team1»): Broker 127.0.0.1:1883, KNX 127.0.0.1:3671, Topic-Basis B-TGA-23-T-a. Start mit: python -m bridge --team 1 --konfig …
+[18:43:51.850] Bridge-Mapping übernommen: True
+[18:43:51.865] Team-Mapping in der Dozenten-Anwendung: Version 1
+[18:43:51.884] Broker gespeichert: True
+[18:43:51.961] Bridge Team 1 gestartet (PID 4068)
+[18:43:51.961] R-0: BESTANDEN – Statusanzeige eingerichtet
+[18:43:53.244] R-2a: BESTANDEN – KNX verbunden (bridge.log): True; Statusfenster Bridge online: True
+[18:43:53.248] Stimulus des Werkzeugs: B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set = ON
+[18:43:54.260] R-2b: BESTANDEN – Rückmeldung EIN als LED: ['Büro Status', 'ON', '✓ bestätigt']
+[18:43:54.339] Stimulus des Werkzeugs: B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set = OFF
+[18:43:55.153] R-2c: BESTANDEN – Rückmeldung AUS als LED: ['Büro Status', 'OFF', '✓ bestätigt']
+[18:43:55.554] Bridge Team 1 beendet (Exit-Code 0)
+[18:43:56.166] R-2d: BESTANDEN – Bridge regulär beendet (Exit-Code 0); Anzeige offline: True
+[18:43:56.660] R-Ende: BESTANDEN – Hauptfenster geschlossen (Rückfrage OK)
+[18:43:57.363] Broker gestoppt (Exit-Code 1)
+[18:43:57.363] R-2e: BESTANDEN – Broker-Log: Dozenten-Client-IDs ['ga-dz-53475435'], PUBLISH von ihr 0
+[18:43:57.364] Ergebnis: 7/7 bestanden

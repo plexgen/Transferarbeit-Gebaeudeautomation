@@ -36,6 +36,18 @@ AP8 (Zustandsablage, Konzept docs/arbeitspakete/AP8_konzept_aktorzustaende.md, K
 - Höchstens 500 Topics je Team: Jedes bekannte meldende Topic des Team-Mappings hat einen reservierten Platz,
   unbekannte Topics erhalten den Rest. Die bekannten Topics teilt die API mit (bekannte_topics_setzen); der
   Monitor greift nicht auf die Datenbank zu.
+
+AP14 (Statusanzeige, Konzept docs/arbeitspakete/AP14_konzept_statusanzeige.md, Abschnitte 3 und 4.4):
+- Getrennt vom Ringpuffer und von der AP8-Ablage hält der Monitor je Team den letzten Wert der bekannten
+  Simulator-Topics (topics.SIMULATOR_MESSWERTE und SIMULATOR_STATUS, höchstens 17 je Team) und den Online-Status des
+  Simulators (<basis>/team<n>/simulator/status). Andere Topics unter hallenbad/ – auch die Steuer-Topics – werden nicht
+  abgelegt, nur gezählt (F-5).
+- Neue Sitzung (konfigurieren, stoppen): alles leeren. Wiederverbindung: die Werte bleiben (sie sind nicht retained
+  und kämen sonst erst mit dem nächsten Schritt wieder) und gelten bis zu einer neuen Meldung als «vor Unterbruch»
+  (Folgenummer ≤ verbunden_folge); der Online-Status wird geleert, der Broker stellt ihn erneut zu.
+- Leere Nutzlast entfernt den Eintrag (wie AP8).
+- statusanzeige_momentaufnahme() liefert Simulator-Ablage, AP8-Ablage und Bridge-Status aller Teams unter einer
+  Sperrnahme. Weiterhin keine Sendefunktion.
 """
 
 import itertools
@@ -72,6 +84,9 @@ GRENZE_TOPICS_JE_TEAM = 500     # T-1 / P3: Gesamtgrenze je Team (= O8, höchste
 TEAMS = tuple(range(topics.MIN_TEAM, topics.MAX_TEAM + 1))
 LIVE, GESPEICHERT = "live", "gespeichert"
 KEINE_VERBINDUNG, BRIDGE_OFFLINE, NICHT_BESTAETIGT = "keine_verbindung", "bridge_offline", "nicht_bestaetigt"
+
+# AP14: Simulator-Ablage
+SIMULATOR_PFADE = frozenset(topics.SIMULATOR_MESSWERTE + topics.SIMULATOR_STATUS)
 
 
 class AbrufFehler(ValueError):
@@ -184,12 +199,31 @@ class MqttMonitor:
         self._unbekannte_anzahl = {t: 0 for t in TEAMS}
         self._bridge = {}                            # Team → Bridge-Eintrag
         self._zaehler_zustaende = self._neue_zaehler()
+        # AP14: Simulator-Ablage (unter _sperre)
+        self._simulator = {t: {} for t in TEAMS}       # Team → Pfad unter hallenbad/ → Eintrag
+        self._simulator_online = {}                  # Team → Online-Eintrag des Simulators
+        self._zaehler_simulator = self._neue_simulator_zaehler()
+        self._verbunden_folge = 0                    # letzte Folgenummer vor der letzten erfolgreichen Verbindung
 
     # ------------------------------------------------------------------ Zustand
 
     @staticmethod
     def _neue_zaehler():
         return {t: {"verworfen": 0, "verdraengt": 0, "leer": 0} for t in TEAMS}
+
+    @staticmethod
+    def _neue_simulator_zaehler():
+        return {t: {"nicht_abgelegt": 0, "leer": 0} for t in TEAMS}
+
+    def _simulator_leeren(self, nur_online=False):
+        """AP14: Simulator-Ablage leeren (unter der Sperre aufrufen); nur_online bei einer Wiederverbindung."""
+        self._simulator_online.clear()
+        if nur_online:
+            return
+        for t in TEAMS:
+            self._simulator[t].clear()
+        self._zaehler_simulator = self._neue_simulator_zaehler()
+        self._verbunden_folge = 0
 
     def _zustaende_leeren(self, zaehler=False):
         """AP8: Werte und Bridge-Status aller Teams verwerfen (unter der Sperre aufrufen)."""
@@ -243,6 +277,7 @@ class MqttMonitor:
                 sitzung = self._sitzung
                 self._puffer.clear()
                 self._zustaende_leeren(zaehler=True)                 # AP8: neue Sitzung
+                self._simulator_leeren()                             # AP14: neue Sitzung
                 self._sitzung_erste_id = self._letzte_id + 1
                 self._zustand = self._neuer_zustand(AUS if neu is None else VERBINDET, neu,
                                                     topics.dozent_client_id(neu["basis"]) if neu else None)
@@ -296,6 +331,7 @@ class MqttMonitor:
                 self._sitzung += 1
                 self._puffer.clear()
                 self._zustaende_leeren(zaehler=True)                 # AP8
+                self._simulator_leeren()                             # AP14
                 self._sitzung_erste_id = self._letzte_id + 1
                 self._zustand = self._neuer_zustand(GESTOPPT)
             if alt is not None:
@@ -328,6 +364,8 @@ class MqttMonitor:
                 # AP8 (P1): neuer Verbindungsstand – der Broker stellt die gespeicherten Meldungen beim
                 # folgenden Abonnieren erneut zu; während der Trennung gelöschte Werte bleiben nicht stehen.
                 self._zustaende_leeren()
+                self._simulator_leeren(nur_online=True)              # AP14: Werte bleiben, «vor Unterbruch»
+                self._verbunden_folge = self._letzte_id
                 k = dict(self._zustand)
             client.subscribe(abo, qos=ABO_QOS)                       # nach jeder (Wieder-)Verbindung
             log.info("MQTT-Monitor %s mit %s:%s (Abo %s).", "verbunden" if anzahl == 1 else "wieder verbunden",
@@ -403,6 +441,12 @@ class MqttMonitor:
                         self._zustand_uebernehmen(info, eintrag)
                     except Exception:
                         log.exception("MQTT-Monitor: Zustand konnte nicht übernommen werden")
+                if info is not None and (info.art == "simulator"
+                                         or (info.art == "online" and info.komponente == "simulator")):
+                    try:                                             # AP14: Fehler hier lassen alles andere unberührt
+                        self._simulator_uebernehmen(info, eintrag)
+                    except Exception:
+                        log.exception("MQTT-Monitor: Simulatorwert konnte nicht übernommen werden")
         except Exception:
             log.exception("MQTT-Monitor: Nachricht konnte nicht übernommen werden")
 
@@ -449,6 +493,35 @@ class MqttMonitor:
                        "gekuerzt": eintrag["gekuerzt"], "qos": eintrag["qos"], "quelle": quelle,
                        "zeit": eintrag["zeit"], "zeit_ms": eintrag["zeit_ms"], "folge": folge,
                        "aufnahme": aufnahme, "bekannt": bekannt, "anzahl": anzahl + 1}
+
+    def _simulator_uebernehmen(self, info, eintrag):
+        """AP14: Simulatorwert oder Simulator-Online-Status in die Simulator-Ablage (unter der Sperre, Paho-Thread)."""
+        team, folge = info.team, eintrag["id"]
+        leer = eintrag["payload_art"] == "leer"
+        quelle = GESPEICHERT if eintrag["retained"] else LIVE
+        if info.art == "online":
+            if leer:
+                self._zaehler_simulator[team]["leer"] += 1
+                self._simulator_online.pop(team, None)
+                return
+            self._simulator_online[team] = {"status": eintrag["payload"], "payload_art": eintrag["payload_art"],
+                                            "quelle": quelle, "zeit": eintrag["zeit"], "zeit_ms": eintrag["zeit_ms"],
+                                            "folge": folge}
+            return
+        pfad = info.pfad
+        if pfad not in SIMULATOR_PFADE:                              # Steuer-Topics und Unbekanntes (F-5)
+            self._zaehler_simulator[team]["nicht_abgelegt"] += 1
+            return
+        ablage = self._simulator[team]
+        if leer:
+            self._zaehler_simulator[team]["leer"] += 1
+            ablage.pop(pfad, None)
+            return
+        alt = ablage.get(pfad)
+        ablage[pfad] = {"pfad": pfad, "wert": eintrag["payload"], "payload_art": eintrag["payload_art"],
+                        "gekuerzt": eintrag["gekuerzt"], "qos": eintrag["qos"], "quelle": quelle,
+                        "zeit": eintrag["zeit"], "zeit_ms": eintrag["zeit_ms"], "folge": folge,
+                        "anzahl": (alt["anzahl"] if alt else 0) + 1}
 
     # ------------------------------------------------------------------ Abfrage (API-Threads)
 
@@ -548,3 +621,31 @@ class MqttMonitor:
         eintraege.sort(key=lambda e: e["topic"])
         return {"team": team, "monitor": monitor, "bridge": bridge, "zustaende": eintraege, "zaehler": zaehler,
                 "teams": uebersicht}
+
+    # ------------------------------------------------------------------ AP14: Statusanzeige (API-Threads)
+
+    def statusanzeige_momentaufnahme(self):
+        """
+        AP14 (Konzept 4.4): eine Momentaufnahme unter einer Sperrnahme – Monitorzustand, Simulator-Ablage, Online-Status
+        der Simulatoren, AP8-Einträge und Bridge-Status aller zehn Teams. «veraltet» der Bridge-Werte wird danach
+        ausserhalb der Sperre mit veraltet_bestimmen berechnet. Kein Netzzugriff, keine Änderung.
+        """
+        with self._sperre:
+            z = self._zustand
+            monitor = {"zustand": z["zustand"], "basis": z["basis"], "abonniert": z["abonniert"],
+                       "sitzung": self._sitzung, "verbunden": z["zustand"] == VERBUNDEN,
+                       "verbunden_folge": self._verbunden_folge, "letzter_fehler": z["letzter_fehler"]}
+            jetzt_ms = int(round(self._uhr() * 1000))
+            teams = {}
+            for t in TEAMS:
+                bridge = self._bridge.get(t)
+                teams[t] = {"simulator": {p: dict(e) for p, e in self._simulator[t].items()},
+                            "simulator_online": dict(self._simulator_online[t]) if t in self._simulator_online else None,
+                            "simulator_zaehler": dict(self._zaehler_simulator[t]),
+                            "bridge": dict(bridge) if bridge else None,
+                            "zustaende": [dict(e) for e in self._zustaende[t].values()]}
+        for daten in teams.values():
+            for e in daten["zustaende"]:
+                e["veraltet"] = veraltet_bestimmen(e, daten["bridge"], monitor["verbunden"])
+            daten["zustaende"].sort(key=lambda e: e["topic"])
+        return {"monitor": monitor, "jetzt_ms": jetzt_ms, "teams": teams}

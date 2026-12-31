@@ -1,0 +1,20 @@
+18:46:07  --- Phase vorbereiten
+18:46:08  vorbereitet: C:\Users\<Benutzer>\AppData\Local\Temp\transferarbeit_ap14_ap10pruefung\appdata\Transferarbeit-GA\dozent.db; bridge --einrichten Exit 0
+18:46:08  Ergebnis abgelegt: ergebnis_vorbereiten.json
+18:46:08  --- Phase simulator
+Traceback (most recent call last):
+  File "C:\Users\<Benutzer>\AppData\Local\Temp\claude\8a27c605535dfc89\aef16ec9-013a-4c47-ae7b-18e658ed147b\scratchpad\exe_pruefung_ap10_fuer_ap14.py", line 288, in <module>
+    gesamt &= bool(PHASEN[phase]())
+                   ~~~~~~~~~~~~~^^
+  File "C:\Users\<Benutzer>\AppData\Local\Temp\claude\8a27c605535dfc89\aef16ec9-013a-4c47-ae7b-18e658ed147b\scratchpad\exe_pruefung_ap10_fuer_ap14.py", line 169, in simulator_direkt
+    notiz(f"Simulator direkt: Exit {code}, {daten['nachrichten_team2']} Nachrichten, Status {online} \u2192 "
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+          f"{daten['status_nach_stopp']} \u2192 {daten['ergebnis']}")
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\<Benutzer>\AppData\Local\Temp\claude\8a27c605535dfc89\aef16ec9-013a-4c47-ae7b-18e658ed147b\scratchpad\exe_pruefung_ap10_fuer_ap14.py", line 48, in notiz
+    print(f"{time.strftime('%H:%M:%S')}  {text}", flush=True)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\<Benutzer>\AppData\Local\Programs\Python\Python314\Lib\encodings\cp1252.py", line 19, in encode
+    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'charmap' codec can't encode character '\u2192' in position 66: character maps to <undefined>

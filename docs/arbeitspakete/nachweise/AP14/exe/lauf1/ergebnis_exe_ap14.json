@@ -1,0 +1,79 @@
+{
+  "schritte": [
+    {
+      "nr": "X-1a",
+      "ok": true,
+      "details": "Pflichtdateien vorhanden (fehlend: [])"
+    },
+    {
+      "nr": "X-1b",
+      "ok": true,
+      "details": "eingebettete Webdateien gleich wie src/web: {'index.html': True, 'app.js': True, 'statusanzeige.html': True, 'statusanzeige.js': True, 'statusanzeige.css': True, 'style.css': True}"
+    },
+    {
+      "nr": "X-6",
+      "ok": true,
+      "details": "Prüfsummen von 70 Dateien festgehalten; dozent.exe 03fd1deb55a7a5f9a9e5e7247494fa9b908aace2ab894e6440607209efa9f6b5"
+    },
+    {
+      "nr": "X-2a",
+      "ok": true,
+      "details": "Hauptfenster der EXE: Fenster: Transferarbeit Gebäudeautomation"
+    },
+    {
+      "nr": "X-2b",
+      "ok": true,
+      "details": "zwei Simulatoren aus der EXE: ['C:\\\\Users\\\\<Benutzer>\\\\AppData\\\\Local\\\\Temp\\\\transferarbeit_exe_ap14\\\\dist\\\\dozent\\\\dozent.exe --modus simulator 1 --broker 127.0.0.1 --port 1883 --basis AP14-EXE --intervall 5.0 --seed 4701', 'C:\\\\Users\\\\<Benutzer>\\\\AppData\\\\Local\\\\Temp\\\\transferarbeit_exe_ap14\\\\dist\\\\dozent\\\\dozent.exe --modus simulator 2 --broker 127.0.0.1 --port 1883 --basis AP14-EXE --intervall 5.0 --seed 4702']"
+    },
+    {
+      "nr": "X-2c",
+      "ok": true,
+      "details": "Statusfenster geöffnet (ausgeloest: 'Statusanzeige öffnen' Nr. 1 von 1 aktiven)"
+    },
+    {
+      "nr": "X-2d",
+      "ok": false,
+      "details": "Statusfenster zeigt Daten der Teams 1 und 2 (Texte über UI Automation)"
+    },
+    {
+      "nr": "X-2e",
+      "ok": true,
+      "details": "Bildschirmaufnahme des Statusfensters aus der EXE"
+    },
+    {
+      "nr": "X-3a",
+      "ok": true,
+      "details": "zweiter Klick: weiterhin genau ein Statusfenster"
+    },
+    {
+      "nr": "X-3b",
+      "ok": true,
+      "details": "Statusfenster geschlossen, Hauptfenster und Prozess laufen weiter"
+    },
+    {
+      "nr": "X-3c",
+      "ok": false,
+      "details": "erneut geöffnet, zeigt Daten"
+    },
+    {
+      "nr": "X-3d",
+      "ok": true,
+      "details": "Hauptfenster geschlossen (Rueckfrage bestaetigt mit 'OK'); Exit-Code 0"
+    },
+    {
+      "nr": "X-4",
+      "ok": true,
+      "details": "Exit-Code 0; verbliebene dozent.exe: []"
+    },
+    {
+      "nr": "X-5",
+      "ok": false,
+      "details": "AP10-Prüfung Exit-Code 1"
+    },
+    {
+      "nr": "X-2f",
+      "ok": true,
+      "details": "Broker-Log: Dozenten-Client-IDs ['ga-dz-7625522b']; PUBLISH der Dozenten-EXE: 0"
+    }
+  ]
+}

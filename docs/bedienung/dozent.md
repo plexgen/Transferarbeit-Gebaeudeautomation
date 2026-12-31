@@ -14,6 +14,9 @@ der KNX-MQTT-Bridge. Entwicklerdetails, Entscheide und Testnachweise stehen im
 > [Mapping-Editor](team_editor.md). Die Datei des Teams ist massgebend (E37). Die Lehrperson **kann** Teamdateien
 > empfangen, ansehen und importieren (Kapitel 4.6 und 4.10), muss es aber nicht.
 
+> **Seit AP14 (31.12.2026, Kann-Ziel nach v1.0.0):** Der Knopf «Statusanzeige öffnen» öffnet ein zweites Fenster mit
+> einer reinen Anzeige aller Teams (Kapitel 7a). Es schaltet und sendet nichts.
+
 **Inhalt**
 
 1. Start
@@ -23,6 +26,7 @@ der KNX-MQTT-Bridge. Entwicklerdetails, Entscheide und Testnachweise stehen im
 5. Reiter «Simulatoren»
 6. Reiter «MQTT-Monitor»
 7. Reiter «Zustände»
+7a. Statusanzeige (zweites Fenster, AP14)
 8. Fehlerbehebung
 9. Sicherung, Update und Grenzen
 
@@ -725,6 +729,73 @@ eintritt.
   werden verworfen und als Hinweis gezählt (ebenso unbekannte Topics mit mehr als 500 Zeichen).
 - Keine Speicherung, kein Verlauf, keine Diagramme, kein Schalten.
 - Die Anzeige hängt am MQTT-Monitor: Ist kein gültiger Broker gespeichert, zeigt der Reiter keine Zustände.
+
+## 7a. Statusanzeige (zweites Fenster, AP14)
+
+### 7a.1 Zweck
+
+Die Statusanzeige zeigt alle Teams auf einen Blick, zum Beispiel auf einem zweiten Bildschirm oder einem Beamer:
+Messwerte des Hallenbad-Simulators als Zahl mit Balken, Pumpe, Filter, Ventilator, Heizung und Regen als
+Leuchtanzeige (LED), die Meldung des Simulators und die KNX-Rückmeldungen über die Bridge.
+
+**Sie ist eine reine Anzeige.** Es gibt keine Knöpfe zum Schalten; das Fenster sendet nichts an den Broker. Es
+verwendet dieselbe MQTT-Verbindung wie die Dozenten-Anwendung (Kapitel 6) und keine eigene.
+
+### 7a.2 Öffnen und Schliessen
+
+| Aktion | Wirkung |
+|---|---|
+| Knopf **«Statusanzeige öffnen»** in der Kopfzeile | öffnet das Fenster «Statusanzeige – Transferarbeit Gebäudeautomation» |
+| Knopf erneut drücken | es entsteht kein zweites Fenster; die Meldungszeile zeigt «Die Statusanzeige ist bereits geöffnet und wurde hervorgeholt.» |
+| Statusfenster schliessen (Kreuz) | nur das Statusfenster schliesst; die Dozenten-Anwendung läuft weiter und kann es wieder öffnen |
+| Dozenten-Anwendung schliessen | das Statusfenster schliesst automatisch mit |
+
+Das Fenster lässt sich frei verschieben und auf einen anderen Bildschirm ziehen.
+
+### 7a.3 Welche Teams erscheinen
+
+| Team | Anzeige |
+|---|---|
+| im Reiter «Simulatoren» aktiv | immer, auch ohne Daten («Keine Simulatordaten empfangen») |
+| nicht aktiv, aber es kommen Daten an | mit dem Hinweis «nicht konfiguriert – Daten empfangen» |
+| nicht aktiv und ohne Daten | nicht angezeigt |
+
+Bei 1–2 Teams sind die Kacheln vollständig, bei 3–4 Teams zeigen sie höchstens sechs Bridge-Zeilen, ab 5 Teams sind
+sie kompakt (Hauptmesswerte, LEDs und eine Zusammenfassung der Bridge-Werte). Bei 10 Teams ist ein Bildlauf nötig
+(auf dem Testrechner waren bei 1600 × 900 Pixeln 4 von 10 Kacheln vollständig sichtbar).
+
+**Detailansicht:** Ein Klick auf eine Kachel (oder Tabulator und Eingabetaste) zeigt das Team vollständig mit allen
+Messwerten, Gruppenadressen, DPT und den Topics, die nicht im Team-Mapping stehen. «Zurück zur Übersicht» oder die
+Taste Esc führt zurück.
+
+### 7a.4 Was die Anzeige bedeutet
+
+| Element | Bedeutung |
+|---|---|
+| **Meldung des Simulators** | der Alarmtext des Simulators, wörtlich; Störung rot, Grenzwert orange, Hinweis gelb |
+| **Einstufung durch die Anzeige** | eigene Prüfung der Anzeige, **keine Meldung des Simulators**: CO₂ über 1000 ppm oder pH unter 6,8 bzw. über 7,8. Sie erscheint nur, wenn der Simulator denselben Grenzwert nicht schon selbst meldet (er meldet immer nur einen Text) |
+| Rahmen der Kachel und Zeile oben | Störung, Grenzwert oder Hinweis eines Teams; die Zeile oben fasst alle Teams zusammen |
+| Balken | Lage des Werts im Bereich, den der Simulator vorgibt; ausserhalb: «ausserhalb Skala». Aussentemperatur und Wind haben keinen Balken (keine Begrenzung im Simulator). Senkrechter Strich bei CO₂: 1000 ppm; grüner Rahmen bei pH: 6,8 bis 7,8 |
+| Einheiten | nur, wo sie belegt sind: ppm (CO₂), % (Filter-Lebensdauer und DPT 5.001). DPT 5.003 heisst «Winkel» ohne Gradzeichen |
+| LED | gefüllter Kreis = EIN/OK, Ring = AUS, Dreieck = Störung, Raute = unbekannter Text (in «»), gestrichelt = kein Wert. Die Form gilt immer zusätzlich zur Farbe |
+| **veraltet** | seit mehr als 15 Sekunden kein neuer Wert (der Simulator sendet alle 5 Sekunden); grau und kursiv |
+| **vor Unterbruch** | Wert stammt aus der Zeit vor einem Verbindungsunterbruch; wird nach dem nächsten Wert wieder aktuell |
+| **gespeicherte Meldung** | vom Broker gespeicherter Wert (retained), noch keine neue Meldung |
+| Band «Keine Verbindung zum Broker …» | die MQTT-Verbindung der Dozenten-Anwendung ist unterbrochen; alle Werte sind nicht aktuell |
+| **Bridge (MQTT-Verbindung)** | Online-Status der Bridge **am Broker**. Ob die Bridge mit KNX verbunden ist, wird nicht über MQTT gemeldet und ist hier nicht sichtbar |
+| KNX-Rückmeldungen über die Bridge | meldende Zuordnungen des Team-Mappings **in der Dozenten-Anwendung** mit ihrer Bezeichnung; «✓ bestätigt», «nicht bestätigt» und «Bridge offline» wie im Reiter «Zustände» (Kapitel 7.3) |
+
+Die aufklappbare «Legende und Hinweise» am unteren Fensterrand fasst diese Regeln zusammen.
+
+### 7a.5 Grenzen
+
+- Nur Anzeige: kein Schalten, kein Quittieren, keine Speicherung, kein Verlauf.
+- Ist kein gültiger Broker gespeichert, zeigt das Fenster keine Werte (wie Kapitel 6 und 7).
+- Die Bezeichnungen der Bridge-Werte stammen aus der Teamkopie der Dozenten-Anwendung. Seit AP13 ist die Datei des
+  Teams massgebend (E37); weicht sie ab, zeigt die Anzeige die Topics der Bridge unter «nicht im Team-Mapping».
+- Keine Animation (Entscheid vom 31.12.2026 nach der Lastmessung).
+- Bildschirmleser lesen den Inhalt der Kacheln nicht vor (Befund AP14, siehe [einschraenkungen.md](einschraenkungen.md)
+  Kapitel 9).
 
 ## 8. Fehlerbehebung
 

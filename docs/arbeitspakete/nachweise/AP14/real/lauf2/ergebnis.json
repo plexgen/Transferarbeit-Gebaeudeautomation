@@ -1,0 +1,186 @@
+{
+  "ergebnisse": [
+    {
+      "nr": "R-0",
+      "ok": true,
+      "text": "Statusanzeige eingerichtet"
+    },
+    {
+      "nr": "R-1a",
+      "ok": true,
+      "text": "3 Teams: alle 17 Werte vorhanden, aktuell, Simulator online [('1', 'Simulatordaten vor 1 s'), ('2', 'Simulatordaten vor 1 s'), ('3', 'Simulatordaten vor 1 s')]"
+    },
+    {
+      "nr": "R-3a",
+      "ok": true,
+      "text": "Team 3 Filterstörung: Meldung 'ALARM: Umwälzung abgebrochen - Filterdruck-Überwachung ausgelöst!'"
+    },
+    {
+      "nr": "R-3b",
+      "ok": true,
+      "text": "Sammelzeile, nur Team 3 hervorgehoben"
+    },
+    {
+      "nr": "R-1b",
+      "ok": true,
+      "text": "Broker-Log: Client-IDs der Dozenten-Anwendung ['ga-dz-f165ee85'], PUBLISH von ihr: 0"
+    },
+    {
+      "nr": "R-4a",
+      "ok": true,
+      "text": "Broker gestoppt: Band und «Keine Verbindung» in allen Kacheln"
+    },
+    {
+      "nr": "R-4b",
+      "ok": true,
+      "text": "Wiederverbindung: Band ausgeblendet; Stand ['Simulatordaten vor dem Unterbruch empfangen', 'Simulatordaten vor 1 s', 'Simulatordaten vor dem Unterbruch empfangen']"
+    },
+    {
+      "nr": "R-4c",
+      "ok": true,
+      "text": "nach der Wiederverbindung alle drei Teams wieder aktuell"
+    },
+    {
+      "nr": "R-4d",
+      "ok": true,
+      "text": "Broker 2: eine Dozenten-Client-ID, kein PUBLISH"
+    },
+    {
+      "nr": "R-5a",
+      "ok": true,
+      "text": "10 Simulatoren online, alle Kacheln aktuell"
+    },
+    {
+      "nr": "R-5b",
+      "ok": true,
+      "text": "Messung offen/geschlossen erfasst (ohne Bewertung)"
+    },
+    {
+      "nr": "R-5c",
+      "ok": true,
+      "text": "kein PUBLISH der Dozenten-Anwendung"
+    },
+    {
+      "nr": "R-Ende",
+      "ok": true,
+      "text": "Hauptfenster geschlossen (Rückfrage OK)"
+    },
+    {
+      "nr": "R-Rest",
+      "ok": true,
+      "text": "keine Restprozesse ([])"
+    }
+  ],
+  "messungen": {
+    "offen": {
+      "dauer_s": 60.48,
+      "dozent_python": {
+        "anzahl": 1,
+        "pids_gleich": true,
+        "cpu_s": 1.094,
+        "kernanteil_prozent": 1.81,
+        "working_set_mb": 138.9,
+        "gemeinsame_pids": 1
+      },
+      "webview2": {
+        "anzahl": 7,
+        "pids_gleich": true,
+        "cpu_s": 2.016,
+        "kernanteil_prozent": 3.33,
+        "working_set_mb": 629.5,
+        "gemeinsame_pids": 7
+      },
+      "simulatoren": {
+        "anzahl": 20,
+        "pids_gleich": true,
+        "cpu_s": 0.297,
+        "kernanteil_prozent": 0.49,
+        "working_set_mb": 367.9,
+        "gemeinsame_pids": 20
+      },
+      "andere": {
+        "anzahl": 14,
+        "pids_gleich": false,
+        "cpu_s": 0.078,
+        "kernanteil_prozent": 0.13,
+        "working_set_mb": 172.6,
+        "gemeinsame_pids": 12
+      }
+    },
+    "geschlossen": {
+      "dauer_s": 60.45,
+      "dozent_python": {
+        "anzahl": 1,
+        "pids_gleich": true,
+        "cpu_s": 0.672,
+        "kernanteil_prozent": 1.11,
+        "working_set_mb": 139.4,
+        "gemeinsame_pids": 1
+      },
+      "webview2": {
+        "anzahl": 6,
+        "pids_gleich": true,
+        "cpu_s": 0.141,
+        "kernanteil_prozent": 0.23,
+        "working_set_mb": 378.2,
+        "gemeinsame_pids": 6
+      },
+      "simulatoren": {
+        "anzahl": 20,
+        "pids_gleich": true,
+        "cpu_s": 0.375,
+        "kernanteil_prozent": 0.62,
+        "working_set_mb": 367.5,
+        "gemeinsame_pids": 20
+      },
+      "andere": {
+        "anzahl": 14,
+        "pids_gleich": false,
+        "cpu_s": 0.0,
+        "kernanteil_prozent": 0.0,
+        "working_set_mb": 172.6,
+        "gemeinsame_pids": 12
+      }
+    }
+  },
+  "protokoll": [
+    "[18:37:40.594] Werkzeug AP14 – Python 3.14.10",
+    "[18:37:41.120] Broker 1 gestartet (PID 29372, bereit: True)",
+    "[18:37:41.136] Broker gespeichert: ok=True",
+    "[18:37:41.136] R-0: BESTANDEN – Statusanzeige eingerichtet",
+    "[18:37:42.225] Simulator 1 starten: ok=True ",
+    "[18:37:42.227] Simulator 2 starten: ok=True ",
+    "[18:37:42.229] Simulator 3 starten: ok=True ",
+    "[18:37:43.449] R-1a: BESTANDEN – 3 Teams: alle 17 Werte vorhanden, aktuell, Simulator online [('1', 'Simulatordaten vor 1 s'), ('2', 'Simulatordaten vor 1 s'), ('3', 'Simulatordaten vor 1 s')]",
+    "[18:38:03.535] R-3a: BESTANDEN – Team 3 Filterstörung: Meldung 'ALARM: Umwälzung abgebrochen - Filterdruck-Überwachung ausgelöst!'",
+    "[18:38:03.536] R-3b: BESTANDEN – Sammelzeile, nur Team 3 hervorgehoben",
+    "[18:38:03.643] Bildschirmaufnahme ap14_real_3_teams.png: geschrieben",
+    "[18:38:09.645] R-1b: BESTANDEN – Broker-Log: Client-IDs der Dozenten-Anwendung ['ga-dz-f165ee85'], PUBLISH von ihr: 0",
+    "[18:38:09.646] weitere Client-IDs: ['ga-t1-sim-f165ee85', 'ga-t2-sim-f165ee85', 'ga-t3-sim-f165ee85']",
+    "[18:38:09.649] Broker 1 gestoppt (Exit-Code 1)",
+    "[18:38:10.665] R-4a: BESTANDEN – Broker gestoppt: Band und «Keine Verbindung» in allen Kacheln",
+    "[18:38:10.775] Bildschirmaufnahme ap14_real_unterbruch.png: geschrieben",
+    "[18:38:14.313] Broker 2 gestartet (PID 33144, bereit: True)",
+    "[18:38:15.733] R-4b: BESTANDEN – Wiederverbindung: Band ausgeblendet; Stand ['Simulatordaten vor dem Unterbruch empfangen', 'Simulatordaten vor 1 s', 'Simulatordaten vor dem Unterbruch empfangen']",
+    "[18:38:17.762] R-4c: BESTANDEN – nach der Wiederverbindung alle drei Teams wieder aktuell",
+    "[18:38:17.763] R-4d: BESTANDEN – Broker 2: eine Dozenten-Client-ID, kein PUBLISH",
+    "[18:38:17.783] Simulator 4 starten: ok=True ",
+    "[18:38:17.784] Simulator 5 starten: ok=True ",
+    "[18:38:17.785] Simulator 6 starten: ok=True ",
+    "[18:38:17.786] Simulator 7 starten: ok=True ",
+    "[18:38:17.787] Simulator 8 starten: ok=True ",
+    "[18:38:17.788] Simulator 9 starten: ok=True ",
+    "[18:38:17.789] Simulator 10 starten: ok=True ",
+    "[18:38:18.804] R-5a: BESTANDEN – 10 Simulatoren online, alle Kacheln aktuell",
+    "[18:38:18.949] Bildschirmaufnahme ap14_real_10_teams.png: geschrieben",
+    "[18:39:29.904] Messung offen: {\"dauer_s\": 60.48, \"dozent_python\": {\"anzahl\": 1, \"pids_gleich\": true, \"cpu_s\": 1.094, \"kernanteil_prozent\": 1.81, \"working_set_mb\": 138.9, \"gemeinsame_pids\": 1}, \"webview2\": {\"anzahl\": 7, \"pids_gleich\": true, \"cpu_s\": 2.016, \"kernanteil_prozent\": 3.33, \"working_set_mb\": 629.5, \"gemeinsame_pids\": 7}, \"simulatoren\": {\"anzahl\": 20, \"pids_gleich\": true, \"cpu_s\": 0.297, \"kernanteil_prozent\": 0.49, \"working_set_mb\": 367.9, \"gemeinsame_pids\": 20}, \"andere\": {\"anzahl\": 14, \"pids_gleich\": false, \"cpu_s\": 0.078, \"kernanteil_prozent\": 0.13, \"working_set_mb\": 172.6, \"gemeinsame_pids\": 12}}",
+    "[18:40:35.812] Messung geschlossen: {\"dauer_s\": 60.45, \"dozent_python\": {\"anzahl\": 1, \"pids_gleich\": true, \"cpu_s\": 0.672, \"kernanteil_prozent\": 1.11, \"working_set_mb\": 139.4, \"gemeinsame_pids\": 1}, \"webview2\": {\"anzahl\": 6, \"pids_gleich\": true, \"cpu_s\": 0.141, \"kernanteil_prozent\": 0.23, \"working_set_mb\": 378.2, \"gemeinsame_pids\": 6}, \"simulatoren\": {\"anzahl\": 20, \"pids_gleich\": true, \"cpu_s\": 0.375, \"kernanteil_prozent\": 0.62, \"working_set_mb\": 367.5, \"gemeinsame_pids\": 20}, \"andere\": {\"anzahl\": 14, \"pids_gleich\": false, \"cpu_s\": 0.0, \"kernanteil_prozent\": 0.0, \"working_set_mb\": 172.6, \"gemeinsame_pids\": 12}}",
+    "[18:40:35.813] R-5b: BESTANDEN – Messung offen/geschlossen erfasst (ohne Bewertung)",
+    "[18:40:35.814] R-5c: BESTANDEN – kein PUBLISH der Dozenten-Anwendung",
+    "[18:40:35.814] alle Simulatoren stoppen: ok=True",
+    "[18:40:36.438] R-Ende: BESTANDEN – Hauptfenster geschlossen (Rückfrage OK)",
+    "[18:40:36.819] Broker 2 gestoppt (Exit-Code 1)",
+    "[18:40:37.237] R-Rest: BESTANDEN – keine Restprozesse ([])",
+    "[18:40:37.237] Ergebnis: 14/14 bestanden"
+  ]
+}

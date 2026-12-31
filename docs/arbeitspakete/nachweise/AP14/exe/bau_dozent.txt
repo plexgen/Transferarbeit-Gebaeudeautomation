@@ -1,0 +1,3 @@
+AP10 � EXE bauen | Python 3.14.10 | PyInstaller 6.22.3
+Zielordner: C:\Users\<Benutzer>\AppData\Local\Temp\transferarbeit_exe_ap14
+[OK] dozent: Exit-Code 0, 11.8 s, 70 Dateien, 37.7 MB, fehlende Pflichtdateien keine, Hinweise �missing module� 114, eingebettete Entwicklungspfade 0

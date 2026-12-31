@@ -1,0 +1,6 @@
+A_ohne_stoerung: WebView2 1.02 s CPU in 30.4 s = 3.3 % eines Kerns
+B_stoerung_puls: WebView2 20.53 s CPU in 30.5 s = 67.4 % eines Kerns
+C_stoerung_ohne_animation: WebView2 0.69 s CPU in 30.4 s = 2.3 % eines Kerns
+D_puls_ohne_neuaufbau: WebView2 22.67 s CPU in 30.5 s = 74.4 % eines Kerns
+E_ohne_neuaufbau_ohne_animation: WebView2 0.08 s CPU in 30.4 s = 0.3 % eines Kerns
+{"A_ohne_stoerung": 3.3, "B_stoerung_puls": 67.4, "C_stoerung_ohne_animation": 2.3, "D_puls_ohne_neuaufbau": 74.4, "E_ohne_neuaufbau_ohne_animation": 0.3}

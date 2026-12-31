@@ -1,0 +1,66 @@
+{
+  "schritte": [
+    {
+      "schritt": "Fenster der Dozenten-EXE erscheint",
+      "ok": true,
+      "details": "Fenster: Transferarbeit Gebäudeautomation"
+    },
+    {
+      "schritt": "Reiter «Simulatoren» gewählt",
+      "ok": true,
+      "details": "ausgeloest: 'Simulatoren' Nr. 1 von 1 aktiven"
+    },
+    {
+      "schritt": "Knopf «Start» (Team 1) ausgelöst",
+      "ok": true,
+      "details": "ausgeloest: 'Start' Nr. 1 von 10 aktiven"
+    },
+    {
+      "schritt": "Kindprozess dozent.exe --modus simulator gestartet",
+      "ok": true,
+      "details": "C:\\Users\\<Benutzer>\\AppData\\Local\\Temp\\transferarbeit_exe_ap14\\dist\\dozent\\dozent.exe --modus simulator 1 --broker 127.0.0.1 --port 1883 --basis AP10-Test --intervall 5.0 --seed 4711"
+    },
+    {
+      "schritt": "Messwerte von Team 1 am Broker",
+      "ok": true,
+      "details": "18 Nachrichten"
+    },
+    {
+      "schritt": "Online-Status Team 1",
+      "ok": true,
+      "details": "online"
+    },
+    {
+      "schritt": "Knopf «Stopp» (Team 1) ausgelöst",
+      "ok": true,
+      "details": "ausgeloest: 'Stopp' Nr. 1 von 1 aktiven"
+    },
+    {
+      "schritt": "Simulator nach «Stopp» beendet",
+      "ok": true,
+      "details": ""
+    },
+    {
+      "schritt": "Offline-Status Team 1 nach «Stopp»",
+      "ok": true,
+      "details": "offline"
+    },
+    {
+      "schritt": "Zweiter Start (erster aktiver Start-Knopf)",
+      "ok": true,
+      "details": "C:\\Users\\<Benutzer>\\AppData\\Local\\Temp\\transferarbeit_exe_ap14\\dist\\dozent\\dozent.exe --modus simulator 2 --broker 127.0.0.1 --port 1883 --basis AP10-Test --intervall 5.0"
+    },
+    {
+      "schritt": "Nach hartem Beenden der Dozenten-EXE kein Simulator mehr (Job Object)",
+      "ok": true,
+      "details": "Kind-PID 26208"
+    },
+    {
+      "schritt": "Keine dozent.exe aus dieser Prüfung mehr aktiv",
+      "ok": true,
+      "details": "[]"
+    }
+  ],
+  "kindprozess": "C:\\Users\\<Benutzer>\\AppData\\Local\\Temp\\transferarbeit_exe_ap14\\dist\\dozent\\dozent.exe --modus simulator 1 --broker 127.0.0.1 --port 1883 --basis AP10-Test --intervall 5.0 --seed 4711",
+  "ergebnis": "bestanden"
+}

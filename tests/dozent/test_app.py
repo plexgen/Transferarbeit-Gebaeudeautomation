@@ -338,7 +338,8 @@ class TestWeboberflaeche(unittest.TestCase):
                                  "zuweisen_vorschau",                                                    # 5c-3a
                                  "vorlage_zuweisen",                                                     # 5c-3b
                                  "export_vorlage", "export_team",                                        # 5d-1
-                                 "import_lesen", "import_uebernehmen"})                                  # 5d-2
+                                 "import_lesen", "import_uebernehmen",                                   # 5d-2
+                                 "statusfenster_oeffnen"})                                               # AP14
         oeffentlich = {n for n in dir(DozentenApi) if not n.startswith("_")}
         self.assertLessEqual(namen, oeffentlich)
         self.assertEqual(set(re.findall(r"pywebview\.api\.([a-z_]+)", self.js)), {"stammdaten"})

@@ -1,0 +1,4 @@
+B_stoerung_puls: WebView2 22.88 s CPU in 30.5 s = 75.1 % eines Kerns
+Variante F aktiv: puls2
+F_puls_nur_deckkraft: WebView2 10.25 s CPU in 30.4 s = 33.7 % eines Kerns
+{"B_stoerung_puls": 75.1, "F_puls_nur_deckkraft": 33.7}

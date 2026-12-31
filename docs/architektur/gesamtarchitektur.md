@@ -4,8 +4,8 @@ Projekt: KI-gestützte Erweiterung der Gebäudeautomation-Lernumgebung
 
 | | |
 |---|---|
-| **Stand** | 29.12.2026 (AP13: Mapping-Editor der Teams und Datenhoheit E37 – Kapitel 1, 1.2, 4.1, 6.3a); zuvor 07.12.2026 (AP8: Reiter «Zustände» der Dozenten-Anwendung – KNX-Aktorzustände und Bridge-Status je Team aus der Verbindung des MQTT-Monitors, nur Anzeige; Kapitel 1 und 2 nachgeführt); zuvor 06.12.2026 (AP5.3: MQTT-Monitor der Dozenten-Anwendung und S5 – Client-IDs `ga-t<n>-sim-<8 Hex>`/`ga-dz-<8 Hex>`, Topic-Basis bis 32 Zeichen, Schema-Version 3; Kapitel 1.4, 2, 3.3, 3.4, 4.2, 5.1 nachgeführt); zuvor 05.12.2026 (AP5.2: Dozenten-Verwaltung – gemeinsamer Broker ohne Voreinstellung, Schema-Version 2, Teamverwaltung, Simulatorsteuerung in der Oberfläche, Einzelinstanz, Job Object (S3), Logdatei (S6); Kapitel 1, 2, 3.3, 4.2, 5, 7 nachgeführt); zuvor 29.11.2026 (AP7.5f3: Oberfläche der Bridge nach dem umgesetzten Stand von AP7.5 nachgeführt – Kapitel 1.2, 1.4, 5.1, 5.2, 6.6; erste reale KNX-Prüfung mit KNX Virtual in AP7.5e5); zuvor am selben Tag AP7.4f-5 (E36 – Broker frei konfigurierbar über IPv4 oder DNS, `broker` Pflicht; reale MQTT-Prüfung mit dem öffentlichen Mosquitto-Testbroker und einer lokalen Mosquitto-Testinstanz); zuvor am selben Tag AP7.4f-4c (E15-Zustände der Bridge sowie Beenden und Erstverbindung des MQTT-Kanals nach AP7.4f-4a/4b nachgeführt); vorher 28.11.2026 (AP7.4f-2: Bridge-Module, Threads und Regeln nach dem umgesetzten Stand von AP7.2–AP7.4 nachgeführt), 25.11.2026 (Nachtrag: Versionierung von Detailkonzept AP7.0c und Testmaterial mit dem ersten AP7-Commit `88bdde0`), 24.11.2026 (AP7.1 C5: Bridge nach E20–E34 nachgeführt) und 20.11.2026 |
-| **Status** | verbindlich auf Basis der Entscheidungen E1–E37 (inkl. Präzisierung E7.1; E35 aus AP7.4c; E36 aus AP7.4f-5; E37 aus AP13) |
+| **Stand** | 31.12.2026 (AP14: Statusanzeige als zweites Fenster der Dozenten-Anwendung, E38 – Kapitel 1.2, 1.5, 5.1, 5.2; Kann-Ziel nach v1.0.0, am 31.12.2026 mit Einschränkungen abgenommen); zuvor 29.12.2026 (AP13: Mapping-Editor der Teams und Datenhoheit E37 – Kapitel 1, 1.2, 4.1, 6.3a); zuvor 07.12.2026 (AP8: Reiter «Zustände» der Dozenten-Anwendung – KNX-Aktorzustände und Bridge-Status je Team aus der Verbindung des MQTT-Monitors, nur Anzeige; Kapitel 1 und 2 nachgeführt); zuvor 06.12.2026 (AP5.3: MQTT-Monitor der Dozenten-Anwendung und S5 – Client-IDs `ga-t<n>-sim-<8 Hex>`/`ga-dz-<8 Hex>`, Topic-Basis bis 32 Zeichen, Schema-Version 3; Kapitel 1.4, 2, 3.3, 3.4, 4.2, 5.1 nachgeführt); zuvor 05.12.2026 (AP5.2: Dozenten-Verwaltung – gemeinsamer Broker ohne Voreinstellung, Schema-Version 2, Teamverwaltung, Simulatorsteuerung in der Oberfläche, Einzelinstanz, Job Object (S3), Logdatei (S6); Kapitel 1, 2, 3.3, 4.2, 5, 7 nachgeführt); zuvor 29.11.2026 (AP7.5f3: Oberfläche der Bridge nach dem umgesetzten Stand von AP7.5 nachgeführt – Kapitel 1.2, 1.4, 5.1, 5.2, 6.6; erste reale KNX-Prüfung mit KNX Virtual in AP7.5e5); zuvor am selben Tag AP7.4f-5 (E36 – Broker frei konfigurierbar über IPv4 oder DNS, `broker` Pflicht; reale MQTT-Prüfung mit dem öffentlichen Mosquitto-Testbroker und einer lokalen Mosquitto-Testinstanz); zuvor am selben Tag AP7.4f-4c (E15-Zustände der Bridge sowie Beenden und Erstverbindung des MQTT-Kanals nach AP7.4f-4a/4b nachgeführt); vorher 28.11.2026 (AP7.4f-2: Bridge-Module, Threads und Regeln nach dem umgesetzten Stand von AP7.2–AP7.4 nachgeführt), 25.11.2026 (Nachtrag: Versionierung von Detailkonzept AP7.0c und Testmaterial mit dem ersten AP7-Commit `88bdde0`), 24.11.2026 (AP7.1 C5: Bridge nach E20–E34 nachgeführt) und 20.11.2026 |
+| **Status** | verbindlich auf Basis der Entscheidungen E1–E38 (inkl. Präzisierung E7.1; E35 aus AP7.4c; E36 aus AP7.4f-5; E37 aus AP13; E38 aus AP14) |
 | **Entscheidungen** | [entscheidungsprotokoll.md](entscheidungsprotokoll.md) |
 
 Verweise wie (E7) beziehen sich auf das Entscheidungsprotokoll, (P4) auf dessen offene
@@ -109,12 +109,13 @@ src/
 │                gui/ (Tkinter, E25; umgesetzt in AP7.5): __main__ (Einstieg) · fenster (Hauptfenster, Takt,
 │                Lebenszyklus) · status · zuordnungen · uebernahme · monitor · diagnoseansicht
 ├── dozent/      app (Start, Einzelinstanz, Logdatei) · api · prozesse · windows_job (S3) · teams · mappings
-│                · monitor (MQTT-Monitor, AP5.3; Zustandsablage, AP8)  (umgesetzt in AP5, AP5.2, AP5.3, AP6
-│                und AP8)
+│                · monitor (MQTT-Monitor, AP5.3; Zustandsablage, AP8; Simulator-Ablage, AP14)  (umgesetzt in AP5,
+│                AP5.2, AP5.3, AP6 und AP8) · statusanzeige (AP14, E38: Statusmodell, Lese-API StatusApi,
+│                Fensterverwaltung Statusfenster)
 ├── editor/      Mapping-Editor der Teams (AP13, E37): modell (Laden, Bearbeiten, Prüfen wie die Bridge, Speichern
 │                mit Konflikterkennung und Sicherung, Export) · fenster (Tkinter) · __main__ (--team, --konfig)
 └── web/         index.html · app.js (Mappings) · simulatoren.js (Simulatoren, AP5.2) · monitor.js (AP5.3)
-                 · zustaende.js (Zustände, AP8) · style.css
+                 · zustaende.js (Zustände, AP8) · style.css · statusanzeige.html/.js/.css (Statusfenster, AP14)
 config/          Beispielkonfigurationen ohne Zugangsdaten
 config/test/     Testmaterial der Ebene A: ETS-Projekt (unverändert, per `.gitattributes` als Binärdatei geschützt)
                  und `LIESMICH.md` (erstellt und geprüft, AP7.1 C6); beide mit dem ersten AP7-Commit `88bdde0`
@@ -174,6 +175,28 @@ Kern (Kapitel 6.6).
 Zuordnungen, kein Senden aus der Oberfläche. Gegenüber dem Detailkonzept AP7.0c, Kapitel 8.5, fehlen zudem die
 eigene KNX-Adresse, die Client-ID und die eingestellten Sendewerk-Werte im Statusbereich (Entscheide in AP7.5).
 Bekannte Einschränkungen: [AP7_5_bridge_gui.md](../arbeitspakete/AP7_5_bridge_gui.md), Kapitel 11.
+
+### 1.5 Statusanzeige der Dozenten-Anwendung (umgesetzt in AP14, E38)
+
+- **Zweites Fenster im selben Prozess:** `app._ausfuehren` erstellt das Hauptfenster unverändert
+  (`fenster_erstellen`) und hängt danach mit `statusanzeige_einrichten` die Fensterverwaltung `Statusfenster` ein
+  (nur bei einem echten `webview.Window`). Der Knopf «Statusanzeige öffnen» ruft
+  `DozentenApi.statusfenster_oeffnen` auf; das Fenster entsteht mit `webview.create_window` aus dem API-Thread und
+  wird vom selben lokalen Server ausgeliefert (`src/web/statusanzeige.html`).
+- **Getrennte, nur lesende API:** Das Statusfenster erhält eine eigene `StatusApi` mit genau einer öffentlichen
+  Methode `statusanzeige_abrufen` (Format E11); alle Attribute sind privat, damit pywebview nichts weiteres
+  freigibt. Die Methoden der `DozentenApi` sind im Statusfenster nicht sichtbar (Machbarkeitstest AP14.1).
+- **Keine eigene MQTT-Verbindung:** Die Werte stammen aus dem bestehenden `MqttMonitor` (Client-ID `ga-dz-…`).
+  Er legt seit AP14 zusätzlich die 17 Simulator-Topics und den Online-Status des Simulators je Team ab
+  (`SIMULATOR_PFADE`); Steuer-Topics werden nie abgelegt. Es gibt keine Veröffentlichung.
+- **Datenquellen der Antwort:** Momentaufnahme des Monitors, Teams und Teamkopien aus der Datenbank (Teamkopien
+  10 s zwischengespeichert, geleert bei jeder Mapping-Änderung über `_mit_abgleich`), Prozesszustände aus der
+  Simulatorverwaltung (nur `status()`).
+- **Lebenszyklus:** ein Statusfenster höchstens; erneutes Öffnen holt es hervor. Das Ereignis `closed` des
+  Hauptfensters schliesst das Statusfenster (pywebview beendet sonst erst nach dem letzten Fenster); danach wird
+  kein neues mehr geöffnet. Das Statusfenster hat keine Schliessrückfrage.
+- **Oberfläche:** Abfrage im Sekundentakt (E6) als `setTimeout`-Kette, Aufbau nur mit `createElement`/
+  `textContent`, keine externen Quellen, keine Animation (Entscheid O-16 nach der Lastmessung).
 
 ## 2. Kommunikation zwischen Dozenten-PC und Team-PCs
 
@@ -410,7 +433,7 @@ Team-Mappings. Pfade in OneDrive oder auf Netzwerkfreigaben werden abgelehnt.
 
 | Anwendung | Prozesse | Threads |
 |---|---|---|
-| Dozenten-Anwendung | 1, höchstens eine Instanz pro Benutzer (AP5.2) | pywebview im Hauptthread; ein Thread pro API-Aufruf (von pywebview, in AP1.3 beobachtet); pro gestartetem Simulator zwei Threads (`sim-team<n>-steuerung`, `sim-team<n>-ausgabe`); ein Paho-Thread für den MQTT-Monitor (`paho-mqtt-client-ga-dz-…`, AP5.3; schreibt nur in den Ringpuffer, greift nie auf die Oberfläche zu) und beim Wechsel oder Beenden kurz der Hilfsthread `mqtt-monitor-stopp` |
+| Dozenten-Anwendung | 1, höchstens eine Instanz pro Benutzer (AP5.2) | pywebview im Hauptthread; ein Thread pro API-Aufruf (von pywebview, in AP1.3 beobachtet); pro gestartetem Simulator zwei Threads (`sim-team<n>-steuerung`, `sim-team<n>-ausgabe`); ein Paho-Thread für den MQTT-Monitor (`paho-mqtt-client-ga-dz-…`, AP5.3; schreibt nur in den Ringpuffer, greift nie auf die Oberfläche zu) und beim Wechsel oder Beenden kurz der Hilfsthread `mqtt-monitor-stopp`; seit AP14 ein zweites pywebview-Fenster (Statusfenster) im selben Prozess mit eigener Lese-API, deren Aufrufe ebenfalls in eigenen Threads laufen, und beim Schliessen des Hauptfensters der Ereignis-Thread von `closed`, der das Statusfenster schliesst |
 | Hallenbad-Simulator | 1 pro Team, gestartet von der Dozenten-Anwendung (E9); alle im Job Object der Dozenten-Anwendung (S3, AP5.2). Aus der virtuellen Umgebung entstehen je Simulator drei Prozesse im Job: Startprogramm `python.exe`, `conhost.exe` und Interpreter | wie im Original: Simulations-Thread + Paho-Thread; zusätzlich Lesen von stdin (Kapitel 5.3) |
 | Bridge | 1 pro Team-PC (E1) | umgesetzt in AP7.4 (Konsolenbetrieb) und AP7.5 (Oberfläche); Prüfstand siehe Kapitel 1.2 (MQTT real in AP7.4f-5, KNX teilweise real in AP7.5e5): Hauptthread (Konsole: wartet auf Signal bzw. Ende; Oberfläche: Tkinter-Ereignisschleife), Paho-Thread und Thread für die MQTT-Erstverbindung, KNX-Thread mit eigener asyncio-Schleife (darin Vermittler, Mapping-Engine, Sendewerk mit dem einzigen Sendeablauf, Tick und Wartungszyklus), ein Worker für die Vorbereitung von Konfigurationswechseln; nur mit Oberfläche zusätzlich die kurzen Hilfsthreads `gui-start` und `gui-beenden` |
 
@@ -419,6 +442,8 @@ Team-Mappings. Pfade in OneDrive oder auf Netzwerkfreigaben werden abgelehnt.
 - **Dozenten-Anwendung:** Der Paho-Thread legt empfangene Werte nur in einem mit einer Sperre
   geschützten Speicher ab. Die Python-API liefert bei der Abfrage im Sekundentakt (E6) eine Kopie.
   Keine Datenbankverbindung wird zwischen Threads geteilt.
+  Seit AP14 liest das Statusfenster mit `statusanzeige_momentaufnahme()` alle Teams unter einer
+  einzigen Sperrenerfassung; die Aufbereitung (Datenstand, Balken, Einstufung) läuft ausserhalb der Sperre.
 - **Bridge (umgesetzt in AP7.4, Detailkonzept AP7.0c, 4.2):** Übergaben an die KNX-Schleife über
   `asyncio.run_coroutine_threadsafe` bzw. `loop.call_soon_threadsafe`; an Tkinter über `root.after` (umgesetzt
   in AP7.5, siehe Punkt «Oberfläche» unten).

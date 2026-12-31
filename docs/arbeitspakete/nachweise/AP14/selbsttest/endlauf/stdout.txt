@@ -1,0 +1,43 @@
+[19:00:31.591] Python 3.14.10, pywebview 6.2.1
+[19:00:31.613] SF0: BESTANDEN – Statusanzeige eingerichtet
+[19:00:32.791] SF1a: BESTANDEN – Knopf öffnet das Statusfenster (Fenster: 2)
+[19:00:32.896] SF1b: BESTANDEN – zweiter Klick: Meldung «bereits geöffnet», weiterhin ein Statusfenster
+[19:00:32.896] SF1c: BESTANDEN – vom selben lokalen Server (http://127.0.0.1:42062/statusanzeige.html)
+[19:00:32.897] SF2: BESTANDEN – JS-API des Statusfensters: ['statusanzeige_abrufen']
+[19:00:34.865] SF3a: BESTANDEN – zwei Kacheln, volle Dichte ([{'team': '1', 'klasse': 'kachel'}, {'team': '2', 'klasse': 'kachel kachel-stoerung'}])
+[19:00:34.865] SF3b: BESTANDEN – Störung nur bei Team 2 hervorgehoben
+[19:00:34.865] SF3c: BESTANDEN – Sammelzeile: '▲ Störung: Team 2'
+[19:00:34.867] SF3d: BESTANDEN – Team 1: 12 Balken, 10 LEDs, Einheiten ['ppm']
+[19:00:34.867] SF3e: BESTANDEN – Bridge-Werte mit Bezeichnungen, % und «Winkel»; sendende Zuordnung fehlt
+[19:00:34.868] SF3f: BESTANDEN – Störungstext und Filter-LED Team 2
+[19:00:34.987] Bildschirmaufnahme ap14_2_teams.png: geschrieben
+[19:00:36.852] SF4a: BESTANDEN – Kacheln ['1', '2', '3', '5']
+[19:00:36.853] SF4b: BESTANDEN – Team 3: pH-Meldung des Simulators und abgeleitete CO₂-Einstufung
+[19:00:36.854] SF4c: BESTANDEN – Team 5 (aktiv=false, Daten): Hinweis sichtbar
+[19:00:36.854] SF4d: BESTANDEN – mittlere Dichte: Bridge-Zeilen weiterhin sichtbar
+[19:00:36.978] Bildschirmaufnahme ap14_4_teams.png: geschrieben
+[19:00:38.945] SF5a: BESTANDEN – zehn Kacheln, kompakt (innerHeight 863)
+[19:00:38.945] SF5 Hinweis: vollständig ohne Bildlauf sichtbar 4/10 (nur gemessen)
+[19:00:38.945] SF5b: BESTANDEN – Team 7: Hinweis «Pumpe manuell ausgeschaltet» hervorgehoben
+[19:00:39.088] Bildschirmaufnahme ap14_10_teams.png: geschrieben
+[19:00:40.938] SF6: BESTANDEN – HTML-artige Meldung nur als Text (Stufe unbekannt)
+[19:00:40.946] SF7a: BESTANDEN – Klick öffnet die Detailansicht mit GA und DPT
+[19:00:43.011] SF7b: BESTANDEN – Detailansicht bleibt bei Aktualisierung
+[19:00:43.019] SF7c: BESTANDEN – Esc schliesst, Fokus auf Kachel 1
+[19:00:43.115] Bildschirmaufnahme ap14_detail.png: geschrieben
+[19:00:43.122] SF7d: BESTANDEN – Enter öffnet, Knopf «Zurück» schliesst
+[19:01:01.296] SF8: BESTANDEN – Team 1: 'Simulatordaten veraltet – letzte vor 18 s'; Team 2: 'Simulatordaten vor 2 s'
+[19:01:03.354] SF9a: BESTANDEN – Band sichtbar; Fuss 'Keine Verbindung zum Broker – Werte nicht aktuell'
+[19:01:03.482] Bildschirmaufnahme ap14_unterbruch.png: geschrieben
+[19:01:05.437] SF9b: BESTANDEN – nach Wiederverbindung: 'Simulatordaten vor dem Unterbruch empfangen'
+[19:01:07.395] SF9c: BESTANDEN – neue Werte: 'Simulatordaten vor 2 s'
+[19:01:07.428] SF10a: BESTANDEN – Statusfenster geschlossen, Hauptfenster bedienbar
+[19:01:07.567] SF10b: BESTANDEN – erneut geöffnet
+[19:01:09.622] SF10c: BESTANDEN – neues Fenster zeigt sofort den aktuellen Stand (Teams 3–10 mit Hinweis O-1)
+[19:01:09.622] SF12a: BESTANDEN – kein publish, kein will_set
+[19:01:12.709] SF12b: BESTANDEN – Datenbank während reiner Anzeige unverändert (Änderungen nur durch die Testvorbereitung)
+[19:01:14.128] SF11a: BESTANDEN – Rückfrage «Abbrechen»: beide Fenster bleiben offen
+[19:01:14.538] SF11b: BESTANDEN – Rückfrage «OK» beantwortet
+[19:01:14.638] SF11c: BESTANDEN – Statusfenster schliesst mit dem Hauptfenster
+[19:01:14.983] SF11d: BESTANDEN – webview.start() kehrte 0.86 s nach «OK» zurück
+[19:01:14.985] Ergebnis: 35/35 bestanden

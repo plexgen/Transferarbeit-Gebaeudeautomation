@@ -1,0 +1,38 @@
+[18:27:35.896] Werkzeug AP14 – Python 3.14.10
+[18:27:36.466] Broker 1 gestartet (PID 26004, bereit: True)
+[18:27:36.480] Broker gespeichert: ok=True
+[18:27:36.480] R-0: BESTANDEN – Statusanzeige eingerichtet
+[18:27:37.567] Simulator 1 starten: ok=True 
+[18:27:37.568] Simulator 2 starten: ok=True 
+[18:27:37.569] Simulator 3 starten: ok=True 
+[18:27:38.789] R-1a: BESTANDEN – 3 Teams: alle 17 Werte vorhanden, aktuell, Simulator online [('1', 'Simulatordaten vor 1 s'), ('2', 'Simulatordaten vor 1 s'), ('3', 'Simulatordaten vor 1 s')]
+[18:27:58.063] R-3a: BESTANDEN – Team 3 Filterstörung: Meldung 'ALARM: Umwälzung abgebrochen - Filterdruck-Überwachung ausgelöst!'
+[18:27:58.064] R-3b: BESTANDEN – Sammelzeile, nur Team 3 hervorgehoben
+[18:27:58.176] Bildschirmaufnahme ap14_real_3_teams.png: geschrieben
+[18:28:04.177] R-1b: BESTANDEN – Broker-Log: Client-IDs der Dozenten-Anwendung ['ga-dz-f165ee85'], PUBLISH von ihr: 0
+[18:28:04.177] weitere Client-IDs: ['ga-t1-sim-f165ee85', 'ga-t2-sim-f165ee85', 'ga-t3-sim-f165ee85']
+[18:28:04.179] Broker 1 gestoppt (Exit-Code 1)
+[18:28:04.988] R-4a: BESTANDEN – Broker gestoppt: Band und «Keine Verbindung» in allen Kacheln
+[18:28:05.091] Bildschirmaufnahme ap14_real_unterbruch.png: geschrieben
+[18:28:08.629] Broker 2 gestartet (PID 36068, bereit: True)
+[18:28:10.050] R-4b: BESTANDEN – Wiederverbindung: Band ausgeblendet; Stand ['Simulatordaten vor dem Unterbruch empfangen', 'Simulatordaten vor 1 s', 'Simulatordaten vor 1 s']
+[18:28:13.080] R-4c: BESTANDEN – nach der Wiederverbindung alle drei Teams wieder aktuell
+[18:28:13.081] R-4d: BESTANDEN – Broker 2: eine Dozenten-Client-ID, kein PUBLISH
+[18:28:13.100] Simulator 4 starten: ok=True 
+[18:28:13.101] Simulator 5 starten: ok=True 
+[18:28:13.102] Simulator 6 starten: ok=True 
+[18:28:13.103] Simulator 7 starten: ok=True 
+[18:28:13.104] Simulator 8 starten: ok=True 
+[18:28:13.106] Simulator 9 starten: ok=True 
+[18:28:13.107] Simulator 10 starten: ok=True 
+[18:28:14.120] R-5a: BESTANDEN – 10 Simulatoren online, alle Kacheln aktuell
+[18:28:14.262] Bildschirmaufnahme ap14_real_10_teams.png: geschrieben
+[18:29:25.358] Messung offen: {"dauer_s": 60.49, "dozent_python": {"anzahl": 1, "pids_gleich": true, "cpu_s": 0.812, "kernanteil_prozent": 1.34, "working_set_mb": 137.8, "gemeinsame_pids": 1}, "webview2": {"anzahl": 7, "pids_gleich": true, "cpu_s": 47.469, "kernanteil_prozent": 78.47, "working_set_mb": 755.3, "gemeinsame_pids": 7}, "simulatoren": {"anzahl": 20, "pids_gleich": true, "cpu_s": 0.391, "kernanteil_prozent": 0.65, "working_set_mb": 367.4, "gemeinsame_pids": 20}, "andere": {"anzahl": 14, "pids_gleich": false, "cpu_s": 0.109, "kernanteil_prozent": 0.18, "working_set_mb": 172.3, "gemeinsame_pids": 12}}
+[18:30:31.306] Messung geschlossen: {"dauer_s": 60.46, "dozent_python": {"anzahl": 1, "pids_gleich": true, "cpu_s": 0.906, "kernanteil_prozent": 1.5, "working_set_mb": 138.3, "gemeinsame_pids": 1}, "webview2": {"anzahl": 6, "pids_gleich": true, "cpu_s": 0.062, "kernanteil_prozent": 0.1, "working_set_mb": 376.5, "gemeinsame_pids": 6}, "simulatoren": {"anzahl": 20, "pids_gleich": true, "cpu_s": 0.266, "kernanteil_prozent": 0.44, "working_set_mb": 367.0, "gemeinsame_pids": 20}, "andere": {"anzahl": 14, "pids_gleich": false, "cpu_s": 0.172, "kernanteil_prozent": 0.28, "working_set_mb": 172.5, "gemeinsame_pids": 12}}
+[18:30:31.306] R-5b: BESTANDEN – Messung offen/geschlossen erfasst (ohne Bewertung)
+[18:30:31.308] R-5c: BESTANDEN – kein PUBLISH der Dozenten-Anwendung
+[18:30:31.308] alle Simulatoren stoppen: ok=True
+[18:30:31.927] R-Ende: BESTANDEN – Hauptfenster geschlossen (Rückfrage OK)
+[18:30:32.805] Broker 2 gestoppt (Exit-Code 1)
+[18:30:33.211] R-Rest: NICHT BESTANDEN – keine Restprozesse ([('powershell.exe', 23772), ('conhost.exe', 2800)])
+[18:30:33.211] Ergebnis: 13/14 bestanden

@@ -1,6 +1,6 @@
 # Tests – Übersicht und Startbefehle
 
-Stand: 29.12.2026 (AP13: neuer Bereich `tests/editor` für den Mapping-Editor der Teams, Abschnitte 1, 2, 3.1 und 3.2); zuvor 08.12.2026 (AP9: neuer Offline-Integrationstest `tests/dozent/test_ap9_gesamt.py`, Abschnitte 2 und 3.2); zuvor 06.12.2026 (AP5.3: neue Offline-Tests `tests/grundlagen/test_ap5_3_s5.py` und `tests/dozent/test_ap5_3_monitor.py`, Testdatenbank `_altbestand_v2.dozentdb`, realer Monitor-Test `tests/integration_mqtt/test_ap5_3_monitor_mosquitto.py`, Abschnitte 2, 3.2 und 4.4); zuvor am selben Tag (AP7.7: neue Offline-Tests `test_ap7_7_*.py` in `tests/grundlagen`, `tests/bridge` und `tests/gui`, Abschnitt 3.2); zuvor 05.12.2026 (AP7.7-0: nur Stand-Zeile nachgeführt); zuvor 30.11.2026 (AP7.6c: Offline-Kettentest mit dem Testprofil; AP7.6b: Testprofil-Test; beide in `tests/bridge`, Abschnitt 3.2); zuvor AP7.5f4 (Abschnitt 5 «Separater Online-MQTT-Test» ergänzt, Fälle 3 und 4 angepasst); erstellt 29.11.2026 (AP7.5f3). Zentrale Anleitung für alle Testbereiche unter `tests/`. Für die realen
+Stand: 31.12.2026 (AP14: neue Offline-Tests `tests/dozent/test_ap14_*.py`, halbautomatischer Selbsttest `tests/dozent/statusanzeige_selbsttest.py`, Machbarkeitsskript `tests/pywebview_test/ap14_zweites_fenster.py`, Abschnitte 2 und 3.2); zuvor 29.12.2026 (AP13: neuer Bereich `tests/editor` für den Mapping-Editor der Teams, Abschnitte 1, 2, 3.1 und 3.2); zuvor 08.12.2026 (AP9: neuer Offline-Integrationstest `tests/dozent/test_ap9_gesamt.py`, Abschnitte 2 und 3.2); zuvor 06.12.2026 (AP5.3: neue Offline-Tests `tests/grundlagen/test_ap5_3_s5.py` und `tests/dozent/test_ap5_3_monitor.py`, Testdatenbank `_altbestand_v2.dozentdb`, realer Monitor-Test `tests/integration_mqtt/test_ap5_3_monitor_mosquitto.py`, Abschnitte 2, 3.2 und 4.4); zuvor am selben Tag (AP7.7: neue Offline-Tests `test_ap7_7_*.py` in `tests/grundlagen`, `tests/bridge` und `tests/gui`, Abschnitt 3.2); zuvor 05.12.2026 (AP7.7-0: nur Stand-Zeile nachgeführt); zuvor 30.11.2026 (AP7.6c: Offline-Kettentest mit dem Testprofil; AP7.6b: Testprofil-Test; beide in `tests/bridge`, Abschnitt 3.2); zuvor AP7.5f4 (Abschnitt 5 «Separater Online-MQTT-Test» ergänzt, Fälle 3 und 4 angepasst); erstellt 29.11.2026 (AP7.5f3). Zentrale Anleitung für alle Testbereiche unter `tests/`. Für die realen
 MQTT-Integrationstests gilt zusätzlich `tests/integration_mqtt/LIESMICH.md`; diese Anleitung wiederholt deren
 Einzelheiten nicht.
 
@@ -44,8 +44,10 @@ Einzelheiten nicht.
 | Realer Test des MQTT-Monitors der Dozenten-Anwendung (AP5.3) | `tests/integration_mqtt/test_ap5_3_monitor_mosquitto.py` | automatisiert, nur mit `AP53_IT_MOSQUITTO` (Abschnitt 4.4) | **lokal:** eigene Mosquitto-Instanz ausschliesslich auf `127.0.0.1:1883` |
 | Separater Online-MQTT-Test der Bridge | `tests/integration_mqtt/online_test_mosquitto_org.py` | automatisiert, nur nach Freigabe über Umgebungsvariable; von keinem `test*`-Muster erfasst (Abschnitt 5) | **extern:** `test.mosquitto.org:1883` |
 | Dozenten-GUI-Selbsttest | `tests/dozent/gui_selbsttest.py` | halbautomatisch; öffnet ein pywebview-Fenster; bewusst kein `test_*.py` | offline |
+| Selbsttest des Statusfensters (AP14) | `tests/dozent/statusanzeige_selbsttest.py` | halbautomatisch; öffnet die echte Dozenten-Anwendung mit Statusfenster (35 Prüfungen SF0–SF12, darunter 2, 4 und 10 Teams, Detailansicht, veraltet nach 15 s, Unterbruch, Lebenszyklus mit beantworteter Schliessrückfrage); optional `--bilder <Ordner>` und `--ergebnis <datei.json>`; bewusst kein `test_*.py`; Dauer etwa 45 s | offline (nachgebildeter Paho-Client, nichts wird veröffentlicht) |
 | Machbarkeitstests AP1.4 | `tests/ap1_4/` (`knx_test.py`, `mqtt_test.py`, `exe_test.py`) | Einzelskripte, keine Suite | `knx_test`: KNX Virtual `127.0.0.1:3671` (nur verbinden, nichts senden); `mqtt_test`: **extern** `test.mosquitto.org`; `exe_test`: baut EXE unter `%TEMP%` |
 | Machbarkeitstests AP1.1–AP1.3 | `tests/pywebview_test`, `tests/pywebview_sqlite_test`, `tests/sqlite_test` | Einzelskripte, keine Suite; teilweise mit Fenster | offline |
+| Machbarkeitstest AP14.1 | `tests/pywebview_test/ap14_zweites_fenster.py` | Einzelskript mit zwei Fenstern (zweites Fenster aus dem API-Thread, getrennte JS-API, Lebenszyklus); `--ohne-massnahme` zeigt den Gegenfall P-2; `--ergebnis <datei.json>` | offline |
 | KNX-Virtual-Abnahme der Bridge-GUI | – | **manuelle Abnahme**, kein automatisierter Test (Abschnitt 6) | KNX Virtual lokal |
 
 ## 3. Offline-Regression
@@ -120,6 +122,16 @@ das Muster nie versehentlich auf `tests/simulator` übertragen wird.
     nach Neustart (`starten`), Ablehnung durch die Bridge eines anderen Teams, Gleichwertigkeit der Prüfung mit der
     Bridge (20 Fälle), Vorlage in der Datenbank unverändert, Import der Teamdatei durch die Dozenten-Anwendung.
   - `test_fenster.py`, `test_main.py`: Oberfläche und Programmeinstieg; Dialoge sind ersetzt, nur temporäre Ordner.
+- AP14 (offline, keine Verbindung zu MQTT oder KNX): `tests/dozent/test_ap14_*.py`, 70 Tests, unter 1 s.
+  - `test_ap14_monitor.py`: Simulator-Ablage im echten `MqttMonitor` mit nachgebildetem Paho-Client (17 Topics und
+    Online-Status je Team, Steuer-Topics nicht abgelegt, Sitzungen, Wiederverbindung, Teamtrennung, Nebenläufigkeit,
+    kein `publish`).
+  - `test_ap14_aufbereitung.py`: Statusmodell (Bereiche gegen den echten Simulator, Balken, Einheiten, LEDs,
+    Alarmstufen, abgeleitete Einstufung an den Grenzen, 15-s-Regel, Bridge-Darstellung nach DPT, F3-Paar, O-1).
+  - `test_ap14_api.py`: `StatusApi` mit temporärer Datenbank (E11, Teamauswahl, Mapping-Zwischenspeicher,
+    Freigaberegel von pywebview, nur lesend, Fehlerfälle) und `DozentenApi.statusfenster_oeffnen`.
+  - `test_ap14_fenster.py`: Fensterverwaltung mit nachgebildetem `webview`, Einrichtung in `app`, Oberfläche statisch.
+  - Das echte Fensterverhalten belegen der Machbarkeitstest AP14.1 und `statusanzeige_selbsttest.py` (Abschnitt 2).
 
 ### 3.3 Statische Architekturprüfungen
 

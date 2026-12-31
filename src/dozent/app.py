@@ -28,6 +28,11 @@ Fehler:
   Konsole.
 
 Seit Etappe 5b-2 (bearbeitbare Vorlagen) fragt das Fenster vor dem Schliessen nach (confirm_close).
+
+AP14 (Statusanzeige, E38): Nach dem Erstellen des Hauptfensters richtet statusanzeige_einrichten() die Lese-API und
+die Fensterverwaltung des Statusfensters ein (nur mit einem echten webview.Window). Das Ereignis «closed» des
+Hauptfensters schliesst ein offenes Statusfenster mit; erst dann kehrt webview.start() zurück (pywebview beendet sich
+erst, wenn alle Fenster geschlossen sind). Ein Fehler dabei sperrt nur die Statusanzeige, nicht die Anwendung.
 """
 
 import argparse
@@ -52,12 +57,14 @@ from dozent.api import DozentenApi  # noqa: E402
 from dozent.mappings import MappingVerwaltung  # noqa: E402
 from dozent.monitor import MqttMonitor  # noqa: E402
 from dozent.prozesse import SimulatorVerwaltung  # noqa: E402
+from dozent.statusanzeige import StatusApi, Statusfenster  # noqa: E402
 from dozent.teams import TeamVerwaltung  # noqa: E402
 
 log = logging.getLogger("dozent.app")
 
 TITEL = "Transferarbeit Gebäudeautomation"
 HTML_DATEI = _SRC / "web" / "index.html"
+STATUS_HTML_DATEI = _SRC / "web" / "statusanzeige.html"      # AP14: gleicher Ordner wie index.html (Server-Wurzel)
 SCHLIESSEN_TEXT = "Dozenten-Anwendung schliessen? Ungespeicherte Änderungen gehen verloren."
 # maximized: auch bei 125 % Skalierung auf 1080p vollständig sichtbar (M-5a); width/height gelten nach dem
 # Wiederherstellen des Fensters.
@@ -262,6 +269,23 @@ def fenster_erstellen(api):
     return fenster
 
 
+def statusanzeige_einrichten(api, hauptfenster):
+    """
+    AP14: StatusApi und Statusfenster einrichten und an das Hauptfenster hängen. Gibt das Statusfenster zurück oder
+    None, wenn die Statusanzeige nicht verfügbar ist (z. B. nachgebildetes Fenster in Tests, Fehler – nur protokolliert).
+    """
+    try:
+        status_api = StatusApi(api._verwaltung, api._monitor, api._simulatoren)
+        statusfenster = Statusfenster(status_api, STATUS_HTML_DATEI)
+        if not statusfenster.haupt_einhaengen(hauptfenster):
+            return None
+        api._statusanzeige_setzen(statusfenster, status_api)
+        return statusfenster
+    except Exception:
+        log.error("Statusanzeige konnte nicht eingerichtet werden – sie bleibt gesperrt", exc_info=True)
+        return None
+
+
 def _argumente(argv):
     parser = argparse.ArgumentParser(prog="app.py", description="Dozenten-Anwendung – Mapping-Verwaltung, Teams, Broker und Simulatoren")
     parser.add_argument("--db", metavar="PFAD",
@@ -317,7 +341,8 @@ def _ausfuehren(args):
     try:
         import webview
         _pywebview_logging_anpassen(args.debug)
-        fenster_erstellen(api)
+        fenster = fenster_erstellen(api)
+        statusanzeige_einrichten(api, fenster)                  # AP14
         monitor_starten(api)
         log.info("Fenster wird geöffnet.")
         webview.start(debug=False)

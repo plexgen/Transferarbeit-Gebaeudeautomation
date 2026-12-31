@@ -1,0 +1,778 @@
+[DIAG 18:59:11.157] G1a Beginn
+[OK]     G1a Leere Vorlagenliste: leere Liste und Hauptbereich «Noch keine Vorlagen vorhanden.»; 10 Teams
+[DIAG 18:59:11.688] G1a Ende (bestanden)
+[DIAG 18:59:11.688] G1b Beginn
+[OK]     G1b Vorlagen laden, auswählen, Details, Fehlerzustand: Liste, Details im Editor (Angaben, Beschreibung, 4 Zeilen, Übersetzung), leere Vorlage, Fehlerzustand
+[DIAG 18:59:12.351] G1b Ende (bestanden)
+[DIAG 18:59:12.351] G14 Beginn
+[OK]     G14 HTML-artige Werte nur als Text: Titel, Name, Beschreibung, Bezeichnung, Topic, Übersetzung, Liste, Teamname als Text/Wert; 0 Elemente
+[DIAG 18:59:12.968] G14 Ende (bestanden)
+[DIAG 18:59:12.968] G2 Beginn
+[OK]     G2 Neue Vorlage: «Neu A» mit 2 Zuordnungen als Version 1 gespeichert, ausgewählt, Liste aktualisiert
+[DIAG 18:59:13.093] G2 Ende (bestanden)
+[DIAG 18:59:13.093] G3 Beginn
+[DIAG 18:59:13.104] G3 Z2 Rückfrage geöffnet erkannt: «Ungespeicherte Änderungen verwerfen?»
+[DIAG 18:59:13.107] G3 Z3 «OK» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=ja, Antwortzähler=17 (vor dem Klick 17)
+[DIAG 18:59:13.211] G3 Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:13.211] G3 Z5 seit dem Klick keine Antwort von Python (kein Aufruf nötig oder keiner erfolgt)
+[DIAG 18:59:13.211] G3 Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[DIAG 18:59:13.322] G3 Z2 Rückfrage geöffnet erkannt: «Ungespeicherte Änderungen verwerfen?»
+[DIAG 18:59:13.325] G3 Z3 «OK» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=nein, Antwortzähler=18 (vor dem Klick 18)
+[DIAG 18:59:13.327] G3 Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:13.327] G3 Z5 seit dem Klick keine Antwort von Python (kein Aufruf nötig oder keiner erfolgt)
+[DIAG 18:59:13.327] G3 Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[DIAG 18:59:13.434] G3 Klick auf «Verwerfen»
+[DIAG 18:59:13.436] G3 Verwerfen: Rückfrage geöffnet
+[DIAG 18:59:13.437] G3 Z2 Rückfrage geöffnet erkannt: «Ungespeicherte Änderungen verwerfen?»
+[DIAG 18:59:13.440] G3 Z3 «OK» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=nein, Antwortzähler=19 (vor dem Klick 19)
+[DIAG 18:59:13.451] G3 Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:13.451] G3 Z5 seit dem Klick keine Antwort von Python (kein Aufruf nötig oder keiner erfolgt)
+[DIAG 18:59:13.451] G3 Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[OK]     G3 Ungültiger Name: leer / «licht eg» / «Licht EG» abgelehnt; Datenbank unverändert
+[DIAG 18:59:13.451] G3 Ende (bestanden)
+[DIAG 18:59:13.451] G4 Beginn
+[DIAG 18:59:13.677] G4 Klick auf «Verwerfen»
+[DIAG 18:59:13.681] G4 Verwerfen: Rückfrage geöffnet
+[DIAG 18:59:13.682] G4 Z2 Rückfrage geöffnet erkannt: «Ungespeicherte Änderungen verwerfen?»
+[DIAG 18:59:13.685] G4 Z3 «OK» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=ja, Antwortzähler=25 (vor dem Klick 25)
+[DIAG 18:59:13.789] G4 Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:13.789] G4 Z5 Python-Aufruf zurückgekehrt: 1 Antwort(en) seit dem Klick
+[DIAG 18:59:13.789] G4 Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[OK]     G4 Beschreibung 1000/1001: 1000 gespeichert (v2); 1001 abgelehnt, Zähler rot, Text nicht gekürzt, Vorlage unverändert
+[DIAG 18:59:13.789] G4 Ende (bestanden)
+[DIAG 18:59:13.789] G5 Beginn
+[OK]     G5 Bearbeiten: Zeile geändert, entfernt, hinzugefügt (inaktiv) → Version 3 mit genau diesem Inhalt
+[DIAG 18:59:14.009] G5 Ende (bestanden)
+[DIAG 18:59:14.009] G6 Beginn
+[DIAG 18:59:14.249] G6 Klick auf «Verwerfen»
+[DIAG 18:59:14.253] G6 Verwerfen: Rückfrage geöffnet
+[DIAG 18:59:14.254] G6 Z2 Rückfrage geöffnet erkannt: «Ungespeicherte Änderungen verwerfen?»
+[DIAG 18:59:14.257] G6 Z3 «OK» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=ja, Antwortzähler=39 (vor dem Klick 39)
+[DIAG 18:59:14.361] G6 Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:14.361] G6 Z5 Python-Aufruf zurückgekehrt: 1 Antwort(en) seit dem Klick
+[DIAG 18:59:14.361] G6 Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[DIAG 18:59:14.481] G6 Klick auf «Verwerfen»
+[DIAG 18:59:14.485] G6 Verwerfen: Rückfrage geöffnet
+[DIAG 18:59:14.486] G6 Z2 Rückfrage geöffnet erkannt: «Ungespeicherte Änderungen verwerfen?»
+[DIAG 18:59:14.490] G6 Z3 «OK» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=ja, Antwortzähler=41 (vor dem Klick 41)
+[DIAG 18:59:14.594] G6 Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:14.594] G6 Z5 Python-Aufruf zurückgekehrt: 1 Antwort(en) seit dem Klick
+[DIAG 18:59:14.594] G6 Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[OK]     G6 E16 und doppelte MQTT-Werte: MQTT→KNX mit STEP_DOWN/STOP→INCREASE gültig und gespeichert; KNX→MQTT abgelehnt (markiert, DB v4); doppelte MQTT-Werte ohne API-Aufruf markiert
+[DIAG 18:59:14.594] G6 Ende (bestanden)
+[DIAG 18:59:14.594] G7 Beginn
+[DIAG 18:59:14.710] G7 Klick auf «Verwerfen»
+[DIAG 18:59:14.713] G7 Verwerfen: Rückfrage geöffnet
+[DIAG 18:59:14.714] G7 Z2 Rückfrage geöffnet erkannt: «Ungespeicherte Änderungen verwerfen?»
+[DIAG 18:59:14.717] G7 Z3 «OK» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=ja, Antwortzähler=44 (vor dem Klick 44)
+[DIAG 18:59:14.821] G7 Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:14.821] G7 Z5 Python-Aufruf zurückgekehrt: 1 Antwort(en) seit dem Klick
+[DIAG 18:59:14.821] G7 Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[OK]     G7 Ungültig ersetzt nichts: GA 1/9/1 abgelehnt, Zeile 2 markiert, Datenbank zeilengleich, Editorinhalt erhalten
+[DIAG 18:59:14.821] G7 Ende (bestanden)
+[DIAG 18:59:14.821] G8 Beginn
+[DIAG 18:59:15.046] G8 Z2 Rückfrage geöffnet erkannt: «Ungespeicherte Änderungen verwerfen?»
+[DIAG 18:59:15.051] G8 Z3 «Abbrechen» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=nein, Antwortzähler=47 (vor dem Klick 47)
+[DIAG 18:59:15.052] G8 Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:15.052] G8 Z5 seit dem Klick keine Antwort von Python (kein Aufruf nötig oder keiner erfolgt)
+[DIAG 18:59:15.052] G8 Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[DIAG 18:59:15.057] G8 Z2 Rückfrage geöffnet erkannt: «Ungespeicherte Änderungen verwerfen?»
+[DIAG 18:59:15.060] G8 Z3 «OK» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=ja, Antwortzähler=47 (vor dem Klick 47)
+[DIAG 18:59:15.164] G8 Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:15.164] G8 Z5 Python-Aufruf zurückgekehrt: 1 Antwort(en) seit dem Klick
+[DIAG 18:59:15.164] G8 Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[OK]     G8 Versionskonflikt beim Speichern: Konflikt gemeldet, Editor und Fremdänderung erhalten; Neu laden: Abbrechen behält, OK lädt v5
+[DIAG 18:59:15.165] G8 Ende (bestanden)
+[DIAG 18:59:15.165] G9 Beginn
+[DIAG 18:59:15.384] G9 Z2 Rückfrage geöffnet erkannt: «Vorlage «Temp» wirklich löschen?»
+[DIAG 18:59:15.386] G9 Z3 «Abbrechen» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=ja, Antwortzähler=52 (vor dem Klick 52)
+[DIAG 18:59:15.489] G9 Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:15.490] G9 Z5 seit dem Klick keine Antwort von Python (kein Aufruf nötig oder keiner erfolgt)
+[DIAG 18:59:15.490] G9 Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[DIAG 18:59:15.494] G9 Z2 Rückfrage geöffnet erkannt: «Vorlage «Temp» wirklich löschen?»
+[DIAG 18:59:15.497] G9 Z3 «OK» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=ja, Antwortzähler=52 (vor dem Klick 52)
+[DIAG 18:59:15.601] G9 Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:15.601] G9 Z5 Python-Aufruf zurückgekehrt: 3 Antwort(en) seit dem Klick
+[DIAG 18:59:15.601] G9 Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[OK]     G9 Löschen: Abbrechen behält «Temp»; Bestätigen löscht, Liste und Auswahl zurückgesetzt
+[DIAG 18:59:15.602] G9 Ende (bestanden)
+[DIAG 18:59:15.602] G10 Beginn
+[OK]     G10 Verwendete Vorlage geschützt: Löschen gesperrt mit Hinweis «Teams 1, 3»; erzwungener API-Aufruf abgelehnt
+[DIAG 18:59:15.815] G10 Ende (bestanden)
+[DIAG 18:59:15.815] G11 Beginn
+[DIAG 18:59:16.035] G11 Z2 Rückfrage geöffnet erkannt: «Vorlage «Temp2» wirklich löschen?»
+[DIAG 18:59:16.036] G11 Z3 «OK» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=ja, Antwortzähler=60 (vor dem Klick 60)
+[DIAG 18:59:16.141] G11 Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:16.141] G11 Z5 Python-Aufruf zurückgekehrt: 1 Antwort(en) seit dem Klick
+[DIAG 18:59:16.141] G11 Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[OK]     G11 Versionskonflikt beim Löschen: Versionskonflikt gemeldet, Vorlage (v2) bleibt erhalten
+[DIAG 18:59:16.144] G11 Ende (bestanden)
+[DIAG 18:59:16.144] G12 Beginn
+[pywebview] Traceback (most recent call last):
+  File "C:\Users\<Benutzer>\venvs\transferarbeit\Lib\site-packages\webview\util.py", line 255, in _call
+    result = func(*func_params)
+  File "<Projekt>\tests\dozent\gui_selbsttest.py", line 869, in kaputt
+    raise RuntimeError("interner Fehler")
+RuntimeError: interner Fehler
+
+[OK]     G12 Fehlerhafte API-Antworten: ungültiges Format und abgelehnter Aufruf mit festen Meldungen; danach wieder bedienbar
+[DIAG 18:59:16.460] G12 Ende (bestanden)
+[DIAG 18:59:16.460] G13 Beginn
+[OK]     G13 Doppelklickschutz: 10 Klicks → genau 1 Aufruf von vorlage_speichern, Version +1
+[DIAG 18:59:17.287] G13 Ende (bestanden)
+[DIAG 18:59:17.287] G15 Beginn
+[DIAG 18:59:17.398] G15 Z2 Rückfrage geöffnet erkannt: «Ungespeicherte Änderungen verwerfen?»
+[DIAG 18:59:17.400] G15 Z3 «Abbrechen» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=ja, Antwortzähler=74 (vor dem Klick 74)
+[DIAG 18:59:17.402] G15 Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:17.402] G15 Z5 seit dem Klick keine Antwort von Python (kein Aufruf nötig oder keiner erfolgt)
+[DIAG 18:59:17.402] G15 Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[DIAG 18:59:17.407] G15 Z2 Rückfrage geöffnet erkannt: «Ungespeicherte Änderungen verwerfen?»
+[DIAG 18:59:17.409] G15 Z3 «Abbrechen» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=ja, Antwortzähler=74 (vor dem Klick 74)
+[DIAG 18:59:17.512] G15 Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:17.512] G15 Z5 seit dem Klick keine Antwort von Python (kein Aufruf nötig oder keiner erfolgt)
+[DIAG 18:59:17.512] G15 Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[DIAG 18:59:17.517] G15 Z2 Rückfrage geöffnet erkannt: «Ungespeicherte Änderungen verwerfen?»
+[DIAG 18:59:17.520] G15 Z3 «Abbrechen» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=ja, Antwortzähler=74 (vor dem Klick 74)
+[DIAG 18:59:17.622] G15 Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:17.622] G15 Z5 seit dem Klick keine Antwort von Python (kein Aufruf nötig oder keiner erfolgt)
+[DIAG 18:59:17.622] G15 Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[DIAG 18:59:17.628] G15 Z2 Rückfrage geöffnet erkannt: «Ungespeicherte Änderungen verwerfen?»
+[DIAG 18:59:17.633] G15 Z3 «Abbrechen» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=nein, Antwortzähler=74 (vor dem Klick 74)
+[DIAG 18:59:17.634] G15 Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:17.634] G15 Z5 seit dem Klick keine Antwort von Python (kein Aufruf nötig oder keiner erfolgt)
+[DIAG 18:59:17.634] G15 Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[DIAG 18:59:17.639] G15 Z2 Rückfrage geöffnet erkannt: «Ungespeicherte Änderungen verwerfen?»
+[DIAG 18:59:17.641] G15 Z3 «OK» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=ja, Antwortzähler=74 (vor dem Klick 74)
+[DIAG 18:59:17.745] G15 Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:17.745] G15 Z5 Python-Aufruf zurückgekehrt: 1 Antwort(en) seit dem Klick
+[DIAG 18:59:17.745] G15 Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[OK]     G15 Rückfrage bei ungespeicherten Änderungen: Rückfrage bei Wechsel, Neu, Aktualisieren, Verwerfen; Abbrechen behält alles; Bestätigen wechselt
+[DIAG 18:59:17.747] G15 Ende (bestanden)
+[DIAG 18:59:17.747] G18 Beginn
+[OK]     G18 Team ohne Kopie, Teamliste mit allen Status: Teamliste mit allen sechs Status wie teams_uebersicht(); Team 7: Hinweis ohne Eingaben, einzige Aktion «Vorlage zuweisen …», ohne Aufruf, markiert
+[DIAG 18:59:17.909] G18 Ende (bestanden)
+[DIAG 18:59:17.909] G19 Beginn
+[OK]     G19 Team mit Kopie (alle Angaben, Editorzeilen): Angaben, Status, Editorzeilen wie team_mapping_laden(); Name/Beschreibung nicht bearbeitbar; 1:neue_version, 2:entspricht_vorlage, 3:neue_version, 4:eigene_aenderungen, 8:ohne_vorlage, 9:neue_version_inhalt_gleich, 10:eigene_aenderungen
+[DIAG 18:59:18.797] G19 Ende (bestanden)
+[DIAG 18:59:18.797] G20 Beginn
+[OK]     G20 Vergleich ohne Unterschiede: Team 2 (entspricht) und 9 (neue Version, Inhalt gleich): «Kein Unterschied», aufklappbar; Team 8 ohne Vorlage
+[DIAG 18:59:19.124] G20 Ende (bestanden)
+[DIAG 18:59:19.124] G21 Beginn
+[OK]     G21 Vergleich mit Unterschieden: Zeilen und Zusammenfassung identisch mit vergleich(); 1:+ 3:≠≠−+ 4:≠≠+ 10:≠
+[DIAG 18:59:19.564] G21 Ende (bestanden)
+[DIAG 18:59:19.564] G22 Beginn
+[DIAG 18:59:20.288] G22 Z2 Rückfrage geöffnet erkannt: «Ungespeicherte Änderungen verwerfen?»
+[DIAG 18:59:20.291] G22 Z3 «Abbrechen» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=ja, Antwortzähler=110 (vor dem Klick 110)
+[DIAG 18:59:20.394] G22 Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:20.394] G22 Z5 seit dem Klick keine Antwort von Python (kein Aufruf nötig oder keiner erfolgt)
+[DIAG 18:59:20.394] G22 Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[DIAG 18:59:20.400] G22 Z2 Rückfrage geöffnet erkannt: «Ungespeicherte Änderungen verwerfen?»
+[DIAG 18:59:20.403] G22 Z3 «OK» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=ja, Antwortzähler=110 (vor dem Klick 110)
+[DIAG 18:59:20.506] G22 Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:20.506] G22 Z5 Python-Aufruf zurückgekehrt: 2 Antwort(en) seit dem Klick
+[DIAG 18:59:20.506] G22 Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[OK]     G22 HTML-artige Werte in der Teamkopie; Rückfrage vor Teamwechsel: HTML-artige Werte und Teamnamen nur als Text, 0 Elemente; Rückfrage vor Teamwechsel; 0 schreibende Aufrufe, Datenbank zeilengleich
+[DIAG 18:59:20.614] G22 Ende (bestanden)
+[DIAG 18:59:20.614] G23 Beginn
+[OK]     G23 Teamkopie bearbeiten und speichern: v1 → v2 (Feld, aktiv, Paar, neue Zeile), eigene_aenderungen, Herkunft erhalten, Liste/Vergleich aktualisiert; unverändert → v3
+[DIAG 18:59:20.963] G23 Ende (bestanden)
+[DIAG 18:59:20.963] G24 Beginn
+[DIAG 18:59:21.095] G24 Z2 Rückfrage geöffnet erkannt: «Teamkopie von Team 4 wirklich löschen?»
+[DIAG 18:59:21.098] G24 Z3 «OK» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=ja, Antwortzähler=133 (vor dem Klick 133)
+[DIAG 18:59:21.202] G24 Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:21.202] G24 Z5 seit dem Klick keine Antwort von Python (kein Aufruf nötig oder keiner erfolgt)
+[DIAG 18:59:21.202] G24 Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[DIAG 18:59:21.205] G24 Klick auf «Verwerfen»
+[DIAG 18:59:21.212] G24 Verwerfen: Rückfrage geöffnet
+[DIAG 18:59:21.213] G24 Z2 Rückfrage geöffnet erkannt: «Ungespeicherte Änderungen verwerfen?»
+[DIAG 18:59:21.216] G24 Z3 «OK» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=ja, Antwortzähler=133 (vor dem Klick 133)
+[DIAG 18:59:21.319] G24 Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:21.319] G24 Z5 Python-Aufruf zurückgekehrt: 4 Antwort(en) seit dem Klick
+[DIAG 18:59:21.319] G24 Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[OK]     G24 Teamkopie ungültig ersetzt nichts; Versionsschutz: GA 1/9/1: Prüfen/Speichern abgelehnt, Zeile markiert, Editor erhalten; Version 0: nichts gesendet; Datenbank zeilengleich
+[DIAG 18:59:21.321] G24 Ende (bestanden)
+[DIAG 18:59:21.321] G25 Beginn
+[DIAG 18:59:21.575] G25 Klick auf «Verwerfen»
+[DIAG 18:59:21.579] G25 Verwerfen: Rückfrage geöffnet
+[DIAG 18:59:21.580] G25 Z2 Rückfrage geöffnet erkannt: «Ungespeicherte Änderungen verwerfen?»
+[DIAG 18:59:21.583] G25 Z3 «OK» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=ja, Antwortzähler=147 (vor dem Klick 147)
+[DIAG 18:59:21.688] G25 Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:21.688] G25 Z5 Python-Aufruf zurückgekehrt: 4 Antwort(en) seit dem Klick
+[DIAG 18:59:21.688] G25 Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[OK]     G25 E16 in der Teamkopie: MQTT→KNX STEP_DOWN/STOP→INCREASE gespeichert (v3); KNX→MQTT abgelehnt, Datenbank unverändert
+[DIAG 18:59:21.688] G25 Ende (bestanden)
+[DIAG 18:59:21.688] G26 Beginn
+[DIAG 18:59:21.802] G26 Z2 Rückfrage geöffnet erkannt: «Teamkopie von Team 9 wirklich löschen?»
+[DIAG 18:59:21.805] G26 Z3 «Abbrechen» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=nein, Antwortzähler=153 (vor dem Klick 153)
+[DIAG 18:59:21.807] G26 Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:21.807] G26 Z5 seit dem Klick keine Antwort von Python (kein Aufruf nötig oder keiner erfolgt)
+[DIAG 18:59:21.807] G26 Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[DIAG 18:59:21.813] G26 Z2 Rückfrage geöffnet erkannt: «Teamkopie von Team 9 wirklich löschen?»
+[DIAG 18:59:21.818] G26 Z3 «OK» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=ja, Antwortzähler=153 (vor dem Klick 153)
+[DIAG 18:59:21.922] G26 Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:21.922] G26 Z5 Python-Aufruf zurückgekehrt: 3 Antwort(en) seit dem Klick
+[DIAG 18:59:21.922] G26 Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[DIAG 18:59:22.042] G26 Z2 Rückfrage geöffnet erkannt: «Vorlage «Gleich» wirklich löschen?»
+[DIAG 18:59:22.045] G26 Z3 «OK» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=ja, Antwortzähler=157 (vor dem Klick 157)
+[DIAG 18:59:22.149] G26 Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:22.149] G26 Z5 Python-Aufruf zurückgekehrt: 3 Antwort(en) seit dem Klick
+[DIAG 18:59:22.149] G26 Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[OK]     G26 Teamkopie löschen; Vorlage danach löschbar: Abbrechen (vorausgewählt) behält v1; Bestätigen (mit Hinweis auf ungespeicherte Änderungen) löscht nur Team 9; Vorlage «Gleich» danach freigegeben und gelöscht
+[DIAG 18:59:22.150] G26 Ende (bestanden)
+[DIAG 18:59:22.150] G27 Beginn
+[DIAG 18:59:22.379] G27 Z2 Rückfrage geöffnet erkannt: «Ungespeicherte Änderungen verwerfen?»
+[DIAG 18:59:22.382] G27 Z3 «Abbrechen» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=ja, Antwortzähler=163 (vor dem Klick 163)
+[DIAG 18:59:22.384] G27 Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:22.384] G27 Z5 seit dem Klick keine Antwort von Python (kein Aufruf nötig oder keiner erfolgt)
+[DIAG 18:59:22.384] G27 Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[DIAG 18:59:22.390] G27 Z2 Rückfrage geöffnet erkannt: «Ungespeicherte Änderungen verwerfen?»
+[DIAG 18:59:22.392] G27 Z3 «OK» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=ja, Antwortzähler=163 (vor dem Klick 163)
+[DIAG 18:59:22.496] G27 Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:22.496] G27 Z5 Python-Aufruf zurückgekehrt: 4 Antwort(en) seit dem Klick
+[DIAG 18:59:22.496] G27 Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[DIAG 18:59:22.510] G27 Z2 Rückfrage geöffnet erkannt: «Teamkopie von Team 3 wirklich löschen?»
+[DIAG 18:59:22.514] G27 Z3 «OK» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=ja, Antwortzähler=167 (vor dem Klick 167)
+[DIAG 18:59:22.618] G27 Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:22.618] G27 Z5 Python-Aufruf zurückgekehrt: 1 Antwort(en) seit dem Klick
+[DIAG 18:59:22.618] G27 Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[DIAG 18:59:22.847] G27 Z2 Rückfrage geöffnet erkannt: «Teamkopie von Team 3 wirklich löschen?»
+[DIAG 18:59:22.849] G27 Z3 «OK» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=ja, Antwortzähler=173 (vor dem Klick 173)
+[DIAG 18:59:22.951] G27 Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:22.952] G27 Z5 Python-Aufruf zurückgekehrt: 1 Antwort(en) seit dem Klick
+[DIAG 18:59:22.952] G27 Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[DIAG 18:59:22.957] G27 Z2 Rückfrage geöffnet erkannt: «Ungespeicherte Änderungen verwerfen?»
+[DIAG 18:59:22.960] G27 Z3 «OK» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=ja, Antwortzähler=174 (vor dem Klick 174)
+[DIAG 18:59:23.065] G27 Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:23.065] G27 Z5 Python-Aufruf zurückgekehrt: 2 Antwort(en) seit dem Klick
+[DIAG 18:59:23.065] G27 Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[DIAG 18:59:23.178] G27 Z2 Rückfrage geöffnet erkannt: «Teamkopie von Team 10 wirklich löschen?»
+[DIAG 18:59:23.180] G27 Z3 «OK» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=ja, Antwortzähler=178 (vor dem Klick 178)
+[DIAG 18:59:23.283] G27 Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:23.283] G27 Z5 Python-Aufruf zurückgekehrt: 1 Antwort(en) seit dem Klick
+[DIAG 18:59:23.283] G27 Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[OK]     G27 Versionskonflikte Teamkopie: Speichern/Löschen nach Fremdänderung: Konflikt, Editor und Fremdänderung erhalten, Neu laden mit Rückfrage; inzwischen gelöscht: Konflikt, danach «ohne Teamkopie»; andere Fehler ohne Konfliktbox
+[DIAG 18:59:23.290] G27 Ende (bestanden)
+[DIAG 18:59:23.290] G28 Beginn
+[OK]     G28 Team-Isolation: 8 Aktionen je mit Schnappschuss: übrige neun Teams und Vorlagen zeilengleich; Teams 1, 5–8 seit G23 unverändert
+[DIAG 18:59:23.291] G28 Ende (bestanden)
+[DIAG 18:59:23.291] G29 Beginn
+[DIAG 18:59:23.404] G29 Z2 Rückfrage geöffnet erkannt: «Ungespeicherte Änderungen verwerfen?»
+[DIAG 18:59:23.407] G29 Z3 «Abbrechen» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=ja, Antwortzähler=182 (vor dem Klick 182)
+[DIAG 18:59:23.511] G29 Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:23.511] G29 Z5 seit dem Klick keine Antwort von Python (kein Aufruf nötig oder keiner erfolgt)
+[DIAG 18:59:23.511] G29 Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[DIAG 18:59:23.515] G29 Z2 Rückfrage geöffnet erkannt: «Ungespeicherte Änderungen verwerfen?»
+[DIAG 18:59:23.519] G29 Z3 «Abbrechen» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=nein, Antwortzähler=182 (vor dem Klick 182)
+[DIAG 18:59:23.522] G29 Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:23.522] G29 Z5 seit dem Klick keine Antwort von Python (kein Aufruf nötig oder keiner erfolgt)
+[DIAG 18:59:23.522] G29 Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[DIAG 18:59:23.527] G29 Z2 Rückfrage geöffnet erkannt: «Ungespeicherte Änderungen verwerfen?»
+[DIAG 18:59:23.530] G29 Z3 «Abbrechen» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=ja, Antwortzähler=182 (vor dem Klick 182)
+[DIAG 18:59:23.633] G29 Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:23.633] G29 Z5 seit dem Klick keine Antwort von Python (kein Aufruf nötig oder keiner erfolgt)
+[DIAG 18:59:23.633] G29 Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[DIAG 18:59:23.638] G29 Z2 Rückfrage geöffnet erkannt: «Ungespeicherte Änderungen verwerfen?»
+[DIAG 18:59:23.641] G29 Z3 «Abbrechen» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=nein, Antwortzähler=182 (vor dem Klick 182)
+[DIAG 18:59:23.643] G29 Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:23.643] G29 Z5 seit dem Klick keine Antwort von Python (kein Aufruf nötig oder keiner erfolgt)
+[DIAG 18:59:23.643] G29 Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[DIAG 18:59:23.647] G29 Z2 Rückfrage geöffnet erkannt: «Ungespeicherte Änderungen verwerfen?»
+[DIAG 18:59:23.650] G29 Z3 «Abbrechen» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=nein, Antwortzähler=182 (vor dem Klick 182)
+[DIAG 18:59:23.651] G29 Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:23.651] G29 Z5 seit dem Klick keine Antwort von Python (kein Aufruf nötig oder keiner erfolgt)
+[DIAG 18:59:23.651] G29 Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[DIAG 18:59:23.656] G29 Z2 Rückfrage geöffnet erkannt: «Ungespeicherte Änderungen verwerfen?»
+[DIAG 18:59:23.658] G29 Z3 «OK» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=ja, Antwortzähler=182 (vor dem Klick 182)
+[DIAG 18:59:23.761] G29 Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:23.761] G29 Z5 Python-Aufruf zurückgekehrt: 2 Antwort(en) seit dem Klick
+[DIAG 18:59:23.761] G29 Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[DIAG 18:59:23.768] G29 Z2 Rückfrage geöffnet erkannt: «Ungespeicherte Änderungen verwerfen?»
+[DIAG 18:59:23.773] G29 Z3 «OK» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=ja, Antwortzähler=184 (vor dem Klick 184)
+[DIAG 18:59:23.877] G29 Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:23.877] G29 Z5 Python-Aufruf zurückgekehrt: 1 Antwort(en) seit dem Klick
+[DIAG 18:59:23.877] G29 Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[DIAG 18:59:23.884] G29 Z2 Rückfrage geöffnet erkannt: «Ungespeicherte Änderungen verwerfen?»
+[DIAG 18:59:23.887] G29 Z3 «Abbrechen» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=ja, Antwortzähler=185 (vor dem Klick 185)
+[DIAG 18:59:23.990] G29 Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:23.990] G29 Z5 seit dem Klick keine Antwort von Python (kein Aufruf nötig oder keiner erfolgt)
+[DIAG 18:59:23.990] G29 Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[DIAG 18:59:23.995] G29 Z2 Rückfrage geöffnet erkannt: «Ungespeicherte Änderungen verwerfen?»
+[DIAG 18:59:23.998] G29 Z3 «OK» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=ja, Antwortzähler=185 (vor dem Klick 185)
+[DIAG 18:59:24.101] G29 Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:24.102] G29 Z5 Python-Aufruf zurückgekehrt: 2 Antwort(en) seit dem Klick
+[DIAG 18:59:24.102] G29 Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[OK]     G29 Ungespeicherte Änderungen Team ↔ Team / Vorlage: Rückfrage bei Team→Team, Team→Vorlage, Aktualisieren, Neu, Verwerfen und Vorlage→Team; Abbrechen behält alles, Bestätigen wechselt; nichts gespeichert
+[DIAG 18:59:24.104] G29 Ende (bestanden)
+[DIAG 18:59:24.104] G30 Beginn
+[OK]     G30 Doppelklickschutz Teamkopie: 10 Klicks → genau 1 Aufruf von team_mapping_speichern, Version +1
+[DIAG 18:59:24.934] G30 Ende (bestanden)
+[DIAG 18:59:24.934] G31 Beginn
+[OK]     G31 Zuweisen-Vorschau: neue Teamkopien, beide Einstiege (5c-3a): Einstieg Vorlage (Teams 3, 7) und Team 9 (vorausgewählt): «neu», ohne Häkchen, würde gesendet; Ziele mit Version 0 und Vorlagenversion aus der Vorschau; nichts gesendet
+[DIAG 18:59:25.613] G31 Ende (bestanden)
+[DIAG 18:59:25.613] G32/G34 Beginn
+[OK]     G32/G34 Zuweisen-Vorschau: Unterschiede, zwei Bestätigungen (5c-3a): Teams 1, 2: Unterschiede zeichengleich mit zuweisen_vorschau(); zwei Häkchen nötig (nur «Ersetzen» → nicht gesendet, G32); Ziele mit Versionen aus der Vorschau
+[DIAG 18:59:25.955] G32/G34 Ende (bestanden)
+[DIAG 18:59:25.955] G33 Beginn
+[OK]     G33 Zuweisen-Vorschau: Inhalt gleich, eine Bestätigung (5c-3a): Team 5 (Inhalt gleich): nur «Ersetzen bestätigen», Hinweis «keine Zuordnungen verloren»; mit Häkchen würde gesendet (unterschiede_verwerfen false)
+[DIAG 18:59:26.284] G33 Ende (bestanden)
+[DIAG 18:59:26.284] G35 Beginn
+[OK]     G35 Zuweisen: Abbrechen in Schritt 1 und 2 (5c-3a): Abbrechen in Schritt 1 und 2 (Vorlage und Team); «Zurück» behält die Auswahl, neue Vorschau ohne Häkchen
+[DIAG 18:59:27.138] G35 Ende (bestanden)
+[DIAG 18:59:27.138] G38d Beginn
+[DIAG 18:59:27.248] G38d Z2 Rückfrage geöffnet erkannt: «Ungespeicherte Änderungen verwerfen?»
+[DIAG 18:59:27.251] G38d Z3 «Abbrechen» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=ja, Antwortzähler=225 (vor dem Klick 225)
+[DIAG 18:59:27.354] G38d Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:27.354] G38d Z5 seit dem Klick keine Antwort von Python (kein Aufruf nötig oder keiner erfolgt)
+[DIAG 18:59:27.355] G38d Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[DIAG 18:59:27.360] G38d Z2 Rückfrage geöffnet erkannt: «Ungespeicherte Änderungen verwerfen?»
+[DIAG 18:59:27.363] G38d Z3 «OK» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=ja, Antwortzähler=225 (vor dem Klick 225)
+[DIAG 18:59:27.466] G38d Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:27.466] G38d Z5 Python-Aufruf zurückgekehrt: 2 Antwort(en) seit dem Klick
+[DIAG 18:59:27.466] G38d Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[OK]     G38d Zuweisen: Rückfrage bei ungespeicherten Änderungen (5c-3a): Rückfrage vor «Zuweisen an Teams …»: Abbrechen behält den Editor, Bestätigen startet mit dem gespeicherten Stand
+[DIAG 18:59:27.469] G38d Ende (bestanden)
+[DIAG 18:59:27.469] G38e Beginn
+[OK]     G38e Zuweisen: HTML-artige Werte; keine Schreibaufrufe (5c-3a): Vorlagenname, Teamnamen und Unterschiede nur als Text, 0 Elemente; G31–G38e: 0 schreibende Aufrufe (auch kein vorlage_zuweisen), Datenbank zeilengleich
+[DIAG 18:59:28.406] G38e Ende (bestanden)
+[DIAG 18:59:28.406] G38 Beginn
+[OK]     G38 Zuweisen-Vorschau: Vorlage inzwischen gelöscht (5c-3a): Vorlage vor der Vorschau gelöscht: Meldung aus Python, Liste aktualisiert, keine Vorschau, nichts gespeichert
+[DIAG 18:59:28.841] G38 Ende (bestanden)
+[DIAG 18:59:28.841] G31 Beginn
+[DIAG 18:59:29.176] G31 Z2 Rückfrage geöffnet erkannt: «Vorlage «Licht EG» (Version 2) an Team 3 zuweisen?»
+[DIAG 18:59:29.178] G31 Z3 «OK» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=ja, Antwortzähler=245 (vor dem Klick 245)
+[DIAG 18:59:29.282] G31 Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:29.282] G31 Z5 Python-Aufruf zurückgekehrt: 3 Antwort(en) seit dem Klick
+[DIAG 18:59:29.282] G31 Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[DIAG 18:59:29.622] G31 Z2 Rückfrage geöffnet erkannt: «Vorlage «Neu A» (Version 6) an Team 9 zuweisen?»
+[DIAG 18:59:29.626] G31 Z3 «OK» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=ja, Antwortzähler=252 (vor dem Klick 252)
+[DIAG 18:59:29.729] G31 Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:29.729] G31 Z5 Python-Aufruf zurückgekehrt: 3 Antwort(en) seit dem Klick
+[DIAG 18:59:29.729] G31 Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[OK]     G31 Zuweisen: neue Teamkopie, beide Einstiege (5c-3b): Team 3 (Vorlage) und Team 9 (Team-Einstieg): Rückfrage mit Abbrechen vorausgewählt; gesendet genau {team, erwartete_version 0, Vorlagenversion der Vorschau}; Kopie v1, Herkunft, Liste und Löschsperre aktuell
+[DIAG 18:59:29.837] G31 Ende (bestanden)
+[DIAG 18:59:29.837] G32 Beginn
+[DIAG 18:59:30.174] G32 Z2 Rückfrage geöffnet erkannt: «Vorlage «Licht EG» (Version 2) an Team 7 zuweisen?»
+[DIAG 18:59:30.176] G32 Z3 «OK» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=ja, Antwortzähler=261 (vor dem Klick 261)
+[DIAG 18:59:30.280] G32 Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:30.280] G32 Z5 Python-Aufruf zurückgekehrt: 3 Antwort(en) seit dem Klick
+[DIAG 18:59:30.280] G32 Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[OK]     G32 Zuweisen: ohne Bestätigung nicht gesendet (5c-3b): Team 1 nur mit «Ersetzen» → nicht gesendet, Kopie unverändert; Team 7 zugewiesen; Gesamt nicht grün
+[DIAG 18:59:30.283] G32 Ende (bestanden)
+[DIAG 18:59:30.283] G33 Beginn
+[DIAG 18:59:30.618] G33 Z2 Rückfrage geöffnet erkannt: «Vorlage «Temp2» (Version 2) an Team 5 zuweisen?»
+[DIAG 18:59:30.620] G33 Z3 «OK» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=ja, Antwortzähler=268 (vor dem Klick 268)
+[DIAG 18:59:30.724] G33 Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:30.724] G33 Z5 Python-Aufruf zurückgekehrt: 3 Antwort(en) seit dem Klick
+[DIAG 18:59:30.724] G33 Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[OK]     G33 Zuweisen: Ersetzen bei gleichem Inhalt (5c-3b): Team 5: eine Bestätigung genügt; ersetzt v1 → v2, entspricht Vorlage
+[DIAG 18:59:30.728] G33 Ende (bestanden)
+[DIAG 18:59:30.728] G34 Beginn
+[DIAG 18:59:31.064] G34 Z2 Rückfrage geöffnet erkannt: «Vorlage «Licht EG» (Version 2) an Team 1 zuweisen?»
+[DIAG 18:59:31.066] G34 Z3 «OK» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=ja, Antwortzähler=275 (vor dem Klick 275)
+[DIAG 18:59:31.170] G34 Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:31.170] G34 Z5 Python-Aufruf zurückgekehrt: 3 Antwort(en) seit dem Klick
+[DIAG 18:59:31.170] G34 Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[OK]     G34 Zuweisen: Ersetzen mit Unterschieden (5c-3b): Team 1: beide Bestätigungen; Kopie v1 (alt) durch Vorlage v2 ersetzt
+[DIAG 18:59:31.174] G34 Ende (bestanden)
+[DIAG 18:59:31.174] G35 Beginn
+[DIAG 18:59:31.510] G35 Z2 Rückfrage geöffnet erkannt: «Vorlage «Licht EG» (Version 2) an Team 2 zuweisen?»
+[DIAG 18:59:31.512] G35 Z3 «Abbrechen» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=ja, Antwortzähler=282 (vor dem Klick 282)
+[DIAG 18:59:31.616] G35 Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:31.616] G35 Z5 seit dem Klick keine Antwort von Python (kein Aufruf nötig oder keiner erfolgt)
+[DIAG 18:59:31.616] G35 Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[OK]     G35 Zuweisen: Abbruch in der Abschlussrückfrage (5c-3b): Abschlussrückfrage abgebrochen: kein Aufruf, Datenbank gleich, Vorschau mit Häkchen bleibt; Zurück und Abbrechen ohne Aufruf
+[DIAG 18:59:31.726] G35 Ende (bestanden)
+[DIAG 18:59:31.726] G36 Beginn
+[DIAG 18:59:32.080] G36 Z2 Rückfrage geöffnet erkannt: «Vorlage «Licht EG» (Version 2) an Teams 2, 4, 6 zuweisen?»
+[DIAG 18:59:32.083] G36 Z3 «OK» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=ja, Antwortzähler=287 (vor dem Klick 287)
+[DIAG 18:59:32.186] G36 Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:32.186] G36 Z5 Python-Aufruf zurückgekehrt: 3 Antwort(en) seit dem Klick
+[DIAG 18:59:32.186] G36 Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[DIAG 18:59:32.319] G36 Z2 Rückfrage geöffnet erkannt: «Vorlage «Licht EG» (Version 2) an Team 4 zuweisen?»
+[DIAG 18:59:32.322] G36 Z3 «OK» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=ja, Antwortzähler=291 (vor dem Klick 291)
+[DIAG 18:59:32.426] G36 Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:32.426] G36 Z5 Python-Aufruf zurückgekehrt: 3 Antwort(en) seit dem Klick
+[DIAG 18:59:32.426] G36 Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[OK]     G36 Zuweisen: drei Teams, eines mit Versionskonflikt (5c-3b): Teams 2, 6 erfolgreich, Team 4 Konflikt (Fremdänderung v4 bleibt); Gesamt rot; neue Vorschau nur für Team 4 mit aktueller Version, danach erfolgreich; Teams 2, 6 unberührt
+[DIAG 18:59:32.431] G36 Ende (bestanden)
+[DIAG 18:59:32.431] G37 Beginn
+[DIAG 18:59:32.775] G37 Z2 Rückfrage geöffnet erkannt: «Vorlage «Temp2» (Version 2) an Team 8 zuweisen?»
+[DIAG 18:59:32.778] G37 Z3 «OK» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=ja, Antwortzähler=298 (vor dem Klick 298)
+[DIAG 18:59:32.881] G37 Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:32.881] G37 Z5 Python-Aufruf zurückgekehrt: 3 Antwort(en) seit dem Klick
+[DIAG 18:59:32.881] G37 Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[OK]     G37 Zuweisen: Vorlage nach der Vorschau geändert, F3 (5c-3b): Vorlage nach der Vorschau v2 → v3: Team 8 abgelehnt, nichts gespeichert; neue Vorschau zeigt die neue Version
+[DIAG 18:59:33.105] G37 Ende (bestanden)
+[DIAG 18:59:33.105] G38 Beginn
+[DIAG 18:59:33.552] G38 Z2 Rückfrage geöffnet erkannt: «Vorlage «Weg2» (Version 1) an Team 10 zuweisen?»
+[DIAG 18:59:33.555] G38 Z3 «OK» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=ja, Antwortzähler=310 (vor dem Klick 310)
+[DIAG 18:59:33.659] G38 Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:33.659] G38 Z5 Python-Aufruf zurückgekehrt: 3 Antwort(en) seit dem Klick
+[DIAG 18:59:33.659] G38 Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[OK]     G38 Zuweisen: Vorlage nach der Vorschau gelöscht, F0 (5c-3b): Vorlage nach der Vorschau gelöscht: Team 10 fehlgeschlagen ('Vorlage «Weg2» existiert nicht.'), keine Kopie verändert, Listen aktualisiert, keine neue Vorschau
+[DIAG 18:59:33.665] G38 Ende (bestanden)
+[DIAG 18:59:33.665] G38a Beginn
+[DIAG 18:59:34.028] G38a Z2 Rückfrage geöffnet erkannt: «Vorlage «Licht EG» (Version 2) an Teams 1, 2, 3, 4 zuweisen?»
+[DIAG 18:59:34.030] G38a Z3 «OK» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=ja, Antwortzähler=317 (vor dem Klick 317)
+[DIAG 18:59:34.134] G38a Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:34.134] G38a Z5 Python-Aufruf zurückgekehrt: 3 Antwort(en) seit dem Klick
+[DIAG 18:59:34.134] G38a Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[DIAG 18:59:34.579] G38a Z2 Rückfrage geöffnet erkannt: «Vorlage «Licht EG» (Version 2) an Teams 1, 2, 3, 4 zuweisen?»
+[DIAG 18:59:34.581] G38a Z3 «OK» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=ja, Antwortzähler=325 (vor dem Klick 325)
+[DIAG 18:59:34.685] G38a Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:34.685] G38a Z5 Python-Aufruf zurückgekehrt: 3 Antwort(en) seit dem Klick
+[DIAG 18:59:34.685] G38a Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[DIAG 18:59:35.140] G38a Z2 Rückfrage geöffnet erkannt: «Vorlage «Licht EG» (Version 2) an Teams 1, 2, 3, 4 zuweisen?»
+[DIAG 18:59:35.144] G38a Z3 «OK» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=ja, Antwortzähler=333 (vor dem Klick 333)
+[DIAG 18:59:35.247] G38a Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:35.247] G38a Z5 Python-Aufruf zurückgekehrt: 3 Antwort(en) seit dem Klick
+[DIAG 18:59:35.247] G38a Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[OK]     G38a Zuweisen: gemischte und fehlerhafte Ergebnisse (5c-3b): 3 simulierte Antworten (gemischt, kaputt, abweichend/doppelt/ungültig): jede Zeile richtig, Gesamt nie grün, erneuter Versuch nur für nicht erfolgreiche Teams, Fehlertext als Text
+[DIAG 18:59:35.792] G38a Ende (bestanden)
+[DIAG 18:59:35.792] G38b Beginn
+[DIAG 18:59:36.130] G38b Z2 Rückfrage geöffnet erkannt: «Vorlage «Licht EG» (Version 2) an Team 7 zuweisen?»
+[DIAG 18:59:36.133] G38b Z3 «OK» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=ja, Antwortzähler=346 (vor dem Klick 346)
+[DIAG 18:59:36.134] G38b Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:36.134] G38b Z5 Python-Aufruf zurückgekehrt: 1 Antwort(en) seit dem Klick
+[DIAG 18:59:36.134] G38b Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[OK]     G38b Zuweisen: Aufruf insgesamt abgelehnt (5c-3b): Aufruf als Ganzes abgelehnt (ok:false): Meldung aus Python, keine Ergebnis- oder Erfolgsanzeige, Vorschau mit Häkchen bleibt, nichts gespeichert
+[DIAG 18:59:36.240] G38b Ende (bestanden)
+[DIAG 18:59:36.240] G38c Beginn
+[OK]     G38c Zuweisen: Doppelklick (5c-3b): 30 Klicks vor, während und nach der Rückfrage → genau 1 Aufruf von vorlage_zuweisen, Version +1
+[DIAG 18:59:37.289] G38c Ende (bestanden)
+[DIAG 18:59:37.289] G38f Beginn
+[OK]     G38f Zuweisen: Isolation (5c-3b): 9 Zuweisungen je mit Schnappschuss: nicht ausgewählte Teams zeilengleich; Teams 8, 10 (abgelehnt) unverändert; Vorlagen Licht EG, Neu A und HTML-Vorlage unverändert
+[DIAG 18:59:37.294] G38f Ende (bestanden)
+[DIAG 18:59:37.294] G45 Beginn
+[OK]     G45 Export Vorlage und Teamkopie (5d-1): Vorlagen und Teamkopien (mit/ohne Vorlagenbezug): Vorschlag J7, Inhalt = export_daten_*, herkunft, Format 1; Meldung nur mit Dateinamen; Datenbank unverändert – vorlage_Licht_EG_v2.json, vorlage_img_src_x_onerror_window.__xss_1_v1.json, team02_Licht_EG_v5.json, team08_Frei_v1.json
+[DIAG 18:59:38.161] G45 Ende (bestanden)
+[DIAG 18:59:38.161] G45a Beginn
+[OK]     G45a Export abbrechen (5d-1): Abbruch im Dialog (Vorlage und Team): Hinweis, keine Datei
+[DIAG 18:59:38.585] G45a Ende (bestanden)
+[DIAG 18:59:38.585] G45b Beginn
+Export: Datei konnte nicht geschrieben werden: Speichern fehlgeschlagen: C:\Users\<Benutzer>\AppData\Local\Temp\ap6_export_l_a7vvb5\schreibgeschuetzt.json ([WinError 5] Zugriff verweigert: 'C:\\Users\\<Benutzer>\\AppData\\Local\\Temp\\ap6_export_l_a7vvb5\\.schreibgeschuetzt.json.rp2ego0d.tmp' -> 'C:\\Users\\<Benutzer>\\AppData\\Local\\Temp\\ap6_export_l_a7vvb5\\schreibgeschuetzt.json')
+[OK]     G45b Export: Schreibfehler (5d-1): schreibgeschützte Zieldatei: Fehlermeldung nur mit Dateinamen (Die Datei «schreibgeschuetzt.json» konnte nicht geschrieben …), Datei unverändert
+[DIAG 18:59:38.800] G45b Ende (bestanden)
+[DIAG 18:59:38.800] G45c Beginn
+[DIAG 18:59:39.141] G45c Klick auf «Verwerfen»
+[DIAG 18:59:39.144] G45c Verwerfen: Rückfrage geöffnet
+[DIAG 18:59:39.145] G45c Z2 Rückfrage geöffnet erkannt: «Ungespeicherte Änderungen verwerfen?»
+[DIAG 18:59:39.147] G45c Z3 «OK» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=ja, Antwortzähler=378 (vor dem Klick 378)
+[DIAG 18:59:39.251] G45c Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:39.251] G45c Z5 Python-Aufruf zurückgekehrt: 1 Antwort(en) seit dem Klick
+[DIAG 18:59:39.251] G45c Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[DIAG 18:59:39.360] G45c Klick auf «Verwerfen»
+[DIAG 18:59:39.364] G45c Verwerfen: Rückfrage geöffnet
+[DIAG 18:59:39.366] G45c Z2 Rückfrage geöffnet erkannt: «Ungespeicherte Änderungen verwerfen?»
+[DIAG 18:59:39.369] G45c Z3 «OK» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=ja, Antwortzähler=381 (vor dem Klick 381)
+[DIAG 18:59:39.471] G45c Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:39.471] G45c Z5 Python-Aufruf zurückgekehrt: 4 Antwort(en) seit dem Klick
+[DIAG 18:59:39.471] G45c Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[OK]     G45c Export gesperrt bei ungespeicherten Änderungen (5d-1): Export gesperrt mit Hinweis «Bitte zuerst speichern oder Änderungen verwerfen.» (auch bei direktem Aufruf kein Dialog); wieder frei nach Vorlage: Speichern, Verwerfen, Team: Verwerfen
+[DIAG 18:59:39.472] G45c Ende (bestanden)
+[DIAG 18:59:39.472] G45d Beginn
+[OK]     G45d Export: Mehrfachauslösung (5d-1): 2 Serien à 10 Klicks → je genau 1 Dialog und 1 Aufruf von export_vorlage
+[DIAG 18:59:40.806] G45d Ende (bestanden)
+[DIAG 18:59:40.806] GI1 Beginn
+[OK]     GI1 Import-Vorschau: bestehende Kopie (5d-2.1): Team 3 (Kopie mit Vorlagenbezug): eigene Datei → nur «ersetzen», Inhalt gleich; Datei aus Team 2 → anderes Team; Datei aus Team 8 → anderes Team, ersetzen, Unterschiede «Bisher ↔ Import» zeichengleich, verlorener Bezug genannt; «Importieren» gesperrt
+[DIAG 18:59:41.625] GI1 Ende (bestanden)
+[DIAG 18:59:41.625] GI2 Beginn
+[OK]     GI2 Import-Vorschau: Team ohne Kopie (5d-2.1): Team 5 ohne Kopie: Einstieg in der leeren Ansicht, Vorschau «Neue Teamkopie», nur «anderes Team»; Abbrechen zurück zu Team 5
+[DIAG 18:59:41.763] GI2 Ende (bestanden)
+[DIAG 18:59:41.763] GI3 Beginn
+[OK]     GI3 Import: Dialog abgebrochen (5d-2.1): Dialog abgebrochen (Team 3 und Team 5): Hinweis, Ansicht unverändert, keine Vorschau
+[DIAG 18:59:41.882] GI3 Ende (bestanden)
+[DIAG 18:59:41.882] GI4 Beginn
+Import: Datei konnte nicht gelesen werden: Datei kann nicht gelesen werden: C:\Users\<Benutzer>\AppData\Local\Temp\ap6_import_3tj7mpti\ordner.json ([Errno 13] Permission denied: 'C:\\Users\\<Benutzer>\\AppData\\Local\\Temp\\ap6_import_3tj7mpti\\ordner.json')
+[OK]     GI4 Import: fehlerhafte Dateien ohne Pfad (5d-2.1): 6 fehlerhafte Dateien (JSON, UTF-8, Formatversion 2, Vorlage-Datei, > 1 MB, Ordner): verständliche Meldung (Dateifehler mit Dateiname), ohne Pfad, keine Vorschau
+[DIAG 18:59:43.156] GI4 Ende (bestanden)
+[DIAG 18:59:43.156] GI5 Beginn
+[OK]     GI5 Import-Vorschau: HTML-artige Werte (5d-2.1): HTML-artiger Mapping-Name, Bezeichnungen und Topics in Angaben und Unterschieden nur als Text, 0 Elemente
+[DIAG 18:59:43.901] GI5 Ende (bestanden)
+[DIAG 18:59:43.901] GI6 Beginn
+[DIAG 18:59:44.018] GI6 Z2 Rückfrage geöffnet erkannt: «Ungespeicherte Änderungen verwerfen?»
+[DIAG 18:59:44.022] GI6 Z3 «Abbrechen» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=nein, Antwortzähler=428 (vor dem Klick 428)
+[DIAG 18:59:44.023] GI6 Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:44.023] GI6 Z5 seit dem Klick keine Antwort von Python (kein Aufruf nötig oder keiner erfolgt)
+[DIAG 18:59:44.023] GI6 Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[DIAG 18:59:44.029] GI6 Z2 Rückfrage geöffnet erkannt: «Ungespeicherte Änderungen verwerfen?»
+[DIAG 18:59:44.032] GI6 Z3 «OK» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=ja, Antwortzähler=428 (vor dem Klick 428)
+[DIAG 18:59:44.136] GI6 Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:44.136] GI6 Z5 Python-Aufruf zurückgekehrt: 3 Antwort(en) seit dem Klick
+[DIAG 18:59:44.136] GI6 Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[DIAG 18:59:44.273] GI6 Z2 Rückfrage geöffnet erkannt: «Ungespeicherte Änderungen verwerfen?»
+[DIAG 18:59:44.277] GI6 Z3 «OK» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=ja, Antwortzähler=433 (vor dem Klick 433)
+[DIAG 18:59:44.381] GI6 Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:44.381] GI6 Z5 Python-Aufruf zurückgekehrt: 3 Antwort(en) seit dem Klick
+[DIAG 18:59:44.381] GI6 Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[OK]     GI6 Import: ungespeicherte Änderungen (5d-2.1): Rückfrage «Änderungen verwerfen und Import fortsetzen» (Abbrechen vorausgewählt): Abbrechen behält die Änderung und öffnet keinen Dialog; Bestätigen verwirft (gespeicherter Stand) und öffnet den Dialog
+[DIAG 18:59:44.382] GI6 Ende (bestanden)
+[DIAG 18:59:44.382] GI7 Beginn
+[OK]     GI7 Import: Mehrfachklicks (5d-2.1): 10 Klicks → genau 1 Dialog; gesperrtes «Importieren» ohne Wirkung
+[DIAG 18:59:45.103] GI7 Ende (bestanden)
+[DIAG 18:59:45.103] GI8 Beginn
+[OK]     GI8 Import: keine Schreibaufrufe, Isolation (5d-2.1): Einstieg, Vorschau, Abbrüche und Fehler: 0 schreibende API-Aufrufe (auch kein import_uebernehmen); alle Teams und Vorlagen zeilengleich
+[DIAG 18:59:45.106] GI8 Ende (bestanden)
+[DIAG 18:59:45.106] GU1 Beginn
+[DIAG 18:59:45.255] GU1 Z2 Rückfrage geöffnet erkannt: «Datei «team08_export.json» in Team 5 importieren?»
+[DIAG 18:59:45.257] GU1 Z3 «OK» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=ja, Antwortzähler=440 (vor dem Klick 440)
+[DIAG 18:59:45.360] GU1 Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:45.360] GU1 Z5 Python-Aufruf zurückgekehrt: 5 Antwort(en) seit dem Klick
+[DIAG 18:59:45.360] GU1 Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[OK]     GU1 Import: neue Kopie mit Bestätigung «anderes Team» (5d-2.2): Team 5 ohne Kopie, Datei aus Team 8: «Importieren» erst mit Häkchen «anderes Team»; Rückfrage (Abbrechen vorausgewählt); genau 1 Aufruf mit Dateiinhalt unverändert, Version 0; Kopie v1 «ohne Vorlage»
+[DIAG 18:59:45.380] GU1 Ende (bestanden)
+[DIAG 18:59:45.380] GU2 Beginn
+[DIAG 18:59:45.633] GU2 Z2 Rückfrage geöffnet erkannt: «Datei «team08_export.json» in Team 4 importieren?»
+[DIAG 18:59:45.635] GU2 Z3 «Abbrechen» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=ja, Antwortzähler=448 (vor dem Klick 448)
+[DIAG 18:59:45.738] GU2 Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:45.738] GU2 Z5 seit dem Klick keine Antwort von Python (kein Aufruf nötig oder keiner erfolgt)
+[DIAG 18:59:45.738] GU2 Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[OK]     GU2 Import: fehlende Bestätigung, Abbruch der Rückfrage (5d-2.2): Fehlende/zurückgenommene Bestätigung sperrt «Importieren» (auch direkter Aufruf ohne Wirkung); Abbruch der Rückfrage: Vorschau mit Häkchen bleibt, 0 Aufrufe, Datenbank gleich
+[DIAG 18:59:45.846] GU2 Ende (bestanden)
+[DIAG 18:59:45.846] GU3 Beginn
+[DIAG 18:59:46.094] GU3 Z2 Rückfrage geöffnet erkannt: «Datei «team08_export.json» in Team 4 importieren?»
+[DIAG 18:59:46.096] GU3 Z3 «OK» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=ja, Antwortzähler=453 (vor dem Klick 453)
+[DIAG 18:59:46.201] GU3 Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:46.201] GU3 Z5 Python-Aufruf zurückgekehrt: 5 Antwort(en) seit dem Klick
+[DIAG 18:59:46.201] GU3 Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[DIAG 18:59:46.446] GU3 Z2 Rückfrage geöffnet erkannt: «Datei «team02_export.json» in Team 2 importieren?»
+[DIAG 18:59:46.450] GU3 Z3 «OK» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=ja, Antwortzähler=461 (vor dem Klick 461)
+[DIAG 18:59:46.554] GU3 Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:46.554] GU3 Z5 Python-Aufruf zurückgekehrt: 5 Antwort(en) seit dem Klick
+[DIAG 18:59:46.554] GU3 Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[OK]     GU3 Import: Ersatz bestehender Kopien (5d-2.2): Team 4: erwartete Version 5 aus der Vorschau, alle drei Bestätigungen, Vorlagenbezug entfernt; Team 2 eigene Datei: nur «ersetzen» (False für die übrigen)
+[DIAG 18:59:46.555] GU3 Ende (bestanden)
+[DIAG 18:59:46.555] GU4 Beginn
+[DIAG 18:59:46.806] GU4 Z2 Rückfrage geöffnet erkannt: «Datei «team08_export.json» in Team 3 importieren?»
+[DIAG 18:59:46.807] GU4 Z3 «OK» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=ja, Antwortzähler=469 (vor dem Klick 469)
+[DIAG 18:59:46.911] GU4 Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:46.911] GU4 Z5 Python-Aufruf zurückgekehrt: 3 Antwort(en) seit dem Klick
+[DIAG 18:59:46.911] GU4 Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[DIAG 18:59:47.056] GU4 Z2 Rückfrage geöffnet erkannt: «Datei «team08_export.json» in Team 3 importieren?»
+[DIAG 18:59:47.060] GU4 Z3 «OK» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=ja, Antwortzähler=473 (vor dem Klick 473)
+[DIAG 18:59:47.164] GU4 Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:47.164] GU4 Z5 Python-Aufruf zurückgekehrt: 5 Antwort(en) seit dem Klick
+[DIAG 18:59:47.164] GU4 Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[OK]     GU4 Import: Versionskonflikt, Datei erneut wählen (5d-2.2): Fremdänderung nach der Vorschau: Konflikt, Fremdänderung (v2) bleibt, Vorschau verbraucht (kein 2. Versuch); «Datei erneut wählen» → neue Vorschau mit aktueller Version, danach erfolgreich
+[DIAG 18:59:47.166] GU4 Ende (bestanden)
+[DIAG 18:59:47.166] GU5 Beginn
+[DIAG 18:59:47.407] GU5 Z2 Rückfrage geöffnet erkannt: «Datei «team02_export.json» in Team 2 importieren?»
+[DIAG 18:59:47.411] GU5 Z3 «OK» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=ja, Antwortzähler=481 (vor dem Klick 481)
+[DIAG 18:59:47.515] GU5 Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:47.515] GU5 Z5 Python-Aufruf zurückgekehrt: 3 Antwort(en) seit dem Klick
+[DIAG 18:59:47.515] GU5 Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[DIAG 18:59:47.760] GU5 Z2 Rückfrage geöffnet erkannt: «Datei «team02_export.json» in Team 2 importieren?»
+[DIAG 18:59:47.762] GU5 Z3 «OK» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=ja, Antwortzähler=487 (vor dem Klick 487)
+[DIAG 18:59:47.865] GU5 Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:47.865] GU5 Z5 Python-Aufruf zurückgekehrt: 3 Antwort(en) seit dem Klick
+[DIAG 18:59:47.865] GU5 Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[DIAG 18:59:48.109] GU5 Z2 Rückfrage geöffnet erkannt: «Datei «team02_export.json» in Team 2 importieren?»
+[DIAG 18:59:48.111] GU5 Z3 «OK» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=ja, Antwortzähler=493 (vor dem Klick 493)
+[DIAG 18:59:48.215] GU5 Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:48.215] GU5 Z5 Python-Aufruf zurückgekehrt: 3 Antwort(en) seit dem Klick
+[DIAG 18:59:48.215] GU5 Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[OK]     GU5 Import: Serverprüfung, Datenbankfehler (5d-2.2): ungültig → validierung; anderer Inhalt → bestaetigung; Datenbankfehler ohne Erfolgsmeldung; Teamkopie jeweils unverändert, Vorschau mit Fehleranzeige bleibt
+[DIAG 18:59:48.218] GU5 Ende (bestanden)
+[DIAG 18:59:48.218] GU6 Beginn
+[OK]     GU6 Import: Mehrfachklicks (5d-2.2): 30 Klicks vor, während und nach der Rückfrage → genau 1 Aufruf von import_uebernehmen, Version +1
+[DIAG 18:59:49.175] GU6 Ende (bestanden)
+[DIAG 18:59:49.175] GU7 Beginn
+[OK]     GU7 Import: Isolation (5d-2.2): 4 Übernahmen je mit Schnappschuss: übrige Teams und alle Vorlagen zeilengleich
+[DIAG 18:59:49.176] GU7 Ende (bestanden)
+[DIAG 18:59:49.176] G50 Beginn
+[OK]     G50 Import: 500 / 501 Zuordnungen (5d-2): genau 500 Zuordnungen: Vorschau «500 Zuordnungen»; 501: «Zu viele Zuordnungen (501, höchstens 500).», keine Vorschau, ohne Pfad, 0 Schreibaufrufe, Datenbank (Kopie von Team 8) unverändert
+[DIAG 18:59:49.744] G50 Ende (bestanden)
+[DIAG 18:59:49.744] G50a Beginn
+[DIAG 18:59:51.671] G50a Z2 Rückfrage geöffnet erkannt: «Datei «g50a_gross.json» in Team 2 importieren?»
+[DIAG 18:59:51.673] G50a Z3 «OK» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=ja, Antwortzähler=515 (vor dem Klick 515)
+[DIAG 18:59:51.776] G50a Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:51.776] G50a Z5 Python-Aufruf zurückgekehrt: 3 Antwort(en) seit dem Klick
+[DIAG 18:59:51.776] G50a Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[OK]     G50a Import: Grössenrandfall beim Übernehmen, echt (5d-2): Datei 1'048'363 Bytes (≤ 1'048'576)' von Python neu serialisiert 1'052'395 Bytes; Vorschau und Bestätigungen ok' Rückfrage' Übernahme abgelehnt («Vorschau-Daten sind zu gross (1052395 Bytes' …»)' keine Erfolgsmeldung' Kopie unverändert' Vorschau verbraucht' neue Vorschau über «Datei erneut wählen»' 1 Aufruf
+[DIAG 18:59:53.331] G50a Ende (bestanden)
+[DIAG 18:59:53.331] G52d Beginn
+[OK]     G52d Import: Serverprüfung und Restrisiko A1, direkte API (5d-2): direkt über die API (nicht über die GUI): a) ohne «anderes Team» abgelehnt; b) veränderter Inhalt ohne «Unterschiede verwerfen» abgelehnt; c) RESTRISIKO A1 bestätigt: mit Teamnummer = Ziel wird «anderes Team» nicht verlangt (nur Team 6 betroffen, übrige Teams und Vorlagen zeilengleich)
+[DIAG 18:59:53.347] G52d Ende (bestanden)
+[DIAG 18:59:53.347] G53 Beginn
+[DIAG 18:59:53.701] G53 Z2 Rückfrage geöffnet erkannt: «Datei «vorlage_neu.json» als Vorlage «Neu Import 5d3» importieren?»
+[DIAG 18:59:53.703] G53 Z3 «Abbrechen» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=nein, Antwortzähler=527 (vor dem Klick 527)
+[DIAG 18:59:53.704] G53 Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:53.704] G53 Z5 seit dem Klick keine Antwort von Python (kein Aufruf nötig oder keiner erfolgt)
+[DIAG 18:59:53.704] G53 Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[OK]     G53 Vorlagen-Import-Vorschau: neue Vorlage (5d-3a): Fall N aus dem Vorlagen-Editor «Licht EG»: Angaben, Hinweise, kein Häkchen, «Importieren» frei; Abschlussrückfrage (Abbrechen vorausgewählt) abgebrochen, Vorschau bleibt nutzbar; Abbrechen zurück zur Vorlage
+[DIAG 18:59:53.810] G53 Ende (bestanden)
+[DIAG 18:59:53.810] G53a Beginn
+[DIAG 18:59:53.923] G53a Z2 Rückfrage geöffnet erkannt: «Ungespeicherte Änderungen verwerfen?»
+[DIAG 18:59:53.925] G53a Z3 «Abbrechen» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=nein, Antwortzähler=529 (vor dem Klick 529)
+[DIAG 18:59:53.926] G53a Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:53.926] G53a Z5 seit dem Klick keine Antwort von Python (kein Aufruf nötig oder keiner erfolgt)
+[DIAG 18:59:53.926] G53a Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[DIAG 18:59:53.930] G53a Z2 Rückfrage geöffnet erkannt: «Ungespeicherte Änderungen verwerfen?»
+[DIAG 18:59:53.934] G53a Z3 «OK» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=ja, Antwortzähler=529 (vor dem Klick 529)
+[DIAG 18:59:54.037] G53a Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:54.038] G53a Z5 Python-Aufruf zurückgekehrt: 2 Antwort(en) seit dem Klick
+[DIAG 18:59:54.038] G53a Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[DIAG 18:59:54.156] G53a Z2 Rückfrage geöffnet erkannt: «Ungespeicherte Änderungen verwerfen?»
+[DIAG 18:59:54.158] G53a Z3 «Abbrechen» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=ja, Antwortzähler=532 (vor dem Klick 532)
+[DIAG 18:59:54.160] G53a Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:54.160] G53a Z5 seit dem Klick keine Antwort von Python (kein Aufruf nötig oder keiner erfolgt)
+[DIAG 18:59:54.160] G53a Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[DIAG 18:59:54.162] G53a Z2 Rückfrage geöffnet erkannt: «Ungespeicherte Änderungen verwerfen?»
+[DIAG 18:59:54.165] G53a Z3 «OK» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=ja, Antwortzähler=532 (vor dem Klick 532)
+[DIAG 18:59:54.269] G53a Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:54.269] G53a Z5 Python-Aufruf zurückgekehrt: 1 Antwort(en) seit dem Klick
+[DIAG 18:59:54.269] G53a Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[DIAG 18:59:54.384] G53a Z2 Rückfrage geöffnet erkannt: «Ungespeicherte Änderungen verwerfen?»
+[DIAG 18:59:54.389] G53a Z3 «Abbrechen» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=ja, Antwortzähler=535 (vor dem Klick 535)
+[DIAG 18:59:54.493] G53a Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:54.494] G53a Z5 seit dem Klick keine Antwort von Python (kein Aufruf nötig oder keiner erfolgt)
+[DIAG 18:59:54.494] G53a Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[DIAG 18:59:54.501] G53a Z2 Rückfrage geöffnet erkannt: «Ungespeicherte Änderungen verwerfen?»
+[DIAG 18:59:54.505] G53a Z3 «OK» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=ja, Antwortzähler=535 (vor dem Klick 535)
+[DIAG 18:59:54.609] G53a Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:54.609] G53a Z5 Python-Aufruf zurückgekehrt: 3 Antwort(en) seit dem Klick
+[DIAG 18:59:54.609] G53a Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[OK]     G53a Vorlagen-Import: ungespeicherte Änderungen in drei Editoren (5d-3a): Rückfrage «Änderungen verwerfen und Import fortsetzen» (Abbrechen vorausgewählt) in Vorlage, neue Vorlage, Team 1: Abbrechen behält die Änderung ohne Dialog; Bestätigen lädt den gespeicherten Stand, dann Dialog
+[DIAG 18:59:54.727] G53a Ende (bestanden)
+[DIAG 18:59:54.727] G53b Beginn
+[OK]     G53b Vorlagen-Import: HTML-artige Werte (5d-3a): HTML-artiger Dateiname und Mapping-Name (Fall N), HTML-Vorlage mit HTML-artigem Teamnamen in der Teamliste (Fall E) und HTML-artiger Fehlertext nur als Text, 0 Elemente
+[DIAG 18:59:55.582] G53b Ende (bestanden)
+[DIAG 18:59:55.582] G54 Beginn
+[DIAG 18:59:55.716] G54 Z2 Rückfrage geöffnet erkannt: «Datei «vorlage_geaendert.json» als Vorlage «Licht EG» importieren?»
+[DIAG 18:59:55.718] G54 Z3 «Abbrechen» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=ja, Antwortzähler=544 (vor dem Klick 544)
+[DIAG 18:59:55.821] G54 Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 18:59:55.821] G54 Z5 seit dem Klick keine Antwort von Python (kein Aufruf nötig oder keiner erfolgt)
+[DIAG 18:59:55.821] G54 Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[OK]     G54 Vorlagen-Import-Vorschau: bestehende Vorlage ersetzen (5d-3a): Fall E: «Licht EG» mit Unterschieden, Teams [1]; Inhalt gleich; «Temp2» von keinem Team verwendet – Unterschiede «Bisher ↔ Import» zeichengleich, betroffene Teams mit Namen, Hinweise E8 und Beschreibung; «Importieren» nur mit Häkchen; Rückfrage mit Teamliste abgebrochen
+[DIAG 18:59:56.067] G54 Ende (bestanden)
+[DIAG 18:59:56.067] G55 Beginn
+[OK]     G55 Vorlagen-Import: Namenskonflikt gesperrt (5d-3a): «lICHT eg» gegen «Licht EG»: Hinweis hervorgehoben, kein Häkchen, keine Schaltfläche «Importieren», direkter Aufruf ohne Wirkung, kein Umbenennen
+[DIAG 18:59:56.393] G55 Ende (bestanden)
+[DIAG 18:59:56.393] G56 Beginn
+[OK]     G56 Vorlagen-Import: Teamkopie-Datei und ungültige Dateien (5d-3a): 4 Dateien (Teamkopie-Datei, kein JSON, Formatversion 2, > 1 MB): verständliche Meldung ohne Pfad, keine Vorschau, Editor bleibt
+[DIAG 18:59:56.939] G56 Ende (bestanden)
+[DIAG 18:59:56.939] G58 Beginn
+[DIAG 18:59:57.168] G58 Klick auf «Verwerfen»
+[DIAG 18:59:57.169] G58 Z1 Verwerfen: keine Rückfrage geöffnet
+[OK]     G58 Vorlagen-Import: Abbruch (5d-3a): Abbruch: Dialog, Vorschau (keine Auswahl, Team ohne Kopie, Zuweisen → Vorlage), Verlassen über die Seitenleiste – jeweils nichts geändert
+[DIAG 18:59:58.031] G58 Ende (bestanden)
+[DIAG 18:59:58.031] G58a Beginn
+[OK]     G58a Vorlagen-Import: Mehrfachklicks (5d-3a): 10 Klicks → genau 1 Dialog und 1 Vorschau; gesperrtes «Importieren» ohne Wirkung
+[DIAG 18:59:58.755] G58a Ende (bestanden)
+[DIAG 18:59:58.755] G53c Beginn
+[DIAG 18:59:58.758] G53c Klick auf «Verwerfen»
+[DIAG 18:59:58.759] G53c Z1 Verwerfen: keine Rückfrage geöffnet
+[OK]     G53c Vorlagen-Import: Schaltfläche in neun Ansichten, Sperre, Duplikate (5d-3a): neun Ansichten (keine Auswahl, leere Liste, Vorlagen-Editor, neue Vorlage, Team-Editor, Team ohne Kopie, Zuweisen, Team-Import- und Vorlagen-Import-Vorschau): genau einmal direkt nach «Neu», sichtbar, frei, auslösbar; nach Scrollen über Fokus/scrollIntoView sichtbar; Belegt-Sperre (10 Klicks → 1 Dialog); kein Duplikat nach erneutem Start und Neuladen; index.html unverändert (SHA-256)
+[DIAG 19:00:00.921] G53c Ende (bestanden)
+[DIAG 19:00:00.921] G59 Beginn
+[OK]     G59 Vorlagen-Import: keine Schreibaufrufe, Isolation (5d-3a): Einstieg, Vorschau (N, E, K), Fehler, Abbrüche, Neuladen: 0 schreibende API-Aufrufe (auch kein import_uebernehmen); alle zehn Teams und alle Vorlagen zeilengleich
+[DIAG 19:00:00.925] G59 Ende (bestanden)
+[DIAG 19:00:00.925] G53 Beginn
+[DIAG 19:00:01.164] G53 Z2 Rückfrage geöffnet erkannt: «Datei «vu_neu.json» als Vorlage «Neu Import 5d3b» importieren?»
+[DIAG 19:00:01.168] G53 Z3 «OK» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=ja, Antwortzähler=6 (vor dem Klick 6)
+[DIAG 19:00:01.271] G53 Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 19:00:01.271] G53 Z5 Python-Aufruf zurückgekehrt: 4 Antwort(en) seit dem Klick
+[DIAG 19:00:01.271] G53 Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[OK]     G53 Vorlagen-Import: neue Vorlage übernehmen (5d-3b): Fall N: Rückfrage (Abbrechen vorausgewählt) → genau 1 Aufruf [vorlage, Dateiinhalt unverändert, null, 0, false]; Version 1, ohne Beschreibung, in der Liste, Vorlagen-Editor geöffnet; Teams und übrige Vorlagen zeilengleich
+[DIAG 19:00:01.286] G53 Ende (bestanden)
+[DIAG 19:00:01.286] G54b Beginn
+[DIAG 19:00:01.429] G54b Z2 Rückfrage geöffnet erkannt: «Datei «vu_gleich.json» als Vorlage «Licht EG» importieren?»
+[DIAG 19:00:01.432] G54b Z3 «OK» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=ja, Antwortzähler=11 (vor dem Klick 11)
+[DIAG 19:00:01.535] G54b Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 19:00:01.535] G54b Z5 Python-Aufruf zurückgekehrt: 4 Antwort(en) seit dem Klick
+[DIAG 19:00:01.535] G54b Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[OK]     G54b Vorlagen-Import: Ersetzen mit gleichem Inhalt (5d-3b): «Licht EG» mit gleichem Inhalt: Version 2 → 3, Beschreibung 'Beleuchtung Erdgeschoss\nzweite Zeile' bleibt, Teams [1] danach neue Vorlagenversion v3 (Inhalt gleich)
+[DIAG 19:00:01.558] G54b Ende (bestanden)
+[DIAG 19:00:01.558] G54 Beginn
+[DIAG 19:00:01.850] G54 Z2 Rückfrage geöffnet erkannt: «Datei «vu_geaendert.json» als Vorlage «Licht EG» importieren?»
+[DIAG 19:00:01.854] G54 Z3 «OK» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=ja, Antwortzähler=19 (vor dem Klick 19)
+[DIAG 19:00:01.958] G54 Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 19:00:01.958] G54 Z5 Python-Aufruf zurückgekehrt: 4 Antwort(en) seit dem Klick
+[DIAG 19:00:01.958] G54 Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[OK]     G54 Vorlagen-Import: Ersetzen mit Unterschieden (5d-3b): «Licht EG» mit Unterschieden: Version 3 → 4, Inhalt = Datei, Beschreibung bleibt; zwei betroffene Teams (Team 1: entspricht Vorlage v3 → neue Vorlagenversion v4 – Unterschiede können eigene Änderungen enthalten; Team 7: eigene Änderungen (Vorlage v3) → neue Vorlagenversion v4 – Unterschiede können eigene Änderungen enthalten); beide Teamkopien zeilengleich; Teamtabelle zeigt je «▲» und den Statustext mit der neuen Version; übrige acht Teams mit unverändertem Status
+[DIAG 19:00:01.981] G54 Ende (bestanden)
+[DIAG 19:00:01.981] G54a Beginn
+[DIAG 19:00:02.113] G54a Z2 Rückfrage geöffnet erkannt: «Datei «vu_ohne_teams.json» als Vorlage «Temp2» importieren?»
+[DIAG 19:00:02.116] G54a Z3 «OK» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=ja, Antwortzähler=24 (vor dem Klick 24)
+[DIAG 19:00:02.219] G54a Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 19:00:02.219] G54a Z5 Python-Aufruf zurückgekehrt: 4 Antwort(en) seit dem Klick
+[DIAG 19:00:02.219] G54a Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[OK]     G54a Vorlagen-Import: Ersetzen ohne Teams (5d-3b): «Temp2» (von keinem Team verwendet): Version 3 → 4, Meldung ohne Teamhinweis
+[DIAG 19:00:02.238] G54a Ende (bestanden)
+[DIAG 19:00:02.238] G57 Beginn
+[DIAG 19:00:02.367] G57 Z2 Rückfrage geöffnet erkannt: «Datei «vu_konflikt.json» als Vorlage «Temp2» importieren?»
+[DIAG 19:00:02.370] G57 Z3 «OK» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=ja, Antwortzähler=29 (vor dem Klick 29)
+[DIAG 19:00:02.473] G57 Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 19:00:02.473] G57 Z5 Python-Aufruf zurückgekehrt: 3 Antwort(en) seit dem Klick
+[DIAG 19:00:02.473] G57 Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[OK]     G57 Vorlagen-Import: Versionskonflikt, Datei erneut wählen (5d-3b): «Temp2» nach der Vorschau anderswo gespeichert → versionskonflikt, Fremdstand v5 bleibt, Teams und Vorlagen zeilengleich; Vorschau verbraucht (gesperrt, auch nach neuem Häkchen und bei direktem Aufruf kein zweiter Aufruf); «Datei erneut wählen …» → neue Vorschau mit neuer Version
+[DIAG 19:00:02.707] G57 Ende (bestanden)
+[DIAG 19:00:02.707] G58 Beginn
+[DIAG 19:00:02.847] G58 Z2 Rückfrage geöffnet erkannt: «Datei «vu_abbruch.json» als Vorlage «Licht EG» importieren?»
+[DIAG 19:00:02.850] G58 Z3 «Abbrechen» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=ja, Antwortzähler=35 (vor dem Klick 35)
+[DIAG 19:00:02.954] G58 Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 19:00:02.954] G58 Z5 seit dem Klick keine Antwort von Python (kein Aufruf nötig oder keiner erfolgt)
+[DIAG 19:00:02.954] G58 Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[OK]     G58 Vorlagen-Import: Abbruch der Abschlussrückfrage (5d-3b): Abschlussrückfrage abgebrochen (Abbrechen vorausgewählt): kein Aufruf, Datenbank gleich, Vorschau bleibt nutzbar; danach Vorschau abgebrochen
+[DIAG 19:00:03.061] G58 Ende (bestanden)
+[DIAG 19:00:03.061] G58a Beginn
+[OK]     G58a Vorlagen-Import: Mehrfachklicks (5d-3b): 30 Klicks vor, während und nach der Rückfrage → genau 1 Aufruf von import_uebernehmen, Version +1
+[DIAG 19:00:03.921] G58a Ende (bestanden)
+[DIAG 19:00:03.921] G59 Beginn
+[OK]     G59 Vorlagen-Import: Isolation (5d-3b): 6 Übernahmen bzw. Versuche je mit Schnappschuss: alle zehn Teamkopien zeilengleich, übrige Vorlagen zeilengleich (G53 neue Vorlage, G54b Inhalt gleich, G54 Ersetzen mit Unterschieden, zwei Teams, G54a ohne Teams, G57 Versionskonflikt, G58a Mehrfachklicks)
+[DIAG 19:00:03.926] G59 Ende (bestanden)
+[DIAG 19:00:03.926] G57a Beginn
+[OK]     G57a Vorlagen-Import: nach der Vorschau angelegt (5d-3c): Fall N, danach «Angelegt G57a» in einem zweiten Fenster angelegt → bestaetigung (grund ersetzen), nichts überschrieben; Fehleranzeige abgewartet (10 Messungen gesperrt, 0 frei vor der Anzeige); Vorschau verbraucht, kein zweiter Aufruf; «Datei erneut wählen …» → Fall E mit Version 1; Teams und Vorlagen zeilengleich
+[DIAG 19:00:06.993] G57a Ende (bestanden)
+[DIAG 19:00:06.993] G57b Beginn
+[DIAG 19:00:07.235] G57b Z2 Rückfrage geöffnet erkannt: «Datei «vc_geloescht.json» als Vorlage «Geloescht G57b» importieren?»
+[DIAG 19:00:07.237] G57b Z3 «OK» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=ja, Antwortzähler=52 (vor dem Klick 52)
+[DIAG 19:00:07.341] G57b Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 19:00:07.341] G57b Z5 Python-Aufruf zurückgekehrt: 3 Antwort(en) seit dem Klick
+[DIAG 19:00:07.341] G57b Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[OK]     G57b Vorlagen-Import: nach der Vorschau gelöscht (5d-3c): Fall E, danach «Geloescht G57b» in einem zweiten Fenster gelöscht → datenbank («existiert nicht (mehr)»), nichts gespeichert (Vorlage nicht wieder angelegt); Vorschau verbraucht, kein zweiter Aufruf; «Datei erneut wählen …» → Fall N; Teams und Vorlagen zeilengleich (Zeitfenster A6 nicht nachgestellt)
+[DIAG 19:00:07.575] G57b Ende (bestanden)
+[DIAG 19:00:07.575] G59a Beginn
+[OK]     G59a Vorlagen-Import: Restrisiko A5, direkte API (5d-3c): direkt über die API (nicht über die GUI), Vorschau von «Quelle G59a» v1: a) veränderter, unbekannter Name mit Version und «ersetzen» aus der Vorschau → abgelehnt (datenbank); RESTRISIKO A5 bestätigt: b) mit Version 0 legt Python «Anders G59a» neu an; c) mit dem Namen «Ziel G59a» (zufällig gleiche Version) wird diese Vorlage ersetzt (v2, Beschreibung bleibt); «Quelle G59a» unverändert; Teams und übrige Vorlagen zeilengleich
+[DIAG 19:00:07.649] G59a Ende (bestanden)
+[DIAG 19:00:07.649] G56a Beginn
+[DIAG 19:00:08.049] G56a Z2 Rückfrage geöffnet erkannt: «Datei «vc_500.json» als Vorlage «Neu Import 5d3b» importieren?»
+[DIAG 19:00:08.061] G56a Z3 «OK» geklickt; unmittelbar danach: dialog.open=False, beschaeftigt=ja, Antwortzähler=60 (vor dem Klick 60)
+[DIAG 19:00:08.295] G56a Z4 Rückfrage geschlossen (Wartebedingung erfüllt)
+[DIAG 19:00:08.295] G56a Z5 Python-Aufruf zurückgekehrt: 4 Antwort(en) seit dem Klick
+[DIAG 19:00:08.295] G56a Z6 Oberfläche frei; Rückkehr aus dialog_antwort
+[OK]     G56a Vorlagen-Import: 500 / 501 Zuordnungen bei bestehender Vorlage (5d-3c): «Neu Import 5d3b» (bestehend): 501 beim Lesen abgelehnt (keine Vorschau, ohne Pfad) und beim Übernehmen über die API abgelehnt (validierung) – Vorlage jeweils unverändert; 500: Vorschau «500 Zuordnungen», ersetzt v2 → v3
+[DIAG 19:00:08.322] G56a Ende (bestanden)
+[DIAG 19:00:08.322] G59 Beginn
+[OK]     G59 Vorlagen-Import: Isolation (5d-3c): 8 Versuche bzw. Übernahmen je mit Schnappschuss und Statusvergleich: alle zehn Teamkopien zeilengleich, übrige Vorlagen zeilengleich, Status aller Teams unverändert (G57a nach der Vorschau angelegt, G57b nach der Vorschau gelöscht, G59a a) unbekannter Name, Version aus der Vorschau, G59a b) veränderter Name als neue Vorlage, G59a c) Name einer anderen Vorlage, G56a 501 beim Lesen, G56a 501 beim Übernehmen, G56a 500 ersetzt)
+[DIAG 19:00:08.324] G59 Ende (bestanden)
+[DIAG 19:00:08.324] G60 Beginn
+[OK]     G60 F3-Paar im Vorlagen-Editor anlegen und speichern (AP7.1 C2, A3): F3-Paar «F3 Paar» (Schalt-GA 1/0/1, Status-GA 1/1/1, gleiches Topic) als Version 1 gespeichert
+[DIAG 19:00:08.467] G60 Ende (bestanden)
+[DIAG 19:00:08.467] GZ1 Beginn
+[OK]     GZ1 Zustände: Reiter aktiv, Umschalten zwischen vier Reitern (AP8): Reiter aktiv; vier Bereiche einzeln sichtbar; Monitor «aus», Bridge «unbekannt»
+[DIAG 19:00:08.498] GZ1 Ende (bestanden)
+[DIAG 19:00:08.498] GZ2 Beginn
+[OK]     GZ2 Zustände: Teamauswahl, Angaben aus dem Team-Mapping (AP8): Team 8 zeigt Bezeichnung, GA, DPT; Team 2 getrennt; Auswahl mit Bridge-Status aller Teams
+[DIAG 19:00:08.934] GZ2 Ende (bestanden)
+[DIAG 19:00:08.934] GZ3 Beginn
+MQTT-Monitor: Verbindung unterbrochen (Unspecified error); automatische Wiederverbindung.
+[OK]     GZ3 Zustände: gespeichert, live, veraltet, keine Verbindung (AP8): gespeichert → live (bestätigt) → Bridge offline → keine Verbindung → neu zugestellt, alles als Text
+[DIAG 19:00:14.999] GZ3 Ende (bestanden)
+[DIAG 19:00:14.999] GZ4 Beginn
+[OK]     GZ4 Zustände: Tabelle «Nicht im Team-Mapping» nur bei Bedarf (AP8): nur bei Einträgen sichtbar; Grund als Text; leere Meldung entfernt, Zähler als Text
+[DIAG 19:00:16.957] GZ4 Ende (bestanden)
+[DIAG 19:00:16.957] GZ5 Beginn
+[OK]     GZ5 Zustände: HTML-artige Topics und Werte nur als Text (AP8): Topics und Werte als Text; keine Elemente, kein Skript
+[DIAG 19:00:17.987] GZ5 Ende (bestanden)
+[DIAG 19:00:17.987] GZ6 Beginn
+[OK]     GZ6 Zustände: keine Abfrage bei verdecktem Reiter, nur Teamauswahl (AP8): Abfragen nur bei sichtbarem Reiter; einziges Bedienelement «zst-team»; nichts gesendet; kleinstes Fenster 1010 × 663 CSS-Pixel
+[DIAG 19:00:27.237] GZ6 Ende (bestanden)
+[DIAG 19:00:27.237] G16 Beginn
+[OK]     G16 Trennlinien der Teamtabelle bündig: 10 Zeilen, alle Zellen table-cell und bündig
+[DIAG 19:00:27.240] G16 Ende (bestanden)
+[DIAG 19:00:27.240] G17 Beginn
+[OK]     G17 Schliessschutz: native Rückfrage mit deutschem Text; Abbrechen lässt Fenster und Editorinhalt bestehen
+[DIAG 19:00:28.455] G17 Ende (bestanden)
+
+GUI-Selbsttest: 103/103 Fälle bestanden (78.6 s)

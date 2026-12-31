@@ -1,0 +1,59 @@
+{
+  "ergebnisse": [
+    {
+      "nr": "R-0",
+      "ok": true,
+      "text": "Statusanzeige eingerichtet"
+    },
+    {
+      "nr": "R-2a",
+      "ok": false,
+      "text": "KNX verbunden (bridge.log): True; Statusfenster Bridge online: False"
+    },
+    {
+      "nr": "R-2b",
+      "ok": false,
+      "text": "Rückmeldung EIN als LED: ['Büro Status', 'noch kein Wert', '']"
+    },
+    {
+      "nr": "R-2c",
+      "ok": false,
+      "text": "Rückmeldung AUS als LED: ['Büro Status', 'noch kein Wert', '']"
+    },
+    {
+      "nr": "R-2d",
+      "ok": false,
+      "text": "Bridge regulär beendet (Exit-Code 0); Anzeige offline: False"
+    },
+    {
+      "nr": "R-Ende",
+      "ok": true,
+      "text": "Hauptfenster geschlossen (Rückfrage OK)"
+    },
+    {
+      "nr": "R-2e",
+      "ok": true,
+      "text": "Broker-Log: Dozenten-Client-IDs ['ga-dz-53475435'], PUBLISH von ihr 0"
+    }
+  ],
+  "protokoll": [
+    "[18:40:47.255] Werkzeug AP14 R-2 – Python 3.14.10",
+    "[18:40:51.543] einrichten: Exit-Code 0 INFO bridge.main: bridge.json für Team 1 geschrieben (Teamordner «team1»): Broker 127.0.0.1:1883, KNX 127.0.0.1:3671, Topic-Basis B-TGA-23-T-a. Start mit: python -m bridge --team 1 --konfig …",
+    "[18:40:51.545] Bridge-Mapping übernommen: True",
+    "[18:40:51.560] Team-Mapping in der Dozenten-Anwendung: Version 1",
+    "[18:40:51.578] Broker gespeichert: True",
+    "[18:40:51.683] Bridge Team 1 gestartet (PID 36216)",
+    "[18:40:51.683] R-0: BESTANDEN – Statusanzeige eingerichtet",
+    "[18:41:22.751] R-2a: NICHT BESTANDEN – KNX verbunden (bridge.log): True; Statusfenster Bridge online: False",
+    "[18:41:22.753] Stimulus des Werkzeugs: B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set = ON",
+    "[18:41:42.821] R-2b: NICHT BESTANDEN – Rückmeldung EIN als LED: ['Büro Status', 'noch kein Wert', '']",
+    "[18:41:42.902] Stimulus des Werkzeugs: B-TGA-23-T-a/team1/Beleuchtung/Erdgeschoss/Buero/EIN_AUS/set = OFF",
+    "[18:42:02.965] R-2c: NICHT BESTANDEN – Rückmeldung AUS als LED: ['Büro Status', 'noch kein Wert', '']",
+    "[18:42:03.166] Bridge Team 1 beendet (Exit-Code 0)",
+    "[18:42:23.217] R-2d: NICHT BESTANDEN – Bridge regulär beendet (Exit-Code 0); Anzeige offline: False",
+    "[18:42:23.709] R-Ende: BESTANDEN – Hauptfenster geschlossen (Rückfrage OK)",
+    "[18:42:24.236] Broker gestoppt (Exit-Code 1)",
+    "[18:42:24.236] R-2e: BESTANDEN – Broker-Log: Dozenten-Client-IDs ['ga-dz-53475435'], PUBLISH von ihr 0",
+    "[18:42:24.237] Ergebnis: 3/7 bestanden"
+  ]
+}

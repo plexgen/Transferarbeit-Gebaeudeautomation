@@ -1,0 +1,224 @@
+{
+  "ergebnisse": [
+    {
+      "nr": "SF0",
+      "ok": true,
+      "text": "Statusanzeige eingerichtet"
+    },
+    {
+      "nr": "SF1a",
+      "ok": true,
+      "text": "Knopf öffnet das Statusfenster (Fenster: 2)"
+    },
+    {
+      "nr": "SF1b",
+      "ok": true,
+      "text": "zweiter Klick: Meldung «bereits geöffnet», weiterhin ein Statusfenster"
+    },
+    {
+      "nr": "SF1c",
+      "ok": true,
+      "text": "vom selben lokalen Server (http://127.0.0.1:33501/statusanzeige.html)"
+    },
+    {
+      "nr": "SF2",
+      "ok": true,
+      "text": "JS-API des Statusfensters: ['statusanzeige_abrufen']"
+    },
+    {
+      "nr": "SF3a",
+      "ok": true,
+      "text": "zwei Kacheln, volle Dichte ([{'team': '1', 'klasse': 'kachel'}, {'team': '2', 'klasse': 'kachel kachel-stoerung'}])"
+    },
+    {
+      "nr": "SF3b",
+      "ok": true,
+      "text": "Störung nur bei Team 2 hervorgehoben"
+    },
+    {
+      "nr": "SF3c",
+      "ok": true,
+      "text": "Sammelzeile: '▲ Störung: Team 2'"
+    },
+    {
+      "nr": "SF3d",
+      "ok": true,
+      "text": "Team 1: 12 Balken, 10 LEDs, Einheiten ['ppm']"
+    },
+    {
+      "nr": "SF3e",
+      "ok": true,
+      "text": "Bridge-Werte mit Bezeichnungen, % und «Winkel»; sendende Zuordnung fehlt"
+    },
+    {
+      "nr": "SF3f",
+      "ok": true,
+      "text": "Störungstext und Filter-LED Team 2"
+    },
+    {
+      "nr": "SF4a",
+      "ok": true,
+      "text": "Kacheln ['1', '2', '3', '5']"
+    },
+    {
+      "nr": "SF4b",
+      "ok": true,
+      "text": "Team 3: pH-Meldung des Simulators und abgeleitete CO₂-Einstufung"
+    },
+    {
+      "nr": "SF4c",
+      "ok": true,
+      "text": "Team 5 (aktiv=false, Daten): Hinweis sichtbar"
+    },
+    {
+      "nr": "SF4d",
+      "ok": true,
+      "text": "mittlere Dichte: Bridge-Zeilen weiterhin sichtbar"
+    },
+    {
+      "nr": "SF5a",
+      "ok": true,
+      "text": "zehn Kacheln, kompakt (innerHeight 863)"
+    },
+    {
+      "nr": "SF5b",
+      "ok": true,
+      "text": "Team 7: Hinweis «Pumpe manuell ausgeschaltet» hervorgehoben"
+    },
+    {
+      "nr": "SF6",
+      "ok": true,
+      "text": "HTML-artige Meldung nur als Text (Stufe unbekannt)"
+    },
+    {
+      "nr": "SF7a",
+      "ok": true,
+      "text": "Klick öffnet die Detailansicht mit GA und DPT"
+    },
+    {
+      "nr": "SF7b",
+      "ok": true,
+      "text": "Detailansicht bleibt bei Aktualisierung"
+    },
+    {
+      "nr": "SF7c",
+      "ok": true,
+      "text": "Esc schliesst, Fokus auf Kachel 1"
+    },
+    {
+      "nr": "SF7d",
+      "ok": true,
+      "text": "Enter öffnet, Knopf «Zurück» schliesst"
+    },
+    {
+      "nr": "SF8",
+      "ok": true,
+      "text": "Team 1: 'Simulatordaten veraltet – letzte vor 18 s'; Team 2: 'Simulatordaten vor 2 s'"
+    },
+    {
+      "nr": "SF9a",
+      "ok": true,
+      "text": "Band sichtbar; Fuss 'Keine Verbindung zum Broker – Werte nicht aktuell'"
+    },
+    {
+      "nr": "SF9b",
+      "ok": true,
+      "text": "nach Wiederverbindung: 'Simulatordaten vor dem Unterbruch empfangen'"
+    },
+    {
+      "nr": "SF9c",
+      "ok": true,
+      "text": "neue Werte: 'Simulatordaten vor 2 s'"
+    },
+    {
+      "nr": "SF10a",
+      "ok": true,
+      "text": "Statusfenster geschlossen, Hauptfenster bedienbar"
+    },
+    {
+      "nr": "SF10b",
+      "ok": true,
+      "text": "erneut geöffnet"
+    },
+    {
+      "nr": "SF10c",
+      "ok": true,
+      "text": "neues Fenster zeigt sofort den aktuellen Stand (Teams 3–10 mit Hinweis O-1)"
+    },
+    {
+      "nr": "SF12a",
+      "ok": true,
+      "text": "kein publish, kein will_set"
+    },
+    {
+      "nr": "SF12b",
+      "ok": true,
+      "text": "Datenbank während reiner Anzeige unverändert (Änderungen nur durch die Testvorbereitung)"
+    },
+    {
+      "nr": "SF11a",
+      "ok": true,
+      "text": "Rückfrage «Abbrechen»: beide Fenster bleiben offen"
+    },
+    {
+      "nr": "SF11b",
+      "ok": true,
+      "text": "Rückfrage «OK» beantwortet"
+    },
+    {
+      "nr": "SF11c",
+      "ok": true,
+      "text": "Statusfenster schliesst mit dem Hauptfenster"
+    },
+    {
+      "nr": "SF11d",
+      "ok": true,
+      "text": "webview.start() kehrte 0.84 s nach «OK» zurück"
+    }
+  ],
+  "protokoll": [
+    "[18:36:56.968] Python 3.14.10, pywebview 6.2.1",
+    "[18:36:56.985] SF0: BESTANDEN – Statusanzeige eingerichtet",
+    "[18:36:57.963] SF1a: BESTANDEN – Knopf öffnet das Statusfenster (Fenster: 2)",
+    "[18:36:58.068] SF1b: BESTANDEN – zweiter Klick: Meldung «bereits geöffnet», weiterhin ein Statusfenster",
+    "[18:36:58.068] SF1c: BESTANDEN – vom selben lokalen Server (http://127.0.0.1:33501/statusanzeige.html)",
+    "[18:36:58.069] SF2: BESTANDEN – JS-API des Statusfensters: ['statusanzeige_abrufen']",
+    "[18:37:00.034] SF3a: BESTANDEN – zwei Kacheln, volle Dichte ([{'team': '1', 'klasse': 'kachel'}, {'team': '2', 'klasse': 'kachel kachel-stoerung'}])",
+    "[18:37:00.034] SF3b: BESTANDEN – Störung nur bei Team 2 hervorgehoben",
+    "[18:37:00.034] SF3c: BESTANDEN – Sammelzeile: '▲ Störung: Team 2'",
+    "[18:37:00.036] SF3d: BESTANDEN – Team 1: 12 Balken, 10 LEDs, Einheiten ['ppm']",
+    "[18:37:00.036] SF3e: BESTANDEN – Bridge-Werte mit Bezeichnungen, % und «Winkel»; sendende Zuordnung fehlt",
+    "[18:37:00.036] SF3f: BESTANDEN – Störungstext und Filter-LED Team 2",
+    "[18:37:00.153] Bildschirmaufnahme ap14_2_teams.png: geschrieben",
+    "[18:37:02.111] SF4a: BESTANDEN – Kacheln ['1', '2', '3', '5']",
+    "[18:37:02.111] SF4b: BESTANDEN – Team 3: pH-Meldung des Simulators und abgeleitete CO₂-Einstufung",
+    "[18:37:02.112] SF4c: BESTANDEN – Team 5 (aktiv=false, Daten): Hinweis sichtbar",
+    "[18:37:02.113] SF4d: BESTANDEN – mittlere Dichte: Bridge-Zeilen weiterhin sichtbar",
+    "[18:37:02.233] Bildschirmaufnahme ap14_4_teams.png: geschrieben",
+    "[18:37:04.092] SF5a: BESTANDEN – zehn Kacheln, kompakt (innerHeight 863)",
+    "[18:37:04.092] SF5 Hinweis: vollständig ohne Bildlauf sichtbar 4/10 (nur gemessen)",
+    "[18:37:04.092] SF5b: BESTANDEN – Team 7: Hinweis «Pumpe manuell ausgeschaltet» hervorgehoben",
+    "[18:37:04.233] Bildschirmaufnahme ap14_10_teams.png: geschrieben",
+    "[18:37:06.181] SF6: BESTANDEN – HTML-artige Meldung nur als Text (Stufe unbekannt)",
+    "[18:37:06.191] SF7a: BESTANDEN – Klick öffnet die Detailansicht mit GA und DPT",
+    "[18:37:08.146] SF7b: BESTANDEN – Detailansicht bleibt bei Aktualisierung",
+    "[18:37:08.153] SF7c: BESTANDEN – Esc schliesst, Fokus auf Kachel 1",
+    "[18:37:08.250] Bildschirmaufnahme ap14_detail.png: geschrieben",
+    "[18:37:08.258] SF7d: BESTANDEN – Enter öffnet, Knopf «Zurück» schliesst",
+    "[18:37:26.520] SF8: BESTANDEN – Team 1: 'Simulatordaten veraltet – letzte vor 18 s'; Team 2: 'Simulatordaten vor 2 s'",
+    "[18:37:28.575] SF9a: BESTANDEN – Band sichtbar; Fuss 'Keine Verbindung zum Broker – Werte nicht aktuell'",
+    "[18:37:28.698] Bildschirmaufnahme ap14_unterbruch.png: geschrieben",
+    "[18:37:30.555] SF9b: BESTANDEN – nach Wiederverbindung: 'Simulatordaten vor dem Unterbruch empfangen'",
+    "[18:37:32.600] SF9c: BESTANDEN – neue Werte: 'Simulatordaten vor 2 s'",
+    "[18:37:32.632] SF10a: BESTANDEN – Statusfenster geschlossen, Hauptfenster bedienbar",
+    "[18:37:32.732] SF10b: BESTANDEN – erneut geöffnet",
+    "[18:37:33.771] SF10c: BESTANDEN – neues Fenster zeigt sofort den aktuellen Stand (Teams 3–10 mit Hinweis O-1)",
+    "[18:37:33.771] SF12a: BESTANDEN – kein publish, kein will_set",
+    "[18:37:36.853] SF12b: BESTANDEN – Datenbank während reiner Anzeige unverändert (Änderungen nur durch die Testvorbereitung)",
+    "[18:37:38.270] SF11a: BESTANDEN – Rückfrage «Abbrechen»: beide Fenster bleiben offen",
+    "[18:37:38.679] SF11b: BESTANDEN – Rückfrage «OK» beantwortet",
+    "[18:37:38.779] SF11c: BESTANDEN – Statusfenster schliesst mit dem Hauptfenster",
+    "[18:37:39.109] SF11d: BESTANDEN – webview.start() kehrte 0.84 s nach «OK» zurück",
+    "[18:37:39.110] Ergebnis: 35/35 bestanden"
+  ]
+}
